@@ -2530,7 +2530,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
   <script src="html2pdf.bundle.min.js"></script>
-  <script src="portal.js?v=176-59"></script>
+  <script src="portal.js?v=176-61"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -6028,6 +6028,18 @@
        the same span. */
     .p2-line-main { flex: 1 1 auto; min-width: 0; }
     .p2-line > .portal-btn { flex: 0 0 auto; }
+    /* V176_61_BLANK_DOCS_WRAP_2026_11_28 (Austin, Nov 28, 2026, phone photo of Service Documents): blank rows ran Sign / Send to guest to sign / View in one nowrap flex row and View clipped past the card's right edge on phones. Scoped to the blanks list only — .p2-line elsewhere (charges, parts, signatures) keeps its nowrap / no-shrink rules, so charge amounts still never truncate. On phones the title takes its own line and the buttons wrap and share the width; on very narrow phones each button takes a full row rather than clipping. */
+    #portal-docs-blanks .p2-blank-actions { display: flex; gap: 0.6rem; align-items: center; }
+    #portal-docs-blanks .p2-blank-actions .portal-btn { flex: 0 0 auto; }
+    @media (max-width: 640px) {
+      #portal-docs-blanks .p2-line.p2-blank-doc { flex-wrap: wrap; }
+      #portal-docs-blanks .p2-blank-doc .p2-line-main { flex: 1 1 100%; }
+      #portal-docs-blanks .p2-blank-actions { flex-wrap: wrap; gap: 0.5rem; flex: 1 1 100%; min-width: 0; }
+      #portal-docs-blanks .p2-blank-actions .portal-btn { flex: 1 1 auto; min-width: 0; justify-content: center; white-space: normal; text-align: center; overflow-wrap: break-word; }
+    }
+    @media (max-width: 420px) {
+      #portal-docs-blanks .p2-blank-actions .portal-btn { flex: 1 1 100%; }
+    }
     .p2-kind { display: inline-block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
       background: var(--surface-warm, #f7f0e1); border: 1px solid var(--line, #d8cbb6); border-radius: 999px; padding: 0.1rem 0.5rem; margin-right: 0.35rem; }
     .p2-line-amt { font-weight: 700; white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; }
@@ -6845,6 +6857,7 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 var PB_BRANDS = [];
 PB.forEach(function(r){ if (PB_BRANDS.indexOf(r.brand) === -1) PB_BRANDS.push(r.brand); });
 var pbLastBrand = null;
+var pbTabsExpanded = false; /* V176_61_PB_COLLAPSE_2026_11_28: collapsed tab bar state — false = show only the selected make, true = show every make tab. Reset on every make change in render(). */
 var pbCat = null;    /* category open on the current make page */
 var pbDevice = null; /* device whose repair rows are showing */
 function pbBrandOf(){ var s = document.getElementById('p2-price-brand'); return s ? s.value : ''; }
@@ -7251,6 +7264,14 @@ function pbTabsHtml(active){
   PB_BRANDS.forEach(function(b){ html += '<button type="button" role="tab" class="p2-book-tab' + (active === b ? ' active' : '') + '" data-pb-brand="' + esc(b) + '">' + esc(b) + ' <span class="p2-book-tab-count">' + counts[b] + '</span></button>'; });
   return html;
 }
+/* V176_61_PB_COLLAPSE_2026_11_28 (Austin, Nov 28, 2026, phone photo): with a make picked, the full tab bar (Book index + every make, ~10 rows tall on a phone) filled the screen and the make's categories sat below the fold, so he had to scroll down past every tab to reach them. When a make is picked the bar now collapses to just the selection plus a Show all makes button — the categories and prices sit right under it, no scrolling. Tapping either collapsed chip expands the full bar again; picking a different make collapses it again. Search already hides the bar and is untouched. */
+function pbTabsCollapsedHtml(active){
+  if (!active) return pbTabsHtml('');
+  var count = 0;
+  PB.forEach(function(r){ if (r.brand === active) count++; });
+  return '<button type="button" role="tab" class="p2-book-tab active" aria-current="true" data-pb-tabs-expand="1">' + esc(active) + ' <span class="p2-book-tab-count">' + count + '</span></button>' +
+    '<button type="button" class="p2-book-tab" data-pb-tabs-expand="1">Show all makes</button>';
+}
 function pbSortRowHtml(brand){
   var cats = pbCatsFor(brand);
   if (!cats.length) return '';
@@ -7313,8 +7334,8 @@ function render(){
   if (!box) return;
   var q = ((searchEl && searchEl.value) || '').toLowerCase();
   var b = pbBrandOf();
-  if (b !== pbLastBrand) { pbLastBrand = b; pbCat = null; pbDevice = null; pbEditIdx = -1; pbEditError = ''; }
-  if (tabs) tabs.innerHTML = q ? '' : pbTabsHtml(b);
+  if (b !== pbLastBrand) { pbLastBrand = b; pbCat = null; pbDevice = null; pbEditIdx = -1; pbEditError = ''; pbTabsExpanded = false; }
+  if (tabs) tabs.innerHTML = q ? '' : (b && !pbTabsExpanded ? pbTabsCollapsedHtml(b) : pbTabsHtml(b));
   if (q) {
     var idxs = [];
     PB.forEach(function(r, i){ if ((!b || r.brand === b) && (r.device + ' ' + r.repair).toLowerCase().indexOf(q) > -1) idxs.push(i); });
@@ -7354,8 +7375,9 @@ function render(){
   box.innerHTML = html3;
 }
 document.addEventListener('click', function(e){
-  var t = e.target && e.target.closest ? e.target.closest('[data-pb-brand],[data-pb-cat],[data-pb-device],[data-pb-back],[data-pb-edit],[data-pb-save],[data-pb-cancel],[data-pb-reset],[data-pb-add-open],[data-pb-add-save],[data-pb-add-cancel]') : null;
+  var t = e.target && e.target.closest ? e.target.closest('[data-pb-brand],[data-pb-cat],[data-pb-device],[data-pb-back],[data-pb-edit],[data-pb-save],[data-pb-cancel],[data-pb-reset],[data-pb-add-open],[data-pb-add-save],[data-pb-add-cancel],[data-pb-tabs-expand]') : null;
   if (!t || t.disabled) return;
+  if (t.getAttribute('data-pb-tabs-expand') !== null) { pbTabsExpanded = true; render(); return; }
   var brand = t.getAttribute('data-pb-brand');
   if (brand !== null) {
     pbRegisterBrand(brand); /* V173_PB_TILE_BRANDS_2026_11_18: a tile for a brand missing from the select (PlayStation, Xbox) silently cleared sel.value and stayed on the tiles — register the brand first so the set below always lands. */

@@ -44,7 +44,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; background: var(--bg); } /* V176_11_EDGE_TO_EDGE_2026_11_20 (Austin, Nov 20, 2026): the html element had no background, so in dark mode any strip the body does not paint — the status-bar / safe-area strip at the top, the gesture strip at the bottom — showed default white. html paints the same --bg as the body, so it follows the theme (light #FAF6EE, dark #14100B). */
+html { scroll-behavior: smooth; font-size: 16px; background: #000000; } /* V176_61_TOP_STRIP_2026_11_28 (rebuilt from V176_56, Austin, Nov 27, 2026): the html background paints the status-bar / safe-area strip above the black header. It was var(--bg): in light mode the cream #FAF6EE showed as a light gap above the header, in dark mode #14100B blended invisibly. Black in both themes now, like the header itself; the body still paints the page surface. V176_11_EDGE_TO_EDGE_2026_11_20 (Austin, Nov 20, 2026): the html element had no background, so in dark mode any strip the body does not paint — the status-bar / safe-area strip at the top, the gesture strip at the bottom — showed default white. html paints the same --bg as the body, so it follows the theme (light #FAF6EE, dark #14100B). */
 body {
   font-family: var(--font-body);
   background: var(--bg);

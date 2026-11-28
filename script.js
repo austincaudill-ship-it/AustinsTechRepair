@@ -853,11 +853,13 @@
           iBtn.className = 'option-btn';
           iBtn.style.alignItems = 'flex-start';
           iBtn.style.textAlign = 'left';
-          iBtn.innerHTML = bkIconHtmlForName(issue.name) + '<strong>' + escapeHtml(issue.name) + '</strong><span style="font-size:0.78rem; color: var(--brand-deep); font-weight:800;">' + escapeHtml(issue.price) + '</span>';
+          /* V176_61_WEBSITE_WORDING_2026_11_28 (Austin, Nov 28, 2026, signed out, Guest picked, Welcome Guest up top): the Business / Other fallback grid showed "Websites for Business" to a guest, because issue.name is rendered verbatim. The tile and the stored issue now read for the audience in the form: guests see "Websites for Guests", business sees "Websites for Business". Icon lookup still uses the canonical name. */
+          var issueDisplayName = (issue.name === 'Websites for Business' && !repairState.business) ? 'Websites for Guests' : issue.name;
+          iBtn.innerHTML = bkIconHtmlForName(issue.name) + '<strong>' + escapeHtml(issueDisplayName) + '</strong><span style="font-size:0.78rem; color: var(--brand-deep); font-weight:800;">' + escapeHtml(issue.price) + '</span>';
           /* REPAIR_FLOW_UPDATE_2026_11_05: fallback issues are multi-select too; the step-2
              Continue button (gated on brand + issue + ATR One) advances. */
           iBtn.addEventListener('click', function () {
-            rfToggleIssue(issue.name, null, iBtn, issue.price);
+            rfToggleIssue(issueDisplayName, null, iBtn, issue.price);
           });
           grid.appendChild(iBtn);
         });
@@ -2220,6 +2222,13 @@
       var hdr = document.querySelector('.header');
       if (hdr) { root.style.setProperty('--header-h', hdr.offsetHeight + 'px'); }
     }
+    /* V176_61_TOP_ACTION_BAR_2026_11_28 (rebuilt from V176_56, Austin, Nov 27, 2026): the action bar is sticky directly under the sticky header — measure the header's real height (it includes the safe-area padding) so the bar sticks exactly below it on phones, on every page. syncBottomStack above already measures the same value; this keeps the v176.56 syncTopBar behavior as its own function, as staged. */
+    function syncTopBar() {
+      var header = document.querySelector('.header');
+      var bar = document.getElementById('mobile-action-bar');
+      if (!header || !bar) return;
+      document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+    }
     function getConsent() {
       try {
         var raw = localStorage.getItem('atr-cookie-consent');
@@ -2257,7 +2266,7 @@
       banner.hidden = false;
     }
     if (storedConsent && storedConsent.analytics) loadAnalytics();
-    syncBottomStack();
+    syncBottomStack(); syncTopBar();
 
     if (customizeBtn && prefs) {
       customizeBtn.addEventListener('click', function () {
@@ -2289,7 +2298,9 @@
       });
     }
     window.addEventListener('resize', syncBottomStack);
+    window.addEventListener('resize', syncTopBar);
     window.addEventListener('load', syncBottomStack);
+    window.addEventListener('load', syncTopBar);
   });
 })();
 

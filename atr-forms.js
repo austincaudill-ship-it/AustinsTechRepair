@@ -928,7 +928,7 @@
         webSignature = { signerName: name, dataUrl: canvas.toDataURL('image/png') };
         close();
         var status = document.getElementById('sr-signature-status');
-        if (status) status.textContent = 'Signed by ' + name + ' \u2014 now tap "Send Service Request" to finish.';
+        if (status) status.textContent = 'Signed by ' + name + ' \u2014 now tap "Send Service Estimate" to finish.';
         var slot = document.querySelector('form[data-form="service-request"] [data-error-for="signature"]');
         if (slot) slot.textContent = '';
       });
@@ -1347,10 +1347,16 @@
   }
 
   /* ================= CONTACT =================
-   * Simple "send us a message" form. Also lands in public.tickets
-   * (source='contact', device_type='Contact message', issue = the
-   * message body) so messages show up alongside repair tickets.
-   * Sender email maps to tickets.customer_email (added 2026-10-20). */
+   * Simple "send us a message" form. Lands in public.leads
+   * (V176_54, Austin Nov 27, 2026: contact messages go to Leads
+   * and must NEVER auto-enter the Service Queue — the queue
+   * renders every tickets row, so no tickets status literal can
+   * keep a contact message out of it; carried into v176.56).
+   * Leads columns: name, phone, need = the message body,
+   * source 'Website' (the Leads panel's source vocabulary),
+   * notes carries the reply email (leads has no email column),
+   * status 'New'. No guest record is made or linked here: leads
+   * are people who reached out but are not guests yet. */
   function handleContact(form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1373,14 +1379,18 @@
       if (!v.email && !v.phone) errors.email = 'Give us an email or a phone number so we can reply.';
       if (applyErrors(form, errors)) return;
 
+      /* V176_54: the row is a leads row, not a tickets row. The
+       * Service Queue renders every tickets row, so a tickets
+       * insert auto-enters the queue. phone is '' when only an
+       * email was given (leads.phone is NOT NULL; the panel
+       * hides a blank phone). notes carries the reply email. */
       var row = {
-        customer_name: v.name,
-        customer_phone: v.phone || null,
-        customer_email: v.email || null,
-        device_type: 'Contact message',
-        issue: v.message,
-        source: 'contact',
-        status: 'New Request / Estimate' /* V176_52: 'Awaiting Estimate' is rejected by tickets_status_check */
+        name: v.name,
+        phone: v.phone || '',
+        need: v.message,
+        source: 'Website',
+        notes: v.email ? 'Email: ' + v.email : null,
+        status: 'New'
       };
 
       setBusy(form, true);
@@ -1394,12 +1404,7 @@
       withClient(function (client) {
         if (!client) { setBusy(form, false); showFormError(form, dbFailMessage()); return; }
         // No .select() — see the return=minimal note at the top of this file.
-        /* GUEST_FOR_EVERY_TICKET_2026_11_09: a contact message
-         * lands in tickets like any other ticket, so its sender
-         * gets the same find-or-create guest link; on any failure
-         * the message inserts exactly as it did before. */
-        var doInsert = function () {
-        client.from('tickets').insert(row).then(function (res) {
+        client.from('leads').insert(row).then(function (res) {
           setBusy(form, false);
           if (res.error) { showFormError(form, dbFailMessage()); return; }
           showSuccess(form, 'contact', v);
@@ -1407,11 +1412,6 @@
           setBusy(form, false);
           showFormError(form, dbFailMessage());
         });
-        };
-        ensureGuestRecord(client, { name: v.name, email: v.email || null, phone: v.phone || null }).then(function (guestId) {
-          if (guestId) row.customer_id = guestId;
-          doInsert();
-        }, doInsert);
       });
     });
   }
@@ -1717,7 +1717,7 @@
             brand: null,
             model: v.device || null,
             issue: issue,
-            status: 'Rework / Warranty',
+            status: 'Warranty Claim', /* V176_56: 'Rework / Warranty' is NOT in tickets_status_check (portal.js:99, exactly 20 values) so the insert was rejected; the portal's own rework paths use 'Warranty Claim' (portal.js:11506, 11657). */
             source: 'warranty-request'
           });
         });

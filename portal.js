@@ -3052,8 +3052,9 @@ function showLogin(errorMsg) {
    * made, NO guest record is created, NO ticket is created, NOTHING
    * enters the Service Queue. The account is made ONLY when the
    * guest taps the link in that email (estimate page, index.html).
-   * The ticket is made ONLY when the guest presses Confirm there,
-   * or staff Record Confirm on the phone (live path). Deny sends
+   * The ticket is made ONLY when the guest presses Confirm there
+   * — never staff (V176_61: staff Record Confirm removed Nov 27, 2026;
+   * only the guest confirms). Deny sends
    * the no-hard-feelings email and never makes a ticket.
    * On Confirm the ticket is created with status Awaiting
    * Scheduling, the visit fee is charged on the ticket ($14.99
@@ -3276,8 +3277,7 @@ function showLogin(errorMsg) {
    * Estimate button. The check-in form IS the estimate form: it writes ONE
    * row in public.estimates (no ticket, no queue entry, no charges, no
    * guest record, no filed signature) and the estimate becomes a Service
-   * Queue ticket only when the guest confirms — staff Record Confirm or
-   * the guest's own Confirm on the estimate page. The old estimate sheet
+   * Queue ticket only when the guest confirms — the guest's own Confirm on the estimate page (staff Record Confirm removed in v176.56). The old estimate sheet
    * and the direct ticket creation from this form are gone.
    * The arrival window + triage answers ride the estimate row two ways:
    * preferred_date / preferred_window columns (written by the website
@@ -3750,95 +3750,11 @@ function showLogin(errorMsg) {
       marketing_opt_in: false
     };
   }
-  /* Staff Record Confirm — the LIVE PATH: the guest is on the phone,
-   * staff read the script, the guest confirmed and signed. The
-   * checkbox is the record of that; without it the button does
-   * nothing. Same result as the guest pressing Confirm on their
-   * estimate page. */
+  /* V176_61_GUEST_ONLY_ACCEPT_2026_11_27 (Austin, Nov 27, 2026: "We never accept the estimate. They have to accept the estimate that we've given them."): staff Record Confirm is REMOVED — the path that let staff convert an estimate on a phone call, with a checkbox asserting the guest had confirmed and signed, is gone. Only the guest confirms, through the estimate-decide Edge Function (primary) or the estViewDecideDirect client fallback in atr-accounts.js. The conversion code that lived here is preserved in git history at v176.53 (commit 8bb196c); estimateTicketRow below is retained for reference. Any call to this function now only states the rule. */
   function acceptEstimate(id, fromRow) {
     if (fromRow) { openEstimate(id, true); return; }
-    var box = $('est-phone-confirm');
     var msg = $('est-msg');
-    function fail(m) { if (msg) { msg.textContent = m; } }
-    if (box && !box.checked) { fail('Tick the box first — the guest must confirm on the phone and sign before this becomes a ticket.'); return; }
-    if (msg) msg.textContent = 'Confirming…';
-    withClient(function (client) {
-      if (!client) { fail("Couldn't reach the database — try again."); return; }
-      client.from('estimates').select('*').eq('id', id).maybeSingle().then(function (res) {
-        var e = res.data;
-        if (res.error || !e) { fail("Couldn't load that estimate — try again."); return; }
-        if (e.status !== 'Awaiting Estimate') { fail('This estimate was already decided.'); return; }
-        var row = estimateTicketRow(e, null);
-        var insertRow = function (r) { return client.from('tickets').insert(r).select('id').single(); };
-        if (!row.customer_id) {
-          insertRow = (function (orig) {
-            return function (r) {
-              if (r.customer_id) return orig(r);
-              return ensureGuestForTicket(client, { name: r.customer_name, email: r.customer_email, phone: r.customer_phone, address: r.service_address }).then(function (guestId) {
-                if (guestId) r.customer_id = guestId;
-                return orig(r);
-              });
-            };
-          })(insertRow);
-        }
-        insertRow(row).then(function (ires) {
-          if (ires.error) { fail('Could not create the ticket — try again.'); return; }
-          var newId = ires.data && ires.data.id;
-          var v176_22ov = v176_22EffectiveOverride(e, $('est-miles-override') ? $('est-miles-override').value : '');
-          v176_20ResolveMileage(e, v176_22ov, function (res) {
-            var fee = res.fee;
-            var intake = v176_30ParseIntake(e);
-            var isOO = !!(intake.oneonone && String(intake.oneonone).toLowerCase() === 'yes');
-            var isCleaning = !isOO && (intake.services || []).indexOf('Cleaning') !== -1;
-            var finish = function () {
-              /* V176_30: the mileage resolution rebuilds the note from the
-               * address — the intake segments ride along so the record
-               * keeps them. When the resolution kept the stored note
-               * (dropped-off / stored-miles paths) the segments are
-               * already in it and are not doubled. */
-              var segText = v176_30IntakeNote(intake);
-              var keptNote = res.note;
-              if (res.note != null && segText && res.note.indexOf(segText) === -1) keptNote = [res.note, segText].filter(Boolean).join(' ');
-              else if (res.note == null) keptNote = e.estimate_note;
-              client.from('estimates').update({ status: 'Accepted', ticket_id: newId, decided_at: new Date().toISOString(), estimate_note: keptNote }).eq('id', id).then(function () {
-                if (newId) notifyTicketCreated(client, row, newId);
-                if (newId && e.audience === 'business' && e.contact_name) {
-                  try {
-                    client.from('ticket_notes').insert({ ticket_id: newId, author: (state.profile && state.profile.name) || 'Associate', note: 'Business contact: ' + e.contact_name + ' — the person who spoke for the business at check-in.' }).then(function () {}, function () {});
-                  } catch (err) {}
-                }
-                state.loaded.tickets = false; state.loaded.estimates = false;
-                closeDrawer();
-                loadEstimates(true); loadTickets(true);
-                if (newId) setTimeout(function () { openTicket(newId); }, 450);
-                setTimeout(function () { docMsg('Estimate confirmed — the ticket is in the Service Queue with the date and arrival window.'); }, 900);
-              });
-            };
-            /* Charges ride the conversion the way intake used to file them:
-             * a repair gets the mileage dispatch charge; a one-on-one gets
-             * its own service rows INSTEAD (no dispatch charge — the visit
-             * fee rides inside ciServiceChargeRows); Cleaning files its
-             * $49.99 flat labor line. A failed charge never blocks the
-             * ticket; the finish still runs. */
-            var chargeSteps = [];
-            if (!isOO && fee > 0 && newId) chargeSteps.push(function (next) {
-              client.from('ticket_charges').insert({ ticket_id: newId, kind: 'dispatch', description: res.miles ? v176_20ChargeDesc(res) : 'Visit fee', qty: 1, unit_price: fee }).then(function () { next(); }, function () { next(); });
-            });
-            if (isOO && newId) chargeSteps.push(function (next) {
-              var svcRows = ciServiceChargeRows(newId, intake.kind || '', intake.hours || '', e.atr_one || '');
-              if (svcRows.length) client.from('ticket_charges').insert(svcRows).then(function () { next(); }, function () { next(); });
-              else next();
-            });
-            if (isCleaning && newId) chargeSteps.push(function (next) {
-              var cleanRow = { ticket_id: newId, kind: 'labor', description: 'Cleaning — ' + ([row.device_type, row.brand, row.model].filter(function (x) { return x; }).join(' ') || 'device'), qty: 1, unit_price: 49.99 };
-              client.from('ticket_charges').insert(cleanRow).then(function () { next(); }, function () { next(); });
-            });
-            var stepI = 0;
-            (function runStep() { if (stepI >= chargeSteps.length) { finish(); return; } chargeSteps[stepI++](runStep); })();
-          });
-        }).catch(function () { fail('Could not create the ticket — try again.'); });
-      }).catch(function () { fail("Couldn't load that estimate — try again."); });
-    });
+    if (msg) msg.textContent = 'Only the guest can confirm an estimate — staff cannot confirm for a guest.';
   }
   function declineEstimate(id) {
     var msg = $('est-msg');
@@ -3911,13 +3827,9 @@ function showLogin(errorMsg) {
           '<dt>Received</dt><dd>' + esc(fmtDateTime(e.created_at)) + '</dd>' +
           '</dl></div>';
         if (e.status === 'Awaiting Estimate') {
-          body += '<div class="portal-drawer-section" id="est-confirm-block"><h3>Confirm or deny</h3>' +
-            '<p class="portal-muted portal-small">Live path: the guest is on the phone now. Read them the estimate, and when they confirm, tick the box and tap Record Confirm — the estimate becomes a ticket in the Service Queue, the visit fee goes on the ticket, and you book the date and time with them.</p>' +
-            '<label class="ci-consent-verbal"><input type="checkbox" id="est-phone-confirm" /> <span>The guest confirmed on the phone and signed the Repair Authorization and Service Agreement and the 1-Year Limited Warranty.</span></label>' +
-            '<div class="portal-field"><label for="est-miles-override">Road miles from Spring Valley (optional \u2014 overrides the calculated miles)</label><input type="number" id="est-miles-override" min="0" step="0.1" inputmode="decimal" value="' + esc(v176_20stored ? String(v176_20stored.miles) : '') + '" /></div>' +
-            '<p class="portal-muted portal-small" id="est-fee-preview">Visit fee when confirmed: ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' \u2014 ' + esc(v176_20fl.text) : '') + '</p>' +
+          body += '<div class="portal-drawer-section" id="est-confirm-block"><h3>Guest confirmation</h3>' +
+            '<p class="portal-muted portal-small">Only the guest can confirm this estimate — from the link in their estimate email, or from My Estimates in their account. Staff cannot confirm an estimate for a guest. If the guest is on the phone, ask them to tap the link while you wait; the three documents are already in their account under Documents, ready to sign.</p>' +
             '<div class="p2-actions">' +
-            '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-accept-btn">Record Confirm</button>' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-decline-btn">Record Deny</button>' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-send-email-btn"><i class="fas fa-envelope"></i> Send estimate email</button>' +
             '</div><p class="portal-muted portal-small" id="est-msg"></p></div>';
@@ -3941,8 +3853,6 @@ function showLogin(errorMsg) {
             '<p class="portal-muted">No ticket was created for this estimate. The guest got the no-hard-feelings email.</p></div>';
         }
         $('portal-drawer-body').innerHTML = body;
-        var ab = $('est-accept-btn');
-        if (ab) ab.addEventListener('click', function () { acceptEstimate(id, false); });
         var db = $('est-decline-btn');
         if (db) db.addEventListener('click', function () {
           if (db.getAttribute('data-armed') === '1') { declineEstimate(id); return; }
@@ -4858,7 +4768,7 @@ function loadTicketThread(client, ticketId) {
         var gateBanner = t.status === 'Parts Ordered'
           ? '<div class="portal-gate"><i class="fas fa-triangle-exclamation"></i> <strong>Parts not on hand yet.</strong> Don&rsquo;t start this repair until the part is in and scanned to the ticket.</div>'
           : '';
-        var body = gateBanner +
+        var body = gateBanner + '<div id="p2-doc-gate"></div>' +
           /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: Ticket details
            * is an accordion section that now holds the edit form
            * inline too (V163_DETAILS_INLINE_2026_11_17) and opens
@@ -5002,7 +4912,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="p2-form" id="p4-existing-picker" hidden>' +
           '<div id="p4-existing-list"><p class="portal-muted portal-small">Loading documents&hellip;</p></div></div>' +
           '<p class="portal-muted portal-small">Documents file themselves on this ticket. Signed copies live under Signatures below. The media release is separate: sign it only when the guest agrees to photos or clips of the device and the repair work.</p>' +
-          '<p class="portal-muted portal-small">Signing is in person only — the guest signs on this screen, on the signature row under Signatures. To send a document for the guest to sign in their own account, use Send to guest to sign on the Service Documents tab.</p>' +
+          '<p class="portal-muted portal-small">The guest signs these in their own account under Documents — the three documents are already there once they accept the estimate. Signing here is in person only, with the guest present on this screen, on the signature row under Signatures.</p>' +
           '<p class="portal-error" id="p4-doc-msg" hidden></p></div></div>' +
           '<div class="portal-drawer-section tk-acc" data-acc="signatures">' + tkAccHead('signatures', 'Signatures') + tkAccBodyOpen('signatures') +
           '<div id="p4-signatures"><p class="portal-muted">Loading signatures&hellip;</p></div></div></div>' +
@@ -5174,6 +5084,7 @@ function loadTicketThread(client, ticketId) {
         loadCharges(client, t);
         loadParts(client, t);
         var docsP = loadDocuments(client, t);
+        v176_61PaintDocGate(client, t, null);
         /* V171_INVOICE_BUTTON_2026_11_18: the Invoices list opens the ticket straight at its invoice —
            once the Documents section has rendered, open it and scroll to the
            filed invoice row. */
@@ -6864,6 +6775,31 @@ function loadTicketThread(client, ticketId) {
    * so a guest who signed online does not read as "Authorization not
    * signed". A missing table (SQL not run yet) leaves the block empty
    * and the hint at its filed-doc value. */
+
+  /* V176_61_DOC_GATE_2026_11_27 (Austin, Nov 27, 2026): once the guest accepts the estimate the ticket is in the Service Queue WITH a banner until the three documents are signed — the documents load automatically in the guest's account under Documents (no staff send step), and if the guest will not sign after being told, ATRG does not touch the device. The banner reads document_signatures (the same source the Signatures block and the Guest Hub Documents panel read); signed documents still live in Documents only, never on the ticket. Closed tickets never show it. */
+  function v176_61PaintDocGate(client, t, sigs) {
+    var slot = $('p2-doc-gate');
+    if (!slot || !t) return;
+    function paint(rows) {
+      var el = $('p2-doc-gate');
+      if (!el) return;
+      if (ticketIsClosedStatus(t.status)) { el.innerHTML = ''; return; }
+      var signed = {};
+      (rows || []).forEach(function (sg) { if (sg && sg.document_type) signed[sg.document_type] = true; });
+      var missing = [];
+      if (!signed.agreement) missing.push('Repair Authorization and Service Agreement');
+      if (!signed.warranty) missing.push('1-Year Limited Warranty');
+      if (!signed.media) missing.push('Media Release');
+      if (!missing.length) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div class="portal-gate"><i class="fas fa-triangle-exclamation"></i> <strong>Signatures needed before work continues.</strong> ' + esc(missing.join(', ')) + ' not signed yet. The three documents are already in the guest&rsquo;s account under Documents. If the guest will not sign after being told, do not touch the device.</div>';
+    }
+    if (sigs) { paint(sigs); return; }
+    if (!client) return;
+    client.from('document_signatures').select('document_type').eq('ticket_id', t.id).then(function (res) {
+      if (!res.error) paint(res.data || []);
+    }).catch(function () { /* banner stays empty on a failed read — the Signatures hint still flags it */ });
+  }
+
   function renderTicketSignatures(client, t, docRows) {
     /* V176_SIG_ROWS_2026_11_19 (Austin, Nov 19, 2026): Signatures is its own
        dropdown now, fed by the static #p4-signatures container in the
@@ -6875,9 +6811,16 @@ function loadTicketThread(client, ticketId) {
        Delete as before. */
     var sigBox = document.getElementById('p4-signatures');
     if (!sigBox) return;
+    var v176_61SigSettled = false;
+    setTimeout(function () {
+      if (v176_61SigSettled) return;
+      var cur = document.getElementById('p4-signatures');
+      if (cur && cur.innerHTML.indexOf('Loading signatures') !== -1) cur.innerHTML = '<p class="portal-muted">Signatures could not be loaded.</p>';
+    }, 12000);
     client.from('document_signatures').select('id,document_type,signer_name,signed_at,signature_image') /* V173_SIGNATURE_ON_LINE_2026_11_18 */ .eq('ticket_id', t.id)
       .order('signed_at', { ascending: false })
       .then(function (res) {
+        v176_61SigSettled = true;
         var sigs = res.error ? [] : (res.data || []);
         var labels = { agreement: 'Service Agreement', estimate: 'Estimate', invoice: 'Invoice', warranty: '1-Year Limited Warranty', media: 'Media Release', terms: 'Terms & Conditions' }; /* V171_SIGNATURE_VIEW_2026_11_18 */
         var sigDocByType = {};
@@ -6910,6 +6853,7 @@ function loadTicketThread(client, ticketId) {
           rowsHtml += '<div class="p2-line"><div class="p2-line-main"><span class="p2-kind">' + esc(labels[kind]) + '</span>' +
             '<span class="portal-muted portal-small">Waiting for the guest\u2019s signature</span></div></div>';
         });
+        v176_61PaintDocGate(null, t, sigs);
         if (!rowsHtml) { sigBox.innerHTML = '<p class="portal-muted">No signatures on this ticket yet.</p>'; }
         else { sigBox.innerHTML = rowsHtml; }
         var sigViewBtns = sigBox.querySelectorAll('[data-p4-sig-view]');
@@ -6941,18 +6885,34 @@ function loadTicketThread(client, ticketId) {
           sigs.some(function (sg) { return sg.document_type === 'agreement'; });
         tkAccSetHint('documents', hasAuth ? '' : 'Authorization not signed');
       })
-      .catch(function () { /* signatures stay hidden; the hint keeps its filed-doc value */ });
+      .catch(function () { v176_61SigSettled = true; if (sigBox) sigBox.innerHTML = '<p class="portal-muted">Signatures could not be loaded.</p>'; });
   }
 
   function loadDocuments(client, t) {
-
+    /* V176_61_DOC_LOAD_TIMEOUT_2026_11_27: the Documents section sat on "Loading documents..." forever (Ashon's ticket drawer). The loader had an error branch and a .catch, but no timeout and it painted into the element captured at call time — so a hung query (or a drawer re-render after the load started) left the placeholder up permanently, with no retry. Now: a 12-second timeout replaces the placeholder with a real error + Try again, every settle re-looks the element up fresh, and a load for a ticket that is no longer open paints nothing. */
+    var v176_61DocTicket = t.id;
+    var v176_61DocSettled = false;
     var box = $('p4-docs');
     if (!box) return;
+    setTimeout(function () {
+      if (v176_61DocSettled) return;
+      var cur = $('p4-docs');
+      if (!cur) return;
+      if (window.atrCurrentTicketId && window.atrCurrentTicketId !== v176_61DocTicket) return;
+      cur.innerHTML = '<p class="portal-muted">Documents are taking too long to load — check the connection and try again.</p>' +
+        '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try again</button></div>';
+      var retry = $('p4-docs-retry');
+      if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); });
+    }, 12000);
     /* V171_INVOICE_BUTTON_2026_11_18: returns the load promise so openTicket can run the invoice
        focus after the Documents section has rendered. Callers that ignore the
        return are unaffected. */
     return client.from('ticket_documents').select('*').eq('ticket_id', t.id).order('created_at', { ascending: false }).then(function (res) {
-      if (res.error) { box.innerHTML = '<p class="portal-muted">Documents are not set up for this portal yet.</p>'; return; }
+      v176_61DocSettled = true;
+      box = $('p4-docs');
+      if (!box) return;
+      if (window.atrCurrentTicketId && window.atrCurrentTicketId !== v176_61DocTicket) return;
+      if (res.error) { box.innerHTML = '<p class="portal-muted">Documents are not set up for this portal yet.</p>' + '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try again</button></div>'; var retry = $('p4-docs-retry'); if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); }); return; }
       var rows = res.data || [];
       p4DocRows = rows;
       /* V176_DOC_ORDER_2026_11_19 (Austin, Nov 19, 2026): estimate first,
@@ -6988,7 +6948,7 @@ function loadTicketThread(client, ticketId) {
        * authorization flags itself on the closed Documents header. */
       tkAccSetHint('documents', rows.some(function (d) { return d.doc_type === 'repair_authorization'; }) ? '' : 'Authorization not signed');
       renderTicketSignatures(client, t, rows);
-    }).catch(function () { box.innerHTML = '<p class="portal-muted">Documents could not be loaded.</p>'; });
+    }).catch(function () { v176_61DocSettled = true; var curBox = $('p4-docs'); if (!curBox) return; if (window.atrCurrentTicketId && window.atrCurrentTicketId !== v176_61DocTicket) return; curBox.innerHTML = '<p class="portal-muted">Documents could not be loaded.</p>' + '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try again</button></div>'; var retry = $('p4-docs-retry'); if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); }); });
   }
 
   /* PORTAL_DOCVIEW_2026_10_30 (Austin, Oct 30, 2026): HTML documents
@@ -8037,10 +7997,10 @@ function loadTicketThread(client, ticketId) {
     var box = $('portal-docs-blanks');
     if (!box) return;
     box.innerHTML = BLANK_DOCS.map(function (d, i) {
-      return '<div class="p2-line"><div class="p2-line-main"><span class="p2-line-amt">' + esc(d.title) + '</span></div>' +
-        (d.signer ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-blank-sign="' + i + '"><i class="fas fa-pen-nib"></i> Sign</button> ' : '') +
-        (d.signer ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-send="' + i + '"><i class="fas fa-paper-plane"></i> Send to guest to sign</button> ' : '') + /* V173_SEND_ALL_DOCS_2026_11_18 (Austin, Nov 18, 2026): the !d.mediaRelease condition is gone — the flag only keeps a document out of the check-in popup; Send now renders on all 7 blank rows that have a signer. */
-        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-doc="' + i + '"><i class="fas fa-eye"></i> View</button></div>';
+      return '<div class="p2-line p2-blank-doc"><div class="p2-line-main"><span class="p2-line-amt">' + esc(d.title) + '</span></div><div class="p2-blank-actions">' +
+        (d.signer ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-blank-sign="' + i + '"><i class="fas fa-pen-nib"></i> Sign</button>' : '') +
+        (d.signer ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-send="' + i + '"><i class="fas fa-paper-plane"></i> Send to guest to sign</button>' : '') + /* V173_SEND_ALL_DOCS_2026_11_18 (Austin, Nov 18, 2026): the !d.mediaRelease condition is gone — the flag only keeps a document out of the check-in popup; Send now renders on all 7 blank rows that have a signer. */
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-doc="' + i + '"><i class="fas fa-eye"></i> View</button></div></div>';
     }).join('');
     var btns = box.querySelectorAll('[data-blank-doc]');
     for (var i = 0; i < btns.length; i++) {
@@ -18092,11 +18052,61 @@ function loadTicketThread(client, ticketId) {
     box.innerHTML = open.msgs.map(function (m) {
       var who = m.sender === 'tech' ? 'Tech' : (m.sender === 'bot' ? 'Assistant' : (m.sender === 'auto' ? 'Auto-reply' : 'Guest'));
       var msgCls = m.sender === 'tech' ? 'tech' : (m.sender === 'bot' ? 'bot' : (m.sender === 'auto' ? 'auto' : 'customer'));
+      var del = m.id ? '<button class="portal-msg-del" type="button" data-gc-del="' + esc(m.id) + '" aria-label="Delete this message from the thread">&times;</button>' +
+        '<div class="portal-msg-del-confirm" data-gc-del-confirm="' + esc(m.id) + '" hidden>' +
+        '<p>Delete this message from the thread? It cannot unsend a text that already went out.</p>' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-gc-del-yes="' + esc(m.id) + '">Delete</button> ' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-gc-del-no="' + esc(m.id) + '">Cancel</button></div>' : '';
       return '<div class="portal-msg portal-msg-' + msgCls + '">' +
         esc(m.message) +
-        '<span class="portal-msg-meta">' + who + ' · ' + esc(fmtDateTime(m.created_at)) + '</span></div>';
+        '<span class="portal-msg-meta">' + who + ' · ' + esc(fmtDateTime(m.created_at)) + '</span>' + del + '</div>';
     }).join('');
+    v176_61WireGuestChatDelete(box);
     box.scrollTop = box.scrollHeight;
+  }
+
+
+  /* V176_61_GUESTCHAT_DELETE_2026_11_27 (Austin, Nov 27, 2026: "I should be able to delete guest chats if I don't want them to be on there."): a delete control on EACH Guest Chat entry — staff portal ONLY, mirroring the V176_29 ticket-thread delete (same confirm-strip wording, same one-row delete through v176_29DeleteThreadMessage, same re-render). Deletion removes the thread copy only — it cannot unsend a text that already went out, and it never touches outbound_texts rows, ticket_notes, or any other table. Guests never see this panel, so no guest-side control changes. */
+  function v176_61WireGuestChatDelete(box) {
+    if (!box || !box.querySelectorAll) return;
+    function byId(list, attr, id) {
+      for (var i = 0; i < list.length; i++) { if (list[i].getAttribute(attr) === String(id)) return list[i]; }
+      return null;
+    }
+    var dels = box.querySelectorAll('[data-gc-del]');
+    var strips = box.querySelectorAll('[data-gc-del-confirm]');
+    var yeses = box.querySelectorAll('[data-gc-del-yes]');
+    var nos = box.querySelectorAll('[data-gc-del-no]');
+    dels.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-gc-del');
+        var strip = byId(strips, 'data-gc-del-confirm', id);
+        if (strip) strip.hidden = false;
+        btn.hidden = true;
+      });
+    });
+    nos.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-gc-del-no');
+        var strip = byId(strips, 'data-gc-del-confirm', id);
+        var del = byId(dels, 'data-gc-del', id);
+        if (strip) strip.hidden = true;
+        if (del) del.hidden = false;
+      });
+    });
+    yeses.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-gc-del-yes');
+        btn.disabled = true;
+        if (!guestChatClient) return;
+        v176_29DeleteThreadMessage(guestChatClient, id).then(function () {
+          fetchGuestChat();
+        }).catch(function () {
+          btn.disabled = false;
+          fetchGuestChat();
+        });
+      });
+    });
   }
 
   function sendGuestChat() {
