@@ -2159,13 +2159,14 @@
     // ---- Dark/Light mode ----
     var root = document.documentElement;
     var toggle = document.getElementById('theme-toggle');
-    var icon = document.getElementById('theme-icon');
 
     function setTheme(theme) {
       root.setAttribute('data-theme', theme);
-      if (icon) {
-        icon.className = theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun'; /* V176_11_THEME_ICON_2026_11_20 (Austin, Nov 20, 2026): the icon shows the mode you are IN — moon in dark, sun in light. It was backwards. */
-      }
+      /* V176_63_THEME_TOGGLE_ANIMATION_2026_11_28: the toggle carries BOTH
+         icons (tt-moon / tt-sun); styles.css shows the one for the active
+         theme from data-theme with a rotate/scale/fade morph. No glyph
+         swap here anymore. V176_11 convention kept: moon in dark, sun in
+         light — the mode you are IN. */
       /* V176_11_EDGE_TO_EDGE_2026_11_20: the meta theme-color follows the active theme so the Android status / nav bars match the app surface instead of the old navy #0a1628. */
       var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', theme === 'dark' ? '#221B14' : '#FFFDF8');
     }

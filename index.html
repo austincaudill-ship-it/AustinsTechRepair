@@ -128,7 +128,7 @@
 
     <div class="header-actions">
       <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark/light mode">
-        <i class="fas fa-moon" id="theme-icon"></i>
+        <i class="fas fa-moon tt-moon" aria-hidden="true"></i><i class="fas fa-sun tt-sun" aria-hidden="true"></i>
       </button>
       <!-- HEADER_CART_BAG_2026_11_10 (owner, Nov 10, 2026): a bag
            button in the header on PHONES only (<=920px, styles.css),
@@ -10494,7 +10494,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       <!-- V176_9_QA_SEARCH_OUT_2026_11_19 (Austin, Nov 19, 2026): Search is out of Quick Actions in all hubs — it stays in the sidebar and thumb bar, and the search sheet still opens from there. -->
       <a class="btn btn-outline btn-sm" href="https://austinstechrepairgroup.com/" data-ghub-qa="backsite"><i class="fas fa-arrow-left"></i> Back to site</a>
       <button class="btn btn-outline btn-sm" type="button" data-ghub-qa="logout"><i class="fas fa-sign-out-alt"></i> Log Out</button>
-      <button class="btn btn-outline btn-sm" type="button" data-ghub-qa="theme" aria-label="Toggle dark mode" title="Toggle dark/light mode"><i class="fas fa-moon" id="ghub-theme-icon"></i></button>
+      <button class="btn btn-outline btn-sm" type="button" data-ghub-qa="theme" aria-label="Toggle dark mode" title="Toggle dark/light mode"><i class="fas fa-moon tt-moon" aria-hidden="true"></i><i class="fas fa-sun tt-sun" aria-hidden="true"></i></button>
     </div>
     <!-- V169_GUEST_GREETING_2026_11_18 (Austin, Nov 18, 2026): the daypart greeting + first
          name + status + time + date lives IN QUICK ACTIONS under the Home
@@ -11925,8 +11925,11 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
      Both icons are synced here so the header and the Hub never disagree. */
   function syncGhubThemeIcon() {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var gi = $('ghub-theme-icon'); if (gi) gi.className = dark ? 'fas fa-moon' : 'fas fa-sun'; /* V176_11_THEME_ICON_2026_11_20 (Austin, Nov 20, 2026): the icon shows the mode you are IN — moon in dark, sun in light. It was backwards. */
-    var si = document.getElementById('theme-icon'); if (si) si.className = dark ? 'fas fa-moon' : 'fas fa-sun';
+    /* V176_63_THEME_TOGGLE_ANIMATION_2026_11_28: the header and Hub toggles
+       now carry BOTH icons (tt-moon / tt-sun) and styles.css picks the
+       visible one from data-theme with a rotate/scale/fade morph — no JS
+       glyph swap here anymore. V176_11 convention kept: the icon shown is
+       the mode you are IN — moon in dark, sun in light. */
     var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', dark ? '#221B14' : '#FFFDF8'); /* V176_11_EDGE_TO_EDGE_2026_11_20: the Android status / nav bars follow the active theme — the meta was stuck on navy #0a1628, which painted a blue band. Light #FFFDF8, dark #221B14 (the surfaces). */
   }
   window.atrGuestHubSyncThemeIcon = syncGhubThemeIcon;
