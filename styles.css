@@ -3941,3 +3941,54 @@ body.aud-business a.service-card.aud-b { display: block !important; }
   .header .account-btn { white-space: nowrap; }
   .mobile-action-bar { display: flex; }
 }
+
+/* ==========================================================================
+   V176_62_THEME_AUDIT_2026_11_28 (theme audit, Nov 28, 2026): dark/light
+   readability fixes. Colors/contrast ONLY — no layout, wording, or
+   behavior changes. Each rule states the contrast it restores.
+   ========================================================================== */
+
+/* --- T1: service-area result box (#sa-result) ------------------------------
+   showResult() in index.html painted hardcoded LIGHT backgrounds inline
+   (#eef7ee / #fdf1e7) and never set a text color, so in dark mode the
+   inherited cream ink read 1.10–1.11:1 on the cream box (Austin's Nov 28
+   screenshot). The JS now toggles these classes; the light look is the
+   exact old palette plus an explicit ink color. Dark uses the existing
+   tint pairs: teal-soft + pale teal text = 11.55:1 (computed), brand-soft
+   + pale cream text = 12.72:1 (render-measured). */
+#sa-result.sa-ok { background: #eef7ee; border: 1px solid #bfe3bf; color: #2C231A; }
+#sa-result.sa-err { background: #fdf1e7; border: 1px solid #f3cf9f; color: #2C231A; }
+html[data-theme="dark"] #sa-result.sa-ok { background: #14332C; border-color: #2E7D6B; color: #DFF0EA; }
+html[data-theme="dark"] #sa-result.sa-err { background: #3A2113; border-color: #B45A08; color: #FBEADB; }
+
+/* --- T2: guest/business switch links --------------------------------------
+   Inline color:#0057B8 reads 6.38:1 on the light page but 2.76:1 on the
+   dark page. !important is required (R6 technique) to beat the inline
+   style; dark uses the existing --blue-pale token = 11.28:1. */
+html[data-theme="dark"] #svc-switch-guest button,
+html[data-theme="dark"] #svc-switch-business button { color: var(--blue-pale) !important; }
+
+/* --- T3: signing-card agreement text (.atr-sign-text) ----------------------
+   The box keeps its paper background (#fffdf8) while its text inherits
+   the flipping ink — cream on paper in dark mode. Pin the paper pair
+   (same approach as the S25 white inputs): dark ink on the paper, both
+   themes, so the agreement text reads inside the dark signing card. */
+html[data-theme="dark"] .atr-sign-text { background: #fffdf8; color: #2C231A; }
+html[data-theme="dark"] .atr-sign-text h2,
+html[data-theme="dark"] .atr-sign-text h3 { color: #2C231A; }
+
+/* --- T4: last brand-deep text stragglers, dark mode ------------------------
+   --brand-deep (#A63E06) is never redefined for dark and reads 2.99:1 on
+   the dark page. Follows the A7 precedent: move these four to var(--gold)
+   in dark mode (5.77–6.43:1). Hover-only states included; decorative
+   gold/teal icons next to text were checked and left alone. */
+html[data-theme="dark"] .acct-tabs .acct-tab.active,
+html[data-theme="dark"] .pts-voucher-return,
+html[data-theme="dark"] .menu-phone:hover,
+html[data-theme="dark"] .site-search-clear:hover { color: var(--gold); }
+
+/* --- T5: native controls follow the theme ----------------------------------
+   styles.css had no color-scheme rule, so select dropdown lists, date
+   inputs, and scrollbars stayed light-styled in dark mode. portal.css
+   already carries the dark half; this mirrors it on the public site. */
+html[data-theme="dark"] { color-scheme: dark; }

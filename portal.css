@@ -2396,3 +2396,15 @@ body{ touch-action: manipulation; }
   #portal-dash-view.portal-nav-hidden .portal-nav-col{width:0;min-width:0;padding-left:0;padding-right:0;border-left-width:0;border-right-width:0;opacity:0;visibility:hidden;transition:width .22s ease,opacity .22s ease,visibility 0s linear .22s}
   #portal-dash-view .portal-dash-head .portal-nav-collapse-btn{display:inline-flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0}
 }
+
+/* ==========================================================================
+   V176_62_THEME_AUDIT_2026_11_28 (theme audit, Nov 28, 2026): dark/light
+   readability fix. Colors ONLY.
+   P1: invoice-generated row flash in the ticket drawer documents section.
+   portal.js set background #FFF3E0 inline with no text color — the
+   inherited cream ink read 1.11:1 on the peach row in dark mode. The
+   class keeps the exact light highlight; dark uses the gold-soft tint
+   (cream ink 10.93:1 on it, computed). One-shot highlight, never cleared — unchanged.
+   ========================================================================== */
+.p2-flash-row { background: #FFF3E0; }
+html[data-theme="dark"] .p2-flash-row { background: #3A2E12; }

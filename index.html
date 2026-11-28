@@ -3656,8 +3656,8 @@
     <!-- ==================== SERVICE AGREEMENT ==================== -->
     <section id="media" class="page">
       <div class="container" style="max-width: 860px; margin: 0 auto; padding: 2.5rem 1rem;">
-        <h2 style="color: var(--atr-dark, #171512);">Media Release</h2>
-        <p style="font-size: 1.05rem; color: #555;">Austin&rsquo;s Tech Repair Group &mdash; &ldquo;Every technology, big or small &mdash; we tackle them all.&rdquo;</p>
+        <h2 style="color: var(--ink);">Media Release</h2>
+        <p style="font-size: 1.05rem; color: var(--muted);">Austin&rsquo;s Tech Repair Group &mdash; &ldquo;Every technology, big or small &mdash; we tackle them all.&rdquo;</p>
         <p>I give Austin&rsquo;s Tech Repair Group permission to take photographs and short video clips of my device and of the repair work while it is being done.</p>
         <p>Austin&rsquo;s Tech Repair Group may use these photographs and clips on its website, its social media pages, and in its advertising and portfolio, to show the kind of work it does.</p>
         <p>Photographs and clips focus on the device and the work area. Photographs of people are taken only with their own agreement.</p>
@@ -9915,8 +9915,12 @@
     var box = $('sa-result');
     if (!box) return;
     box.style.display = 'block';
-    box.style.background = ok ? '#eef7ee' : '#fdf1e7';
-    box.style.border = '1px solid ' + (ok ? '#bfe3bf' : '#f3cf9f');
+    /* V176_62_THEME_AUDIT_2026_11_28: was hardcoded light backgrounds set
+       inline (#eef7ee / #fdf1e7) with no text color — cream-on-cream
+       (1.10:1) in dark mode. Colors now live in styles.css classes
+       (#sa-result.sa-ok / .sa-err) with dark overrides; light look kept. */
+    box.classList.remove('sa-ok', 'sa-err');
+    box.classList.add(ok ? 'sa-ok' : 'sa-err');
     box.innerHTML = html;
   }
   /* SITE_AUDIT_FIXES_2026_10_30 (D18): the branch is the 25-mile

@@ -4744,7 +4744,11 @@ function loadTicketThread(client, ticketId) {
     var view = body.querySelector('[data-p4-view*="invoice-generated"]');
     if (view) {
       var row = view.closest ? view.closest('.p2-line') : null;
-      if (row) row.style.background = '#FFF3E0';
+      /* V176_62_THEME_AUDIT_2026_11_28: was row.style.background =
+         '#FFF3E0' inline with no text color — cream-on-peach (1.11:1)
+         in dark mode. Highlight now lives in portal.css (.p2-flash-row)
+         with a dark override; same one-shot highlight, no clearing. */
+      if (row) row.classList.add('p2-flash-row');
     }
   }
   function openTicket(id, section) {
