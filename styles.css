@@ -3930,3 +3930,14 @@ body.aud-business a.service-card.aud-b { display: block !important; }
 .class-box p { margin: 0; line-height: 1.7; color: var(--ink-soft); }
 .class-box p + p { margin-top: 0.5rem; }
 .class-box .btn { margin-top: 0.75rem; }
+
+/* V176_60_TABLET_NAV_BREATHING_ROOM_2026_11_27 (Austin, Nov 27, 2026, photo of the iPad nav): the top nav was squished at tablet width and My Account clipped at the right edge. The later .header rules set a 1.5rem nav gap and 1rem links, overriding the tablet pinch rules, so six links plus search, bag, My Account, and gear overflowed the viewport. Organizations removal frees one nav slot; this band gives the remaining five links breathing room again. Scope is tablet width only: 921px-1366px covers iPad landscape up to the 12.9-inch Pro (1366 CSS px). At 921px and below the phone layout and the under-header bar are unchanged; above 1366px (true desktop) the bar stays hidden and no quick buttons are added to the nav — the desktop header stays as is, per Austin's Nov 27, 2026 decision. The quick-button bar shows UNDER the header in this band (it already sits directly after </header> in the markup and sticks at the measured --header-h set by syncBottomStack), never inside the nav row. Appended at the end of the file so these .header-scoped rules win the cascade over the earlier pinch and header blocks. */
+@media (min-width: 921px) and (max-width: 1366px) {
+  .header { gap: 0.75rem; padding-left: 1rem; padding-right: 1rem; }
+  .header-main { gap: 1rem; min-width: 0; }
+  .header .nav-desktop { gap: 0.6rem; min-width: 0; }
+  .header .nav-desktop .nav-link { font-size: 0.88rem; padding: 0.5rem 0.55rem; min-height: 40px; white-space: nowrap; }
+  .header-actions { gap: 8px; }
+  .header .account-btn { white-space: nowrap; }
+  .mobile-action-bar { display: flex; }
+}

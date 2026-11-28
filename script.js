@@ -154,6 +154,7 @@
     var svcChooserEl = document.getElementById('svc-chooser');
     var svcChooserGuestEl = document.getElementById('svc-chooser-guest');
     var svcChooserBusinessEl = document.getElementById('svc-chooser-business');
+    var svcChooserOrganizationEl = document.getElementById('svc-chooser-organization'); /* V176_60_ORGANIZATION_CHOOSER_2026_11_27 */
     var svcChooserCloseEl = document.getElementById('svc-chooser-close');
 
     function svcIsBusinessAccount() {
@@ -294,6 +295,8 @@
     window.atrServicesRoute = svcRouteServices;
     if (svcChooserGuestEl) svcChooserGuestEl.addEventListener('click', function () { svcRememberAudience('guest'); svcHideChooser(); svcGoServices('whatwedo'); }); /* V173_SIGNED_IN_AUDIENCE_2026_11_18: the pick is remembered, so the chooser asks once. */
     if (svcChooserBusinessEl) svcChooserBusinessEl.addEventListener('click', function () { svcRememberAudience('business'); svcHideChooser(); svcGoServices('b2b'); }); /* V173_SIGNED_IN_AUDIENCE_2026_11_18 */
+    /* V176_60_ORGANIZATION_CHOOSER_2026_11_27 (Austin, Nov 27, 2026, voice call): one popup, three buttons. Organization routes to the same Business Services / estimate destination as Business and is remembered as 'business'. No 'organization' audience value exists in the existing mechanism (svcRememberedAudience accepts only 'guest'/'business'; the session flag and all fee/price logic are binary), so no organization marker is stored and no organization pricing, fees, or fields are invented. Treating an organization as its own audience downstream is an owed decision for Austin. */
+    if (svcChooserOrganizationEl) svcChooserOrganizationEl.addEventListener('click', function () { svcRememberAudience('business'); svcHideChooser(); svcGoServices('b2b'); });
     if (svcChooserCloseEl) svcChooserCloseEl.addEventListener('click', svcHideChooser);
     if (svcChooserEl) svcChooserEl.addEventListener('click', function (e) { if (e.target === svcChooserEl) svcHideChooser(); });
     document.addEventListener('click', function (e) {
@@ -5565,6 +5568,7 @@ if ("serviceWorker" in navigator) {
     };
     var GROUP_LABELS = { page: 'Pages', repair: 'Repairs & prices', shop: 'Store items' };
     var GROUP_CAPS = { page: 8, repair: 10, shop: 8 };
+    /* V176_60_ORGANIZATIONS_REMOVED_2026_11_27 (Austin, Nov 27, 2026): the Organizations search destination is gone with the Organizations section; Business Services (#b2b) is the single Services entry for guest, business, and organization. */
     /* SEARCH_RELEASE_2026_11_09: the Quick Links destinations — the
        retired mobile menu's five, in the menu's own order. page is
        the router id the destination opens; oo routes through the
@@ -5574,7 +5578,7 @@ if ("serviceWorker" in navigator) {
     var DESTS = [
       { title: 'About', page: 'about', keys: 'about us company austin owner story meet' },
       { title: 'ATR One', page: 'atr-one', keys: 'atr one membership plus points rewards plans join subscription' },
-      { title: 'Organizations', page: 'b2b', keys: 'organizations business education healthcare government schools agencies enterprise' },
+      { title: 'Business Services', page: 'b2b', keys: 'business enterprise pos small business schools agencies' },
       { title: 'One-on-One', oo: true, keys: 'one-on-one one on one lessons classes tutoring learn training' },
       { title: 'Help Guides', page: 'help-guides', keys: 'help guides how to instructions do it yourself diy' },
       { title: 'Reviews', page: 'home', guide: 'home-reviews', keys: 'reviews ratings testimonials what local guests are saying stars feedback' }
