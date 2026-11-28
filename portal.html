@@ -300,7 +300,7 @@
           <i class="fas fa-crown"></i> ATR One
         </button>
         <button class="portal-tab" id="portal-tab-documents" type="button" role="tab" data-tab="documents">
-          <i class="fas fa-folder-open"></i> Documents
+          <i class="fas fa-folder-open"></i> Service Documents
         </button>
         <!-- WARRANTY_PORTAL_2026_11_03 (Austin, Nov 3, 2026): a Warranty Action Button in the Guest group, last in the group — warranty requests are guest-originated work (customers file them from the website's warranty form), and every staff role works them here, Pepper included: this is her lane. Panel: portal-panel-warranty, loader loadWarrantyRequests in portal.js. -->
         <button class="portal-tab" id="portal-tab-warranty" type="button" role="tab" data-tab="warranty">
@@ -376,7 +376,7 @@
           <i class="fas fa-user-plus"></i> Associate Onboarding
         </button>
         <button class="portal-tab" id="portal-tab-teamdocs" type="button" role="tab" data-tab="teamdocs">
-          <i class="fas fa-folder-open"></i> Documents
+          <i class="fas fa-folder-open"></i> Associate Documents
         </button>
         <button class="portal-tab" id="portal-tab-applications" type="button" role="tab" data-tab="applications">
           <i class="fas fa-file-lines"></i> Job Applications <span class="portal-count" id="portal-count-applications" hidden></span>
@@ -759,29 +759,30 @@
           <input type="search" id="portal-invoices-search" placeholder="Search invoices &mdash; name, device, or phone" aria-label="Search invoices" autocomplete="off" />
           <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-invoices-search-clear" aria-label="Clear the invoices search" hidden>&times;</button>
         </div>
-        <p class="portal-muted portal-small">Invoices live on their tickets in the Service Queue — this list is the shortcut in. Every ticket with a filed invoice sits here, with its balance due; tap a row to open that ticket at its invoice. A ticket with no invoice filed never appears here.</p>
+        <p class="portal-muted portal-small">Invoices live on their tickets in the Service Queue — this list is the shortcut in. Only active invoices sit here: a balance still due. Tap a row to open that ticket at its invoice. A ticket with no invoice filed never appears here, and a paid invoice lives in View Records.</p>
         <div id="portal-invoices-list"><p class="portal-muted">Loading invoices&hellip;</p></div>
       </div>
 
       <!-- DOCUMENTS -->
       <div class="portal-panel" id="portal-panel-documents" role="tabpanel" hidden>
         <div class="portal-panel-head">
-          <h2 class="portal-h2">Documents</h2>
+          <h2 class="portal-h2">Service Documents</h2>
         </div>
         <div class="portal-card" style="margin-bottom:1rem;">
-          <h3 style="margin-top:0;">Blank documents</h3>
+          <h3 style="margin-top:0;">Blank service documents</h3>
           <p class="portal-muted portal-small">The business&rsquo;s unsigned documents. Tap one to pull it up.</p>
           <div id="portal-docs-blanks"><p class="portal-muted">Loading&hellip;</p></div>
         </div>
       </div>
 
-      <!-- RECORDS — V176_RECORDS_2026_11_19 (Austin, Nov 19, 2026): signed & filed documents live here. V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the Records action button moved from the first sidebar group into Admin, directly before Setup — the panel itself is unchanged. -->
+      <!-- RECORDS — V176_RECORDS_2026_11_19 (Austin, Nov 19, 2026): signed & filed documents live here. V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the Records action button moved from the first sidebar group into Admin, directly before Setup — the panel itself is unchanged. V176_59_RECORDS_FOLDERS_2026_11_27 (Austin, Nov 27, 2026): one folder per guest — tap a folder to see that guest's documents; grouping is presentation only. -->
       <div class="portal-panel" id="portal-panel-records" role="tabpanel" hidden>
         <div class="portal-panel-head">
           <h2 class="portal-h2">Records</h2>
         </div>
         <div class="portal-card">
           <h3 style="margin-top:0;">Signed &amp; filed documents</h3>
+          <p class="portal-muted portal-small">One folder per guest — tap a folder to see that guest's documents.</p>
           <div class="portal-field"><label for="portal-docs-search">Search by guest</label><input type="search" id="portal-docs-search" placeholder="Guest name" /></div>
           <p class="portal-error" id="portal-docs-list-msg" hidden></p>
           <div id="portal-docs-list"><p class="portal-muted">Loading documents&hellip;</p></div>
@@ -1405,8 +1406,8 @@
           <h2 class="portal-h2">Associate Onboarding <span class="portal-badge portal-badge-role">Associate (W-2)</span></h2>
         </div>
         <!-- ONBOARDING_LIST_REMOVED_2026_11_04: the panel head's Refresh button went with the Current Employees list — reloading that list was its only job. -->
-        <p class="portal-muted portal-small">Onboard new associates (W-2) here. Each associate completes their I-9 and W-4 under Documents &mdash; Social Security and tax ID numbers live only inside those filed documents, never in this panel.</p>
-        <p class="portal-muted portal-small">Blank onboarding forms and company documents (I-9, W-4, Ohio IT 4, direct deposit, non-compete, non-disclosure, associate handbook) live under Team &rarr; Documents. <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-nh-forms-link">Open Team Documents</button> <span id="portal-nh-current" hidden></span></p>
+        <p class="portal-muted portal-small">Onboard new associates (W-2) here. Each associate completes their I-9 and W-4 under Associate Documents &mdash; Social Security and tax ID numbers live only inside those filed documents, never in this panel.</p>
+        <p class="portal-muted portal-small">Blank onboarding forms and company documents (I-9, W-4, Ohio IT 4, direct deposit, non-compete, non-disclosure, associate handbook) live under Associate Documents. <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-nh-forms-link">Open Associate Documents</button> <span id="portal-nh-current" hidden></span></p>
         <form id="portal-newhire-form" novalidate>
           <div class="portal-nh-grid">
             <div class="portal-field">
@@ -1500,7 +1501,7 @@
       <!-- TEAM DOCUMENTS — PORTAL_TEAM_DOCS_2026_10_30 — PORTAL_GOV_FORMS_2026_10_31 -->
       <div class="portal-panel" id="portal-panel-teamdocs" role="tabpanel" hidden>
         <div class="portal-panel-head">
-          <h2 class="portal-h2">Team Documents</h2>
+          <h2 class="portal-h2">Associate Documents</h2>
         </div>
         <p class="portal-muted portal-small">Blank onboarding forms and company documents &mdash; here any time, no associate needed. View or print a blank copy, or attach one to a hire to complete and file it. Filed copies live under Documents on the associate&rsquo;s card in Associate Onboarding.</p>
         <p class="portal-muted portal-small" id="portal-td-current" hidden></p>
@@ -2529,7 +2530,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
   <script src="html2pdf.bundle.min.js"></script>
-  <script src="portal.js?v=176-53"></script>
+  <script src="portal.js?v=176-59"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -2690,7 +2691,7 @@
       var nhCtx = $('portal-nh-current');
       if (nhCtx) {
         nhCtx.innerHTML = tdCurrentHire
-          ? 'You are onboarding <strong>' + esc(tdCurrentHire.full_name || 'this hire') + '</strong> &mdash; Attach in Team Documents files straight to them.'
+          ? 'You are onboarding <strong>' + esc(tdCurrentHire.full_name || 'this hire') + '</strong> &mdash; Attach in Associate Documents files straight to them.'
           : '';
         nhCtx.hidden = !tdCurrentHire;
       }
@@ -4650,7 +4651,7 @@
           var finishNhSave = function (photoNote) {
             if (saved && saved.id) {
               tdSetCurrentHire(saved);
-              ok.innerHTML = '<i class="fas fa-circle-check"></i> New hire saved — you are now onboarding ' + esc(saved.full_name || fullName) + '. In Team Documents, Attach files straight to them.' + (photoNote || '');
+              ok.innerHTML = '<i class="fas fa-circle-check"></i> New hire saved — you are now onboarding ' + esc(saved.full_name || fullName) + '. In Associate Documents, Attach files straight to them.' + (photoNote || '');
             }
             form.reset();
             nhPhotoFile = null;

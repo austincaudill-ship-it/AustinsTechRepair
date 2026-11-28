@@ -3600,6 +3600,13 @@ function showLogin(errorMsg) {
      invoices still live on their tickets in the Service Queue; this list is the
      shortcut in. A ticket with no invoice filed never appears here. The count
      badge counts the invoices with a balance still due. */
+  /* V176_59_ACTIVE_INVOICES_2026_11_27 (Austin, Nov 27, 2026): the Invoices
+     list shows ACTIVE invoices only — a balance still due. A paid-in-full
+     invoice is a receipt, not an invoice (see the Nov 19, 2026
+     document-order rule); its filed document lives in View Records. Rows
+     whose total is unknown (balance null) stay visible, because no balance
+     has been proven. No invoice, charge, or ticket data changes here. */
+  function invoiceIsActive(r) { return !r || r.balance == null || Number(r.balance) > 0; }
   var invoicesAllRows = [];
   var invoicesSearchTerm = '';
   var invoicesSearchWired = false;
@@ -3615,17 +3622,18 @@ function showLogin(errorMsg) {
   }
   function renderInvoices(rows) {
     var list = $('portal-invoices-list');
-    invoicesAllRows = rows || [];
+    /* V176_59_ACTIVE_INVOICES_2026_11_27: paid-in-full rows never reach the
+       list, whichever caller supplies the rows. */
+    invoicesAllRows = (rows || []).filter(invoiceIsActive);
     var view = invoicesSearchTerm ? invoicesAllRows.filter(function (r) { return invoiceRowMatches(r, invoicesSearchTerm); }) : invoicesAllRows;
     if (!view.length) {
-      emptyState(list, invoicesSearchTerm ? 'No invoices match that search. Clear the search to see them all.' : 'No invoices yet — generate one from a ticket.');
+      emptyState(list, invoicesSearchTerm ? 'No invoices match that search. Clear the search to see them all.' : 'No active invoices — generate one from a ticket. Paid invoices live in View Records.');
       return;
     }
     list.innerHTML = view.map(function (r) {
       var t = r.ticket;
       var pill = r.balance == null ? '<span class="portal-badge">Invoice filed</span>'
-        : r.balance > 0 ? '<span class="portal-badge">Balance due</span>'
-        : '<span class="portal-badge">Paid in full</span>';
+        : '<span class="portal-badge">Balance due</span>';
       var amt = r.balance == null ? '<p class="portal-card-meta"><strong>Invoice filed</strong></p>'
         : '<p class="portal-card-meta"><strong>Balance due: ' + esc(fmtMoney(r.balance)) + '</strong></p>';
       var who = esc(t.customer_name || 'No name given');
@@ -3671,6 +3679,9 @@ function showLogin(errorMsg) {
         function finishOne() {
           done++;
           if (done < ids.length) return;
+          /* V176_59_ACTIVE_INVOICES_2026_11_27: drop paid-in-full rows at
+             the source, so the list, the search, and the badge all agree. */
+          rows = rows.filter(invoiceIsActive);
           rows.sort(function (a, b) { return String(b.doc.created_at || '').localeCompare(String(a.doc.created_at || '')); });
           state.loaded.invoices = true;
           renderInvoices(rows);
@@ -4991,7 +5002,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="p2-form" id="p4-existing-picker" hidden>' +
           '<div id="p4-existing-list"><p class="portal-muted portal-small">Loading documents&hellip;</p></div></div>' +
           '<p class="portal-muted portal-small">Documents file themselves on this ticket. Signed copies live under Signatures below. The media release is separate: sign it only when the guest agrees to photos or clips of the device and the repair work.</p>' +
-          '<p class="portal-muted portal-small">Signing is in person only — the guest signs on this screen, on the signature row under Signatures. To send a document for the guest to sign in their own account, use Send to guest to sign on the Documents tab.</p>' +
+          '<p class="portal-muted portal-small">Signing is in person only — the guest signs on this screen, on the signature row under Signatures. To send a document for the guest to sign in their own account, use Send to guest to sign on the Service Documents tab.</p>' +
           '<p class="portal-error" id="p4-doc-msg" hidden></p></div></div>' +
           '<div class="portal-drawer-section tk-acc" data-acc="signatures">' + tkAccHead('signatures', 'Signatures') + tkAccBodyOpen('signatures') +
           '<div id="p4-signatures"><p class="portal-muted">Loading signatures&hellip;</p></div></div></div>' +
@@ -7252,7 +7263,7 @@ function loadTicketThread(client, ticketId) {
         return;
       }
       if (!rows.length) {
-        list.innerHTML = '<p class="portal-muted portal-small">No unattached documents to attach. A document uploaded in the Documents tab before its ticket exists will show up here.</p>';
+        list.innerHTML = '<p class="portal-muted portal-small">No unattached documents to attach. A document uploaded in the Service Documents tab before its ticket exists will show up here.</p>';
         return;
       }
       list.innerHTML = rows.map(function (d) {
@@ -7276,7 +7287,7 @@ function loadTicketThread(client, ticketId) {
             var row = btn.closest ? btn.closest('.p2-line') : null;
             if (row && row.parentNode) row.parentNode.removeChild(row);
             if (!list.querySelector('[data-p4-attach-existing]')) {
-              list.innerHTML = '<p class="portal-muted portal-small">No unattached documents to attach. A document uploaded in the Documents tab before its ticket exists will show up here.</p>';
+              list.innerHTML = '<p class="portal-muted portal-small">No unattached documents to attach. A document uploaded in the Service Documents tab before its ticket exists will show up here.</p>';
             }
             loadDocuments(client, t);
           });
@@ -7974,6 +7985,12 @@ function loadTicketThread(client, ticketId) {
     { title: 'ATR One Business Pro Membership Agreement', text: ATRONE_AGREEMENTS.business_pro.text, mediaRelease: true, signer: DOC_SIGNERS.atrone_business_pro }
   ];
   var docTabRows = null, docTabWired = false, docTicketOptions = null;
+  /* V176_59_RECORDS_FOLDERS_2026_11_27 (Austin, Nov 27, 2026): View Records
+     is the vault — one folder per guest. docTabOpenFolders remembers which
+     folders staff opened across re-renders; docTabOpenGuest is the guest
+     name a guest-profile button asked Records to open, consumed on the
+     next render. Both are presentation state only. */
+  var docTabOpenFolders = {}, docTabOpenGuest = null;
 
   function showTextModal(title, text) {
     var old = document.getElementById('p4-text-modal');
@@ -8075,6 +8092,48 @@ function loadTicketThread(client, ticketId) {
     }).catch(function () { fallback(); });
   }
 
+  /* V176_59_RECORDS_FOLDERS_2026_11_27 (Austin, Nov 27, 2026): the vault —
+     one folder per guest name, tap to open and see all of that guest's
+     signed and filed documents. Grouping is presentation only: no
+     document is moved, renamed, or deleted, and the per-document View
+     and admin-only Delete controls are unchanged. Folders reuse the
+     Home accordion classes (home-acc-*), so no new CSS. */
+  function docFolderName(d) {
+    var n = d.tickets && d.tickets.customer_name ? trim(d.tickets.customer_name) : '';
+    return n || 'Unattached';
+  }
+  function docFolderKey(name) { return String(name || '').trim().toLowerCase(); }
+  function docGroupRows(shown) {
+    /* Groups the already-sorted rows by guest, A-Z, Unattached last.
+       Names differing only by case share one folder, shown under the
+       first spelling seen. Document order inside a folder follows the
+       input order, so the estimate/invoice/receipt ordering set by the
+       caller is preserved. */
+    var groups = [], byKey = {};
+    shown.forEach(function (d) {
+      var name = docFolderName(d), key = docFolderKey(name);
+      if (!byKey[key]) { byKey[key] = { key: key, name: name, docs: [] }; groups.push(byKey[key]); }
+      byKey[key].docs.push(d);
+    });
+    groups.sort(function (a, b) {
+      if (a.name === 'Unattached') return 1;
+      if (b.name === 'Unattached') return -1;
+      return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+    });
+    return groups;
+  }
+  function openGuestRecordsFolder(guestName) {
+    /* V176_59_RECORDS_FOLDERS_2026_11_27: the way in from a guest's own
+       record — open View Records on that guest's folder. The Records
+       search already matches guest names, so narrowing it to the guest
+       shows only their folder; staff clear the search to see them all. */
+    docTabOpenGuest = String(guestName || '').trim();
+    var search = $('portal-docs-search');
+    if (search) search.value = docTabOpenGuest;
+    activateTab('records');
+    if (state.loaded && state.loaded.records) loadRecordsTab(true);
+  }
+
   function renderDocTabList(client) {
     var box = $('portal-docs-list');
     if (!box) return;
@@ -8099,26 +8158,34 @@ function loadTicketThread(client, ticketId) {
     });
     if (!rows.length) { box.innerHTML = '<p class="portal-muted">No documents filed yet. Signed authorizations and attachments from tickets will show up here.</p>'; return; }
     if (!shown.length) { box.innerHTML = '<p class="portal-muted">No documents match that search.</p>'; return; }
-    box.innerHTML = shown.map(function (d) {
-      var cust = d.tickets && d.tickets.customer_name ? esc(d.tickets.customer_name) : null;
-      var dev = d.tickets ? esc(deviceLabel(d.tickets)) : '';
-      var head = cust ? '<span class="p2-line-amt">' + cust + '</span>' : '<span class="p2-kind">Unattached</span>';
-      var meta = esc(fmtDateTime(d.signed_at || d.created_at));
-      if (d.ticket_id) meta += ' &middot; Ticket #' + esc(String(d.ticket_id).slice(0, 8).toUpperCase()); /* V176_RECORDS_2026_11_19: a filed document shows which ticket it belongs to. */
-      if (dev) meta += ' &middot; ' + dev;
-      if (d.signer_name) meta += ' &middot; Signed by ' + esc(d.signer_name);
-      if (d.file_name) meta += ' &middot; ' + esc(d.file_name);
-      var html = '<div class="p2-line"><div class="p2-line-main"><span class="p2-kind">' + esc(DOC_TYPE_LABELS[d.doc_type] || 'Document') + '</span>' + head +
-        '<br /><span class="portal-muted portal-small">' + meta + '</span></div>' +
-        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-doc-view="' + esc(d.storage_path) + '" data-doc-view-name="' + esc(d.file_name || '') + '"><i class="fas fa-eye"></i> View</button>';
-      /* V176_RECORDS_2026_11_19: no per-row Attach button any more - a document is filed onto a repair from the ticket itself (Service Queue), never from Records. */
-      /* PORTAL_CRUD_BATCH_A_2026_11_05: per-row Delete, Admin-or-above. */
-      if (isAdminOrAbove()) {
-        html += ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-doc-del="' + esc(d.id) + '"><i class="fas fa-trash"></i> Delete</button>';
-      }
-      html += '</div>';
-      return html;
+    var groups = docGroupRows(shown);
+    var openKey = docTabOpenGuest ? docFolderKey(docTabOpenGuest) : null;
+    box.innerHTML = groups.map(function (g) {
+      var open = q ? true : (docTabOpenFolders[g.key] === true || (openKey && openKey === g.key));
+      var head = '<button type="button" class="home-acc-head' + (open ? ' home-acc-open' : '') + '" data-doc-folder-toggle="' + esc(g.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="home-acc-title"><i class="fas fa-folder"></i> ' + esc(g.name) + ' (' + g.docs.length + ')</span>' +
+        '<i class="fas fa-chevron-down home-acc-chev" aria-hidden="true"></i></button>';
+      var body = '<div class="home-acc-body" data-doc-folder-body="' + esc(g.key) + '"' + (open ? '' : ' hidden') + '>' +
+        g.docs.map(docTabRowHtml).join('') + '</div>';
+      return '<div class="home-acc" data-doc-folder="' + esc(g.key) + '">' + head + body + '</div>';
     }).join('');
+    if (openKey) {
+      var target = box.querySelector('[data-doc-folder="' + openKey + '"]');
+      if (target && target.scrollIntoView) { try { target.scrollIntoView({ block: 'start' }); } catch (e) {} }
+      docTabOpenGuest = null;
+    }
+    var toggles = box.querySelectorAll('[data-doc-folder-toggle]');
+    for (var f = 0; f < toggles.length; f++) {
+      toggles[f].addEventListener('click', function () {
+        var key = this.getAttribute('data-doc-folder-toggle');
+        var b = box.querySelector('[data-doc-folder-body="' + key + '"]');
+        if (!b) return;
+        b.hidden = !b.hidden;
+        this.classList.toggle('home-acc-open', !b.hidden);
+        this.setAttribute('aria-expanded', b.hidden ? 'false' : 'true');
+        docTabOpenFolders[key] = !b.hidden;
+      });
+    }
     var views = box.querySelectorAll('[data-doc-view]');
     for (var i = 0; i < views.length; i++) {
       views[i].addEventListener('click', function () { viewDocTab(client, this.getAttribute('data-doc-view'), this.getAttribute('data-doc-view-name')); });
@@ -8128,6 +8195,27 @@ function loadTicketThread(client, ticketId) {
     for (var m = 0; m < dels.length; m++) {
       dels[m].addEventListener('click', function () { deleteDocTabDocument(client, this); });
     }
+  }
+
+  function docTabRowHtml(d) {
+    var cust = d.tickets && d.tickets.customer_name ? esc(d.tickets.customer_name) : null;
+    var dev = d.tickets ? esc(deviceLabel(d.tickets)) : '';
+    var head = cust ? '<span class="p2-line-amt">' + cust + '</span>' : '<span class="p2-kind">Unattached</span>';
+    var meta = esc(fmtDateTime(d.signed_at || d.created_at));
+    if (d.ticket_id) meta += ' &middot; Ticket #' + esc(String(d.ticket_id).slice(0, 8).toUpperCase()); /* V176_RECORDS_2026_11_19: a filed document shows which ticket it belongs to. */
+    if (dev) meta += ' &middot; ' + dev;
+    if (d.signer_name) meta += ' &middot; Signed by ' + esc(d.signer_name);
+    if (d.file_name) meta += ' &middot; ' + esc(d.file_name);
+    var html = '<div class="p2-line"><div class="p2-line-main"><span class="p2-kind">' + esc(DOC_TYPE_LABELS[d.doc_type] || 'Document') + '</span>' + head +
+      '<br /><span class="portal-muted portal-small">' + meta + '</span></div>' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-doc-view="' + esc(d.storage_path) + '" data-doc-view-name="' + esc(d.file_name || '') + '"><i class="fas fa-eye"></i> View</button>';
+    /* V176_RECORDS_2026_11_19: no per-row Attach button any more - a document is filed onto a repair from the ticket itself (Service Queue), never from Records. */
+    /* PORTAL_CRUD_BATCH_A_2026_11_05: per-row Delete, Admin-or-above. */
+    if (isAdminOrAbove()) {
+      html += ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-doc-del="' + esc(d.id) + '"><i class="fas fa-trash"></i> Delete</button>';
+    }
+    html += '</div>';
+    return html;
   }
 
   /* PORTAL_CRUD_BATCH_A_2026_11_05: the Documents tab half of
@@ -19229,7 +19317,7 @@ function loadTicketThread(client, ticketId) {
       ['Address', valOrDash(cust.address)],
       ['Birthday', esc(bdayDisplay(cust.birthday))],
       ['Guest since', esc(fmtDate(cust.created_at))]
-    ]) + '</div>';
+    ]) + '<p style="margin:.5rem 0 0"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="cust-prof-docs-btn"><i class="fas fa-folder-open"></i> View documents in Records</button></p>' + '</div>';
 
     /* PORTAL_TIER_SET_FINISH_2026_11_02: ATR One status on the
      * profile (Austin, Nov 2, 2026) — the same customer_memberships
@@ -19408,6 +19496,10 @@ function loadTicketThread(client, ticketId) {
 
     /* Wire the Edit details toggle and preset the membership
      * controls from the loaded membership row. */
+    /* V176_59_RECORDS_FOLDERS_2026_11_27: from the guest's own record,
+       jump to their folder in View Records (the vault). */
+    var docsBtn = $('cust-prof-docs-btn');
+    if (docsBtn) docsBtn.addEventListener('click', function () { openGuestRecordsFolder(cust.name); });
     var editBtn = $('cust-prof-edit-btn'), editBox = $('cust-prof-edit-form');
     if (editBtn && editBox) {
       editBtn.addEventListener('click', function () {
@@ -24212,7 +24304,7 @@ function loadTicketThread(client, ticketId) {
     }).join('');
     wrap.innerHTML = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<h3 style="margin:0 0 0.5rem;">Agreements &mdash; full text</h3>' +
-      '<p class="portal-muted portal-small" style="margin:0;">The Repair Authorization and Service Agreement and the 1-Year Limited Warranty \u2014 the same texts as the Documents tab, exactly as published.</p>' +
+      '<p class="portal-muted portal-small" style="margin:0;">The Repair Authorization and Service Agreement and the 1-Year Limited Warranty \u2014 the same texts as the Service Documents tab, exactly as published.</p>' +
       docs +
       '<div class="p2-actions" style="margin-top:0.75rem;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="ci-terms-close">Close</button></div></div>';
     document.body.appendChild(wrap);
@@ -25349,12 +25441,12 @@ function loadTicketThread(client, ticketId) {
     home: 'Home', checkin: 'New Request', scanin: 'Scan In', tickets: 'Queue',
     customers: 'Guest', guestchat: 'Guest Chat', members: 'Members', virtual: 'Virtual',
     leads: 'Leads', /* LEADS_2026_11_15: thumb-bar short label for the Leads tab. */
-    documents: 'Documents', warranty: 'Warranty', inventory: 'Inventory',
+    documents: 'Service Docs', warranty: 'Warranty', inventory: 'Inventory',
     prices: 'Prices', guides: 'Guides', tracking: 'Tracking',
     teamchat: 'Team Chat', suppliers: 'Suppliers', shippers: 'Shippers', requests: 'Requests', timeclock: 'Time Clock',
     mileage: 'Mileage', businesscard: 'Business Card', /* V166_BUSINESS_CARD_2026_11_17 */ associateaccounts: 'Accounts', investors: 'Investors',
     feedback: 'Feedback', square: 'Square', newhires: 'Onboarding',
-    teamdocs: 'Team Docs', applications: 'Applications', setup: 'Setup',
+    teamdocs: 'Associate Docs', applications: 'Applications', setup: 'Setup',
     financials: 'Financials', payroll: 'Payroll', businessfiles: 'Business Files', pay: 'Pay', search: 'Search'
   };
   var PAY_META = { id: 'pay', label: 'Pay', full: 'Pay — open Square', icon: 'fas fa-credit-card' };
