@@ -5000,7 +5000,8 @@ function loadTicketThread(client, ticketId) {
            * under the balance due, and the Receipt / Estimate / Invoice
            * actions + Print device label moved down here from Status action. */
           (canMoveMoney()
-            ? '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-checkout-btn"><i class="fas fa-credit-card"></i> Charge / Check out</button>' +
+            ? '<div class="portal-field" style="margin-bottom:0.4rem;"><label for="p3-card-channel">Card payment type</label><select id="p3-card-channel" aria-label="Card payment type"><option value="inperson">In person — card tapped or dipped (2.6% + 15 cents)</option><option value="paylink">Through a Square link or order (2.9% + 30 cents)</option></select><p class="portal-muted portal-small">The dispatch fee always goes out as a Square order, so a dispatch-only balance is always charged at the link rate (2.9% + 30 cents), no matter which card button is used.</p></div>' +
+              '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-checkout-btn"><i class="fas fa-credit-card"></i> Charge / Check out</button>' +
               '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-cash-btn"><i class="fas fa-money-bill-wave"></i> Mark paid — cash</button>' +
               '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-card-btn"><i class="fas fa-credit-card"></i> Paid by card</button>' +
               '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-squareapp-btn"><i class="fas fa-mobile-screen"></i> Paid by Square app</button>' +
@@ -5638,18 +5639,34 @@ function loadTicketThread(client, ticketId) {
    * This block is IDENTICAL in portal.js
    * and index.html — keep the two copies in sync; the harness proves
    * both against the same cases. */
+  /* V176_67_CARD_FEE_CHANNEL_2026_11_29 (Austin, Nov 29, 2026):
+   * the fee rate follows the PAYMENT CHANNEL. In person (card
+   * tapped or dipped): 2.6% + $0.15, unchanged. A payment through
+   * a Square payment link or Square order: 2.9% + $0.30 (the
+   * Chandler Baldwin dispatch payment proved it — Square charged
+   * 2.9% on a link payment the portal had recorded at 2.6%).
+   * The dispatch fee ALWAYS goes out as a Square order/link, so
+   * a dispatch-only balance is ALWAYS charged at the 2.9% link
+   * rate, no matter which card button records it. The old 3.3%
+   * online-checkout rate ('link' below) is UNSETTLED against the
+   * link rate as of Nov 29, 2026 — it stays in place exactly as
+   * it was, flagged for Austin's decision; 'paylink' (2.9%) is a
+   * separate channel and must not be conflated with it. */
   var ATR_CARD_FEE_LINK = { rate: 0.033, fixed: 0.30 };
   var ATR_CARD_FEE_INPERSON = { rate: 0.026, fixed: 0.15 };
+  var ATR_CARD_FEE_PAYLINK = { rate: 0.029, fixed: 0.30 };
   function atrCardFeeCents(preFeeCents, rate, fixed) {
     var x = (rate * preFeeCents + fixed * 100) / (1 - rate);
     return Math.round(x);
   }
   function atrCardFeeFor(amount, which) {
-    var r = (which === 'inperson') ? ATR_CARD_FEE_INPERSON : ATR_CARD_FEE_LINK;
+    var r = (which === 'inperson') ? ATR_CARD_FEE_INPERSON : ((which === 'paylink') ? ATR_CARD_FEE_PAYLINK : ATR_CARD_FEE_LINK);
     return atrCardFeeCents(Math.round(Number(amount || 0) * 100), r.rate, r.fixed) / 100;
   }
   function atrCardFeeDesc(which) {
-    return (which === 'inperson') ? 'Square pass-through (2.6% + $0.15)' : 'Square pass-through (3.3% + $0.30)';
+    if (which === 'inperson') return 'Square pass-through (2.6% + $0.15)';
+    if (which === 'paylink') return 'Square pass-through (2.9% + $0.30)';
+    return 'Square pass-through (3.3% + $0.30)';
   }
   function atrFeeTotalIn(rows) {
     var f = 0;
@@ -5662,6 +5679,29 @@ function loadTicketThread(client, ticketId) {
     if (isMember) return { preFee: preFee, fee: 0, total: preFee };
     var fee = atrCardFeeFor(preFee, which);
     return { preFee: preFee, fee: fee, total: Math.round((preFee + fee) * 100) / 100 };
+  }
+
+  /* V176_67_CARD_FEE_CHANNEL_2026_11_29: which channel a card
+   * payment on this ticket is recorded at. A dispatch-only
+   * balance (visit/dispatch rows plus tax, no part/labor/other
+   * repair rows) is ALWAYS 'paylink' — dispatch always goes out
+   * as a Square order/link. Otherwise the picker's choice rules;
+   * with no picker on the page it falls back to 'inperson', the
+   * old behaviour. Portal side only — the guest preview never
+   * records a payment. */
+  function v176IsDispatchOnly(rows) {
+    var hasVisit = false, i, k;
+    for (i = 0; i < (rows || []).length; i++) {
+      k = rows[i].kind;
+      if (k === 'dispatch' || k === 'visit') hasVisit = true;
+      if (k === 'part' || k === 'labor' || k === 'one_off') return false;
+    }
+    return hasVisit;
+  }
+  function v176CardChannel(rows) {
+    if (v176IsDispatchOnly(rows || [])) return 'paylink';
+    var sel = (typeof document !== 'undefined') ? document.getElementById('p3-card-channel') : null;
+    return (sel && sel.value === 'paylink') ? 'paylink' : 'inperson';
   }
 
   /* V176_26_SQUARE_FREE_FEES_2026_11_22 (Austin, Nov 22, 2026):
@@ -6050,18 +6090,22 @@ function loadTicketThread(client, ticketId) {
        * recorded amounts stand exactly as entered — the totals gain
        * a Warranty exemption line covering the balance, and the
        * Balance due reads $0.00. ticket_charges itself is untouched. */
-      /* V176_7_CARD_FEE_2026_11_19: the in-person card total — what Austin charges on the terminal when the guest pays by card at the job. The fee is NOT in the balance yet (it is added when the card payment is recorded); this line tells staff the exact amount to charge so the fee is never eaten. */
+      /* V176_7_CARD_FEE_2026_11_19: the card total — what Austin charges when the guest pays by card. The fee is NOT in the balance yet (it is added when the card payment is recorded); this line tells staff the exact amount to charge so the fee is never eaten. V176_67_CARD_FEE_CHANNEL_2026_11_29: the total follows the payment channel — dispatch-only balances always show the Square-link rate. */
       var v176CardView = null;
-      if (!t.warranty_exempt && v175Balance > 0) v176CardView = atrCardFeeTotalFor(v175Balance, rows, 'inperson', !!t._atrOneMember);
+      var v176CardWhich = v176CardChannel(rows);
+      if (!t.warranty_exempt && v175Balance > 0) v176CardView = atrCardFeeTotalFor(v175Balance, rows, v176CardWhich, !!t._atrOneMember);
       html += '<div class="p2-totals">' +
         '<div><span>Subtotal</span><span>' + fmtMoney(v175Subtotal) + '</span></div>' +
         (tot.deposits ? '<div><span>Deposits received</span><span>&minus;' + fmtMoney(tot.deposits) + '</span></div>' : '') +
         (t.warranty_exempt
           ? '<div><span>Warranty exemption</span><span>&minus;' + fmtMoney(v175Balance) + '</span></div>' +
             '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(0) + '</span></div></div>'
-          : '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(v175Balance) + '</span></div>' + (v176CardView && v176CardView.fee > 0 ? '<div><span>Card total (in person)</span><span>' + fmtMoney(v176CardView.total) + ' (includes ' + fmtMoney(v176CardView.fee) + ' fee)</span></div>' : (v176CardView && t._atrOneMember ? '<div><span>Card total (in person)</span><span>' + fmtMoney(v176CardView.total) + ' (no processing fee - ATR One member)</span></div>' : '')) + '</div>');
+          : '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(v175Balance) + '</span></div>' + (v176CardView && v176CardView.fee > 0 ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (includes ' + fmtMoney(v176CardView.fee) + ' fee)</span></div>' : (v176CardView && t._atrOneMember ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (no processing fee - ATR One member)</span></div>' : '')) + '</div>');
       if (v175TaxSyncNote) html += '<p class="portal-muted portal-small">' + esc(v175TaxSyncNote) + '</p>';
       box.innerHTML = exemptBar + html;
+      /* V176_67_CARD_FEE_CHANNEL_2026_11_29: keep the card-payment-type picker honest — a dispatch-only balance forces the link rate, so the picker shows it and cannot be switched to the in-person rate for that balance; once repair rows exist the picker is live again. */
+      var v176ChanSel = document.getElementById('p3-card-channel');
+      if (v176ChanSel) { v176ChanSel.value = v176CardChannel(rows); v176ChanSel.disabled = v176IsDispatchOnly(rows || []); }
     }
     box.querySelectorAll('[data-charge-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -10721,7 +10765,7 @@ function loadTicketThread(client, ticketId) {
       });
     });
     /* V174_PAID_METHODS_2026_11_18 (Austin, Nov 18, 2026): Paid by card / Paid by Square app — the same two-tap confirm and deposit_credit record as cash, with the standard description strings ("Paid by card" / "Paid by Square app", see payment-method-strings.md — the method lives as free text in ticket_charges.description, there is no payment_method column). Pressing one marks the payment as paid and generates the receipt. */
-    /* V176_7_CARD_FEE_2026_11_19: sync the one card-fee row for an in-person card payment — same one-row rule as the v175 tax sync. Reads the ticket's charges fresh, computes the fee on the pre-fee balance at the in-person Square rate, reuses the row when the amount already matches, otherwise deletes the stale fee rows and inserts the right one. done(err, cardTotal) — cardTotal is the pre-fee balance plus the fee, the amount the deposit must record. A failed write never records a payment. */
+    /* V176_7_CARD_FEE_2026_11_19: sync the one card-fee row for a card payment — same one-row rule as the v175 tax sync. Reads the ticket's charges fresh, computes the fee on the pre-fee balance at the channel Square rate (in-person, or the Square-link rate for dispatch-only balances and link payments — V176_67_CARD_FEE_CHANNEL_2026_11_29), reuses the row when the amount and the channel already match, otherwise deletes the stale fee rows and inserts the right one. done(err, cardTotal) — cardTotal is the pre-fee balance plus the fee, the amount the deposit must record. A failed write never records a payment. */
     function v176SyncCardFeeRow(client, t, done) {
       function fail(e) { try { done(e || new Error('fee sync failed'), 0); } catch (e2) {} }
       try {
@@ -10740,15 +10784,16 @@ function loadTicketThread(client, ticketId) {
             })(existing, 0, function () { try { done(null, preFee); } catch (e) {} });
             return;
           }
-          var fee = atrCardFeeFor(preFee, 'inperson');
-          if (existing.length === 1 && Number(existing[0].qty || 0) === 1 && Math.round(Number(existing[0].unit_price || 0) * 100) / 100 === fee && String(existing[0].description || '') === atrCardFeeDesc('inperson')) { try { done(null, Math.round((preFee + fee) * 100) / 100); } catch (e) {} return; }
+          var v176Which = v176CardChannel(rows);
+          var fee = atrCardFeeFor(preFee, v176Which);
+          if (existing.length === 1 && Number(existing[0].qty || 0) === 1 && Math.round(Number(existing[0].unit_price || 0) * 100) / 100 === fee && String(existing[0].description || '') === atrCardFeeDesc(v176Which)) { try { done(null, Math.round((preFee + fee) * 100) / 100); } catch (e) {} return; }
           var cardTotal = Math.round((preFee + fee) * 100) / 100;
           (function delAll(list, i, next) {
             if (i >= list.length) { next(); return; }
             try { client.from('ticket_charges').delete().eq('id', list[i].id).then(function () { delAll(list, i + 1, next); }).catch(function () { delAll(list, i + 1, next); }); } catch (e) { delAll(list, i + 1, next); }
           })(existing, 0, function () {
             try {
-              client.from('ticket_charges').insert({ ticket_id: t.id, kind: 'fee', description: atrCardFeeDesc('inperson'), qty: 1, unit_price: fee }).then(function (ins) {
+              client.from('ticket_charges').insert({ ticket_id: t.id, kind: 'fee', description: atrCardFeeDesc(v176Which), qty: 1, unit_price: fee }).then(function (ins) {
                 if (ins.error) { fail(ins.error); return; }
                 try { done(null, cardTotal); } catch (e) {}
               }).catch(function (e) { fail(e); });
@@ -10777,7 +10822,7 @@ function loadTicketThread(client, ticketId) {
         if (btn.getAttribute('data-confirm') !== '1') {
           btn.setAttribute('data-confirm', '1');
           /* V176_7_CARD_FEE_2026_11_19: the armed button names the card total — the amount to charge on the terminal, fee included — so the fee is never eaten by accident. */
-          var v176Arm = atrCardFeeTotalFor(chargeTotals(t._charges || []).balance, t._charges || [], 'inperson', !!t._atrOneMember);
+          var v176Arm = atrCardFeeTotalFor(chargeTotals(t._charges || []).balance, t._charges || [], v176CardChannel(t._charges || []), !!t._atrOneMember);
           btn.innerHTML = icon + ' Confirm \u2014 ' + desc.toLowerCase() + (v176Arm.fee > 0 ? ' ' + fmtMoney(v176Arm.total) + '?' : '?');
           if (v176Arm.fee > 0) msg.textContent = 'Card total ' + fmtMoney(v176Arm.total) + ' \u2014 includes a ' + fmtMoney(v176Arm.fee) + ' processing fee (Square pass-through). Charge that amount, then confirm.';
           else if (t._atrOneMember) msg.textContent = 'Card total ' + fmtMoney(v176Arm.total) + ' \u2014 no processing fee (ATR One member). Charge that amount, then confirm.';
@@ -10789,7 +10834,7 @@ function loadTicketThread(client, ticketId) {
         if (tot.balance <= 0) { msg.textContent = 'Nothing due on this ticket.'; return; }
         btn.disabled = true;
         msg.textContent = doingText;
-        /* V176_7_CARD_FEE_2026_11_19: a card payment carries the fee at the in-person Square rate. The fee row is synced first (one row, replaced when the balance changed), then the deposit is recorded for the card total — never the pre-fee balance. */
+        /* V176_7_CARD_FEE_2026_11_19: a card payment carries the fee at the channel Square rate. The fee row is synced first (one row, replaced when the balance or the channel changed), then the deposit is recorded for the card total — never the pre-fee balance. */
         v176SyncCardFeeRow(client, t, function (syncErr, cardTotal) {
           if (syncErr || !(cardTotal > 0)) { btn.disabled = false; msg.textContent = 'Couldn\u2019t add the processing fee \u2014 try again.'; return; }
           client.from('ticket_charges').insert({
@@ -10807,6 +10852,15 @@ function loadTicketThread(client, ticketId) {
     }
     v174MarkPaid('Paid by card', $('p3-card-btn'), '<i class="fas fa-credit-card"></i>', 'Recording card payment\u2026', 'Paid by card');
     v174MarkPaid('Paid by Square app', $('p3-squareapp-btn'), '<i class="fas fa-mobile-screen"></i>', 'Recording Square app payment\u2026', 'Paid by Square app');
+    /* V176_67_CARD_FEE_CHANNEL_2026_11_29: changing the card-payment-type pick disarms both card buttons (their armed totals were computed at the old channel's rate) and repaints the charges so the Card total line follows the new channel. */
+    var v176ChanSel = $('p3-card-channel');
+    if (v176ChanSel) v176ChanSel.addEventListener('change', function () {
+      var v176CardBtn = $('p3-card-btn'), v176SqBtn = $('p3-squareapp-btn');
+      if (v176CardBtn) { v176CardBtn.removeAttribute('data-confirm'); v176CardBtn.innerHTML = '<i class="fas fa-credit-card"></i> Paid by card'; }
+      if (v176SqBtn) { v176SqBtn.removeAttribute('data-confirm'); v176SqBtn.innerHTML = '<i class="fas fa-mobile-screen"></i> Paid by Square app'; }
+      if (msg) msg.textContent = '';
+      loadCharges(client, t);
+    });
   }
 
   /* ================= JOB APPLICATIONS ================= */
