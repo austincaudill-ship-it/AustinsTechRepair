@@ -1898,6 +1898,8 @@ function showLogin(errorMsg) {
     /* PAYROLL_SPLIT_2026_11_03: Payroll is its own tab now (see loadPayroll). */
     payroll: loadPayroll,
     businessfiles: loadBusinessFiles,
+    /* V176_69_SHOP_EXPENSES_2026_11_29: Shop Expenses is its own panel now (own button under Financials) — its own loader, behind the same passcode gate. */
+    shopexpenses: loadShopExpensesPanel,
     /* ASSOCIATE_ACCOUNTS_2026_11_03: the merged Associate Accounts panel
      * (Admin group) — one loader where PORTAL_SIDEBAR_ROSTER_2026_11_02's
      * roster and ACCOUNT_CONTROLS_2026_11_03's Account Controls used to
@@ -1988,7 +1990,7 @@ function showLogin(errorMsg) {
    * so buttons saved before this build gain the gate without
    * re-saving. The cover is built into the custom panel by
    * cabBuildPanel and the open runs the same gatePanelOpen. */
-  var GATE_PANELS = { financials: 1, payroll: 1, businessfiles: 1, square: 1 };
+  var GATE_PANELS = { financials: 1, payroll: 1, businessfiles: 1, square: 1, shopexpenses: 1 };
   var GATE_ROW_KEY = 'financials';
   var passcodeRow = null;
   var passcodeDbMissing = false;
@@ -2415,7 +2417,7 @@ function showLogin(errorMsg) {
     var qaBtn = name === 'home' ? $('portal-hub-home-btn') : ((name === 'checkin' || name === 'estimate') ? $('portal-hub-new-btn') : null);
     ['portal-hub-home-btn', 'portal-hub-new-btn'].forEach(function (id) { var b = $(id); if (b) b.classList.toggle('qa-active', b === qaBtn); });
     /* PASS10_2026_11_04: 'tracking' (the Live Tracking panel) hides and shows with the rest too */
-    ['tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
+    ['tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
       $('portal-panel-' + n).hidden = n !== name;
     });
     closeDrawer();
@@ -14978,9 +14980,10 @@ function loadTicketThread(client, ticketId) {
   }
 
   /* V176_34_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): Shop
-   * Expenses — what the shop itself spends on consumables, inside
-   * the Financials panel so the Financials passcode gate covers it
-   * (no separate gate, no separate code). Stored apart from guest
+   * Expenses — what the shop itself spends on consumables, in its
+   * own panel under Financials (V176_69, Nov 29, 2026), covered by
+   * the same Financials passcode gate via GATE_PANELS (no separate
+   * gate, no separate code). Stored apart from guest
    * part costs and owner draws: public.shop_expenses (see
    * shop-expenses.sql — the table is a database step, and until it
    * runs the list degrades to the step-owed note and nothing
@@ -15007,6 +15010,7 @@ function loadTicketThread(client, ticketId) {
     var list = $('portal-shop-expenses-list');
     var totalEl = $('portal-shop-exp-total');
     if (!list) return;
+    shopExpChartRender(rows || []); /* V176_69_SHOP_EXPENSES_2026_11_29: the donut repaints from the same rows as the list, on every load — adding or removing an expense repaints it at once, no separate refresh. */
     if (!rows || !rows.length) {
       list.innerHTML = '<p class="portal-muted">No shop expenses recorded yet.</p>';
       if (totalEl) totalEl.textContent = '';
@@ -15023,9 +15027,79 @@ function loadTicketThread(client, ticketId) {
     list.innerHTML = html;
     if (totalEl) totalEl.textContent = 'Total shop expenses: ' + fmtMoney(total) + ' (' + rows.length + (rows.length === 1 ? ' entry' : ' entries') + ')';
   }
+
+  /* V176_69_SHOP_EXPENSES_2026_11_29 (Austin, Nov 29, 2026): the Shop
+   * Expenses donut — the same SVG donut pattern as the Financials
+   * finDonut (stroke-dasharray circles, center total, .fin-legend
+   * with .fin-dot swatches, same .fin-donut-label/.fin-donut-value
+   * classes), grouped by CATEGORY from the real stored rows:
+   * Supplies, Gas, Food, and the rest, Square-style, with everything
+   * uncategorized falling into Uncategorized. Today's
+   * public.shop_expenses rows carry NO category column (the select in
+   * loadShopExpenses reads id, description, amount, tax_charged,
+   * shipping, notes, created_at), so every row groups into
+   * Uncategorized until the Square CSV import build adds the column
+   * and the category mapping — no categories are ever guessed from
+   * descriptions. shopExpCategory already honors a category field the
+   * moment one arrives on the row (the import build must also add it
+   * to the select list). Only real stored rows are charted; with no
+   * rows the chart is empty, never invented bars. The chart repaints
+   * from the same rows as the list on every loadShopExpenses() call,
+   * so adding or removing an expense repaints it at once with no
+   * separate refresh step and no second entry. */
+  var SHOP_EXP_PALETTE = ['#D9540D', '#2C231A', '#1050A0', '#0B5A4D', '#7D6C5B', '#B4551F'];
+  function shopExpCategory(r) {
+    var c = r ? String(r.category || '').trim() : '';
+    return c || 'Uncategorized';
+  }
+  function shopExpGroups(rows) {
+    var map = {}, order = [];
+    (rows || []).forEach(function (r) {
+      var k = shopExpCategory(r);
+      if (!map[k]) { map[k] = { label: k, total: 0 }; order.push(k); }
+      map[k].total += shopExpenseRowTotal(r);
+    });
+    return order.map(function (k) { return map[k]; }).filter(function (g) { return g.total > 0; }).sort(function (a, b) { return b.total - a.total; });
+  }
+  function shopExpDonut(groups, total) {
+    if (!groups.length || !(total > 0)) return '';
+    var C = 2 * Math.PI * 80, start = 0;
+    var slices = groups.map(function (g, i) {
+      var f = g.total / total;
+      var s = '<circle cx="100" cy="100" r="80" fill="none" stroke="' + SHOP_EXP_PALETTE[i % SHOP_EXP_PALETTE.length] + '" stroke-width="34" stroke-dasharray="' + (f * C).toFixed(1) + ' ' + C.toFixed(1) + '" stroke-dashoffset="' + (-start * C).toFixed(1) + '" transform="rotate(-90 100 100)"/>';
+      start += f;
+      return s;
+    }).join('');
+    return '<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="Donut chart of shop expenses by category">' +
+      '<circle cx="100" cy="100" r="80" fill="none" stroke="#EFE3CC" stroke-width="34"/>' + slices +
+      '<text x="100" y="93" text-anchor="middle" class="fin-donut-label">Shop expenses</text>' +
+      '<text x="100" y="119" text-anchor="middle" class="fin-donut-value">' + esc(fmtMoney(total)) + '</text></svg>';
+  }
+  function shopExpChartRender(rows) {
+    var chart = $('portal-shop-exp-chart');
+    if (!chart) return;
+    var groups = shopExpGroups(rows || []);
+    if (!groups.length) { chart.innerHTML = ''; return; }
+    var total = groups.reduce(function (s, g) { return s + g.total; }, 0);
+    chart.innerHTML = '<div class="fin-chart-wrap">' + shopExpDonut(groups, total) +
+      '<div class="fin-legend">' + groups.map(function (g, i) {
+        return '<p><span class="fin-dot" style="background:' + SHOP_EXP_PALETTE[i % SHOP_EXP_PALETTE.length] + '"></span>' + esc(g.label) + ' &mdash; <strong>' + esc(fmtMoney(g.total)) + '</strong> (' + Math.round(g.total / total * 100) + '%)</p>';
+      }).join('') + '</div></div>';
+  }
+  /* V176_69_SHOP_EXPENSES_2026_11_29: loader for the Shop Expenses
+   * panel — the gate runs it on unlock (gateUnlock), and every unlock
+   * reloads fresh; no state.loaded flag is set, so reopening the
+   * panel always re-reads the stored rows. Mutations (add/remove)
+   * reload through loadShopExpenses() directly. */
+  function loadShopExpensesPanel(force) {
+    wireShopExpenses();
+    loadShopExpenses();
+  }
   function shopExpensesMissing() {
     var totalEl = $('portal-shop-exp-total');
     if (totalEl) totalEl.textContent = '';
+    var chart = $('portal-shop-exp-chart');
+    if (chart) chart.innerHTML = '';
     var list = $('portal-shop-expenses-list');
     if (list) list.innerHTML = '<p class="portal-muted">Shop expense records need the database step first (shop-expenses.sql) — nothing was saved.</p>';
   }
@@ -15407,7 +15481,7 @@ function loadTicketThread(client, ticketId) {
       });
     }
     if (body) body.innerHTML = '<p class="portal-muted">Loading financials&hellip;</p>';
-    loadShopExpenses(); /* V176_34_SHOP_EXPENSES_2026_11_23: the Shop Expenses list loads with Financials, into its own section — a missing table degrades to the step-owed note, never a blanked panel. */
+    /* V176_69_SHOP_EXPENSES_2026_11_29: Shop Expenses no longer loads with Financials — it has its own panel and loader (loadShopExpensesPanel); a missing table still degrades to the step-owed note, never a blanked panel. */
     withClient(function (client) {
       if (!client) { if (body) body.innerHTML = '<p class="portal-error">Couldn&rsquo;t load financials.</p>'; return; }
       var got = { charges: null, parts: null, tickets: null, time: null, profiles: null, approvals: null, square: null, squareMissing: false, remit: null, remitMissing: false, bf: null }, failed = false;
@@ -16119,7 +16193,7 @@ function loadTicketThread(client, ticketId) {
     newhires: 'adminAbove', teamdocs: 'adminAbove', applications: 'adminAbove',
     setup: 'adminAbove', payroll: 'adminAbove',
     vehicleinbox: 'adminAbove', incidentinbox: 'adminAbove', activityinbox: 'adminAbove',
-    square: 'money', financials: 'money', businessfiles: 'money'
+    square: 'money', financials: 'money', businessfiles: 'money', shopexpenses: 'money'
   };
   function tabAllowed(name) {
     var g = TAB_GATES[name];
@@ -20766,7 +20840,7 @@ function loadTicketThread(client, ticketId) {
   /* ================= INIT ================= */
   function init() {
     initTabs();
-    wireShopExpenses(); /* V176_34_SHOP_EXPENSES_2026_11_23: the Shop Expenses form is wired once here so it works whenever the Financials panel opens. */
+    wireShopExpenses(); /* V176_34_SHOP_EXPENSES_2026_11_23: the Shop Expenses form is wired once here so it works whenever the Shop Expenses panel opens. */
     initExtraTabs();
     initDrawer();
     initDelegation();
