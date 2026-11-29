@@ -4034,6 +4034,8 @@ function showLogin(errorMsg) {
           '<dt>' + (e.audience === 'business' ? 'Business' : 'Guest') + '</dt><dd>' + esc(e.name || 'No name given') + (e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + '</dd>' +
           '<dt>Phone</dt><dd>' + esc(e.phone || '—') + '</dd>' +
           '<dt>Email</dt><dd>' + esc(e.email || '—') + '</dd>' +
+          /* V176_74_HOW_DID_YOU_FIND_US_2026_11_29 (Austin, Nov 29, 2026): the website estimate form's "How did you find us?" answer rides estimates.source (choice first, then ref/utm signals when present). Shown verbatim, staff-only, only when the row carries a real answer — staff-entered check-in estimates (source 'check-in') get no row. */
+          (e.source && e.source !== 'check-in' ? '<dt>How did you find us</dt><dd>' + esc(e.source) + '</dd>' : '') +
           '<dt>Service address</dt><dd>' + esc(e.service_address || '—') + '</dd>' +
           '<dt>Device</dt><dd>' + esc(estimateDeviceLabel(e)) + '</dd>' +
           '<dt>Issue</dt><dd>' + esc(e.issue || '—') + '</dd>' +

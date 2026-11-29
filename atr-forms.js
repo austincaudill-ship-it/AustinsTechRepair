@@ -299,13 +299,13 @@
     ], ', ');
   }
 
-  /* Lead source: the intake form's "How did you hear about us?" dropdown
+  /* Lead source: the intake form's "How did you find us?" dropdown
    * (name="lead_source"), composed exactly like script.js's
    * window.atrLeadSource: dropdown value first, then " | ref: <hostname>"
    * for an external referrer, then " | utm: <value>" when a utm_source
    * URL parameter is present. Returns '' when nothing is present; the
    * tickets insert falls back to 'website'.
-   * Format: "google-search", "yelp | ref: yelp.com", "flyer | utm: fb". */
+   * Format: "Google", "Yelp | ref: yelp.com", "Other | utm: fb". */
   function leadSource(form) {
     var parts = [];
     var choice = form ? field(form, 'lead_source') : '';

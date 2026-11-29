@@ -1236,6 +1236,22 @@
       </div>
     </div>
 
+    <!-- V176_74_HOW_DID_YOU_FIND_US_2026_11_29 (Austin, Nov 29, 2026): "How did you find us?" with Austin's exact eight choices, in order. Moved up with the contact details (it sat after the serial field under the old wording, with old choices). Same id/name, so atr-forms.js leadSource() and script.js atrLeadSource() keep reading it unchanged; values are the plain choice words, so the staff alert and the stored estimates.source read plainly. Optional: nothing preselected, blank never blocks submit. -->
+    <div class="atr-field">
+      <label class="field-label" for="leadSourceIntake">How did you find us?</label>
+      <select class="form-field" id="leadSourceIntake" name="lead_source">
+        <option value="">Select how you found us (optional)</option>
+        <option value="Google">Google</option>
+        <option value="Yelp">Yelp</option>
+        <option value="Facebook">Facebook</option>
+        <option value="TikTok">TikTok</option>
+        <option value="Instagram">Instagram</option>
+        <option value="Word of mouth">Word of mouth</option>
+        <option value="Repeat guest">Repeat guest</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
     <div class="atr-row">
       <div class="atr-field">
         <label class="field-label" for="sr-device-type">Device category *</label>
@@ -1344,20 +1360,6 @@
       <input class="form-field" type="text" id="sr-serial" name="serial_imei" placeholder="Found in Settings or on the device">
     </div>
 
-    <div class="atr-field">
-      <label class="field-label" for="leadSourceIntake">How did you hear about us?</label>
-      <select class="form-field" id="leadSourceIntake" name="lead_source">
-        <option value="">Select one (optional)</option>
-        <option value="google-search">Google search</option>
-        <option value="google-maps">Google Maps</option>
-        <option value="yelp">Yelp</option>
-        <option value="facebook">Facebook</option>
-        <option value="flyer">A flyer</option>
-        <option value="referral">Referred by someone</option>
-        <option value="drove-by">Drove by / saw a sign</option>
-        <option value="other">Other</option>
-      </select>
-    </div>
 
     <label class="atr-check">
       <input type="checkbox" name="marketing_opt_in" value="yes">
@@ -4544,7 +4546,7 @@
        the repo unreferenced and inert. -->
   <script src="script.js"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
-  <script src="atr-forms.js?v=176-70"></script>
+  <script src="atr-forms.js?v=176-74"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box

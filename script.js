@@ -799,10 +799,10 @@
         });
       });
 
-      /* Lead source: the "How did you hear about us?" dropdown choice, plus
+      /* Lead source: the "How did you find us?" dropdown choice, plus
          automatic signals (external referrer hostname, utm_source param).
          Exposed on window so the account ticket insert reuses the same value.
-         Format: "google-search", "yelp | ref: yelp.com", "flyer | utm: fb". */
+         Format: "Google", "Yelp | ref: yelp.com", "Other | utm: fb". */
       window.atrLeadSource = function () {
         var parts = [];
         var sel = document.getElementById('leadSourceIntake') || document.getElementById('leadSource');
