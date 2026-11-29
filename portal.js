@@ -3490,6 +3490,7 @@ function showLogin(errorMsg) {
       actions = '<div class="portal-card-actions">' +
         '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-est-confirm="' + esc(e.id) + '"><i class="fas fa-check"></i> Confirm</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-decline="' + esc(e.id) + '"><i class="fas fa-xmark"></i> Deny</button>' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-delete="' + esc(e.id) + '"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: unconfirmed estimates only — the Accepted/Declined branches below get no Delete button. */
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-estimate="' + esc(e.id) + '"><i class="fas fa-eye"></i> View details</button></div>';
     } else if (e.status === 'Accepted' && e.ticket_id) {
       actions = '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-ticket="' + esc(e.ticket_id) + '"><i class="fas fa-eye"></i> View ticket</button></div>';
@@ -3784,6 +3785,63 @@ function showLogin(errorMsg) {
       }).catch(function () { fail("Couldn't load that estimate — try again."); });
     });
   }
+  /* V176_68_ESTIMATE_DELETE_2026_11_29 (Austin, Nov 29, 2026): a dead
+   * unconfirmed estimate (Ashon English's $0 free-cleaning estimate, never
+   * emailed, never confirmed) sat in the staff Estimates list forever —
+   * the list only clears on guest confirm or staff Deny, and Deny emails
+   * the guest. Staff can now delete an UNCONFIRMED estimate with no email
+   * of any kind. Rules, mirroring the leads/applications/investors
+   * deletes: deletes sit with Admin and above (handler re-checks);
+   * two-tap arm; the row is re-read and must still be 'Awaiting
+   * Estimate' with no ticket, and the delete itself is guarded by the
+   * same status, so a guest confirmation landing between render and
+   * delete can never remove a converted estimate; the delete chains
+   * .select('id') so a delete the database refuses (no DELETE policy)
+   * reads as zero rows and fails closed — the card stays, the button
+   * resets, no silent drop. Only the estimates row is removed — never
+   * a ticket, charges, documents, guest record, or lead. */
+  function deleteEstimate(id, btn) {
+    function say(m) {
+      var em = $('est-msg');
+      if (em) { em.textContent = m; return; }
+      var list = $('portal-estimates-list');
+      if (list) list.insertAdjacentHTML('afterbegin', '<p class="portal-muted portal-small">' + esc(m) + '</p>');
+    }
+    function resetBtn() {
+      if (!btn) return;
+      btn.disabled = false;
+      btn.removeAttribute('data-confirm');
+      var orig = btn.getAttribute('data-orig-html');
+      if (orig != null) btn.innerHTML = orig;
+    }
+    if (!isAdminOrAbove()) { say('Deletes sit with Admin and above.'); return; }
+    if (!btn || btn.getAttribute('data-confirm') !== '1') {
+      if (btn) {
+        if (btn.getAttribute('data-orig-html') == null) btn.setAttribute('data-orig-html', btn.innerHTML);
+        btn.setAttribute('data-confirm', '1');
+        btn.innerHTML = '<i class="fas fa-trash"></i> Tap again to delete';
+      }
+      say('Delete this estimate? Tap again to delete — this cannot be undone, and no email is sent.');
+      return;
+    }
+    btn.disabled = true;
+    say('Deleting…');
+    withClient(function (client) {
+      if (!client) { resetBtn(); say("Couldn't reach the database — try again."); return; }
+      client.from('estimates').select('*').eq('id', id).maybeSingle().then(function (res) {
+        var e = res.data;
+        if (res.error || !e) { resetBtn(); say("Couldn't load that estimate — try again."); return; }
+        if (e.status !== 'Awaiting Estimate' || e.ticket_id) { resetBtn(); say('This estimate was already decided — it cannot be deleted.'); return; }
+        client.from('estimates').delete().eq('id', id).eq('status', 'Awaiting Estimate').select('id').then(function (dres) {
+          if (dres.error || !dres.data || !dres.data.length) { resetBtn(); say('Couldn’t delete — try again.'); return; }
+          state.loaded.estimates = false;
+          closeDrawer();
+          loadEstimates(true);
+          setTimeout(function () { docMsg('Deleted — no email was sent. No ticket was created.'); }, 450);
+        }).catch(function () { resetBtn(); say('Couldn’t delete — try again.'); });
+      }).catch(function () { resetBtn(); say("Couldn't load that estimate — try again."); });
+    });
+  }
   function sendEstimateEmail(id) {
     var msg = $('est-msg');
     withClient(function (client) {
@@ -3838,6 +3896,7 @@ function showLogin(errorMsg) {
             '<p class="portal-muted portal-small">Only the guest can confirm this estimate — from the link in their estimate email, or from My Estimates in their account. Staff cannot confirm an estimate for a guest. If the guest is on the phone, ask them to tap the link while you wait; the three documents are already in their account under Documents, ready to sign.</p>' +
             '<div class="p2-actions">' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-decline-btn">Record Deny</button>' +
+            '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-delete-btn"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: same deleteEstimate path as the card button — unconfirmed only, no email. */
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-send-email-btn"><i class="fas fa-envelope"></i> Send estimate email</button>' +
             '</div><p class="portal-muted portal-small" id="est-msg"></p></div>';
           body += '<div class="portal-drawer-section"><h3>Edit estimate</h3>' +
@@ -3866,6 +3925,8 @@ function showLogin(errorMsg) {
           db.setAttribute('data-armed', '1');
           db.textContent = 'Tap again to deny';
         });
+        var delb = $('est-delete-btn');
+        if (delb) delb.addEventListener('click', function () { deleteEstimate(id, delb); }); /* V176_68_ESTIMATE_DELETE_2026_11_29: two-tap arm lives inside deleteEstimate. */
         var sb = $('est-send-email-btn');
         if (sb) sb.addEventListener('click', function () { sendEstimateEmail(id); });
         var v176_20mo = $('est-miles-override'), v176_20fp = $('est-fee-preview');
@@ -20559,6 +20620,9 @@ function loadTicketThread(client, ticketId) {
             t.textContent = 'Tap again to deny';
             return;
           }
+          /* V176_68_ESTIMATE_DELETE_2026_11_29: Delete is two-tap inside deleteEstimate (Admin and above, unconfirmed only) — the walk reaches the button before the card, so it acts instead of opening the drawer. */
+          var edel = t.getAttribute('data-est-delete');
+          if (edel) { deleteEstimate(edel, t); return; }
           var ev = t.getAttribute('data-view-estimate');
           if (ev) { openEstimate(ev, false); return; }
           var aid = t.getAttribute('data-view-application');
