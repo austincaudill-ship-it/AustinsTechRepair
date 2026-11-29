@@ -2397,6 +2397,36 @@ body{ touch-action: manipulation; }
   #portal-dash-view .portal-dash-head .portal-nav-collapse-btn{display:inline-flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0}
 }
 
+/* V176_71_SIDEBAR_AUTO_HIDE_2026_11_29 (Austin, Nov 29, 2026): the action-button sidebar hides itself after 30 seconds without interaction and comes back on hover. The hide itself reuses the V176_33 portal-nav-hidden collapse (same class, same .22s motion, panel grows to full width); these rules only add the left-edge strip that brings it back. The strip is display:none everywhere by default — it appears only on wide screens (the only regime with the collapse button) while the sidebar is hidden, and only while the dashboard is showing (the section's hidden attribute keeps it off the sign-in screens). Fixed positioning takes it out of the dashboard grid flow, so it never pushes a panel. It sits at the viewport's left edge, mid-height, with a chevron pointing at the hidden sidebar; on coarse pointers (touch) it is wider so a finger can land on it. The collapse button in the dashboard head stays visible and working throughout — the strip is an extra door, not the only one. Reduced motion: the sidebar slide is the V176_33 motion, so it follows the same no-motion rule. */
+.portal-nav-edge-strip{display:none}
+@media (min-width:921px){
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip{display:flex;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:60;flex:none;align-items:center;justify-content:center;width:26px;height:120px;padding:0;border-radius:0 12px 12px 0;border-left-width:0;box-shadow:2px 0 10px rgba(0,0,0,.18)}
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip i{font-size:.85rem}
+}
+@media (min-width:921px) and (pointer:coarse){
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip{width:36px;height:140px}
+}
+@media (prefers-reduced-motion: reduce){
+  #portal-dash-view .portal-nav-col{transition:none}
+}
+
+/* V176_71_DESKTOP_SCROLL_SHELL_2026_11_29 (Austin, Nov 29, 2026, settled spec + Lenovo photo): the Associate Hub's nested scroll areas trapped each other. The page itself was the outer scroller, the Quick Actions topbar scrolled away with it, and the sticky sidebar (top:0, max-height:100vh) started ~195px down the document at 1400x900, so its bottom ~195px — the Financials group — sat below the fold while every scroll gesture over the panel was captured by the panel's own scroller, so the page never scrolled far enough to dock the sidebar. Proven in the scroll-trap harness (real staged portal.css + full staged portal.html): column top 195, bottom 1095 against a 900px viewport, at pageY 0, in both themes.
+   Fix, desktop widths only and dashboard-showing only (the proven touch-shell recipe, generalized): lock the shell to the viewport — topbar pinned in flow at the top and never scrolling, main flexed to the remaining height, dash grid given a definite minmax(0,1fr) content row, sidebar and panel each filling that row with their OWN independent scroll. Quick Actions never scrolls away; scrolling the panel can never trap the sidebar and vice versa; the full button list (Financials included) is always reachable by the sidebar's own scroll, and tab buttons keep their natural height (flex:none) so they genuinely overflow into the sidebar's scrollbar instead of compressing. Phones/tablets untouched (their own shell/thumb-bar rules govern); the collapse arrow, edge strip, and auto-hide timers are untouched — geometry only, visibility behavior unchanged. */
+@media (min-width:921px){
+  body:has(#portal-dash-view:not([hidden])){height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  body:has(#portal-dash-view:not([hidden])) .portal-topbar{flex:none}
+  body:has(#portal-dash-view:not([hidden])) .portal-main{flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:0}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view{flex:1 1 auto;min-width:0;min-height:0;grid-template-rows:auto auto auto auto minmax(0,1fr)}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view .portal-dash-head{grid-row:1}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view .portal-error{grid-row:2}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view #portal-mfa-banner{grid-row:3}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view .portal-panel-col-label{grid-row:4}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view .portal-nav-col{grid-row:4 / span 2;position:static;height:100%;max-height:none;min-height:0}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view .portal-panel{grid-row:5;position:static;height:100%;max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-bottom:0}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view .portal-tabs{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  body:has(#portal-dash-view:not([hidden])) #portal-dash-view .portal-tabs>*{flex:none}
+}
+
 /* ==========================================================================
    V176_62_THEME_AUDIT_2026_11_28 (theme audit, Nov 28, 2026): dark/light
    readability fix. Colors ONLY.

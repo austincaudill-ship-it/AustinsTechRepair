@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-63" />
+  <link rel="stylesheet" href="portal.css?v=176-71" />
   <!-- PORTAL_APP_2026_11_09 (Austin, Nov 9, 2026): the Associate Hub
        is its own installable app. portal-manifest.json is a
        DECLARATION only — the installed app is this very page
@@ -255,6 +255,9 @@
           <button class="portal-btn portal-btn-outline" id="portal-mfa-banner-dismiss" type="button">Not now</button>
         </div>
       </div>
+
+        <!-- V176_71_SIDEBAR_AUTO_HIDE_2026_11_29 (Austin, Nov 29, 2026): the left edge strip — shown only on wide screens while the action-button sidebar is hidden (see the V176_33 collapse rules in portal.css). Hovering it, or tapping it on touch, slides the sidebar back out at once; the collapse button in the dashboard head still toggles it too. A real button with an accessible name; fixed positioning takes it out of the dashboard grid flow. -->
+        <button class="portal-btn portal-btn-outline portal-nav-edge-strip" id="portal-nav-edge-strip" type="button" aria-label="Show action buttons" aria-controls="portal-nav"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
 
             <div class="portal-nav-col">
         <!-- PORTAL_ACTION_BUTTON_LABEL_2026_11_02 (Austin, Nov 2, 2026): he named the sidebar buttons "action buttons"; this label sits at the top of the sidebar above every group, styled by the same .portal-nav-group rule as Work / Parts & Tools / Team / Admin. Refined later on Nov 2, 2026 (PORTAL_SIDEBAR_FREESCROLL_2026_11_02): the label moved OUT of the scrolling nav into the .portal-nav-col wrapper so it stays pinned above the buttons at all times — only the buttons below it scroll. -->
@@ -2567,7 +2570,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
   <script src="html2pdf.bundle.min.js"></script>
-  <script src="portal.js?v=176-69"></script>
+  <script src="portal.js?v=176-71"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document

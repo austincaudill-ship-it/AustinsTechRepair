@@ -2497,16 +2497,165 @@ function showLogin(errorMsg) {
       window.location.reload();
     });
     /* V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar slide-out toggle — wide screens only (portal.css shows the button above 920px). The dashboard section starts with portal-nav-hidden in the markup, so the sidebar is hidden on every load; this flips it, the accessible name, and the chevron. No persistence, by order. */
+    /* V176_71_SIDEBAR_AUTO_HIDE_2026_11_29 (Austin, Nov 29, 2026): the sidebar hides itself after 30 seconds without interaction and comes back when the pointer enters the left side of the screen. REFINED Nov 29, 2026 (voice call): no hovering a little button required — putting the mouse anywhere in the left ~80px of the screen pops the sidebar out at once (entry crossing only, so panel work near the left edge while the sidebar is hidden cannot re-trigger it, and a pointer parked in the zone when the hide fires does not instantly re-show it; the edge-strip button stays as the visible/touch fallback). Once the pointer has LEFT the sidebar, the sidebar hides again 30 seconds later even while the guest works in the panel — the away timer counts from the moment the pointer leaves the sidebar and does not reset on panel activity; coming back over the sidebar (or keyboard focus into it) cancels it. The hide reuses the same portal-nav-hidden class the toggle flips — one writer, setNavHidden, keeps the button's aria state and chevron honest for manual and automatic hides alike. The timers only run on wide screens with the dashboard showing and the sidebar open; they never fire while the pointer is over the sidebar or focus sits inside it, and never touch panels, gates, or drawers — visibility only. Narrow screens keep the Menu-button sidebar exactly as before: no auto-hide there, so a phone or portrait iPad can never strand the menu behind a timer. */
     var navCollapseBtn = $('portal-nav-collapse-btn');
+    function setNavHidden(hidden) {
+      var dash = $('portal-dash-view');
+      if (!dash) return;
+      dash.classList.toggle('portal-nav-hidden', hidden);
+      if (navCollapseBtn) {
+        navCollapseBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+        navCollapseBtn.setAttribute('aria-label', hidden ? 'Show action buttons' : 'Hide action buttons');
+        var navCollapseIcon = navCollapseBtn.querySelector('i');
+        if (navCollapseIcon) navCollapseIcon.setAttribute('class', hidden ? 'fas fa-chevron-right' : 'fas fa-chevron-left');
+      }
+      if (hidden) { disarmNavIdleTimer(); disarmNavAwayTimer(); } else { disarmNavAwayTimer(); armNavIdleTimer(); }
+    }
+    var NAV_IDLE_MS = 30000;
+    var NAV_EDGE_ZONE_PX = 80;
+    var NAV_SIDEBAR_W_PX = 228;
+    var navIdleTimer = null;
+    var navAwayTimer = null;
+    var navLastX = null;
+    var navPointerWasOver = false;
+    var navWideMq = (window.matchMedia) ? window.matchMedia('(min-width:921px)') : null;
+    function navAutoHideActive() {
+      var dash = $('portal-dash-view');
+      return !!(dash && !dash.hidden && navWideMq && navWideMq.matches && !document.hidden);
+    }
+    function navInUse() {
+      var col = document.querySelector('#portal-dash-view .portal-nav-col');
+      if (!col) return false;
+      if (col.contains(document.activeElement)) return true;
+      if (col.matches(':hover')) return true;
+      return false;
+    }
+    function disarmNavIdleTimer() {
+      if (navIdleTimer) { clearTimeout(navIdleTimer); navIdleTimer = null; }
+    }
+    /* V176_71 REFINED: is the pointer over the shown sidebar? Rect when the
+       DOM offers one, else the :hover state, else the 228px sidebar width. */
+    function navPointerOverSidebar(x, y) {
+      var col = document.querySelector('#portal-dash-view .portal-nav-col');
+      if (!col) return false;
+      if (col.matches && col.matches(':hover')) return true;
+      if (typeof y !== 'number') return false;
+      var r = null;
+      if (col.getBoundingClientRect) { try { r = col.getBoundingClientRect(); } catch (err) { r = null; } }
+      if (r) return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      return x <= NAV_SIDEBAR_W_PX;
+    }
+    /* V176_71 REFINED: the away timer. Armed once when the pointer LEAVES
+       the sidebar; it counts 30s from that moment and does NOT reset on
+       panel activity (that is the idle timer's job). Re-entering the sidebar
+       or keyboard focus into it cancels it. */
+    function disarmNavAwayTimer() {
+      if (navAwayTimer) { clearTimeout(navAwayTimer); navAwayTimer = null; }
+    }
+    function armNavAwayTimer() {
+      disarmNavAwayTimer();
+      var dash = $('portal-dash-view');
+      if (!dash || dash.hidden || dash.classList.contains('portal-nav-hidden')) return;
+      if (!navAutoHideActive()) return;
+      navAwayTimer = setTimeout(function () {
+        navAwayTimer = null;
+        if (!navAutoHideActive()) return;
+        if (navInUse()) return;
+        var dash2 = $('portal-dash-view');
+        if (dash2 && !dash2.classList.contains('portal-nav-hidden')) setNavHidden(true);
+      }, NAV_IDLE_MS);
+    }
+    function armNavIdleTimer() {
+      disarmNavIdleTimer();
+      if (!navAutoHideActive()) return;
+      var dash = $('portal-dash-view');
+      if (!dash || dash.classList.contains('portal-nav-hidden')) return;
+      navIdleTimer = setTimeout(function () {
+        navIdleTimer = null;
+        if (!navAutoHideActive()) return;
+        if (navInUse()) { armNavIdleTimer(); return; }
+        setNavHidden(true);
+      }, NAV_IDLE_MS);
+    }
+    function pokeNavIdle() {
+      var dash = $('portal-dash-view');
+      if (!dash || dash.hidden) { disarmNavIdleTimer(); return; }
+      if (!navAutoHideActive()) { disarmNavIdleTimer(); return; }
+      if (dash.classList.contains('portal-nav-hidden')) { disarmNavIdleTimer(); return; }
+      armNavIdleTimer();
+    }
+    function navShowFromEdge() {
+      var dash = $('portal-dash-view');
+      if (!dash || dash.hidden) return;
+      if (!dash.classList.contains('portal-nav-hidden')) return;
+      setNavHidden(false);
+    }
     if (navCollapseBtn) navCollapseBtn.addEventListener('click', function () {
       var dash = $('portal-dash-view');
       if (!dash) return;
-      var hidden = dash.classList.toggle('portal-nav-hidden');
-      navCollapseBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-      navCollapseBtn.setAttribute('aria-label', hidden ? 'Show action buttons' : 'Hide action buttons');
-      var navCollapseIcon = navCollapseBtn.querySelector('i');
-      if (navCollapseIcon) navCollapseIcon.setAttribute('class', hidden ? 'fas fa-chevron-right' : 'fas fa-chevron-left');
+      setNavHidden(!dash.classList.contains('portal-nav-hidden'));
     });
+    var navEdgeStrip = $('portal-nav-edge-strip');
+    if (navEdgeStrip) {
+      navEdgeStrip.addEventListener('mouseenter', navShowFromEdge);
+      navEdgeStrip.addEventListener('click', function () { navShowFromEdge(); });
+      navEdgeStrip.addEventListener('focus', navShowFromEdge);
+    }
+    /* V176_71 REFINED: leaving/entering the sidebar column itself arms or
+       cancels the away timer, independent of the document mousemove path. */
+    var navColEl = document.querySelector('#portal-dash-view .portal-nav-col');
+    if (navColEl) {
+      navColEl.addEventListener('mouseenter', function () { navPointerWasOver = true; disarmNavAwayTimer(); });
+      navColEl.addEventListener('mouseleave', function () { navPointerWasOver = false; armNavAwayTimer(); });
+    }
+    ['mousemove', 'mousedown', 'keydown', 'touchstart', 'touchmove', 'wheel'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (ev === 'mousemove' && e && typeof e.clientX === 'number') {
+          var x = e.clientX;
+          var dash = $('portal-dash-view');
+          /* Entry crossing into the left zone pops the sidebar out: only a
+             move from OUTSIDE the zone (>80px) to INSIDE it (<=80px) counts,
+             so a pointer already parked in the zone cannot re-trigger, and
+             ordinary panel work left of the zone edge while hidden stays put
+             until the pointer leaves and re-enters. */
+          var wasOutside = (navLastX === null) || (navLastX > NAV_EDGE_ZONE_PX);
+          if (wasOutside && x <= NAV_EDGE_ZONE_PX) {
+            if (dash && !dash.hidden && dash.classList.contains('portal-nav-hidden') && navWideMq && navWideMq.matches) navShowFromEdge();
+          }
+          navLastX = x;
+          /* Away tracking while the sidebar is shown: over -> cancel, and a
+             transition from over to away arms the 30s away timer exactly
+             once (panel moves after that do not re-arm it). */
+          if (dash && !dash.hidden && !dash.classList.contains('portal-nav-hidden')) {
+            if (navPointerOverSidebar(x, e.clientY)) {
+              navPointerWasOver = true;
+              disarmNavAwayTimer();
+            } else if (navPointerWasOver) {
+              navPointerWasOver = false;
+              armNavAwayTimer();
+            }
+          }
+        }
+        pokeNavIdle();
+      }, { passive: true });
+    });
+    document.addEventListener('scroll', function () { pokeNavIdle(); }, { capture: true, passive: true });
+    document.addEventListener('focusin', function (e) {
+      var col = document.querySelector('#portal-dash-view .portal-nav-col');
+      if (col && e && e.target && col.contains(e.target)) { navShowFromEdge(); disarmNavAwayTimer(); }
+      else armNavAwayTimer();
+      pokeNavIdle();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) disarmNavIdleTimer(); else pokeNavIdle();
+    });
+    if (navWideMq && navWideMq.addEventListener) navWideMq.addEventListener('change', function () { pokeNavIdle(); });
+    /* V176_71: the dashboard is hidden until sign-in completes, and the sign-in clicks happen while it is hidden, so no activity event arms the timer on reveal. Watch the section's own hidden/class attributes and arm on reveal; pokeNavIdle only ever arms a timer or disarms it, it never changes a class, so the observer cannot loop. */
+    if (window.MutationObserver) {
+      var navDashEl = $('portal-dash-view');
+      if (navDashEl) new MutationObserver(function () { pokeNavIdle(); }).observe(navDashEl, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
+    armNavIdleTimer();
   }
 
   /* ================= REPORTS ================= */
