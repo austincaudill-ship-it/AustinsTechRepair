@@ -683,7 +683,14 @@ function showLogin(errorMsg) {
       if (!profile) {
         client.auth.signOut().then(function () {
           state.user = null; state.profile = null;
-          showLogin('That account isn’t an associate account. This portal is associate access only — guests, please use the guest area on the main site instead.');
+          /* V176_66_GUEST_ROUTING_2026_11_29 (Austin, Nov 29, 2026: a guest who paid through a staff-sent Square link landed on this portal — the Associate Hub — instead of the Guest Hub): a clean "no row" answer means a genuine guest account, so send them to their own hub on the main site instead of leaving them on the associate sign-in view. The read-failed branch above is untouched — a staffer over a bad connection still sees the login message, never a redirect. */
+          try {
+            var dest = String(window.location.href || '').replace(/portal\.html.*$/, '#account');
+            if (!dest || dest === window.location.href) dest = window.location.origin + '/#account';
+            window.location.href = dest;
+          } catch (e) {
+            showLogin('That account isn’t an associate account. This portal is associate access only — guests, please use the guest area on the main site instead.');
+          }
         });
         return;
       }
