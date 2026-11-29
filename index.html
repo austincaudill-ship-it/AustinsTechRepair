@@ -4544,7 +4544,7 @@
        the repo unreferenced and inert. -->
   <script src="script.js"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
-  <script src="atr-forms.js?v=176-61"></script>
+  <script src="atr-forms.js?v=176-70"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box
@@ -10564,6 +10564,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       <button class="ghub-tab" type="button" data-ghub="membership"><i class="fas fa-star"></i> ATR One Membership</button>
       <button class="ghub-tab" type="button" data-ghub="documents"><i class="fas fa-folder-open"></i> Documents</button>
       <button class="ghub-tab" type="button" data-ghub="warranty"><i class="fas fa-shield-halved"></i> Warranty</button>
+      <!-- V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29 (Austin, Nov 29, 2026): Website Feedback — the guest/business feedback spot. About the website, not the repair. Opens the feedback pane; the form files the same public.feedback row as the site #review form. Quiet entry only — no prompts, no post-repair outreach. -->
+      <button class="ghub-tab" type="button" data-ghub="feedback"><i class="fas fa-comment"></i> Website Feedback</button>
       <button class="ghub-tab" type="button" data-ghub="search"><i class="fas fa-magnifying-glass"></i> Search</button><!-- V173_THUMB_GATE_2026_11_18 (Austin, Nov 18, 2026): Search lived only on the thumb bar, which is now gated to phone widths — the sidebar carries it so it stays reachable at wide widths (iPad landscape, desktop). Same data-ghub="search" wiring as the thumb button (the #guest-hub [data-ghub] click delegation opens the search sheet), no JS change. -->
     </nav>
     <div class="ghub-panel" id="ghub-panel">
@@ -10597,6 +10599,12 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         <div class="ghub-card" id="ghub-home-holidays">
           <h3>Days we are closed</h3>
           <div id="ghub-home-holidays-list"><p class="ghub-muted">Loading closure days&hellip;</p></div>
+        </div>
+        <!-- V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29 (Austin, Nov 29, 2026): quiet Home entry to the website-feedback spot. Neutral wording — identical in both hubs; the audience-specific wording lives in the feedback pane itself. -->
+        <div class="ghub-card" id="ghub-home-feedback">
+          <h3>How was our website?</h3>
+          <p class="ghub-muted">Tell us how the website worked for you — it takes a minute, and it goes straight to us. Nothing here is posted publicly.</p>
+          <button class="btn btn-outline btn-sm" type="button" id="ghub-home-feedback-btn"><i class="fas fa-comment"></i> Give website feedback</button>
         </div>
         <div class="ghub-qa" style="margin:.9rem 0"><button class="btn btn-primary btn-sm" type="button" id="ghub-home-contact-btn"><i class="fas fa-comment-dots"></i> Contact us</button></div>
       </div>
@@ -10931,6 +10939,89 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
           <p><i class="fas fa-gift"></i> <strong>How to earn:</strong> points on every completed repair &mdash; 1 point per $1 on ATR One Free for guests (5 points per $1 for business), 5 points per $1 on Individual, 10 points per $1 on Family and Business, 15 points per $1 on Business Pro.</p> <!-- V176_14_POINTS_2026_11_20 --> <!-- V176_14_FREE_BIZ_2026_11_20 -->
           <p><i class="fas fa-tag"></i> <strong>Redeem:</strong> every 100 points = $5 off your next repair. Just mention your points when you book.</p>
         </div>
+        </div>
+      </div>
+      <!-- V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29 (Austin, Nov 29, 2026): Website Feedback — the guest/business feedback spot inside the Hub. About the WEBSITE, not the repair: three plain Yes/No questions, an overall star rating, and a private comment box. Same form shape as the site #review form (same data-form="feedback", same atr-forms.js handler, same public.feedback row) with hub-unique ids (hfb-*) so labels never collide with the site form. Name and email prefill from the signed-in account (prefillGhubFeedback). The comment goes only to us — it is never posted anywhere. No prompts, no emails, no post-repair outreach: the spot sits quietly here for the guest to use when they choose. -->
+      <div class="ghub-pane" data-pane="feedback" hidden>
+        <h2 data-hub-feedback-audience="guest">How was our website for you?</h2>
+        <h2 data-hub-feedback-audience="business">How was our website for your business?</h2>
+        <p class="ghub-muted" data-hub-feedback-audience="guest">Tell us how the website worked for you — your answers help us make it easier for the next guest.</p>
+        <p class="ghub-muted" data-hub-feedback-audience="business">Tell us how the website worked for your business — your answers help us make it easier for the next business we help.</p>
+        <p class="ghub-muted">Your feedback goes straight to us. Nothing here is posted publicly.</p>
+        <div class="ghub-card">
+          <div class="atr-form-wrap" id="ghub-feedback-wrap" data-form-wrap="hub-feedback">
+            <form class="atr-form" id="ghub-feedback-form" data-form="feedback" novalidate>
+              <div class="atr-form-error" role="alert" hidden></div>
+
+              <div class="atr-field">
+                <span class="field-label" id="hfb-rating-label">How would you rate our website overall? *</span>
+                <div class="atr-rating" role="radiogroup" aria-labelledby="hfb-rating-label">
+                  <input type="radio" id="hfb-rating-5" name="rating" value="5"><label for="hfb-rating-5" title="5 — Excellent">★</label>
+                  <input type="radio" id="hfb-rating-4" name="rating" value="4"><label for="hfb-rating-4" title="4 — Good">★</label>
+                  <input type="radio" id="hfb-rating-3" name="rating" value="3"><label for="hfb-rating-3" title="3 — Okay">★</label>
+                  <input type="radio" id="hfb-rating-2" name="rating" value="2"><label for="hfb-rating-2" title="2 — Poor">★</label>
+                  <input type="radio" id="hfb-rating-1" name="rating" value="1"><label for="hfb-rating-1" title="1 — Bad">★</label>
+                </div>
+                <span class="atr-field-error" data-error-for="rating"></span>
+              </div>
+
+              <div class="atr-field">
+                <span class="field-label">Was the website easy to use? *</span>
+                <div class="atr-choice-group">
+                  <label class="atr-choice"><input type="radio" name="website_easy" value="Yes"> Yes</label>
+                  <label class="atr-choice"><input type="radio" name="website_easy" value="No"> No</label>
+                </div>
+                <span class="atr-field-error" data-error-for="website_easy"></span>
+              </div>
+
+              <div class="atr-field">
+                <span class="field-label">Did you find everything you needed? *</span>
+                <div class="atr-choice-group">
+                  <label class="atr-choice"><input type="radio" name="website_found" value="Yes"> Yes</label>
+                  <label class="atr-choice"><input type="radio" name="website_found" value="No"> No</label>
+                </div>
+                <span class="atr-field-error" data-error-for="website_found"></span>
+              </div>
+
+              <div class="atr-field">
+                <span class="field-label">Did you have a good experience? *</span>
+                <div class="atr-choice-group">
+                  <label class="atr-choice"><input type="radio" name="website_good" value="Yes"> Yes</label>
+                  <label class="atr-choice"><input type="radio" name="website_good" value="No"> No</label>
+                </div>
+                <span class="atr-field-error" data-error-for="website_good"></span>
+              </div>
+
+              <div class="atr-field">
+                <label class="field-label" for="hfb-comments">Anything else you want to tell us?</label>
+                <textarea class="form-field" id="hfb-comments" name="comments" rows="4" placeholder="Write anything else in your own words — this goes only to us, it is not posted anywhere."></textarea>
+              </div>
+
+              <div class="atr-row">
+                <div class="atr-field">
+                  <label class="field-label" for="hfb-name">Your name <span class="atr-optional">(filled in from your account)</span></label>
+                  <input class="form-field" type="text" id="hfb-name" name="customer_name" autocomplete="name" placeholder="John Smith">
+                </div>
+                <div class="atr-field">
+                  <label class="field-label" for="hfb-email">Email <span class="atr-optional">(filled in from your account)</span></label>
+                  <input class="form-field" type="email" id="hfb-email" name="customer_email" autocomplete="email" placeholder="john@example.com">
+                  <span class="atr-field-error" data-error-for="customer_email"></span>
+                </div>
+              </div>
+
+              <div class="atr-honeypot" aria-hidden="true">
+                <label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label>
+              </div>
+
+              <button class="btn btn-primary btn-block btn-lg" type="submit">
+                <i class="fas fa-paper-plane"></i> Send Feedback
+              </button>
+            </form>
+            <div class="form-success atr-success" hidden>
+              <h3><i class="fas fa-circle-check"></i> Thank you!</h3>
+              <p data-success-msg>Thanks for telling us how we did — feedback like yours helps local folks find us.</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="ghub-pane" data-pane="chat" hidden>
@@ -11286,6 +11377,15 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         mine.innerHTML = '<h3>Your support requests</h3><p class="ghub-muted">Could not load your requests right now.</p>';
       });
   }
+  /* V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29: prefill the Hub feedback form from the signed-in account — same fallback chain as the greeting in paintHome (guest record, then sign-in profile name, then the sign-in email). Fills empty fields only, never overwrites anything the guest typed, and works whether or not the guest has a ticket yet. */
+  function prefillGhubFeedback() {
+    var form = $('ghub-feedback-form'); if (!form) return;
+    var name = ((cust && cust.name) || '').trim();
+    if (!name && user && user.user_metadata && user.user_metadata.full_name) name = String(user.user_metadata.full_name).trim();
+    var email = ((cust && cust.email) || (user && user.email) || '').trim();
+    var nEl = form.elements['customer_name']; if (nEl && !nEl.value && name) nEl.value = name;
+    var eEl = form.elements['customer_email']; if (eEl && !eEl.value && email) eEl.value = email;
+  }
   function prefillGhubWarranty(fromTicket) {
     if (!cust) return;
     paintGhubWarrantyLists();
@@ -11378,6 +11478,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         && typeof window.atrReloadMyEstimates === 'function') window.atrReloadMyEstimates();
     }
     if (name === 'documents') renderDocs();
+    if (name === 'feedback') prefillGhubFeedback(); /* V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29: name/email prefill runs when the pane opens, so a guest with no ticket yet still gets it. */
     if (name === 'warranty') prefillGhubWarranty();
     if (name === 'chat') { var mv = $('acct-view-messages'); if (mv) mv.hidden = false; var ib = $('acct-inbox'), cth = $('acct-thread'); if (ib) ib.hidden = false; if (cth) cth.hidden = true; }
     if (name === 'membership') { var mm = $('acct-view-membership'); if (mm) mm.hidden = false; }
@@ -11792,6 +11893,11 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       var aud = el.getAttribute('data-mm-audience'); /* V172_AUDIENCE_OFFERS_2026_11_18 */
       el.style.display = ((biz && aud === 'guest') || (!biz && aud === 'business')) ? 'none' : ''; /* V172_AUDIENCE_OFFERS_2026_11_18 */
     });
+    /* V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29: the feedback pane heading/intro are audience-only — same rule as the offers above. Guest wording never shows in the Business Hub and vice versa; the questions themselves are identical in both faces. */
+    document.querySelectorAll('[data-hub-feedback-audience]').forEach(function (el) {
+      var aud = el.getAttribute('data-hub-feedback-audience');
+      el.style.display = ((biz && aud === 'guest') || (!biz && aud === 'business')) ? 'none' : '';
+    });
     var fee = $('acct-t-fee-note');
     if (fee) {
       if (ghubFeeNoteGuestInner === null) ghubFeeNoteGuestInner = fee.innerHTML;
@@ -11802,6 +11908,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
   window.atrPaintBhubAudience = paintBhubAudience;
   function paintHome() {
     paintBhubAudience(); /* V170_ROUTING_2026_11_18: the face follows the account — see helpers below */
+    prefillGhubFeedback(); /* V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29: fills empty name/email fields only; runs again once the guest record resolves. */
     loadGhubStaffRole(); /* V171_HUB_GREETING_STAFF_ROLE_2026_11_18: the staff-role read starts on first paint; the greeting repaints when it resolves */
     /* V169_GUEST_GREETING_2026_11_18 (Austin, Nov 18, 2026): Quick Actions must show what
        the Associate Hub shows at the top — "Good morning, [first name]"
@@ -11978,7 +12085,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     { name: 'connect', label: 'ATRG Connect', icon: 'fas fa-display' },
     { name: 'membership', label: 'ATR One Membership', icon: 'fas fa-star' },
     { name: 'documents', label: 'Documents', icon: 'fas fa-folder-open' },
-    { name: 'warranty', label: 'Warranty', icon: 'fas fa-shield-halved' }
+    { name: 'warranty', label: 'Warranty', icon: 'fas fa-shield-halved' },
+    { name: 'feedback', label: 'Website Feedback', icon: 'fas fa-comment' }
   ];
   function renderGhubSearch(q) {
     var box = $('ghub-search-results'); if (!box) return;
@@ -12018,7 +12126,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     { name: 'connect', label: 'ATRG Connect', icon: 'fas fa-display', group: 'ACTION BUTTONS' },
     { name: 'membership', label: 'ATR One Membership', icon: 'fas fa-star', group: 'ACTION BUTTONS' },
     { name: 'documents', label: 'Documents', icon: 'fas fa-folder-open', group: 'ACTION BUTTONS' },
-    { name: 'warranty', label: 'Warranty', icon: 'fas fa-shield-halved', group: 'ACTION BUTTONS' }
+    { name: 'warranty', label: 'Warranty', icon: 'fas fa-shield-halved', group: 'ACTION BUTTONS' },
+    { name: 'feedback', label: 'Website Feedback', icon: 'fas fa-comment', group: 'ACTION BUTTONS' }
   ];
   function renderGhubSearch(q) {
     var box = $('ghub-search-results'); if (!box) return;
@@ -12248,6 +12357,11 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     if (gcb) gcb.addEventListener('click', function () { showTab('chat'); });
     var gob = $('ghub-home-offers-btn');
     if (gob) gob.addEventListener('click', function () { showTab('membership'); });
+    /* V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29: the Home card button opens the feedback pane (showTab prefills it). The delegation below re-runs prefill after "Send more feedback" resets the form, so the name/email come back instead of staying blank. */
+    var gfb = $('ghub-home-feedback-btn');
+    if (gfb) gfb.addEventListener('click', function () { showTab('feedback'); });
+    var gfw = $('ghub-feedback-wrap');
+    if (gfw) gfw.addEventListener('click', function (e) { var b = e.target && e.target.closest ? e.target.closest('[data-send-another]') : null; if (b) setTimeout(prefillGhubFeedback, 0); });
     if (ne) ne.addEventListener('change', savePrefs);
     if (nt2) nt2.addEventListener('change', savePrefs);
     gate();

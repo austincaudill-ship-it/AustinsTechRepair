@@ -1636,31 +1636,70 @@
         comments: field(form, 'comments')
       };
 
+      /* V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29 (Austin, Nov 29, 2026):
+       * the Guest/Business Hub feedback spot asks about the WEBSITE,
+       * not the repair: three Yes/No questions (easy to use, found
+       * everything needed, good experience) on fields the public
+       * #review form does not carry (website_easy / website_found /
+       * website_good). They are read ONLY when present in the form, so
+       * the public form behaves exactly as before. public.feedback has
+       * no columns for the three answers, so they are stored as a
+       * labelled prefix on comments — the one field that already
+       * carries free text — and experience / would_recommend stay null
+       * for website rows instead of being misused: reusing
+       * would_recommend would paint a false "Recommends: Yes" badge on
+       * the staff Feedback panel. Structured per-question columns
+       * would need a schema addition; see VERIFICATION.md gap note. */
+      var hasWebsiteQs = !!(form.elements['website_easy'] || form.elements['website_found'] || form.elements['website_good']);
+      var w = {
+        easy: field(form, 'website_easy'),
+        found: field(form, 'website_found'),
+        good: field(form, 'website_good')
+      };
+
       var errors = {};
       if (!v.rating) errors.rating = 'Please tap a star rating.';
       if (v.customer_email && !validEmail(v.customer_email)) errors.customer_email = 'That email address doesn&rsquo;t look right.';
-      if (!v.would_recommend) errors.would_recommend = 'Please tell us if you&rsquo;d recommend us.';
+      if (hasWebsiteQs) {
+        if (!w.easy) errors.website_easy = 'Please tell us if the website was easy to use.';
+        if (!w.found) errors.website_found = 'Please tell us if you found everything you needed.';
+        if (!w.good) errors.website_good = 'Please tell us if you had a good experience.';
+      } else {
+        if (!v.would_recommend) errors.would_recommend = 'Please tell us if you&rsquo;d recommend us.';
+      }
       if (applyErrors(form, errors)) return;
 
       var ratingNum = parseInt(v.rating, 10);
+      var commentsText = v.comments || null;
+      if (hasWebsiteQs) {
+        var prefix = 'Website feedback \u2014 Easy to use: ' + (w.easy || 'not answered') + '. Found everything you needed: ' + (w.found || 'not answered') + '. Good experience: ' + (w.good || 'not answered') + '.';
+        commentsText = commentsText ? prefix + '\n\n' + commentsText : prefix;
+      }
       var row = {
         customer_name: v.customer_name || null,
         customer_email: v.customer_email || null,
         rating: isNaN(ratingNum) ? null : ratingNum,
-        experience: v.experience || null,
-        would_recommend: v.would_recommend || null,
-        comments: v.comments || null
+        experience: hasWebsiteQs ? null : (v.experience || null),
+        would_recommend: hasWebsiteQs ? null : (v.would_recommend || null),
+        comments: commentsText
       };
 
       setBusy(form, true);
-      sendAlert('New "How Did We Do" feedback: ' + (row.rating ? row.rating + ' / 5' : 'no rating'), [
+      var alertRows = [
         ['Name', v.customer_name],
         ['Email', v.customer_email],
-        ['Rating', row.rating ? row.rating + ' / 5' : ''],
-        ['Overall experience', v.experience],
-        ['Would recommend us?', v.would_recommend],
-        ['Comments', v.comments]
-      ], 'feedback');
+        ['Rating', row.rating ? row.rating + ' / 5' : '']
+      ];
+      if (hasWebsiteQs) {
+        alertRows.push(['Website easy to use?', w.easy]);
+        alertRows.push(['Found everything needed?', w.found]);
+        alertRows.push(['Good experience?', w.good]);
+      } else {
+        alertRows.push(['Overall experience', v.experience]);
+        alertRows.push(['Would recommend us?', v.would_recommend]);
+      }
+      alertRows.push(['Comments', v.comments]);
+      sendAlert(hasWebsiteQs ? 'New website feedback: ' + (row.rating ? row.rating + ' / 5' : 'no rating') : 'New "How Did We Do" feedback: ' + (row.rating ? row.rating + ' / 5' : 'no rating'), alertRows, 'feedback');
 
       withClient(function (client) {
         if (!client) { setBusy(form, false); showFormError(form, dbFailMessage()); return; }
