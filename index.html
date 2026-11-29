@@ -2119,6 +2119,17 @@
         <!-- Logged-in view -->
         <div id="acct-dash-view" hidden>
           <h3><i class="fas fa-user-circle"></i> <span id="acct-dash-name">Hi there</span></h3>
+          <!-- V176_76_PASSKEY_ASK_2026_11_29 (Austin, Nov 29, 2026): one-time Face ID / Touch ID ask, shown only after a fresh password sign-in when this account has no passkey yet (see the runner next to the profile passkey wiring). Dismissible, never blocks sign-in. -->
+          <div id="authx-passkey-ask" hidden>
+            <p class="authx-passkey-ask-text"><i class="fas fa-fingerprint"></i> Want to sign in with Face ID or Touch ID next time?</p>
+            <p class="authx-passkey-ask-sub">Set it up on this device now, and you can skip typing your password.</p>
+            <div class="authx-passkey-ask-row" id="authx-passkey-ask-row">
+              <button class="btn btn-primary btn-sm" id="authx-passkey-ask-yes" type="button">Yes, set it up</button>
+              <button class="btn btn-outline btn-sm" id="authx-passkey-ask-no" type="button">No thanks</button>
+            </div>
+            <p class="acct-muted" id="authx-passkey-ask-msg" hidden></p>
+            <button class="authx-passkey-ask-x" id="authx-passkey-ask-x" type="button" aria-label="Dismiss">&times;</button>
+          </div>
           <!-- SITE_POINTS_SPEND_2026_10_30: the balance is a door to
                the Shop, and active vouchers surface right under it. -->
           <a class="acct-points" id="acct-points-link" href="#shop" data-page="shop" aria-label="Your reward points — tap to shop with them">
@@ -9349,6 +9360,9 @@
       /* V176_HUB_STATE_2026_11_19 (Austin, Nov 19, 2026): re-open the hub on
          the same pane after a reload, when the guest is still signed in. */
       if (typeof window.atrRestoreGuestHub === 'function') window.atrRestoreGuestHub();
+      /* V176_76_PASSKEY_ASK_2026_11_29: the account view is on screen now — if this
+         load follows a fresh password sign-in, run the one-time passkey ask. */
+      if (passkeyAskArmedUid === uid) { passkeyAskArmedUid = null; if (typeof passkeyAskRunner === 'function') passkeyAskRunner(uid); }
       /* QR_FIX_PASS_2_2026_11_05: the old "nudge the open hook when
              the modal is already open" block is gone with the modal —
              renderDash above already loaded My Repairs, and there is no
@@ -9366,11 +9380,25 @@
    * in-flight attempt that never settled blocked every later attempt
    * (linkInFlightFor stayed set). A stale in-flight (>20s) is cleared
    * so a later attempt can proceed. */
+  /* V176_76_PASSKEY_ASK_2026_11_29 (Austin, Nov 29, 2026): after a guest
+   * signs in with their password, ask once whether they want Face ID /
+   * Touch ID next time. passkeyAskArmedUid is set only by a fresh
+   * password sign-in (or a fresh sign-up that lands signed in) and is
+   * consumed by finishAccountLoad — a restored session, a passkey
+   * sign-in, or any other road into the account never arms it.
+   * passkeyAskRunner is assigned inside DOMContentLoaded, next to the
+   * existing passkey setup wiring, so the ask reuses refreshPasskeys().
+   * passkeyAskShownUid stops a duplicate prompt inside one sign-in. */
+  var PASSKEY_ASK_DECLINED_KEY = 'atr-passkey-ask-declined';
+  var passkeyAskArmedUid = null;
+  var passkeyAskShownUid = null;
+  var passkeyAskRunner = null;
   var enterAttemptAt = 0;
-  function enterAccount(session) {
+  function enterAccount(session, viaPassword) {
     if (!sb) sb = getClient();
     if (!session || !session.user || !sb) return;
     var uid = session.user.id;
+    if (viaPassword) passkeyAskArmedUid = uid;
     var userEmail = session.user.email || '';
     /* V146_SIGNUP_SPLIT_2026_11_13: a business account carries its
        type in the signUp metadata — mirror it for the greeting and
@@ -9470,6 +9498,8 @@
 
   function exitAccount() {
     linkedUid = null;
+    passkeyAskArmedUid = null; /* V176_76_PASSKEY_ASK_2026_11_29: signing out clears the ask state, so the next password sign-in can ask again (a recorded No in localStorage still blocks it on this device). */
+    passkeyAskShownUid = null;
     currentCustomer = null;
     currentCust = null; /* QR_FIX_PASS_2_2026_11_05: the glance keys off this too */
     try { window.atrAccountType = 'guest'; } catch (e) {} /* V146_SIGNUP_SPLIT_2026_11_13: sign-out clears the account-type global */
@@ -9723,7 +9753,7 @@
             showErr($('authx-login-error'), 'That email and password did not match. New here? Tap Sign Up — or use "Forgot your password?" below.');
             return;
           }
-          if (res.data && res.data.session) enterAccount(res.data.session);
+          if (res.data && res.data.session) enterAccount(res.data.session, true); /* V176_76_PASSKEY_ASK_2026_11_29: a fresh password sign-in arms the one-time Face ID / Touch ID ask in finishAccountLoad. */
         }).catch(function () {
           if (btn) { btn.disabled = false; btn.innerHTML = 'Log In <i class="fas fa-arrow-right"></i>'; }
           showErr($('authx-login-error'), 'Something went wrong. Please try again.');
@@ -9790,7 +9820,7 @@
             : 'We could not create that account. Please try again.');
           return;
         }
-        if (res.data && res.data.session) { enterAccount(res.data.session); return; }
+        if (res.data && res.data.session) { enterAccount(res.data.session, true); return; } /* V176_76_PASSKEY_ASK_2026_11_29: a fresh sign-up that lands signed in is a fresh sign-in, so the same after-sign-in ask applies — no separate at-sign-up prompt, per Austin's choice. */
         /* No session yet: the project requires email confirmation first. */
         var note = $('authx-signup-note');
         if (note) { note.textContent = 'Account created — check your email for a confirmation link, then come back and log in.'; note.hidden = false; }
@@ -9813,7 +9843,60 @@
       exitAccount(); /* QR_FIX_PASS_2_2026_11_05: no sheet to close — the auth view simply replaces the dashboard on the same page */
     });
 
-    function refreshPasskeys(){ var list=$('authx-passkey-list'); if(!list) return; if(!sb||!sb.auth||!sb.auth.passkey||!sb.auth.passkey.list) return; sb.auth.passkey.list().then(function(res){ if(res.error) return; var arr=(res.data&&res.data.passkeys)||res.data||[]; list.textContent=''; if(!arr.length){ var em=document.createElement('p'); em.className='acct-muted'; em.textContent='No passkeys yet.'; list.appendChild(em); return; } arr.forEach(function(pk){ var row=document.createElement('div'); var nm=document.createElement('span'); nm.textContent=pk.friendly_name||pk.friendlyName||'Passkey'; row.appendChild(nm); var rm=document.createElement('button'); rm.type='button'; rm.className='btn btn-outline btn-sm'; rm.textContent='Remove'; rm.addEventListener('click',function(){ sb.auth.passkey.delete({passkeyId:pk.id}).then(function(){ refreshPasskeys(); }).catch(function(){}); }); row.appendChild(rm); list.appendChild(row); }); }).catch(function(){}); } var pkSetup=$('authx-passkey-setup-btn'); if(pkSetup)pkSetup.addEventListener('click',function(){ var msg=$('authx-profile-msg'); if(!sb||!sb.auth||!sb.auth.registerPasskey){ if(msg)msg.textContent='Passkeys are not available in this browser.'; return; } sb.auth.registerPasskey().then(function(res){ if(msg)msg.textContent=res.error?(res.error.message||'Could not set up a passkey.'):'Passkey set up.'; if(!res.error) refreshPasskeys(); }).catch(function(err){ if(msg)msg.textContent=(err&&err.message)||'Passkey setup was cancelled or failed.'; }); }); refreshPasskeys(); var profileSave = $('authx-profile-save');
+    function refreshPasskeys(){ var list=$('authx-passkey-list'); if(!list) return; if(!sb||!sb.auth||!sb.auth.passkey||!sb.auth.passkey.list) return; sb.auth.passkey.list().then(function(res){ if(res.error) return; var arr=(res.data&&res.data.passkeys)||res.data||[]; list.textContent=''; if(!arr.length){ var em=document.createElement('p'); em.className='acct-muted'; em.textContent='No passkeys yet.'; list.appendChild(em); return; } arr.forEach(function(pk){ var row=document.createElement('div'); var nm=document.createElement('span'); nm.textContent=pk.friendly_name||pk.friendlyName||'Passkey'; row.appendChild(nm); var rm=document.createElement('button'); rm.type='button'; rm.className='btn btn-outline btn-sm'; rm.textContent='Remove'; rm.addEventListener('click',function(){ sb.auth.passkey.delete({passkeyId:pk.id}).then(function(){ refreshPasskeys(); }).catch(function(){}); }); row.appendChild(rm); list.appendChild(row); }); }).catch(function(){}); } var pkSetup=$('authx-passkey-setup-btn'); if(pkSetup)pkSetup.addEventListener('click',function(){ var msg=$('authx-profile-msg'); if(!sb||!sb.auth||!sb.auth.registerPasskey){ if(msg)msg.textContent='Passkeys are not available in this browser.'; return; } sb.auth.registerPasskey().then(function(res){ if(msg)msg.textContent=res.error?(res.error.message||'Could not set up a passkey.'):'Passkey set up.'; if(!res.error) refreshPasskeys(); }).catch(function(err){ if(msg)msg.textContent=(err&&err.message)||'Passkey setup was cancelled or failed.'; }); });
+    /* V176_76_PASSKEY_ASK_2026_11_29 (Austin, Nov 29, 2026): ask after sign-in.
+       Runs only when finishAccountLoad consumes an armed uid (fresh password
+       sign-in, or a fresh sign-up that landed signed in). Shows once per
+       sign-in, only when this account has no passkey enrolled, only when
+       the browser offers the passkey APIs, and never when the guest said
+       No on this device. Yes runs the same registerPasskey ceremony as the
+       profile "Set up a passkey" button and refreshes the profile list;
+       No records a per-device decline in localStorage (passkeys are
+       per-device, so one device's No must not silence another device);
+       the X only hides the box, so the next sign-in asks again. The box
+       lives in the account view and never blocks sign-in. */
+    /* V176_76_PASSKEY_ASK_RUNNER_START */
+    var passkeyAskWired = false;
+    function wirePasskeyAsk() {
+      if (passkeyAskWired) return; passkeyAskWired = true;
+      var box = $('authx-passkey-ask'); if (!box) return;
+      var yesBtn = $('authx-passkey-ask-yes'), noBtn = $('authx-passkey-ask-no'), xBtn = $('authx-passkey-ask-x');
+      var row = $('authx-passkey-ask-row'), msg = $('authx-passkey-ask-msg');
+      function hideAsk() { box.hidden = true; }
+      if (yesBtn) yesBtn.addEventListener('click', function () {
+        if (!sb || !sb.auth || !sb.auth.registerPasskey) { if (msg) { msg.textContent = 'Passkeys are not available in this browser.'; msg.hidden = false; } return; }
+        yesBtn.disabled = true;
+        sb.auth.registerPasskey().then(function (res) {
+          yesBtn.disabled = false;
+          if (msg) { msg.textContent = res.error ? (res.error.message || 'Could not set up a passkey.') : 'Passkey set up. Next time, use Face ID or Touch ID to sign in.'; msg.hidden = false; }
+          if (!res.error) { if (row) row.hidden = true; refreshPasskeys(); }
+        }).catch(function (err) { yesBtn.disabled = false; if (msg) { msg.textContent = (err && err.message) || 'Passkey setup was cancelled or failed.'; msg.hidden = false; } });
+      });
+      if (noBtn) noBtn.addEventListener('click', function () {
+        try { window.localStorage.setItem(PASSKEY_ASK_DECLINED_KEY, '1'); } catch (e) {}
+        hideAsk();
+      });
+      if (xBtn) xBtn.addEventListener('click', function () { hideAsk(); });
+    }
+    passkeyAskRunner = function (uid) {
+      if (passkeyAskShownUid === uid) return;
+      var box = $('authx-passkey-ask'); if (!box) return;
+      try { if (window.localStorage.getItem(PASSKEY_ASK_DECLINED_KEY) === '1') return; } catch (e) {}
+      if (!sb || !sb.auth || !sb.auth.passkey || !sb.auth.passkey.list || !sb.auth.registerPasskey) return;
+      sb.auth.passkey.list().then(function (res) {
+        if (res.error) return;
+        var arr = (res.data && res.data.passkeys) || res.data || [];
+        if (arr.length) return;
+        passkeyAskShownUid = uid;
+        wirePasskeyAsk();
+        var row = $('authx-passkey-ask-row'), msg = $('authx-passkey-ask-msg');
+        if (row) row.hidden = false;
+        if (msg) { msg.hidden = true; msg.textContent = ''; }
+        box.hidden = false;
+      }).catch(function () {});
+    };
+    /* V176_76_PASSKEY_ASK_RUNNER_END */
+    refreshPasskeys(); var profileSave = $('authx-profile-save');
     if (profileSave) profileSave.addEventListener('click', function () {
       var msg = $('authx-profile-msg');
       if (!currentCustomer) return;

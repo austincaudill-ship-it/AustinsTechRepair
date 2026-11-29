@@ -4027,3 +4027,13 @@ html[data-theme="dark"] button[data-ghub-qa="theme"] .tt-sun { transform: rotate
   button[data-ghub-qa="theme"] .tt-moon,
   button[data-ghub-qa="theme"] .tt-sun { transition: none; }
 }
+
+/* V176_76_PASSKEY_ASK_2026_11_29 (Austin, Nov 29, 2026): one-time Face ID / Touch ID ask in the account view. Quiet card on the theme surfaces, so it reads in light and dark mode alike. */
+#authx-passkey-ask { position: relative; margin: 0 0 1rem; padding: 1rem 2.75rem 1rem 1rem; background: var(--surface-warm); border: 1px solid var(--line); border-radius: var(--radius-md); }
+#authx-passkey-ask[hidden] { display: none; }
+.authx-passkey-ask-text { margin: 0; color: var(--ink); font-weight: 700; }
+.authx-passkey-ask-sub { margin: 0.35rem 0 0.7rem; color: var(--muted); font-size: 0.9rem; }
+.authx-passkey-ask-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.authx-passkey-ask-row[hidden] { display: none; }
+#authx-passkey-ask-msg { margin: 0.7rem 0 0; padding: 0; text-align: left; }
+.authx-passkey-ask-x { position: absolute; top: 0.45rem; right: 0.6rem; background: none; border: none; color: var(--muted); font-size: 1.35rem; line-height: 1; cursor: pointer; padding: 0.25rem 0.4rem; }
