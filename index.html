@@ -7885,7 +7885,8 @@
         if (!s) waiting++;
         rows += v158DocRow(t.id, d.doc_type, label, d.created_at, s, d.storage_path);
       });
-      box.innerHTML = (rows || '<p class="acct-muted">No documents yet — your estimate, invoice, and receipt will show here. Your signed agreements live in Documents.</p>');
+      /* V176_72_HUB_HOME_CARDS_2026_11_29 (Austin, Nov 29, 2026): the pointer — this section is the ticket's own paperwork only; the agreements to sign live in the Documents pane, so the two stops are never confused. */
+      box.innerHTML = (rows ? '<p class="acct-muted">Agreements to sign live in Documents — this section holds only your estimate, invoice, and receipt.</p>' + rows : '<p class="acct-muted">No documents yet — your estimate, invoice, and receipt will show here. Your signed agreements live in Documents.</p>');
       atrSecShow('acct-sec-docs', 'acct-sec-docs-hint', rows ? (waiting > 0 ? waiting + ' waiting for your signature' : 'All signed') : '');
     }).catch(function () {
       box.innerHTML = '<p class="acct-muted">We couldn\'t load your documents just now — try again in a moment, or call or text (937) 280-6243.</p>';
@@ -7951,11 +7952,14 @@
         var taxView = atrTaxEffective(rows, t.service_address, atrTaxClosedPaid(t, rows)); /* V176_TAX_GUARD_2026_11_19 */
         var subtotal = rowsSubtotal + taxView.amount;
         var balance = subtotal - deposits, html = '';
+        var v176_72LaborDue = false, v176_72UpfrontDue = false;
+        rows.forEach(function (c) { var a2 = Number(c.qty || 0) * Number(c.unit_price || 0); if ((c.kind === 'labor' || c.kind === 'one_off') && a2 > 0) v176_72LaborDue = true; if ((c.kind === 'dispatch' || c.kind === 'visit' || c.kind === 'part') && a2 > 0) v176_72UpfrontDue = true; });
         if (t.status === 'Awaiting Response' || t.status === 'Quote Sent') {
           html += '<div class="acct-actions-row"><p class="acct-muted" style="text-align:left;margin:0 0 .5rem;">Your estimate is ready — ' + escX(fmtMoneyX(subtotal)) + '. Accept it and we will get your repair moving.</p>' +
             '<button type="button" class="btn btn-primary" id="atr-accept-estimate">Accept estimate</button> <span class="acct-muted" id="atr-accept-note"></span></div>';
         }
         /* V174_PAY_GATE_2026_11_18 (Austin, Nov 18, 2026): the repair balance opens for payment ONLY after Completed is pushed — never before, "we're never going to scam anybody". Completed, Quality Check, QC Passed and Awaiting Payment are all past that push; every earlier status reads plainly that the balance opens once the job is complete. Parts and dispatch keep their own up-front flows and never ride this button. */
+        /* V176_72_UPFRONT_PAY_2026_11_29 (Austin, Nov 29, 2026): the up-front exception — dispatch and parts ARE paid up front by rule, and the hub offered no way to pay them, so Chandler Baldwin could only pay through a link buried in his messages. The checkout function charges the ticket's FULL balance, so this button appears ONLY while no labor/other money is unpaid: then the full balance IS the dispatch/parts money (plus tax and fee) and nothing is charged early. 'one_off' (Other charge) is gated with labor, conservatively — an "other" charge is never assumed to be up-front money. The moment a labor or other row carries money, the button disappears and the completion gate below owns the balance again. */
         var payOpen = t.status === 'Completed' || t.status === 'Quality Check' || t.status === 'QC Passed' || t.status === 'Awaiting Payment';
         /* V176_7_CARD_FEE_2026_11_19: the Square total — the link the Pay button opens adds the card processing fee at Square's actual rate, so the guest sees the full total before tapping, never a surprise at checkout. */
         /* V176_26_SQUARE_FREE_FEES_2026_11_22: ATR One members pay no card processing fee — window.mmPlan is the paid-plan state the account card already resolved (an object with a tier = paid member; null = Free; undefined = lookup unavailable, which reads as non-member so the fee preview still shows and the checkout function, the authority, charges none). */
@@ -7963,6 +7967,9 @@
         var v176CardView = atrCardFeeTotalFor(balance, rows, 'link', v176IsMember);
         if (balance > 0 && payOpen) {
           html += '<div class="acct-actions-row"><button type="button" class="btn btn-primary" id="atr-pay-balance">Pay balance ' + escX(fmtMoneyX(balance)) + '</button> <span class="acct-muted" id="atr-pay-note"></span></div>' +
+            (v176IsMember ? '<div class="acct-actions-row"><p class="acct-muted" style="text-align:left;margin:0;">As an ATR One member, you pay no card processing fee.</p></div>' : (v176CardView.fee > 0 ? '<div class="acct-actions-row"><p class="acct-muted" style="text-align:left;margin:0;">Paying by card? Your Square total is ' + escX(fmtMoneyX(v176CardView.total)) + ' \u2014 that includes a ' + escX(fmtMoneyX(v176CardView.fee)) + ' card processing fee, exactly what Square charges.</p></div>' : ''));
+        } else if (balance > 0 && v176_72UpfrontDue && !v176_72LaborDue) {
+          html += '<div class="acct-actions-row"><button type="button" class="btn btn-primary" id="atr-pay-upfront">Pay what is due now ' + escX(fmtMoneyX(balance)) + '</button> <span class="acct-muted" id="atr-pay-note"></span></div>' +
             (v176IsMember ? '<div class="acct-actions-row"><p class="acct-muted" style="text-align:left;margin:0;">As an ATR One member, you pay no card processing fee.</p></div>' : (v176CardView.fee > 0 ? '<div class="acct-actions-row"><p class="acct-muted" style="text-align:left;margin:0;">Paying by card? Your Square total is ' + escX(fmtMoneyX(v176CardView.total)) + ' \u2014 that includes a ' + escX(fmtMoneyX(v176CardView.fee)) + ' card processing fee, exactly what Square charges.</p></div>' : ''));
         } else if (balance > 0) {
           html += '<div class="acct-actions-row"><p class="acct-muted" style="text-align:left;margin:0;">Balance due ' + escX(fmtMoneyX(balance)) + ' \u2014 it opens for payment right here once the job is complete. We never charge for repair work before it is done.</p></div>';
@@ -8010,7 +8017,7 @@
           if (e === 'Sign in required') return 'To pay, sign in first with the same email you booked with, then tap Pay again.';
           return 'We could not open the payment page just now — try again, or call or text (937) 280-6243 and we will send the payment link.';
         }
-        var pay = $('atr-pay-balance');
+        var pay = $('atr-pay-balance') || $('atr-pay-upfront'); /* V176_72_UPFRONT_PAY_2026_11_29: the up-front button rides the exact same checkout call (same mode, same ticket, same return flag) — only the gate differs. */
         if (pay) pay.addEventListener('click', function () {
           pay.disabled = true;
           var note = $('atr-pay-note'); if (note) note.textContent = 'Opening Square…';
@@ -10575,6 +10582,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         <h2>Welcome back</h2>
         <p class="ghub-muted">Offers and your upcoming service — all in one place.</p>
         <div class="ghub-qa" style="margin:.6rem 0 .9rem"><button class="btn btn-outline btn-sm" type="button" id="ghub-home-guides-btn"><i class="fas fa-book-open"></i> Help Guides</button></div>
+        <!-- V176_72_HUB_HOME_CARDS_2026_11_29 (Austin, Nov 29, 2026): action cards — Sign your documents / Pay — rendered by JS only when something waits or is due. Stays hidden (and empty) otherwise. Audience-neutral wording; the panes the cards open already carry the guest/business wording. -->
+        <div id="ghub-home-actions" hidden></div>
         <!-- V169_GUEST_HOME_2026_11_18 (Austin, Nov 18, 2026): Home is a landing page
              for guests — ATR One offers, occasional coupons,
              a contact button, a calendar of the guest's upcoming repair,
@@ -10631,7 +10640,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
             <div id="acct-timeline"></div>
           </details>
           <details class="acct-sec" id="acct-sec-docs" hidden>
-            <summary><h4 class="acct-detail-h"><i class="fas fa-file-signature"></i> Documents</h4><span class="acct-sec-hint" id="acct-sec-docs-hint"></span><span class="hg-chev" aria-hidden="true"><i class="fas fa-chevron-down"></i></span></summary>
+            <summary><h4 class="acct-detail-h"><i class="fas fa-file-signature"></i> Estimate, invoice &amp; receipt</h4><span class="acct-sec-hint" id="acct-sec-docs-hint"></span><span class="hg-chev" aria-hidden="true"><i class="fas fa-chevron-down"></i></span></summary>
             <div id="acct-ticket-docs"></div>
           </details>
           <details class="acct-sec" id="acct-sec-charges" hidden>
@@ -11770,7 +11779,94 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
           }).join('');
         }
       }
+      v176_72RenderHomeActions();
+      /* V176_72_PAY_RETURN_LANDING_2026_11_29 (Austin, Nov 29, 2026): after a hub Pay-button payment, the guest comes back to the hub — land on their ticket with the paperwork section open, so the receipt row is visible instead of Home with nothing pointing at it. Reads the same sessionStorage return flag the receipt autosend uses; it is NOT consumed here, so the autosend still fires when the ticket re-reads at $0. Only the same-tab hub-Pay path sets the flag — a staff-link return carries no flag, so it still lands on Home (the undeployed function redirect owns that path; see VERIFICATION.md). */
+      try {
+        var v176_72ret = window.sessionStorage && sessionStorage.getItem('atr-pay-return');
+        if (v176_72ret) {
+          var v176_72retTicket = (tickets || []).filter(function (t) { return String(t.id) === String(v176_72ret); })[0];
+          if (v176_72retTicket && window.atrOpenGuestTicket) {
+            window.atrOpenGuestTicket(v176_72retTicket);
+            var v176_72ds = $('acct-sec-docs'); if (v176_72ds) v176_72ds.open = true;
+          }
+        }
+      } catch (e) {}
     }).catch(function () { loading = false; });
+  }
+  /* V176_72_HUB_HOME_CARDS_2026_11_29 (Austin, Nov 29, 2026): Home action
+     cards — the two journeys guest Chandler Baldwin could not find on
+     Nov 29, 2026. (1) "Sign your documents (N waiting)" when the anchor
+     ticket is still open and any of the three standard documents has no
+     signature — the same count rule as the Documents pane (ghubLatestSig
+     over signatures for all of the guest's tickets). (2) "Pay" when a
+     ticket has money due the guest can actually pay from the hub: the
+     post-completion gate, OR dispatch/parts money with no unpaid
+     labor/other money — the checkout function charges the ticket's FULL
+     balance, so the up-front card must never appear while labor money is
+     unpaid, or repair work would be charged before it is done. The card
+     opens the first payable ticket, newest first. Audience-neutral
+     wording (no guest/business words); the panes the cards open already
+     carry each face's wording. Nothing here sends email or prompts the
+     guest. A failed read leaves the cards hidden. The balance math
+     mirrors the ticket page: every charge row counts except deposits,
+     including a synced tax row when staff has synced one; before tax is
+     synced the card reads pre-tax and the ticket page (one tap away)
+     carries the exact total. */
+  function v176_72TicketDue(rows) {
+    var subtotal = 0, deposits = 0, laborDue = false, upfrontDue = false;
+    (rows || []).forEach(function (c) {
+      var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
+      if (c.kind === 'deposit_credit') { deposits += amt; return; }
+      subtotal += amt;
+      if ((c.kind === 'labor' || c.kind === 'one_off') && amt > 0) laborDue = true;
+      if ((c.kind === 'dispatch' || c.kind === 'visit' || c.kind === 'part') && amt > 0) upfrontDue = true;
+    });
+    return { balance: subtotal - deposits, laborDue: laborDue, upfrontDue: upfrontDue };
+  }
+  function v176_72RenderHomeActions() {
+    var box = $('ghub-home-actions');
+    if (!box) return;
+    if (!tickets.length || !sb) { box.innerHTML = ''; box.hidden = true; return; }
+    var ids = tickets.map(function (t) { return t.id; });
+    var anchor = ghubAnchorTicket();
+    var anchorOpen = !!(anchor && anchor.status !== 'Completed' && anchor.status !== 'Paid & Closed' && anchor.status !== 'Unrepairable' && anchor.status !== 'Cancelled');
+    Promise.all([
+      sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids).order('signed_at', { ascending: false }),
+      sb.from('customer_ticket_charges').select('id,ticket_id,kind,qty,unit_price').in('ticket_id', ids).order('id', { ascending: true })
+    ]).then(function (pair) {
+      var sigs = (pair[0] && pair[0].data) || [];
+      var charges = (pair[1] && pair[1].data) || [];
+      var html = '';
+      if (anchorOpen) {
+        var missing = 0;
+        GHUB_STD_DOCS.forEach(function (d) { if (!ghubLatestSig(sigs, d.type)) missing++; });
+        if (missing > 0) {
+          html += '<div class="ghub-card"><h3>Sign your documents (' + missing + ' waiting)</h3>' +
+            '<p class="ghub-muted">Your agreements are waiting in Documents — work cannot start until all three are signed.</p>' +
+            '<button class="btn btn-primary btn-sm" type="button" id="ghub-home-docs-btn">Open Documents</button></div>';
+        }
+      }
+      var payTicket = null, payBalance = 0, payUpfront = false;
+      for (var i = 0; i < tickets.length; i++) {
+        var t = tickets[i];
+        if (t.status === 'Cancelled') continue;
+        var rows = charges.filter(function (c) { return String(c.ticket_id) === String(t.id); });
+        var due = v176_72TicketDue(rows);
+        var payOpen = t.status === 'Completed' || t.status === 'Quality Check' || t.status === 'QC Passed' || t.status === 'Awaiting Payment';
+        if (due.balance > 0 && (payOpen || (due.upfrontDue && !due.laborDue))) { payTicket = t; payBalance = due.balance; payUpfront = !payOpen; break; }
+      }
+      if (payTicket) {
+        html += '<div class="ghub-card"><h3>' + (payUpfront ? 'Pay what is due now — ' + esc(money(payBalance)) : 'Pay your balance — ' + esc(money(payBalance))) + '</h3>' +
+          '<p class="ghub-muted">' + esc(deviceOf(payTicket)) + (payUpfront ? ' — dispatch and parts due now. Repair work is never charged before it is done.' : '') + '</p>' +
+          '<button class="btn btn-primary btn-sm" type="button" id="ghub-home-pay-btn">Pay now</button></div>';
+      }
+      box.innerHTML = html;
+      box.hidden = !html;
+      var docsBtn = $('ghub-home-docs-btn');
+      if (docsBtn) docsBtn.addEventListener('click', function () { showTab('documents'); });
+      var payBtn = $('ghub-home-pay-btn');
+      if (payBtn) payBtn.addEventListener('click', function () { if (window.atrOpenGuestTicket) window.atrOpenGuestTicket(payTicket); });
+    }).catch(function () { box.innerHTML = ''; box.hidden = true; });
   }
   /* V165_SCANIN_REMOVED_2026_11_17 (Austin, Nov 17, 2026, corrected
    * same call — supersedes the v165 QR fix that sat here): Scan In is
