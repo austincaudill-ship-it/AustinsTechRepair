@@ -9033,17 +9033,9 @@
     });
     var ntBack = $('acct-newticket-back'); if (ntBack) ntBack.addEventListener('click', showRepairsView);
     var ntBtn = $('acct-new-ticket-btn'); if (ntBtn) ntBtn.addEventListener('click', function () {
-      /* V176_6_2_REQUEST_ESTIMATE_2026_11_19 (Austin, Nov 19, 2026): no more in-account form from this button — it only opens the repair / one-on-one question. Tapping again hides it. */
-      var c = $('acct-new-choice'); if (c) c.hidden = !c.hidden;
-    });
-    var chR = $('acct-choice-repair'); if (chR) chR.addEventListener('click', function () {
-      var c = $('acct-new-choice'); if (c) c.hidden = true;
+      /* V176_75_GUEST_HUB_ESTIMATE_DIRECT_2026_11_29 (Austin, Nov 29, 2026): "Request an estimate" goes STRAIGHT into the estimate form flow — no separate "Repair or one-on-one?" chooser first. The old chooser (V176_6_2) intercepted the tap and its buttons dead-ended for guests with no services listed; the form's own steps already ask which of the three services they need (fix, teach, set up and install). Same direct path as the My Estimates button: close the hub first so the form is on screen, then the hash routes there (script.js listens for hashchange). The hub face's audience rides the same mechanisms as every other #repair entry — no audience code is set here. */
       if (window.atrCloseGuestHub) window.atrCloseGuestHub();
       window.location.hash = '#repair';
-    });
-    var chO = $('acct-choice-oneonone'); if (chO) chO.addEventListener('click', function () {
-      var c = $('acct-new-choice'); if (c) c.hidden = true;
-      var oo = $('acct-new-oneonone-btn'); if (oo) oo.click();
     });
     var msgForm = $('acct-msg-form');
     if (msgForm) msgForm.addEventListener('submit', function (e) {
@@ -10786,14 +10778,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         <div class="acct-repairs" id="acct-repairs">
           <div class="acct-repairs-head">
             <h4><i class="fas fa-tools"></i> My Services</h4>
-            <!-- V176_6_2_REQUEST_ESTIMATE_2026_11_19 (Austin, Nov 19, 2026): the button is "Request an estimate" now — "Schedule a service" is gone. Tapping it asks first (repair or one-on-one, #acct-new-choice below) instead of opening the in-account form, which never asked and went straight to device type. -->
+            <!-- V176_75_GUEST_HUB_ESTIMATE_DIRECT_2026_11_29 (Austin, Nov 29, 2026): tapping "Request an estimate" goes straight into the estimate form flow — the separate "Repair or one-on-one?" chooser below is gone. The form's own steps ask which service they need. -->
             <button class="btn btn-primary btn-sm" id="acct-new-ticket-btn" type="button"><i class="fas fa-file-invoice-dollar"></i> Request an estimate</button>
-          </div>
-          <!-- V176_6_2_REQUEST_ESTIMATE_2026_11_19 (Austin, Nov 19, 2026): the question the old form never asked. Tapping "Request an estimate" opens this, not the form. Repair goes to the estimate form (#repair); one-on-one reuses the existing one-on-one link, which opens the same form in one-on-one mode. -->
-          <div id="acct-new-choice" hidden style="margin:.6rem 0;">
-            <p class="acct-muted" style="margin:0 0 .4rem">Repair or one-on-one?</p>
-            <button class="btn btn-primary btn-sm" id="acct-choice-repair" type="button"><i class="fas fa-wrench"></i> Repair</button>
-            <button class="btn btn-outline btn-sm" id="acct-choice-oneonone" type="button"><i class="fas fa-graduation-cap"></i> One-on-one</button>
           </div>
           <!-- V174_MYSERVICES_FILTER_2026_11_18 (Austin, Nov 18, 2026): Open Tickets (default) and Completed Services — two views of the same list. Completed Services is the full history: every service the guest has ever done with us. A completed ticket never leaves the list; the filter only decides which view shows it. -->
           <div class="acct-services-filter" role="group" aria-label="Filter services" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0;">
@@ -11476,7 +11462,6 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       if (sl && sl.innerHTML.indexOf('Loading your services') !== -1
         && typeof window.atrReloadMyRepairs === 'function') window.atrReloadMyRepairs();
       else if (myRepairsRows) renderMyServicesList();
-      var nc = $('acct-new-choice'); if (nc) nc.hidden = true; /* V176_6_2_REQUEST_ESTIMATE_2026_11_19: the question starts closed every time the pane opens. */
     }
     if (name === 'oneonones') {
       var ol = $('acct-support-list');
