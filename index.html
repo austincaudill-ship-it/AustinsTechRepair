@@ -5211,6 +5211,7 @@
   .acct-msg-who{display:block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.75;margin-bottom:2px}
   .acct-msg-shop{background:var(--surface,#fffaf2);border:1px solid var(--line,#e5d9c8);align-self:flex-start}
   .acct-msg-me{background:var(--brand,#b4551f);color:#fff;align-self:flex-end}
+  .acct-msg a{color:inherit;text-decoration:underline;overflow-wrap:anywhere} /* V176_65_MSG_LINKS_2026_11_29: message links stay readable on both bubble colors */
   /* QR_FIX_PASS_2_2026_11_05 (owner idea): quick-glance drop-down
      anchored to the header account button. The button itself goes to
      the account page; the chevron toggles this compact panel — name,
@@ -6185,6 +6186,16 @@
     'Warranty Claim': { label: 'Warranty claim', note: 'Your repair is back with us under warranty. We are making it right.' }
   };
   function escX(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  /* V176_65_MSG_LINKS_2026_11_29 (Austin, Nov 29, 2026): a URL pasted into a guest message thread rendered as plain escaped text, so tapping it did nothing (copy-paste into a browser worked). Escape first, then turn http/https URLs into anchors that open in the guest's own browser. Trailing punctuation and an unmatched closing paren stay outside the link. */
+  function linkifyX(x) {
+    return escX(x).replace(/https?:\/\/[^\s<>"']+/g, function (u) {
+      var trail = '';
+      while (u.length && /[.,;:!?]$/.test(u)) { trail = u.slice(-1) + trail; u = u.slice(0, -1); }
+      var open = (u.match(/\(/g) || []).length, close = (u.match(/\)/g) || []).length;
+      if (close > open && /\)$/.test(u)) { trail = ')' + trail; u = u.slice(0, -1); }
+      return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>' + trail;
+    });
+  }
   function ticketDevice(t) { return [t.device_type, t.brand, t.model].filter(function (p) { return p && String(p).trim() !== ''; }).join(' ') || 'Your device'; }
   function ticketDate(t) { try { return new Date(t.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } }
   function statusPill(st) {
@@ -8177,7 +8188,7 @@
         if (!rows.length) { box.innerHTML = '<p class="acct-muted">' + (t.__general ? 'No messages yet \u2014 write us here any time.' : 'No messages yet \u2014 write us here any time about this repair.') + '</p>'; atrSecShow('acct-sec-messages', 'acct-sec-messages-hint', 'No messages yet'); return; }
         box.innerHTML = rows.map(function (m) {
           var mine = m.sender === 'customer';
-          return '<div class="acct-msg ' + (mine ? 'acct-msg-me' : 'acct-msg-shop') + '"><span class="acct-msg-who">' + (mine ? 'You' : assistantWhoLabel(m.sender)) + '</span>' + escX(m.message || '') + '</div>';
+          return '<div class="acct-msg ' + (mine ? 'acct-msg-me' : 'acct-msg-shop') + '"><span class="acct-msg-who">' + (mine ? 'You' : assistantWhoLabel(m.sender)) + '</span>' + linkifyX(m.message || '') + '</div>'; /* V176_65_MSG_LINKS_2026_11_29: URLs in guest messages open in the guest's browser */
         }).join('');
         atrSecShow('acct-sec-messages', 'acct-sec-messages-hint', rows.length + (rows.length === 1 ? ' message' : ' messages')); /* V168_GUEST_TICKET_COLLAPSE_2026_11_18 */
         if (t.__general || threadOrigin === 'messages') { var _vd = $('acct-sec-messages'); if (_vd) _vd.open = true; } /* V169_AI_MESSAGES_2026_11_18: the general conversation is the chat — its messages stay open so the guest sees the reply arrive. V176_6_CHAT_ONLY_2026_11_19: a ticket thread opened from the inbox is a chat too, so its messages open the same way. Ticket threads opened from My Services keep the V168 closed default. */

@@ -345,6 +345,12 @@
            carry no .page section, so this changes nothing for them — their
            viewer path is untouched. */
         section.classList.add('active');
+        /* V176_65_NO_CLAIM_WHILE_SIGNING_2026_11_29 (Austin, Nov 29, 2026): a claim must never be offered while the guest signs. The 1-Year Limited Warranty section carries a "Submit a Warranty Request" button, and this viewer renders that live section — so the guest was offered a claim in the middle of signing, before any repair exists. Strip the warranty-request call-to-action from THIS viewer copy only (the parsed section is a throwaway copy; index.html is untouched). The warranty page button, the Hub Warranty pane form, and the gated ticket "Request warranty repair" button all keep working. The claim procedure text stays — it is the warranty's own terms. */
+        Array.prototype.forEach.call(section.querySelectorAll('a[data-page="warranty-request"]'), function (a) {
+          var p = a.parentElement;
+          if (a.parentNode) a.parentNode.removeChild(a);
+          if (p && p.tagName === 'P' && !p.textContent.replace(/\s/g, '') && !p.querySelector('*') && p.parentNode) p.parentNode.removeChild(p);
+        });
         var shell = '<!doctype html><html><head><meta charset="utf-8">'
           + '<meta name="viewport" content="width=device-width, initial-scale=1">'
           + '<link rel="stylesheet" href="/styles.css">'
