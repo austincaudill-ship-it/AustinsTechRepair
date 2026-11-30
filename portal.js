@@ -5709,13 +5709,17 @@ function loadTicketThread(client, ticketId) {
   function shortCode(t) { return String(t.id || '').slice(0, 8).toUpperCase(); }
 
   function chargeTotals(rows) {
-    var subtotal = 0, deposits = 0, part = 0, labor = 0;
-    rows.forEach(function (c) {
+    var subtotal = 0, deposits = 0, refunds = 0, part = 0, labor = 0;
+    (rows || []).forEach(function (c) {
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
-      if (c.kind === 'deposit_credit') deposits += amt;
-      else { subtotal += amt; if (c.kind === 'part') part += amt; if (c.kind === 'labor') labor += amt; }
+      if (c.kind === 'deposit_credit') { deposits += amt; return; }
+      if (c.kind === 'refund') { refunds += -amt; return; }
+      subtotal += amt;
+      if (c.kind === 'part') part += amt;
+      if (c.kind === 'labor') labor += amt;
     });
-    return { subtotal: subtotal, deposits: deposits, balance: subtotal - deposits, part: part, labor: labor };
+    var paid = deposits - refunds;
+    return { subtotal: subtotal, deposits: deposits, refunds: refunds, paid: paid, balance: subtotal - paid, part: part, labor: labor };
   }
   /* V175_COUNTY_TAX_2026_11_19 (Austin, Nov 19, 2026): ATRG is a mobile
    * business, so sales tax is charged at the rate for the COUNTY WHERE
@@ -6267,12 +6271,12 @@ function loadTicketThread(client, ticketId) {
       /* V175_COUNTY_TAX_2026_11_19: the drawer totals are tax-inclusive - the synced tax row when one exists (it is already inside tot), else the same computed figure the guest page shows. */
       var v175TaxView = atrTaxEffective(rows, t.service_address, atrTaxClosedPaid(t, rows)); /* V176_TAX_GUARD_2026_11_19 */
       var v175Subtotal = tot.subtotal + (v175TaxView.hasSynced ? 0 : v175TaxView.amount);
-      var v175Balance = v175Subtotal - tot.deposits;
+      var v175Balance = v175Subtotal - tot.paid;
       var html = rows.map(function (c) {
         var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
         /* PORTAL_TIP_2026_11_02: tip rows carry the TIP pill. */
-        var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', deposit_credit: 'Deposit', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee' }[c.kind] || c.kind;
-        var sign = (c.kind === 'deposit_credit' || c.kind === 'discount') ? '&minus;' : '';
+        var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', deposit_credit: 'Deposit', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[c.kind] || c.kind;
+        var sign = (c.kind === 'deposit_credit' || c.kind === 'discount' || c.kind === 'refund') ? '&minus;' : '';
         /* PORTAL_CHARGE_DEDUCTOR_2026_11_02: a waived line shows its
          * face amount struck through beside the $0 it counts. The
          * delete button is the same one every line gets. */
@@ -6290,10 +6294,15 @@ function loadTicketThread(client, ticketId) {
         if (c.kind === 'part' && amt > 0 && canMoveMoney()) {
           v176PaidBtn = '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-paid="' + esc(c.id) + '">' + (partPaidFlag(c) ? 'Mark unpaid' : 'Mark part paid') + '</button>';
         }
+        /* V176_79_REFUND_BUTTONS_2026_11_30: Refund on visit/dispatch (diagnostics), visit-fee, and labor rows only — never on fee, tax, tip, part, discount, deposit, or refund rows. */
+        var v176RefundBtn = '';
+        if ((c.kind === 'visit' || c.kind === 'dispatch' || c.kind === 'labor') && amt > 0 && canMoveMoney()) {
+          v176RefundBtn = '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-refund-charge="' + esc(c.id) + '">Refund</button>';
+        }
         return '<div class="p2-line"><div class="p2-line-main"><span class="p2-kind">' + esc(kindLabel) + '</span> ' + esc(c.kind === 'part' ? partPaidName(c) : c.description) + v176PaidMark +
           '<span class="portal-muted portal-small"> &times;' + esc(c.qty) + ' @ ' + fmtMoney(c.unit_price) +
           (c.unit_cost != null ? ' (our cost ' + fmtMoney(c.unit_cost) + ')' : '') + '</span></div>' +
-          '<div class="p2-line-amt">' + sign + fmtMoney(Math.abs(amt)) + '</div>' + v176PaidBtn +
+          '<div class="p2-line-amt">' + sign + fmtMoney(Math.abs(amt)) + '</div>' + v176PaidBtn + v176RefundBtn +
           '<button class="p2-x" type="button" data-charge-del="' + esc(c.id) + '" aria-label="Remove charge">&times;</button></div>';
       }).join('');
       /* V175_COUNTY_TAX_2026_11_19: no synced row yet (the sync runs on drawer open, so this is the failed-save path) - show the computed tax line so the drawer never hides the tax. */
@@ -6311,6 +6320,7 @@ function loadTicketThread(client, ticketId) {
       html += '<div class="p2-totals">' +
         '<div><span>Subtotal</span><span>' + fmtMoney(v175Subtotal) + '</span></div>' +
         (tot.deposits ? '<div><span>Deposits received</span><span>&minus;' + fmtMoney(tot.deposits) + '</span></div>' : '') +
+        (tot.refunds ? '<div><span>Refunds recorded</span><span>&minus;' + fmtMoney(tot.refunds) + '</span></div>' : '') +
         (t.warranty_exempt
           ? '<div><span>Warranty exemption</span><span>&minus;' + fmtMoney(v175Balance) + '</span></div>' +
             '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(0) + '</span></div></div>'
@@ -6337,6 +6347,40 @@ function loadTicketThread(client, ticketId) {
       if (!line) return;
       v176_29WirePartPaidButton(btn, t, line.id, Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0)), partPaidFlag(line));
     });
+    /* V176_79_REFUND_BUTTONS_2026_11_30: wire the Refund buttons rendered above. First tap arms an inline amount input with Record refund / Cancel; Record validates against the ticket-level cap (total refunds never exceed total deposits) and writes one refund row plus one repair-log note. Record-only: no Square call, no email, no guest-visible message. */
+    box.querySelectorAll('[data-refund-charge]').forEach(function (btn) {
+      var line = null;
+      (rows || []).forEach(function (c) { if (c.id === btn.getAttribute('data-refund-charge')) line = c; });
+      if (!line) return;
+      btn.addEventListener('click', function () {
+        var amt = Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0));
+        var arm = document.createElement('span');
+        arm.className = 'p2-refund-arm';
+        arm.innerHTML = '<input type="number" inputmode="decimal" min="0.01" step="0.01" value="' + amt.toFixed(2) + '" aria-label="Refund amount" style="width:6.5rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #2c231a);"> ' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button">Record refund</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button">Cancel</button>' +
+          '<span class="portal-error portal-small" hidden></span>';
+        var input = arm.querySelector('input');
+        var recordBtn = arm.querySelectorAll('button')[0];
+        var cancelBtn = arm.querySelectorAll('button')[1];
+        var errEl = arm.querySelector('.portal-error');
+        btn.replaceWith(arm);
+        input.focus(); input.select();
+        cancelBtn.addEventListener('click', function () { withClient(function (client) { loadCharges(client, t); }); });
+        recordBtn.addEventListener('click', function () {
+          var val = Number(input.value);
+          if (!(val > 0)) { errEl.hidden = false; errEl.textContent = 'Enter an amount over $0.00.'; return; }
+          recordBtn.disabled = true; cancelBtn.disabled = true;
+          withClient(function (client) {
+            if (!client) { errEl.hidden = false; errEl.textContent = "Couldn't reach the database — try again."; recordBtn.disabled = false; cancelBtn.disabled = false; return; }
+            v176_79RecordRefund(client, t, line, val).then(function (r) {
+              if (!r.ok) { errEl.hidden = false; errEl.textContent = r.message || "Couldn't record the refund — try again."; recordBtn.disabled = false; cancelBtn.disabled = false; return; }
+              loadCharges(client, t);
+            }).catch(function () { errEl.hidden = false; errEl.textContent = "Couldn't record the refund — try again."; recordBtn.disabled = false; cancelBtn.disabled = false; });
+          });
+        });
+      });
+    });
     wireWarrantyExemptButton(t);
     /* PORTAL_TICKET_ACCORDION_2026_11_02: the closed Charges header
      * carries the balance, so a due amount is never hidden.
@@ -6362,6 +6406,28 @@ function loadTicketThread(client, ticketId) {
         });
       });
     }).catch(function () {});
+  }
+
+  /* V176_79_REFUND_BUTTONS_2026_11_30 (Austin, Nov 30, 2026): the write half of the Refund button. Record-only: inserts one kind='refund' charge row (negative amount) and one internal repair-log note. Never edits the original row, never writes the guest-visible message thread, never sends email, never calls Square — the money itself moves only in the Square app. Cap is ticket-level: total refunds can never exceed total deposits (net money in). If the note insert fails after the refund row is filed, the row stands and the call still reports ok, so a retry can never file the refund twice. */
+  function v176_79RecordRefund(client, t, orig, amount) {
+    function cents(n) { return Math.round(Number(n || 0) * 100); }
+    return client.from('ticket_charges').select('*').eq('ticket_id', t.id).order('created_at', { ascending: true }).then(function (res) {
+      if (res.error) throw res.error;
+      var tot = chargeTotals(res.data || []);
+      var remaining = cents(tot.deposits) - cents(tot.refunds);
+      var want = cents(amount);
+      if (!(want > 0)) return { ok: false, message: 'Enter an amount over $0.00.' };
+      if (want > remaining) return { ok: false, message: 'Refunds on this ticket cannot exceed the $' + (remaining / 100).toFixed(2) + ' paid in.' };
+      var amt = want / 100;
+      return client.from('ticket_charges').insert({ ticket_id: t.id, kind: 'refund', description: 'Refund — ' + (orig.description || ''), qty: 1, unit_price: -amt, invoiced: false }).then(function (ins) {
+        if (ins.error) throw ins.error;
+        return client.from('ticket_notes').insert({ ticket_id: t.id, author: (state.profile && state.profile.name) || null, note: 'Refund recorded: $' + amt.toFixed(2) + ' for ' + (orig.description || '') + ' — recorded in the portal; money returned via the Square app.' }).then(function () {
+          return { ok: true, amount: amt };
+        }).catch(function () {
+          return { ok: true, amount: amt };
+        });
+      });
+    }).catch(function () { return { ok: false, message: "Couldn't record the refund — try again." }; });
   }
 
   /* V176_29_PART_PAID_2026_11_23: the write half of the part-paid toggle. Flag-first ordering: set the flag, then insert the credit (when the deposit pool does not cover the line); if the credit insert fails, the flag is rolled back, so a failed mark never leaves a paid marker with no credit behind it. Un-mark deletes ONLY the button-added credit, then clears the flag. Fires no email and no text — it only writes ticket_charges rows. Returns a promise of { ok, action, ... }. */
@@ -8831,12 +8897,13 @@ function loadTicketThread(client, ticketId) {
     var tot = chargeTotals(rows);
     var lines = rows.map(function (c) {
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
-      var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee' }[c.kind] || '';
+      var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[c.kind] || '';
       /* V176_29_PART_PAID_2026_11_23: a paid part line prints its clean name with a "— paid" marker; the flag marker itself never prints. The credit line below it prints as its own deposit row. */
       var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? ' — paid' : '';
       var v176DispName = (c.kind === 'part') ? partPaidName(c) : c.description;
-      var label = c.kind === 'deposit_credit' ? esc(c.description) + ' (deposit)' : (kindLabel ? esc(kindLabel) + ' — ' + esc(v176DispName) : esc(v176DispName));
-      var sign = (c.kind === 'deposit_credit' || c.kind === 'discount') ? '&minus;' : '';
+      /* V176_79_REFUND_BUTTONS_2026_11_30: a refund row prints its own description, which already starts "Refund — ", so the kind label is not doubled. */
+      var label = c.kind === 'deposit_credit' ? esc(c.description) + ' (deposit)' : (c.kind === 'refund' ? esc(v176DispName) : (kindLabel ? esc(kindLabel) + ' — ' + esc(v176DispName) : esc(v176DispName)));
+      var sign = (c.kind === 'deposit_credit' || c.kind === 'discount' || c.kind === 'refund') ? '&minus;' : '';
       /* PORTAL_CHARGE_DEDUCTOR_2026_11_02: a waived line prints its
        * name followed by "— waived", its face amount struck through,
        * and the $0 it counts. The <s> element carries the strike in
@@ -8873,6 +8940,11 @@ function loadTicketThread(client, ticketId) {
     var termsHtml = '<div class="rc-terms"><p class="rc-terms-head">Basic terms</p><ul>' +
       RECEIPT_TERMS_SUMMARY.map(function (line) { return '<li>' + line + '</li>'; }).join('') +
       '</ul></div>';
+    /* V176_79_REFUND_BUTTONS_2026_11_30: a cancelled ticket never shows a Balance due row or a PAID IN FULL banner — the receipt states the refund (when one was recorded) and that nothing is due. */
+    var v176Cancelled = (t.status === 'Cancelled');
+    var v176CancelledNote = v176Cancelled
+      ? (tot.refunds ? '<p class="rc-paid">Refund recorded: ' + fmtMoney(tot.refunds) + ' &mdash; money returned via the Square app. No balance due on this cancelled service.</p>' : '<p class="rc-paid">No balance due on this cancelled service.</p>')
+      : '';
     var html = '<div class="rc">' +
       '<h1>Austin&rsquo;s Tech Repair Group</h1>' +
       '<p class="rc-sub">Mobile Repair — Ohio · (937) 280-6243<br/>austinstechrepairgroup.com</p>' +
@@ -8884,9 +8956,10 @@ function loadTicketThread(client, ticketId) {
       (tot.labor ? '<tr><td>Labor total</td><td class="rc-num">' + fmtMoney(tot.labor) + '</td></tr>' : '') +
       '<tr><td>Subtotal</td><td class="rc-num">' + fmtMoney(tot.subtotal) + '</td></tr>' +
       (tot.deposits ? '<tr><td>Deposits received</td><td class="rc-num">&minus;' + fmtMoney(tot.deposits) + '</td></tr>' : '') +
-      '<tr class="rc-grand"><td>Balance due</td><td class="rc-num">' + fmtMoney(tot.balance) + '</td></tr>' +
+      (tot.refunds ? '<tr><td>Refunds recorded</td><td class="rc-num">&minus;' + fmtMoney(tot.refunds) + '</td></tr>' : '') +
+      (v176Cancelled ? '' : '<tr class="rc-grand"><td>Balance due</td><td class="rc-num">' + fmtMoney(tot.balance) + '</td></tr>') +
       '</tbody></table>' +
-      (tot.balance <= 0 && tot.subtotal > 0 ? '<p class="rc-paid">PAID IN FULL — thank you!</p>' : '') +
+      (v176Cancelled ? v176CancelledNote : (tot.balance <= 0 && tot.subtotal > 0 ? '<p class="rc-paid">PAID IN FULL — thank you!</p>' : '')) +
       sigHtml +
       termsHtml +
       '<p class="rc-foot">Repairs are backed by our 1-Year Limited Warranty (parts &amp; labor). The visit fee is non-refundable. Thank you for your business!</p>' +
@@ -9425,7 +9498,10 @@ function loadTicketThread(client, ticketId) {
         'Subtotal: ' + fmtMoney(tot.subtotal)
       ];
       if (tot.deposits) lines.push('Deposits received: -' + fmtMoney(tot.deposits));
-      if (tot.balance <= 0 && tot.subtotal > 0) lines.push('Paid in full \u2014 thank you!');
+      if (tot.refunds) lines.push('Refunds recorded: -' + fmtMoney(tot.refunds));
+      /* V176_79_REFUND_BUTTONS_2026_11_30: a cancelled ticket never reports a balance due in the emailed summary. */
+      if (t.status === 'Cancelled') lines.push(tot.refunds ? 'Refund recorded: ' + fmtMoney(tot.refunds) + ' — no balance due (service cancelled).' : 'No balance due (service cancelled).');
+      else if (tot.balance <= 0 && tot.subtotal > 0) lines.push('Paid in full \u2014 thank you!');
       else lines.push('Balance due: ' + fmtMoney(tot.balance));
       lines.push('');
       lines.push('View or print your receipt:');
@@ -9546,7 +9622,7 @@ function loadTicketThread(client, ticketId) {
       /* V176_29_PART_PAID_2026_11_23: same paid-marker rule as the receipt composer — clean name + "— paid", flag marker never prints. */
       var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? ' — paid' : '';
       var label = c.kind === 'deposit_credit' ? esc(c.description) + ' (deposit)' : (c.kind === 'tax' ? 'Sales tax &mdash; ' + esc(c.description) : (c.kind === 'fee' ? 'Card processing fee &mdash; ' + esc(c.description) : esc((c.kind === 'part') ? partPaidName(c) : c.description)));
-      var sign = (c.kind === 'deposit_credit' || c.kind === 'discount') ? '&minus;' : '';
+      var sign = (c.kind === 'deposit_credit' || c.kind === 'discount' || c.kind === 'refund') ? '&minus;' : '';
       var face = waivedFace(c);
       if (face != null) {
         return '<tr><td>' + esc(waivedName(c)) + ' &mdash; waived</td><td class="rc-num">' + esc(c.qty) + '</td><td class="rc-num"><s>' + fmtMoney(face) + '</s> ' + fmtMoney(0) + '</td></tr>';
@@ -9576,6 +9652,11 @@ function loadTicketThread(client, ticketId) {
         '<li>Card payments are processed through Square; the processing fee is exactly what Square charges, passed through at their rate.</li>' +
         '</ul></div>';
     }
+    /* V176_79_REFUND_BUTTONS_2026_11_30: an invoice on a cancelled ticket never shows a Balance due row or a PAID IN FULL banner — it states the refund (when one was recorded) and that nothing is due. Estimates keep their Estimated total grand row. */
+    var v176DocCancelled = (kind === 'invoice' && t.status === 'Cancelled');
+    var v176DocCancelledNote = v176DocCancelled
+      ? (tot.refunds ? '<p class="rc-paid">Refund recorded: ' + fmtMoney(tot.refunds) + ' &mdash; money returned via the Square app. No balance due on this cancelled service.</p>' : '<p class="rc-paid">No balance due on this cancelled service.</p>')
+      : '';
     var html = '<div class="rc">' +
       '<h1>Austin&rsquo;s Tech Repair Group</h1>' +
       '<p class="rc-sub">Mobile Repair — Ohio · (937) 280-6243<br/>austinstechrepairgroup.com</p>' +
@@ -9585,9 +9666,10 @@ function loadTicketThread(client, ticketId) {
       '<table class="rc-table rc-totals"><tbody>' +
       '<tr><td>Subtotal</td><td class="rc-num">' + fmtMoney(tot.subtotal) + '</td></tr>' +
       (tot.deposits ? '<tr><td>Deposits received</td><td class="rc-num">&minus;' + fmtMoney(tot.deposits) + '</td></tr>' : '') +
-      '<tr class="rc-grand"><td>' + (kind === 'estimate' ? 'Estimated total' : 'Balance due') + '</td><td class="rc-num">' + fmtMoney(tot.balance) + '</td></tr>' + /* V176_28_FLOOR_REMOVAL_2026_11_22: the Estimated total shows the real balance — the $60 floor is removed. */
+      (tot.refunds ? '<tr><td>Refunds recorded</td><td class="rc-num">&minus;' + fmtMoney(tot.refunds) + '</td></tr>' : '') +
+      (v176DocCancelled ? '' : '<tr class="rc-grand"><td>' + (kind === 'estimate' ? 'Estimated total' : 'Balance due') + '</td><td class="rc-num">' + fmtMoney(tot.balance) + '</td></tr>') + /* V176_28_FLOOR_REMOVAL_2026_11_22: the Estimated total shows the real balance — the $60 floor is removed. */
       '</tbody></table>' +
-      (kind === 'invoice' && tot.balance <= 0 && tot.subtotal > 0 ? '<p class="rc-paid">PAID IN FULL — thank you!</p>' : '') +
+      (v176DocCancelled ? v176DocCancelledNote : (kind === 'invoice' && tot.balance <= 0 && tot.subtotal > 0 ? '<p class="rc-paid">PAID IN FULL — thank you!</p>' : '')) +
       noteHtml +
       '<p class="rc-foot">' +
       (kind === 'estimate'
@@ -14755,7 +14837,8 @@ function loadTicketThread(client, ticketId) {
       var g = byTicket[key];
       if (!g) { g = byTicket[key] = { billed: 0, collected: 0, date: null }; order.push(g); }
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
-      if (c.kind === 'deposit_credit') g.collected += amt; else g.billed += amt;
+      /* V176_79_REFUND_BUTTONS_2026_11_30: a refund row reduces COLLECTED (money returned), never billed revenue — its amount is negative, so it subtracts from what was paid in. */
+      if (c.kind === 'deposit_credit' || c.kind === 'refund') g.collected += amt; else g.billed += amt;
       if (!g.date) g.date = finRowDate(c, jobByTicket);
     });
     order.forEach(function (g) { g.unbilledPaid = Math.max(0, Math.round((g.collected - g.billed) * 100) / 100); });
@@ -14769,7 +14852,8 @@ function loadTicketThread(client, ticketId) {
       var d = finRowDate(c, jobByTicket);
       if (inPeriod && !finInPeriod(d)) return;
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
-      if (c.kind === 'deposit_credit') collected += amt; else revenue += amt;
+      /* V176_79_REFUND_BUTTONS_2026_11_30: a refund row reduces COLLECTED (money returned), never revenue — its amount is negative, so it subtracts from what was paid in. */
+      if (c.kind === 'deposit_credit' || c.kind === 'refund') collected += amt; else revenue += amt;
     });
     /* V176_14_REVENUE_2026_11_20: add each ticket's paid-above-billed
      * amount (see finTicketRevenueGroups) so a payment recorded with
