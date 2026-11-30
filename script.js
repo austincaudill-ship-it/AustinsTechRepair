@@ -7897,3 +7897,175 @@ document.addEventListener('click', function (e) {
     openSign: openSignModal
   };
 })();
+
+/* ==========================================================================
+   V176_77_NAV_SLIDER_PILL_2026_11_30 (Austin, Nov 30, 2026): sliding pill
+   behind the active mobile thumb-nav item. Tap slides the pill and the
+   item's normal navigation runs untouched (the router toggles .active
+   and this module follows it). Press-hold-drag: past 6px of horizontal
+   movement the pill follows the pointer, the nearest item by center
+   crossing becomes the drag target, and on release the pill settles on
+   that item and its normal action fires once. Under 6px is a plain tap.
+   The pill is decorative only (aria-hidden, pointer-events none in CSS).
+   Nothing here changes any link, label, icon, or the logo element.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  function initNavPill() {
+    var nav = document.querySelector('.mobile-bottom-nav');
+    var pill = nav && nav.querySelector('.bottom-nav-pill');
+    if (!nav || !pill || !window.MutationObserver) return;
+    var items = Array.prototype.slice.call(nav.querySelectorAll('.bottom-nav-item'));
+    if (!items.length) return;
+
+    var DRAG_MIN = 6;
+    var dragging = false;
+    var dragPointerId = null;
+    var startX = 0, startY = 0;
+    var dragTarget = null;
+    var suppressNextClick = false;
+
+    function navBox() { return nav.getBoundingClientRect(); }
+
+    function itemBox(item) {
+      var r = navBox(), b = item.getBoundingClientRect();
+      return { left: b.left - r.left, top: b.top - r.top, width: b.width, height: b.height, cx: b.left - r.left + b.width / 2 };
+    }
+
+    function place(item, animate) {
+      if (!item || !nav.offsetWidth) return;
+      var box = itemBox(item);
+      if (!animate) pill.style.transition = 'none';
+      pill.style.left = box.left + 'px';
+      pill.style.top = box.top + 'px';
+      pill.style.width = box.width + 'px';
+      pill.style.height = box.height + 'px';
+      pill.classList.add('is-on');
+      if (!animate) { void pill.offsetWidth; pill.style.transition = ''; }
+    }
+
+    function activeItem() {
+      /* The Search slot gains .active from the search module itself while
+         the sheet is open (THUMB_NAV_ACTIVE_2026_11_12) — it is not a
+         router page, so it never counts as the active page here. */
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id !== 'bottom-search-toggle' && items[i].classList.contains('active')) return items[i];
+      }
+      return items[0];
+    }
+
+    function pillTarget() {
+      /* While the search sheet is open, the Search slot is the live item
+         (the site lights it orange while the sheet is open); otherwise
+         the pill follows the router-active page. */
+      var sheet = document.getElementById('site-search');
+      var searchBtn = document.getElementById('bottom-search-toggle');
+      if (sheet && !sheet.hidden && searchBtn) return searchBtn;
+      return activeItem();
+    }
+
+    function sync(animate) { place(pillTarget(), animate); }
+
+    function nearestItem(clientX) {
+      var r = navBox(), x = clientX - r.left, best = items[0], bestD = Infinity;
+      items.forEach(function (it) {
+        var d = Math.abs(x - itemBox(it).cx);
+        if (d < bestD) { bestD = d; best = it; }
+      });
+      return best;
+    }
+
+    /* The router toggles .active on the [data-page] links; follow it so
+       the pill always sits on the page the guest is actually on, with no
+       change to the router itself. */
+    var classMo = new MutationObserver(function () { if (!dragging) sync(true); });
+    items.forEach(function (it) { classMo.observe(it, { attributes: true, attributeFilter: ['class'] }); });
+
+    /* Search has no data-page and never gains .active: tapping it slides
+       the pill there, and closing the sheet re-syncs to the live page. */
+    var overlay = document.getElementById('site-search');
+    if (overlay) {
+      new MutationObserver(function () { if (overlay.hidden) sync(true); }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+    }
+
+    nav.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      dragPointerId = e.pointerId;
+      startX = e.clientX; startY = e.clientY;
+      dragging = false; dragTarget = null;
+    });
+
+    nav.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== dragPointerId) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!dragging) {
+        if (Math.abs(dx) >= DRAG_MIN && Math.abs(dx) > Math.abs(dy)) {
+          dragging = true;
+          pill.classList.add('is-dragging');
+          try { nav.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+        } else return;
+      }
+      dragTarget = nearestItem(e.clientX);
+      place(dragTarget, false);
+    });
+
+    function endDrag(e, cancelled) {
+      if (e.pointerId !== dragPointerId) return;
+      var wasDragging = dragging;
+      dragging = false; dragPointerId = null;
+      pill.classList.remove('is-dragging');
+      if (wasDragging && !cancelled && dragTarget) {
+        var target = dragTarget;
+        dragTarget = null;
+        place(target, true);
+        /* Fire the item's own action exactly as a tap would, synchronously,
+           BEFORE arming click suppression — the native click that follows
+           this pointerup is the duplicate and gets swallowed below. */
+        target.click();
+        suppressNextClick = true;
+      } else {
+        dragTarget = null;
+        sync(true);
+      }
+    }
+    nav.addEventListener('pointerup', function (e) { endDrag(e, false); });
+    nav.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+
+    /* Capture phase: swallow the one native click that follows a drag
+       release (it targets the nav or the release item and would double
+       the action already fired above), and slide the pill onto Search
+       when it is tapped (it never gains .active from the router). */
+    nav.addEventListener('click', function (e) {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        e.preventDefault(); e.stopPropagation();
+        return;
+      }
+      var btn = e.target && e.target.closest ? e.target.closest('.bottom-nav-item') : null;
+      if (btn && btn.id === 'bottom-search-toggle') place(btn, true);
+    }, true);
+
+    /* Keyboard: the pill follows focus so keyboard guests can always
+       tell which item they are on; focus never changes navigation. */
+    items.forEach(function (it) {
+      it.addEventListener('focus', function () { if (!dragging) place(it, true); });
+    });
+
+    /* Re-measure whenever layout can shift: load, font load, resize,
+       rotation. No animation on these — the pill must already be on the
+       right item, not fly across the bar. */
+    sync(false);
+    window.addEventListener('load', function () { sync(false); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { sync(false); });
+    /* Late icon/font loads change the items' boxes after first paint
+       (slow CDN, cached-then-swapped webfonts) — re-measure when any
+       font batch finishes, so the pill never sits on a stale box. */
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { sync(false); });
+    window.addEventListener('resize', function () { sync(false); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { sync(false); }, 60); });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNavPill);
+  else initNavPill();
+})();

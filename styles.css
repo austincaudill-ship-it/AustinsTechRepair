@@ -140,6 +140,38 @@ a { color: var(--brand); }
 }
 .bottom-nav-item.active, .bottom-nav-item:hover { color: var(--brand); }
 
+/* V176_77_NAV_SLIDER_PILL_2026_11_30 (Austin, Nov 30, 2026): sliding pill
+   behind the active thumb-nav item — TikTok-style drag plus tap, Apple
+   liquid-glass feel. The pill is decorative (aria-hidden, pointer-events
+   none, script.js moves it); it changes no link, button, label, or layout.
+   The bar stays black in both themes (see the black-bar override below),
+   so the pill reads the same in light and dark mode. The outer ring is a
+   sunburst-orange gradient border; the interior is a translucent sunburst
+   wash over a frosted glass layer — ring and wash travel together with
+   the pill, nothing spins on its own. touch-action pan-y: vertical
+   swipes starting on the bar still scroll the page; horizontal drags
+   come through as pointer events for the pill. */
+.bottom-nav-item { position: relative; z-index: 1; }
+.mobile-bottom-nav { touch-action: pan-y; }
+.bottom-nav-item:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; border-radius: 12px; }
+.bottom-nav-pill {
+  position: absolute; z-index: 0; pointer-events: none;
+  border-radius: 999px; opacity: 0;
+  background: linear-gradient(115deg, #F97316, #D9540D 30%, #F5A623 55%, #E85D04 80%, #F97316);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease, opacity 0.2s ease;
+}
+.bottom-nav-pill::after {
+  content: ""; position: absolute; inset: 2px; border-radius: 999px;
+  background:
+    repeating-conic-gradient(from -90deg at 50% 50%, rgba(249, 115, 22, 0.34) 0deg 14deg, rgba(249, 115, 22, 0.07) 14deg 28deg),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.06) 60%, rgba(255, 255, 255, 0.14));
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.bottom-nav-pill.is-on { opacity: 1; }
+.bottom-nav-pill.is-dragging { transition: none; }
+
 .mobile-menu {
   position: fixed; inset: 0; z-index: 1500; background: rgba(44, 35, 26, 0.45);
   backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: all 0.3s ease;
