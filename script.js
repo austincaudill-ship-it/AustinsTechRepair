@@ -7899,13 +7899,35 @@ document.addEventListener('click', function (e) {
 })();
 
 /* ==========================================================================
-   V176_77_NAV_SLIDER_PILL_2026_11_30 (Austin, Nov 30, 2026): sliding pill
+   V176_78_NAV_PILL_DRAG_NAVIGATES_2026_11_30 (Austin, Nov 30, 2026): sliding pill
    behind the active mobile thumb-nav item. Tap slides the pill and the
    item's normal navigation runs untouched (the router toggles .active
    and this module follows it). Press-hold-drag: past 6px of horizontal
    movement the pill follows the pointer, the nearest item by center
    crossing becomes the drag target, and on release the pill settles on
-   that item and its normal action fires once. Under 6px is a plain tap.
+   the release item. Under 6px is a plain tap.
+
+   V176_77 fired the drag target with a synthetic click during pointerup
+   and armed a suppression flag for the native click that follows. On a
+   real touch sequence the native click lands by hit-test AFTER the
+   chooser overlay covers the touch point, so the flag stayed armed and
+   ate the next tap, and the click on the overlay closed the chooser
+   that had just opened.
+
+   V176_78 first tried the opposite — no synthetic click, trusting the
+   native click to follow a drag release. An event log of a real
+   10-step touch drag proved that premise false: after pointerup the
+   browser fires NO mouse or click events at all for a moved touch
+   (a slide is not a tap), so drags never navigated. This version
+   therefore keeps the synthetic click, but fixes both failure modes:
+   no pointer capture is ever set, and the following native click is
+   swallowed by a one-time window capture listener that always sees
+   it (whatever it targets, overlay included), disarms itself on the
+   next pointerdown, and has a timeout backup — so it can never stay
+   armed and eat a later tap. The swallow is disarmed before the
+   synthetic click is fired, so it can never eat that click either.
+   Vertical swipes still scroll the page
+   (touch-action pan-y in CSS) and re-sync with no navigation.
    The pill is decorative only (aria-hidden, pointer-events none in CSS).
    Nothing here changes any link, label, icon, or the logo element.
    ========================================================================== */
@@ -7924,7 +7946,7 @@ document.addEventListener('click', function (e) {
     var dragPointerId = null;
     var startX = 0, startY = 0;
     var dragTarget = null;
-    var suppressNextClick = false;
+    var tracking = false;
 
     function navBox() { return nav.getBoundingClientRect(); }
 
@@ -7976,6 +7998,18 @@ document.addEventListener('click', function (e) {
       return best;
     }
 
+    function pointInBox(x, y, el) {
+      var b = el.getBoundingClientRect();
+      return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+    }
+
+    function itemAtPoint(x, y) {
+      for (var i = 0; i < items.length; i++) {
+        if (pointInBox(x, y, items[i])) return items[i];
+      }
+      return null;
+    }
+
     /* The router toggles .active on the [data-page] links; follow it so
        the pill always sits on the page the guest is actually on, with no
        change to the router itself. */
@@ -7989,62 +8023,134 @@ document.addEventListener('click', function (e) {
       new MutationObserver(function () { if (overlay.hidden) sync(true); }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
     }
 
-    nav.addEventListener('pointerdown', function (e) {
-      if (e.button > 0) return;
-      dragPointerId = e.pointerId;
-      startX = e.clientX; startY = e.clientY;
-      dragging = false; dragTarget = null;
-    });
+    /* Chooser-close resync (V176_78): the Services chooser opens over the
+       page without navigation when the guest has no remembered pick. If
+       it is closed with no pick (X / Escape), .active never moved, so put
+       the pill back on the router-active item instead of leaving it on
+       Services. When a pick IS made, navigation moves .active and the
+       class observer above syncs to the same item, so this is harmless. */
+    var chooser = document.getElementById('svc-chooser');
+    if (chooser) {
+      new MutationObserver(function () {
+        if (!dragging && chooser.style.display === 'none') sync(true);
+      }).observe(chooser, { attributes: true, attributeFilter: ['style'] });
+    }
 
-    nav.addEventListener('pointermove', function (e) {
+    /* One-time swallow for the native click that may follow a drag
+       release: a moved touch usually produces no click at all, but when
+       one does arrive it lands by hit-test — on the item (a double
+       navigation) or, after the synthetic click opened the chooser, on
+       the overlay (which would close the chooser that just opened).
+       Window capture, so it always sees the click whatever it targets.
+       It disarms on the next pointerdown and has a timeout backup, so
+       it can never stay armed and eat a later tap. */
+    var swallowTimer = null;
+    function disarmSwallow() {
+      if (swallowTimer) { clearTimeout(swallowTimer); swallowTimer = null; }
+      window.removeEventListener('click', swallowOnce, true);
+    }
+    function swallowOnce(e) {
+      disarmSwallow();
+      e.preventDefault(); e.stopPropagation();
+    }
+    function armSwallow() {
+      disarmSwallow();
+      window.addEventListener('click', swallowOnce, true);
+      swallowTimer = setTimeout(disarmSwallow, 350);
+    }
+    /* A new press means any click from the previous gesture is long
+       gone (input events stay in order), so a pending swallow must
+       never survive into the next gesture. */
+    window.addEventListener('pointerdown', disarmSwallow);
+
+    /* Window-level tracking, attached on pointerdown and removed on
+       pointerup/pointercancel, so the drag keeps tracking when the
+       finger crosses item boundaries or leaves the bar. No pointer
+       capture is ever set: capture would retarget the pointer stream
+       and is not needed, since tracking here uses coordinates only. */
+    function onTrackMove(e) {
       if (e.pointerId !== dragPointerId) return;
       var dx = e.clientX - startX, dy = e.clientY - startY;
       if (!dragging) {
         if (Math.abs(dx) >= DRAG_MIN && Math.abs(dx) > Math.abs(dy)) {
           dragging = true;
           pill.classList.add('is-dragging');
-          try { nav.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
         } else return;
       }
       dragTarget = nearestItem(e.clientX);
       place(dragTarget, false);
-    });
+    }
 
-    function endDrag(e, cancelled) {
+    function stopTracking() {
+      if (!tracking) return;
+      tracking = false;
+      window.removeEventListener('pointermove', onTrackMove);
+      window.removeEventListener('pointerup', onTrackEnd);
+      window.removeEventListener('pointercancel', onTrackCancel);
+    }
+
+    function onTrackEnd(e) {
       if (e.pointerId !== dragPointerId) return;
       var wasDragging = dragging;
-      dragging = false; dragPointerId = null;
+      var target = dragTarget;
+      var endX = e.clientX, endY = e.clientY;
+      dragging = false; dragPointerId = null; dragTarget = null;
       pill.classList.remove('is-dragging');
-      if (wasDragging && !cancelled && dragTarget) {
-        var target = dragTarget;
-        dragTarget = null;
-        place(target, true);
-        /* Fire the item's own action exactly as a tap would, synchronously,
-           BEFORE arming click suppression — the native click that follows
-           this pointerup is the duplicate and gets swallowed below. */
-        target.click();
-        suppressNextClick = true;
+      stopTracking();
+      if (wasDragging && target) {
+        /* A moved touch produces no native click of its own (proven by
+           event log: pointerup with no click after a 10-step drag), so
+           the drag target's action must be fired here, exactly as a
+           tap would fire it. The swallow is disarmed first so it can
+           never eat this click, then armed so the native click that
+           may still follow cannot double-fire or hit the overlay. */
+        var releaseItem = itemAtPoint(endX, endY);
+        if (releaseItem) {
+          place(target, true);
+          disarmSwallow();
+          target.click();
+          armSwallow();
+        } else {
+          /* Release off the bar entirely: no navigation, and the
+             swallow eats any native click over page content. */
+          armSwallow();
+          sync(true);
+        }
       } else {
-        dragTarget = null;
         sync(true);
       }
     }
-    nav.addEventListener('pointerup', function (e) { endDrag(e, false); });
-    nav.addEventListener('pointercancel', function (e) { endDrag(e, true); });
 
-    /* Capture phase: swallow the one native click that follows a drag
-       release (it targets the nav or the release item and would double
-       the action already fired above), and slide the pill onto Search
-       when it is tapped (it never gains .active from the router). */
-    nav.addEventListener('click', function (e) {
-      if (suppressNextClick) {
-        suppressNextClick = false;
-        e.preventDefault(); e.stopPropagation();
-        return;
+    function onTrackCancel(e) {
+      if (e.pointerId !== dragPointerId) return;
+      dragging = false; dragPointerId = null; dragTarget = null;
+      pill.classList.remove('is-dragging');
+      stopTracking();
+      /* No click follows a cancel: never arm the swallow, just put the
+         pill back on the live page. */
+      sync(true);
+    }
+
+    nav.addEventListener('pointerdown', function (e) {
+      if (e.button > 0) return;
+      if (dragPointerId !== null) return;
+      dragPointerId = e.pointerId;
+      startX = e.clientX; startY = e.clientY;
+      dragging = false; dragTarget = null;
+      if (!tracking) {
+        tracking = true;
+        window.addEventListener('pointermove', onTrackMove);
+        window.addEventListener('pointerup', onTrackEnd);
+        window.addEventListener('pointercancel', onTrackCancel);
       }
+    });
+
+    /* Search has no data-page and never gains .active: a tap or a drag
+       release on it slides the pill there; closing the sheet re-syncs. */
+    nav.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('.bottom-nav-item') : null;
       if (btn && btn.id === 'bottom-search-toggle') place(btn, true);
-    }, true);
+    });
 
     /* Keyboard: the pill follows focus so keyboard guests can always
        tell which item they are on; focus never changes navigation. */
