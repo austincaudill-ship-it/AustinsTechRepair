@@ -7151,7 +7151,7 @@
    * is no ZIP (single-county cities only - a city that spans counties
    * never matches), else the business home county Greene at 6.75%,
    * labelled as the fallback. Tax base: every non-deposit charge line
-   * except a tax line itself - parts + labor + dispatch/visit +
+   * except a tax line itself and except a tip line (tips are never taxed) - parts + labor + dispatch/visit +
    * diagnostics + one-off - AFTER discounts (a discount row is
    * negative and lowers the base). Deposits already paid lower the
    * balance due but never the tax. The tax itself is ONE
@@ -7194,7 +7194,7 @@
   function atrTaxBaseOf(rows) {
     var base = 0;
     (rows || []).forEach(function (ch) {
-      if (ch.kind === 'deposit_credit' || ch.kind === 'tax' || ch.kind === 'fee') return;
+      if (ch.kind === 'deposit_credit' || ch.kind === 'tax' || ch.kind === 'fee' || ch.kind === 'tip') return; /* V176_81_NO_TAX_ON_TIPS_2026_12_01 (Austin, Dec 1, 2026): "We don't add tax to tips" — a tip never enters the tax base, so the computed tax never taxes a tip. */
       base += Number(ch.qty || 0) * Number(ch.unit_price || 0);
     });
     return Math.round(base * 100) / 100;

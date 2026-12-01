@@ -5733,7 +5733,7 @@ function loadTicketThread(client, ticketId) {
    * is no ZIP (single-county cities only - a city that spans counties
    * never matches), else the business home county Greene at 6.75%,
    * labelled as the fallback. Tax base: every non-deposit charge line
-   * except a tax line itself - parts + labor + dispatch/visit +
+   * except a tax line itself and except a tip line (tips are never taxed) - parts + labor + dispatch/visit +
    * diagnostics + one-off - AFTER discounts (a discount row is
    * negative and lowers the base). Deposits already paid lower the
    * balance due but never the tax. The tax itself is ONE
@@ -5776,7 +5776,7 @@ function loadTicketThread(client, ticketId) {
   function atrTaxBaseOf(rows) {
     var base = 0;
     (rows || []).forEach(function (ch) {
-      if (ch.kind === 'deposit_credit' || ch.kind === 'tax' || ch.kind === 'fee') return;
+      if (ch.kind === 'deposit_credit' || ch.kind === 'tax' || ch.kind === 'fee' || ch.kind === 'tip') return; /* V176_81_NO_TAX_ON_TIPS_2026_12_01 (Austin, Dec 1, 2026): "We don't add tax to tips" — a tip never enters the tax base, so the synced tax row never taxes a tip. */
       /* V176_29_PART_PAID_2026_11_23: a part line the button marked paid AND covered with its own credit leaves the tax base — the credit already took the part (and its tax share) off the balance. A paid flag covered by a pre-existing deposit stays IN the base: a deposit lowers the balance but never the tax, so the synced tax row must not move (Nick fixture: $80 deposit present, mark paid keeps tax $10.90 and balance $92.43). */
       if (ch.kind === 'part' && v176_29PartPaidViaCredit(rows, ch)) return;
       base += Number(ch.qty || 0) * Number(ch.unit_price || 0);
@@ -11031,34 +11031,78 @@ function loadTicketThread(client, ticketId) {
       }).catch(function () { checkoutBtn.disabled = false; msg.textContent = 'Session expired \u2014 sign in again.'; });
     });
 
-    if (cashBtn) cashBtn.addEventListener('click', function () {
-      if (cashBtn.getAttribute('data-confirm') !== '1') {
-        cashBtn.setAttribute('data-confirm', '1');
-        cashBtn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Confirm \u2014 paid in cash?';
-        return;
-      }
-      cashBtn.removeAttribute('data-confirm');
-      cashBtn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Mark paid \u2014 cash';
+    /* V176_81_CASH_TIP_PROMPT_2026_12_01 (Austin, Dec 1, 2026): "if I press paid cash it should say how much was paid and was there a tip" — the cash button now asks for the amount received instead of recording the whole balance blind. First tap arms an amount input defaulted to the fee-free balance due; Record files the amount tendered. When the tendered amount is more than the balance, the extra is offered as a tip: yes files one kind='tip' row plus the deposit in a single insert (both or neither, so a retry can never double-file the tip); no files the full tendered amount as the deposit, leaving the overage as a credit on the ticket. Tips are never taxed (see atrTaxBaseOf). Cash never carries the card fee — a fee row left over from an abandoned card attempt is still removed first. */
+    function v176_81CashSplit(tendered, balance) {
+      var tender = Math.round(Number(tendered) * 100) / 100;
+      var bal = Math.round(Number(balance) * 100) / 100;
+      if (!isFinite(tender) || tender <= 0) return { error: 'Enter the cash amount received.' };
+      if (!isFinite(bal) || bal <= 0) return { error: 'Nothing due on this ticket.' };
+      if (tender <= bal) return { deposit: tender, tip: 0, remaining: Math.round((bal - tender) * 100) / 100 };
+      return { deposit: tender, tip: Math.round((tender - bal) * 100) / 100, remaining: 0 };
+    }
+    function v176_81CashBalance() {
       var tot = chargeTotals(t._charges || []);
-      /* V176_7_CARD_FEE_2026_11_19: cash never carries the fee — a fee row left over from an abandoned card attempt is removed first, and the deposit is the fee-free balance. */
-      var v176CashFee = atrFeeTotalIn(t._charges || []);
-      var cashBalance = Math.round((tot.balance - v176CashFee) * 100) / 100;
-      if (cashBalance <= 0) { msg.textContent = 'Nothing due on this ticket.'; return; }
+      var fee = atrFeeTotalIn(t._charges || []);
+      return Math.round((tot.balance - fee) * 100) / 100;
+    }
+    function v176_81CashReset() {
+      cashBtn.disabled = false;
+      cashBtn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Mark paid \u2014 cash';
+    }
+    function v176_81CashArm(balance, rawValue, errorText) {
+      var val = (rawValue === undefined || rawValue === null || rawValue === '') ? balance.toFixed(2) : rawValue;
+      msg.innerHTML = '<label class="portal-muted portal-small" for="p3-cash-amount">Cash received</label> ' +
+        '<input id="p3-cash-amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + esc(String(val)) + '" aria-label="Cash received" style="width:7rem;" /> ' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-cash-record">Record cash payment</button> ' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-cash-cancel">Cancel</button>' +
+        (errorText ? '<span class="portal-error portal-small"> ' + esc(errorText) + '</span>' : '');
+      var amountEl = $('p3-cash-amount');
+      if (amountEl) { try { amountEl.focus(); amountEl.select(); } catch (e) {} }
+      var cancelBtn = $('p3-cash-cancel');
+      if (cancelBtn) cancelBtn.addEventListener('click', function () { msg.textContent = ''; v176_81CashReset(); });
+      var recordBtn = $('p3-cash-record');
+      if (recordBtn) recordBtn.addEventListener('click', function () {
+        var el = $('p3-cash-amount');
+        var raw = el ? el.value : '';
+        var split = v176_81CashSplit(raw, v176_81CashBalance());
+        if (split.error) { v176_81CashArm(v176_81CashBalance(), raw, split.error); return; }
+        if (split.tip > 0) { v176_81CashAskTip(split, v176_81CashBalance()); return; }
+        v176_81CashRecord(split, false, v176_81CashBalance());
+      });
+    }
+    function v176_81CashAskTip(split, balance) {
+      msg.innerHTML = '<span class="portal-small">Cash received ' + fmtMoney(split.deposit) + ' is ' + fmtMoney(split.tip) + ' more than the ' + fmtMoney(balance) + ' balance. Is the extra a tip?</span> ' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-cash-tip-yes">Yes, it is a tip</button> ' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-cash-tip-no">No, just the payment</button>';
+      var yesBtn = $('p3-cash-tip-yes');
+      if (yesBtn) yesBtn.addEventListener('click', function () { v176_81CashRecord(split, true, balance); });
+      var noBtn = $('p3-cash-tip-no');
+      if (noBtn) noBtn.addEventListener('click', function () { v176_81CashRecord(split, false, balance); });
+    }
+    function v176_81CashRecord(split, withTip, balance) {
       cashBtn.disabled = true;
       msg.textContent = 'Recording cash payment\u2026';
       v176DeleteFeeRows(client, t, function () {
-        client.from('ticket_charges').insert({
-          ticket_id: t.id, kind: 'deposit_credit', description: 'Paid in cash',
-          qty: 1, unit_price: cashBalance
-        }).then(function (res) {
-          cashBtn.disabled = false;
-          if (res.error) { msg.textContent = 'Couldn\u2019t record that payment. Try again.'; return; }
-          msg.textContent = 'Marked paid \u2014 cash. Balance is now $0.00.';
+        var rows = [{ ticket_id: t.id, kind: 'deposit_credit', description: 'Paid in cash', qty: 1, unit_price: split.deposit }];
+        if (withTip) rows.unshift({ ticket_id: t.id, kind: 'tip', description: 'Tip', qty: 1, unit_price: split.tip });
+        client.from('ticket_charges').insert(rows).then(function (res) {
+          if (res.error) { v176_81CashReset(); msg.textContent = 'Couldn\u2019t record that payment. Try again.'; return; }
+          v176_81CashReset();
+          if (withTip) msg.textContent = 'Recorded ' + fmtMoney(split.deposit) + ' cash, including a ' + fmtMoney(split.tip) + ' tip. Balance is now $0.00.';
+          else if (split.remaining > 0) msg.textContent = 'Recorded ' + fmtMoney(split.deposit) + ' cash. ' + fmtMoney(split.remaining) + ' still due.';
+          else if (split.deposit > balance) msg.textContent = 'Recorded ' + fmtMoney(split.deposit) + ' cash. ' + fmtMoney(Math.round((split.deposit - balance) * 100) / 100) + ' over the balance \u2014 credit on the ticket.';
+          else msg.textContent = 'Marked paid \u2014 cash. Balance is now $0.00.';
           loadCharges(client, t);
-          /* V174_PAID_METHODS_2026_11_18: the receipt is generated when a payment is marked paid — same as the new card / Square app buttons below. */
+          /* V174_PAID_METHODS_2026_11_18: the receipt is generated when a payment is marked paid — same as the card / Square app buttons below. */
           generateReceipt(client, t);
-        }).catch(function () { cashBtn.disabled = false; msg.textContent = 'Couldn\u2019t record that payment. Try again.'; });
+        }).catch(function () { v176_81CashReset(); msg.textContent = 'Couldn\u2019t record that payment. Try again.'; });
       });
+    }
+    if (cashBtn) cashBtn.addEventListener('click', function () {
+      if ($('p3-cash-amount')) { var armed = $('p3-cash-amount'); try { armed.focus(); } catch (e) {} return; }
+      var balance = v176_81CashBalance();
+      if (balance <= 0) { msg.textContent = 'Nothing due on this ticket.'; return; }
+      v176_81CashArm(balance);
     });
     /* V174_PAID_METHODS_2026_11_18 (Austin, Nov 18, 2026): Paid by card / Paid by Square app — the same two-tap confirm and deposit_credit record as cash, with the standard description strings ("Paid by card" / "Paid by Square app", see payment-method-strings.md — the method lives as free text in ticket_charges.description, there is no payment_method column). Pressing one marks the payment as paid and generates the receipt. */
     /* V176_7_CARD_FEE_2026_11_19: sync the one card-fee row for a card payment — same one-row rule as the v175 tax sync. Reads the ticket's charges fresh, computes the fee on the pre-fee balance at the channel Square rate (in-person, or the Square-link rate for dispatch-only balances and link payments — V176_67_CARD_FEE_CHANNEL_2026_11_29), reuses the row when the amount and the channel already match, otherwise deletes the stale fee rows and inserts the right one. done(err, cardTotal) — cardTotal is the pre-fee balance plus the fee, the amount the deposit must record. A failed write never records a payment. */
