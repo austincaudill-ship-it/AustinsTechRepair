@@ -15088,6 +15088,8 @@ function loadTicketThread(client, ticketId) {
       '<div class="portal-field"><label for="fin-manual-amount">Amount received ($)</label><input type="number" id="fin-manual-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amount received" /></div>' +
       '<div class="portal-field"><label for="fin-manual-method">How was it paid?</label><select id="fin-manual-method" aria-label="How was it paid?"><option value="Paid in cash">Paid in cash</option><option value="Paid by card">Paid by card</option><option value="Paid by Square app">Paid by Square app</option><option value="Paid in Venmo">Paid in Venmo</option></select></div>' +
       '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="fin-manual-go">Record payment</button> <span class="portal-muted portal-small" id="fin-manual-msg"></span></p>';
+    /* V176_80_VENMO_LINK_2026_12_01 (Austin, Dec 1, 2026): the business Venmo profile link in Financials, next to manual payment recording — opens in a new tab. Staff-only view via the Financials gate above; no payment data passes through the link. */
+    html += '<p><a class="portal-btn portal-btn-outline portal-btn-sm" href="https://www.venmo.com/u/austinstechrepairgroup" target="_blank" rel="noopener noreferrer"><i class="fas fa-money-bill-wave"></i> Venmo — @austinstechrepairgroup</a> <span class="portal-muted portal-small">Opens the business Venmo profile in a new tab.</span></p>';
     html += finTaxHtml();
     html += '<div class="fin-chart-wrap">' + finDonut(t.revenue, t.partsCost, t.gross) +
       '<div class="fin-legend">' +
