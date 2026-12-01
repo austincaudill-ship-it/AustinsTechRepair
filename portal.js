@@ -5214,11 +5214,8 @@ function loadTicketThread(client, ticketId) {
            * under the balance due, and the Receipt / Estimate / Invoice
            * actions + Print device label moved down here from Status action. */
           (canMoveMoney()
-            ? '<div class="portal-field" style="margin-bottom:0.4rem;"><label for="p3-card-channel">Card payment type</label><select id="p3-card-channel" aria-label="Card payment type"><option value="inperson">In person — card tapped or dipped (2.6% + 15 cents)</option><option value="paylink">Through a Square link or order (2.9% + 30 cents)</option></select><p class="portal-muted portal-small">The dispatch fee always goes out as a Square order, so a dispatch-only balance is always charged at the link rate (2.9% + 30 cents), no matter which card button is used.</p></div>' +
-              '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-checkout-btn"><i class="fas fa-credit-card"></i> Charge / Check out</button>' +
-              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-cash-btn"><i class="fas fa-money-bill-wave"></i> Mark paid — cash</button>' +
-              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-card-btn"><i class="fas fa-credit-card"></i> Paid by card</button>' +
-              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-squareapp-btn"><i class="fas fa-mobile-screen"></i> Paid by Square app</button>' +
+            ? '<div class="p2-actions"><label class="portal-muted portal-small" for="p3-pay-method">How was it paid?</label> ' +
+              '<select id="p3-pay-method" aria-label="How was it paid"><option value="">How was it paid?</option><option value="cash">Cash</option><option value="card">Card \u2014 tapped or dipped</option><option value="squareapp">Square app</option><option value="link">Square link \u2014 send to guest</option></select> ' +
               '<span class="portal-muted portal-small" id="p3-pay-msg"></span></div>'
             : '<p class="portal-muted portal-small">Payments on this ticket are handled by Austin or Alfred.</p>') +
           '<div id="p3-checkout-link" hidden></div>' +
@@ -5903,10 +5900,11 @@ function loadTicketThread(client, ticketId) {
    * payment on this ticket is recorded at. A dispatch-only
    * balance (visit/dispatch rows plus tax, no part/labor/other
    * repair rows) is ALWAYS 'paylink' — dispatch always goes out
-   * as a Square order/link. Otherwise the picker's choice rules;
-   * with no picker on the page it falls back to 'inperson', the
-   * old behaviour. Portal side only — the guest preview never
-   * records a payment. */
+   * as a Square order/link. Otherwise the in-person rate rules —
+   * the payment dropdown’s own choice settles the channel: a
+   * card pick is always in person, and a link pick never
+   * records a payment here. Portal side only — the guest
+   * preview never records a payment. */
   function v176IsDispatchOnly(rows) {
     var hasVisit = false, i, k;
     for (i = 0; i < (rows || []).length; i++) {
@@ -5917,9 +5915,9 @@ function loadTicketThread(client, ticketId) {
     return hasVisit;
   }
   function v176CardChannel(rows) {
+    /* V176_82_PAY_DROPDOWN_2026_12_01: the channel follows the payment choice itself — a dispatch-only balance is always the link rate, everything else recorded in person is the in-person rate. The card-payment-type picker is gone; there is nothing left to read. */
     if (v176IsDispatchOnly(rows || [])) return 'paylink';
-    var sel = (typeof document !== 'undefined') ? document.getElementById('p3-card-channel') : null;
-    return (sel && sel.value === 'paylink') ? 'paylink' : 'inperson';
+    return 'inperson';
   }
 
   /* V176_26_SQUARE_FREE_FEES_2026_11_22 (Austin, Nov 22, 2026):
@@ -6327,9 +6325,6 @@ function loadTicketThread(client, ticketId) {
           : '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(v175Balance) + '</span></div>' + (v176CardView && v176CardView.fee > 0 ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (includes ' + fmtMoney(v176CardView.fee) + ' fee)</span></div>' : (v176CardView && t._atrOneMember ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (no processing fee - ATR One member)</span></div>' : '')) + '</div>');
       if (v175TaxSyncNote) html += '<p class="portal-muted portal-small">' + esc(v175TaxSyncNote) + '</p>';
       box.innerHTML = exemptBar + html;
-      /* V176_67_CARD_FEE_CHANNEL_2026_11_29: keep the card-payment-type picker honest — a dispatch-only balance forces the link rate, so the picker shows it and cannot be switched to the in-person rate for that balance; once repair rows exist the picker is live again. */
-      var v176ChanSel = document.getElementById('p3-card-channel');
-      if (v176ChanSel) { v176ChanSel.value = v176CardChannel(rows); v176ChanSel.disabled = v176IsDispatchOnly(rows || []); }
     }
     box.querySelectorAll('[data-charge-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -10995,17 +10990,17 @@ function loadTicketThread(client, ticketId) {
      * nothing here at all. (For an Admin the buttons were never
      * rendered; this keeps it true even if the markup changes.) */
     if (!canMoveMoney()) return;
-    var checkoutBtn = $('p3-checkout-btn');
-    var cashBtn = $('p3-cash-btn');
+    var paySel = $('p3-pay-method');
     var msg = $('p3-pay-msg');
     var linkBox = $('p3-checkout-link');
-    if (checkoutBtn) checkoutBtn.addEventListener('click', function () {
-      checkoutBtn.disabled = true;
+    /* V176_82_PAY_DROPDOWN_2026_12_01: the Square-link flow, unchanged — it only runs when the dropdown pick is 'link', so the site already knows it is a link payment and never asks the card type. */
+    function v176_82MakeLink() {
+      paySel.disabled = true;
       msg.textContent = 'Creating Square payment link\u2026';
       if (linkBox) { linkBox.hidden = true; linkBox.innerHTML = ''; }
       client.auth.getSession().then(function (sres) {
         var token = sres && sres.data && sres.data.session ? sres.data.session.access_token : '';
-        if (!token) { checkoutBtn.disabled = false; msg.textContent = 'Session expired \u2014 sign in again.'; return; }
+        if (!token) { paySel.disabled = false; paySel.value = ''; msg.textContent = 'Session expired \u2014 sign in again.'; return; }
         fetch(SUPABASE_URL + '/functions/v1/square-ticket-checkout', {
           method: 'POST',
           headers: {
@@ -11016,7 +11011,7 @@ function loadTicketThread(client, ticketId) {
           body: JSON.stringify({ ticket_id: t.id })
         }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
           .then(function (out2) {
-            checkoutBtn.disabled = false;
+            paySel.disabled = false; paySel.value = '';
             if (!out2.ok || !out2.data || !out2.data.url) {
               msg.textContent = (out2.data && out2.data.error) ? out2.data.error : 'Couldn\u2019t create the payment link.';
               return;
@@ -11027,9 +11022,9 @@ function loadTicketThread(client, ticketId) {
                 '<p class="portal-muted portal-small">Send this link to the guest. When they pay, Square tells us automatically and the payment lands in Financials and zeroes the balance — no hand entry needed.</p>';
               linkBox.hidden = false;
             }
-          }).catch(function () { checkoutBtn.disabled = false; msg.textContent = 'Couldn\u2019t create the payment link. Check your connection.'; });
-      }).catch(function () { checkoutBtn.disabled = false; msg.textContent = 'Session expired \u2014 sign in again.'; });
-    });
+          }).catch(function () { paySel.disabled = false; paySel.value = ''; msg.textContent = 'Couldn\u2019t create the payment link. Check your connection.'; });
+      }).catch(function () { paySel.disabled = false; paySel.value = ''; msg.textContent = 'Session expired \u2014 sign in again.'; });
+    }
 
     /* V176_81_CASH_TIP_PROMPT_2026_12_01 (Austin, Dec 1, 2026): "if I press paid cash it should say how much was paid and was there a tip" — the cash button now asks for the amount received instead of recording the whole balance blind. First tap arms an amount input defaulted to the fee-free balance due; Record files the amount tendered. When the tendered amount is more than the balance, the extra is offered as a tip: yes files one kind='tip' row plus the deposit in a single insert (both or neither, so a retry can never double-file the tip); no files the full tendered amount as the deposit, leaving the overage as a credit on the ticket. Tips are never taxed (see atrTaxBaseOf). Cash never carries the card fee — a fee row left over from an abandoned card attempt is still removed first. */
     function v176_81CashSplit(tendered, balance) {
@@ -11046,8 +11041,7 @@ function loadTicketThread(client, ticketId) {
       return Math.round((tot.balance - fee) * 100) / 100;
     }
     function v176_81CashReset() {
-      cashBtn.disabled = false;
-      cashBtn.innerHTML = '<i class="fas fa-money-bill-wave"></i> Mark paid \u2014 cash';
+      if (paySel) { paySel.disabled = false; paySel.value = ''; }
     }
     function v176_81CashArm(balance, rawValue, errorText) {
       var val = (rawValue === undefined || rawValue === null || rawValue === '') ? balance.toFixed(2) : rawValue;
@@ -11080,7 +11074,7 @@ function loadTicketThread(client, ticketId) {
       if (noBtn) noBtn.addEventListener('click', function () { v176_81CashRecord(split, false, balance); });
     }
     function v176_81CashRecord(split, withTip, balance) {
-      cashBtn.disabled = true;
+      if (paySel) paySel.disabled = true;
       msg.textContent = 'Recording cash payment\u2026';
       v176DeleteFeeRows(client, t, function () {
         var rows = [{ ticket_id: t.id, kind: 'deposit_credit', description: 'Paid in cash', qty: 1, unit_price: split.deposit }];
@@ -11098,12 +11092,6 @@ function loadTicketThread(client, ticketId) {
         }).catch(function () { v176_81CashReset(); msg.textContent = 'Couldn\u2019t record that payment. Try again.'; });
       });
     }
-    if (cashBtn) cashBtn.addEventListener('click', function () {
-      if ($('p3-cash-amount')) { var armed = $('p3-cash-amount'); try { armed.focus(); } catch (e) {} return; }
-      var balance = v176_81CashBalance();
-      if (balance <= 0) { msg.textContent = 'Nothing due on this ticket.'; return; }
-      v176_81CashArm(balance);
-    });
     /* V174_PAID_METHODS_2026_11_18 (Austin, Nov 18, 2026): Paid by card / Paid by Square app — the same two-tap confirm and deposit_credit record as cash, with the standard description strings ("Paid by card" / "Paid by Square app", see payment-method-strings.md — the method lives as free text in ticket_charges.description, there is no payment_method column). Pressing one marks the payment as paid and generates the receipt. */
     /* V176_7_CARD_FEE_2026_11_19: sync the one card-fee row for a card payment — same one-row rule as the v175 tax sync. Reads the ticket's charges fresh, computes the fee on the pre-fee balance at the channel Square rate (in-person, or the Square-link rate for dispatch-only balances and link payments — V176_67_CARD_FEE_CHANNEL_2026_11_29), reuses the row when the amount and the channel already match, otherwise deletes the stale fee rows and inserts the right one. done(err, cardTotal) — cardTotal is the pre-fee balance plus the fee, the amount the deposit must record. A failed write never records a payment. */
     function v176SyncCardFeeRow(client, t, done) {
@@ -11156,50 +11144,56 @@ function loadTicketThread(client, ticketId) {
         }).catch(function () { next(); });
       } catch (e) { next(); }
     }
-    function v174MarkPaid(desc, btn, icon, doingText, doneText) {
-      if (!btn) return;
-      btn.addEventListener('click', function () {
-        if (btn.getAttribute('data-confirm') !== '1') {
-          btn.setAttribute('data-confirm', '1');
-          /* V176_7_CARD_FEE_2026_11_19: the armed button names the card total — the amount to charge on the terminal, fee included — so the fee is never eaten by accident. */
-          var v176Arm = atrCardFeeTotalFor(chargeTotals(t._charges || []).balance, t._charges || [], v176CardChannel(t._charges || []), !!t._atrOneMember);
-          btn.innerHTML = icon + ' Confirm \u2014 ' + desc.toLowerCase() + (v176Arm.fee > 0 ? ' ' + fmtMoney(v176Arm.total) + '?' : '?');
-          if (v176Arm.fee > 0) msg.textContent = 'Card total ' + fmtMoney(v176Arm.total) + ' \u2014 includes a ' + fmtMoney(v176Arm.fee) + ' processing fee (Square pass-through). Charge that amount, then confirm.';
-          else if (t._atrOneMember) msg.textContent = 'Card total ' + fmtMoney(v176Arm.total) + ' \u2014 no processing fee (ATR One member). Charge that amount, then confirm.';
-          return;
-        }
-        btn.removeAttribute('data-confirm');
-        btn.innerHTML = icon + ' ' + doneText;
-        var tot = chargeTotals(t._charges || []);
-        if (tot.balance <= 0) { msg.textContent = 'Nothing due on this ticket.'; return; }
-        btn.disabled = true;
-        msg.textContent = doingText;
-        /* V176_7_CARD_FEE_2026_11_19: a card payment carries the fee at the channel Square rate. The fee row is synced first (one row, replaced when the balance or the channel changed), then the deposit is recorded for the card total — never the pre-fee balance. */
-        v176SyncCardFeeRow(client, t, function (syncErr, cardTotal) {
-          if (syncErr || !(cardTotal > 0)) { btn.disabled = false; msg.textContent = 'Couldn\u2019t add the processing fee \u2014 try again.'; return; }
-          client.from('ticket_charges').insert({
-            ticket_id: t.id, kind: 'deposit_credit', description: desc,
-            qty: 1, unit_price: cardTotal
-          }).then(function (res) {
-            btn.disabled = false;
-            if (res.error) { msg.textContent = 'Couldn\u2019t record that payment. Try again.'; return; }
-            msg.textContent = 'Marked paid \u2014 ' + desc.toLowerCase() + '. Balance is now $0.00.';
-            loadCharges(client, t);
-            generateReceipt(client, t);
-          }).catch(function () { btn.disabled = false; msg.textContent = 'Couldn\u2019t record that payment. Try again.'; });
-        });
+    /* V176_82_PAY_DROPDOWN_2026_12_01 (Austin, Dec 1, 2026): one dropdown picks how it was paid — the four buttons and the card-payment-type picker are gone. A card or Square-app pick arms here: the armed message names the card total, fee included, so the fee is never eaten by accident, and Confirm records it. The record half is the v174 flow unchanged — the fee row is synced first, then the deposit for the card total, then the receipt. */
+    function v176_82ArmCard(desc, doingText, doneText) {
+      var bal = chargeTotals(t._charges || []).balance;
+      if (!(bal > 0)) { msg.textContent = 'Nothing due on this ticket.'; if (paySel) paySel.value = ''; return; }
+      var v176Arm = atrCardFeeTotalFor(bal, t._charges || [], v176CardChannel(t._charges || []), !!t._atrOneMember);
+      var note;
+      if (v176Arm.fee > 0) note = 'Card total ' + fmtMoney(v176Arm.total) + ' \u2014 includes a ' + fmtMoney(v176Arm.fee) + ' processing fee (Square pass-through). Charge that amount, then confirm.';
+      else if (t._atrOneMember) note = 'Card total ' + fmtMoney(v176Arm.total) + ' \u2014 no processing fee (ATR One member). Charge that amount, then confirm.';
+      else note = 'Total ' + fmtMoney(v176Arm.total) + ' \u2014 charge that amount, then confirm.';
+      msg.innerHTML = '<span class="portal-small">' + esc(note) + '</span> ' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-pay-confirm">Confirm</button> ' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-pay-cancel">Cancel</button>';
+      var confirmBtn = $('p3-pay-confirm');
+      if (confirmBtn) confirmBtn.addEventListener('click', function () { v176_82RecordCard(desc, doingText, doneText); });
+      var cancelBtn = $('p3-pay-cancel');
+      if (cancelBtn) cancelBtn.addEventListener('click', function () { msg.textContent = ''; if (paySel) paySel.value = ''; });
+    }
+    function v176_82RecordCard(desc, doingText, doneText) {
+      var tot = chargeTotals(t._charges || []);
+      if (tot.balance <= 0) { msg.textContent = 'Nothing due on this ticket.'; if (paySel) paySel.value = ''; return; }
+      if (paySel) paySel.disabled = true;
+      msg.textContent = doingText;
+      /* V176_7_CARD_FEE_2026_11_19: a card payment carries the fee at the channel Square rate. The fee row is synced first (one row, replaced when the balance or the channel changed), then the deposit is recorded for the card total — never the pre-fee balance. */
+      v176SyncCardFeeRow(client, t, function (syncErr, cardTotal) {
+        if (syncErr || !(cardTotal > 0)) { if (paySel) paySel.disabled = false; msg.textContent = 'Couldn\u2019t add the processing fee \u2014 try again.'; return; }
+        client.from('ticket_charges').insert({
+          ticket_id: t.id, kind: 'deposit_credit', description: desc,
+          qty: 1, unit_price: cardTotal
+        }).then(function (res) {
+          if (paySel) { paySel.disabled = false; paySel.value = ''; }
+          if (res.error) { msg.textContent = 'Couldn\u2019t record that payment. Try again.'; return; }
+          msg.textContent = 'Marked paid \u2014 ' + desc.toLowerCase() + '. Balance is now $0.00.';
+          loadCharges(client, t);
+          generateReceipt(client, t);
+        }).catch(function () { if (paySel) paySel.disabled = false; msg.textContent = 'Couldn\u2019t record that payment. Try again.'; });
       });
     }
-    v174MarkPaid('Paid by card', $('p3-card-btn'), '<i class="fas fa-credit-card"></i>', 'Recording card payment\u2026', 'Paid by card');
-    v174MarkPaid('Paid by Square app', $('p3-squareapp-btn'), '<i class="fas fa-mobile-screen"></i>', 'Recording Square app payment\u2026', 'Paid by Square app');
-    /* V176_67_CARD_FEE_CHANNEL_2026_11_29: changing the card-payment-type pick disarms both card buttons (their armed totals were computed at the old channel's rate) and repaints the charges so the Card total line follows the new channel. */
-    var v176ChanSel = $('p3-card-channel');
-    if (v176ChanSel) v176ChanSel.addEventListener('change', function () {
-      var v176CardBtn = $('p3-card-btn'), v176SqBtn = $('p3-squareapp-btn');
-      if (v176CardBtn) { v176CardBtn.removeAttribute('data-confirm'); v176CardBtn.innerHTML = '<i class="fas fa-credit-card"></i> Paid by card'; }
-      if (v176SqBtn) { v176SqBtn.removeAttribute('data-confirm'); v176SqBtn.innerHTML = '<i class="fas fa-mobile-screen"></i> Paid by Square app'; }
-      if (msg) msg.textContent = '';
-      loadCharges(client, t);
+    if (paySel) paySel.addEventListener('change', function () {
+      var choice = paySel.value;
+      msg.textContent = '';
+      if (!choice) return;
+      if (choice === 'cash') {
+        var balance = v176_81CashBalance();
+        if (balance <= 0) { msg.textContent = 'Nothing due on this ticket.'; paySel.value = ''; return; }
+        v176_81CashArm(balance);
+        return;
+      }
+      if (choice === 'card') { v176_82ArmCard('Paid by card', 'Recording card payment\u2026', 'Paid by card'); return; }
+      if (choice === 'squareapp') { v176_82ArmCard('Paid by Square app', 'Recording Square app payment\u2026', 'Paid by Square app'); return; }
+      if (choice === 'link') { v176_82MakeLink(); return; }
     });
   }
 
