@@ -5216,7 +5216,13 @@ function loadTicketThread(client, ticketId) {
           (canMoveMoney()
             ? '<div class="p2-actions"><label class="portal-muted portal-small" for="p3-pay-method">How was it paid?</label> ' +
               '<select id="p3-pay-method" aria-label="How was it paid"><option value="">How was it paid?</option><option value="cash">Cash</option><option value="card">Card \u2014 tapped or dipped</option><option value="squareapp">Square app</option><option value="link">Square link \u2014 send to guest</option></select> ' +
-              '<span class="portal-muted portal-small" id="p3-pay-msg"></span></div>'
+              '<span class="portal-muted portal-small" id="p3-pay-msg"></span></div>' +
+              /* V176_83_TAX_OVERRIDE_2026_12_01: per-ticket tax-rate override, staff-only under the same money gate as the payment dropdown above. */
+              '<div class="p2-actions"><label class="portal-muted portal-small" for="p3-tax-override">Tax rate override (%)</label> ' +
+              '<input id="p3-tax-override" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" aria-label="Tax rate override percent" style="width:5.5rem;" /> ' +
+              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-tax-override-set">Set override</button> ' +
+              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-tax-override-clear">Clear</button> ' +
+              '<span class="portal-muted portal-small" id="p3-tax-override-note"></span></div>'
             : '<p class="portal-muted portal-small">Payments on this ticket are handled by Austin or Alfred.</p>') +
           '<div id="p3-checkout-link" hidden></div>' +
           '<form id="p2-charge-form" class="p2-form">' +
@@ -5369,6 +5375,7 @@ function loadTicketThread(client, ticketId) {
         })();
         wireV154TicketDetail(t);
         wirePaymentActions(client, t);
+        wireTaxOverride(client, t); /* V176_83_TAX_OVERRIDE_2026_12_01 */
 
         var editSave = $('p2-edit-save');
         if (editSave) editSave.addEventListener('click', function () {
@@ -5780,12 +5787,46 @@ function loadTicketThread(client, ticketId) {
     });
     return Math.round(base * 100) / 100;
   }
-  function atrTaxCompute(rows, address) {
+  /* V176_83_TAX_OVERRIDE_2026_12_01 (Austin, Dec 1, 2026): a per-ticket
+   * sales-tax rate override. One ticket needed a different rate than
+   * its county table rate (a $2.27 tax on $34.99 instead of the Greene
+   * 6.75% fallback $2.36), and hand-setting the tax row never stuck -
+   * the drawer sync rewrites the row on every open. The override lives
+   * on the ticket row itself (public.tickets.tax_rate_override, a
+   * fraction: 0.065 means 6.5%; null means the county rate), so the
+   * sync honors it on every open and the rate table is untouched.
+   * Staff-only, behind the same money gate as the payment dropdown.
+   * Null override: every path below behaves exactly as before. */
+  function v17683PctLabel(rate) {
+    return String(Math.round(Number(rate) * 100) / 100);
+  }
+  function v17683OverridePct(t) {
+    try {
+      if (!t || t.tax_rate_override == null) return null;
+      var raw = Number(t.tax_rate_override);
+      if (!isFinite(raw) || raw <= 0 || raw >= 1) return null;
+      return Math.round(raw * 10000) / 100;
+    } catch (e) { return null; }
+  }
+  function v17683RefreshTaxNote(t, rows) {
+    var note = $('p3-tax-override-note');
+    if (!note) return;
+    var ov = v17683OverridePct(t);
+    if (ov != null) { note.textContent = 'Tax rate: ' + v17683PctLabel(ov) + '% (per-ticket override)'; return; }
+    var info = null;
+    try { info = atrTaxCompute(rows || [], t.service_address); } catch (e) { info = null; }
+    if (info) note.textContent = 'Tax rate: ' + v17683PctLabel(info.rate) + '% (' + info.county + ' County' + (info.fallback ? ', fallback' : '') + ')';
+    else note.textContent = 'Tax rate: county rate';
+  }
+  function atrTaxCompute(rows, address, overridePct) {
     var base = atrTaxBaseOf(rows);
     if (!(base > 0)) return null;
     var found = atrTaxCountyForAddress(address);
     var rate = atrTaxRateForCounty(found.county);
     if (rate == null) return null;
+    if (typeof overridePct === 'number' && isFinite(overridePct) && overridePct > 0 && overridePct <= 100) {
+      return { county: found.county, rate: overridePct, amount: Math.round(base * overridePct) / 100, base: base, fallback: false, source: 'override', override: true };
+    }
     return { county: found.county, rate: rate, amount: Math.round(base * rate) / 100, base: base, fallback: found.source === 'fallback', source: found.source };
   }
   function atrTaxRowIn(rows) {
@@ -5794,6 +5835,7 @@ function loadTicketThread(client, ticketId) {
     return found;
   }
   function atrTaxDescription(info) {
+    if (info && info.source === 'override') return 'Per-ticket override ' + v17683PctLabel(info.rate) + '%';
     var s = info.county + ' County ' + info.rate.toFixed(2) + '%';
     if (info.fallback) s += ' (fallback \u2014 county not determined from the service address)';
     return s;
@@ -5810,14 +5852,14 @@ function loadTicketThread(client, ticketId) {
        float, not 0, so an unrounded compare would never fire. */
     return Math.round(chargeTotals(rows || []).balance * 100) / 100 <= 0;
   }
-  function atrTaxEffective(rows, address, closedPaid) {
+  function atrTaxEffective(rows, address, closedPaid, overridePct) {
     var synced = atrTaxRowIn(rows);
     if (closedPaid && !synced) return { amount: 0, hasSynced: false, info: null };
     if (synced) {
       var amt = Math.round(Number(synced.unit_price || 0) * Number(synced.qty || 1) * 100) / 100;
-      return { amount: amt, hasSynced: true, info: atrTaxCompute(rows, address) };
+      return { amount: amt, hasSynced: true, info: atrTaxCompute(rows, address, overridePct) };
     }
-    var info = atrTaxCompute(rows, address);
+    var info = atrTaxCompute(rows, address, overridePct);
     return { amount: info ? info.amount : 0, hasSynced: false, info: info };
   }
   function atrTaxEstimate(amount, fee, address) {
@@ -5955,7 +5997,7 @@ function loadTicketThread(client, ticketId) {
     /* V176_TAX_GUARD_2026_11_19: Completed + paid in full - the figures are final. Skip the sync entirely: no tax row is added, and a row synced while the ticket was open is left exactly as it is (it is part of the paid record). */
     if (atrTaxClosedPaid(t, rows)) { v175TaxSyncNote = ''; finish(rows); return; }
     var info = null;
-    try { info = atrTaxCompute(rows, t.service_address); } catch (e) { info = null; }
+    try { info = atrTaxCompute(rows, t.service_address, v17683OverridePct(t)); } catch (e) { info = null; } /* V176_83_TAX_OVERRIDE_2026_12_01 */
     var existing = (rows || []).filter(function (ch) { return ch.kind === 'tax'; });
     function delAll(list, i, next) {
       if (i >= list.length) { next(); return; }
@@ -6267,7 +6309,8 @@ function loadTicketThread(client, ticketId) {
     } else {
       var tot = chargeTotals(rows);
       /* V175_COUNTY_TAX_2026_11_19: the drawer totals are tax-inclusive - the synced tax row when one exists (it is already inside tot), else the same computed figure the guest page shows. */
-      var v175TaxView = atrTaxEffective(rows, t.service_address, atrTaxClosedPaid(t, rows)); /* V176_TAX_GUARD_2026_11_19 */
+      var v175TaxView = atrTaxEffective(rows, t.service_address, atrTaxClosedPaid(t, rows), v17683OverridePct(t)); /* V176_TAX_GUARD_2026_11_19 */
+      v17683RefreshTaxNote(t, rows); /* V176_83_TAX_OVERRIDE_2026_12_01: the drawer tax-rate line follows the effective rate. */
       var v175Subtotal = tot.subtotal + (v175TaxView.hasSynced ? 0 : v175TaxView.amount);
       var v175Balance = v175Subtotal - tot.paid;
       var html = rows.map(function (c) {
@@ -6383,7 +6426,7 @@ function loadTicketThread(client, ticketId) {
      * instead — its balance due is $0 however the lines add up. */
     var accTot = chargeTotals(rows);
     /* V175_COUNTY_TAX_2026_11_19: the closed Charges header carries the tax-inclusive balance, like the totals above. */
-    var v175AccTax = atrTaxEffective(rows, t.service_address, atrTaxClosedPaid(t, rows)); /* V176_TAX_GUARD_2026_11_19 */
+    var v175AccTax = atrTaxEffective(rows, t.service_address, atrTaxClosedPaid(t, rows), v17683OverridePct(t)); /* V176_TAX_GUARD_2026_11_19 */
     var v175AccBalance = accTot.balance + (v175AccTax.hasSynced ? 0 : v175AccTax.amount);
     tkAccSetHint('charges', t.warranty_exempt ? 'Warranty — exempt' : (rows.length ? (v175AccBalance > 0 ? fmtMoney(v175AccBalance) + ' due' : 'Paid in full') : ''));
   }
@@ -10982,6 +11025,45 @@ function loadTicketThread(client, ticketId) {
         return '<option value="' + esc(it.id) + '">' + esc(it.product_name) + ' \u2014 ' + esc(it.stock_qty) + ' in stock (' + esc(it.location || 'van') + ')</option>';
       }).join('');
     }).catch(function () {});
+  }
+
+  /* V176_83_TAX_OVERRIDE_2026_12_01: the drawer tax-rate control. Staff-only
+   * (canMoveMoney, the same gate as the payment dropdown). Set writes the
+   * fraction to tickets.tax_rate_override and re-runs the drawer charge
+   * load, so the sync re-files the tax row at the override rate and the
+   * totals update immediately. Clear writes null, restoring the county
+   * rate. Plain words only; no money moves here, only the rate. */
+  function wireTaxOverride(client, t) {
+    if (!canMoveMoney()) return;
+    var input = $('p3-tax-override');
+    var setBtn = $('p3-tax-override-set');
+    var clearBtn = $('p3-tax-override-clear');
+    var note = $('p3-tax-override-note');
+    if (!input || !setBtn || !clearBtn) return;
+    var cur = v17683OverridePct(t);
+    if (cur != null) input.value = String(cur);
+    v17683RefreshTaxNote(t, t._charges || []);
+    function saveOverride(value) {
+      try {
+        client.from('tickets').update({ tax_rate_override: value }).eq('id', t.id).then(function (res) {
+          if (res.error) { if (note) note.textContent = 'Couldn\u2019t save \u2014 try again.'; setBtn.disabled = false; clearBtn.disabled = false; return; }
+          t.tax_rate_override = value;
+          if (value == null) input.value = '';
+          if (note) note.textContent = value == null ? 'Cleared \u2014 tax rate is back to the county rate.' : 'Saved \u2014 tax rate is ' + v17683PctLabel(value * 100) + '% for this ticket.';
+          loadCharges(client, t);
+        }).catch(function () { if (note) note.textContent = 'Couldn\u2019t save \u2014 try again.'; setBtn.disabled = false; clearBtn.disabled = false; });
+      } catch (e) { if (note) note.textContent = 'Couldn\u2019t save \u2014 try again.'; setBtn.disabled = false; clearBtn.disabled = false; }
+    }
+    setBtn.addEventListener('click', function () {
+      var p = parseFloat(input.value);
+      if (!isFinite(p) || p <= 0 || p > 100) { if (note) note.textContent = 'Enter a rate over 0, like 6.5.'; return; }
+      setBtn.disabled = true; clearBtn.disabled = true;
+      saveOverride(Math.round(p * 10000) / 1000000);
+    });
+    clearBtn.addEventListener('click', function () {
+      setBtn.disabled = true; clearBtn.disabled = true;
+      saveOverride(null);
+    });
   }
 
   function wirePaymentActions(client, t) {
