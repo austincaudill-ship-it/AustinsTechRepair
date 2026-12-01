@@ -1927,6 +1927,8 @@ function showLogin(errorMsg) {
     /* PORTAL_HOME_2026_11_09: the Home panel — the Associate
      * Hub homepage at the top of the sidebar. */
     home: loadHome,
+    /* V176_84_PAYMENT_TAB_2026_12_01: the Payment panel — lookup + cash drawer. */
+    payment: function (force) { v17684WirePaymentPanel(); },
     /* V176_37_REPORTS_2026_11_24: the report forms + mailboxes. */
     vehicle: function (force) { loadReportForm('vehicle'); },
     incident: function (force) { loadReportForm('incident'); },
@@ -2417,7 +2419,7 @@ function showLogin(errorMsg) {
     var qaBtn = name === 'home' ? $('portal-hub-home-btn') : ((name === 'checkin' || name === 'estimate') ? $('portal-hub-new-btn') : null);
     ['portal-hub-home-btn', 'portal-hub-new-btn'].forEach(function (id) { var b = $(id); if (b) b.classList.toggle('qa-active', b === qaBtn); });
     /* PASS10_2026_11_04: 'tracking' (the Live Tracking panel) hides and shows with the rest too */
-    ['tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
+    ['tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual', 'payment'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
       $('portal-panel-' + n).hidden = n !== name;
     });
     closeDrawer();
@@ -4972,6 +4974,26 @@ function loadTicketThread(client, ticketId) {
       if (row) row.classList.add('p2-flash-row');
     }
   }
+
+  /* V176_84_PAYMENT_TAB_2026_12_01: the Payment panel opens the
+   * ticket straight at Charges and Payment — the accordion opens
+   * and the drawer scrolls to it, with the payment control
+   * focused, the way the Invoices list opens at its invoice. */
+  function focusDrawerCharges() {
+    var body = $('portal-drawer-body');
+    if (!body) return;
+    var sec = body.querySelector('[data-acc="charges"]');
+    if (!sec) return;
+    if (!tkAccOpen('charges')) {
+      var head = body.querySelector('[data-acc-toggle="charges"]');
+      if (head) head.click();
+    }
+    setTimeout(function () { try { sec.scrollIntoView({ block: 'start' }); } catch (e) {} }, 300);
+    setTimeout(function () {
+      var paySel = $('p3-pay-method');
+      if (paySel) { try { paySel.focus(); } catch (e) {} }
+    }, 350);
+  }
   function openTicket(id, section) {
     drawerLoading('Loading ticket\u2026');
     withClient(function (client) {
@@ -5318,6 +5340,7 @@ function loadTicketThread(client, ticketId) {
            once the Documents section has rendered, open it and scroll to the
            filed invoice row. */
         if (section === 'invoice' && docsP && docsP.then) docsP.then(function () { focusDrawerInvoice(); });
+        if (section === 'charges') { setTimeout(function () { focusDrawerCharges(); }, 60); }
         wireDocuments(client, t);
         loadStockItems(client, t);
         loadJobTimers(client, t.id);
@@ -6441,6 +6464,7 @@ function loadTicketThread(client, ticketId) {
         v176_26IsAtrOneMember(client, t.customer_id, function (isMember) {
           t._atrOneMember = !!isMember;
           renderCharges(t, t._charges);
+          v17684AfterChargesLoad(client, t, t._charges);
         });
       });
     }).catch(function () {});
@@ -9340,17 +9364,21 @@ function loadTicketThread(client, ticketId) {
   /* The send-receipt call: the same fetch shape as device-trust and
    * track-shipment — the caller's own session JWT plus the anon
    * key, JSON in, JSON out. The body carries ONLY the ticket id. */
-  function callSendReceipt(client, ticketId, done) {
+  function callSendReceipt(client, ticketId, opts, done) {
+    if (typeof opts === 'function') { done = opts; opts = null; }
+    opts = opts || {};
     var finished = false;
     function finish(out) { if (!finished) { finished = true; done(out); } }
     try {
       client.auth.getSession().then(function (sres) {
         var token = sres && sres.data && sres.data.session ? sres.data.session.access_token : '';
         if (!token) { finish(null); return null; }
+        var body = { ticket_id: ticketId };
+        if (opts.auto) body.auto = true;
         return fetch(SUPABASE_URL + '/functions/v1/send-receipt', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'apikey': SUPABASE_ANON_KEY },
-          body: JSON.stringify({ ticket_id: ticketId })
+          body: JSON.stringify(body)
         });
       }).then(function (r) {
         if (!r) { finish(null); return null; }
@@ -9358,6 +9386,203 @@ function loadTicketThread(client, ticketId) {
       }).then(function (out) { finish(out || null); })
       .catch(function () { finish(null); });
     } catch (e) { finish(null); }
+  }
+
+  /* V176_84_AUTO_RECEIPTS_2026_12_01 (Austin, Dec 1, 2026: "Everything
+   * should be automatic — I push send receipt or anything like that,
+   * if I get paid it's automatic receipt ... just like a normal
+   * regular intake exit form" + "Just send it straight from the
+   * portal" + "Receipts ... come directly from the portal from the
+   * no reply"): the portal IS the point of sale and Square is only
+   * the payment backend. When a payment brings a ticket's balance
+   * to $0.00, the receipt goes out on its own from the portal
+   * (no-reply, via the send-receipt Edge Function) and, when
+   * auto-print is on, prints on the device. The manual Email
+   * receipt button sends server-side first and only falls back to
+   * the device mail-app handoff when the portal send fails. The
+   * ticket-drawer payment control itself is NOT changed here.
+   *
+   * Dedupe, three layers, so a receipt never goes twice for one
+   * paid state: (1) the durable public.tickets.receipt_sent_at
+   * column, set on a successful send; (2) a per-session guard;
+   * (3) the function itself refuses a repeat auto-send when the
+   * flag is already set. A failed send sets no flag, so a later
+   * drawer open inside the fresh-payment window retries once.
+   * A manual Email receipt tap always sends, flag or no flag. */
+
+  var __v17684AutoSent = {};
+  var __v17684AutoInflight = {};
+  var __v17684JustPaid = {};
+
+  function v17684MarkJustPaid(t) {
+    /* Called from the cash / card record callbacks only, right
+     * before their loadCharges — it only marks that THIS session
+     * just took a payment, so the charges-load hook below knows
+     * the print pop is wanted. It changes nothing about the
+     * payment itself. */
+    try { if (t && t.id) __v17684JustPaid[t.id] = Date.now(); } catch (e) {}
+  }
+
+  function v17684MarkReceiptSent(client, t) {
+    /* Best-effort durable flag: set receipt_sent_at only when it
+     * is still null, so a concurrent send can never overwrite a
+     * first success. Failures are swallowed — the flag is a
+     * dedupe aid, never a blocker. */
+    try {
+      if (!client || !t || !t.id) return;
+      t.receipt_sent_at = new Date().toISOString();
+      client.from('tickets').update({ receipt_sent_at: t.receipt_sent_at }).eq('id', t.id).is('receipt_sent_at', null).then(function () {}).catch(function () {});
+    } catch (e) {}
+  }
+
+  function v17684FreshDepositWithin(rows, minutes) {
+    /* True when the newest cash-or-any deposit_credit row on this
+     * ticket was created inside the last `minutes` minutes — the
+     * fresh-payment window. A drawer opened on a ticket paid days
+     * ago never auto-sends: its deposits are all old. */
+    var latest = 0;
+    (rows || []).forEach(function (c) {
+      if (c.kind !== 'deposit_credit') return;
+      var ms = Date.parse(c.created_at || '');
+      if (isFinite(ms) && ms > latest) latest = ms;
+    });
+    if (!latest) return false;
+    return (Date.now() - latest) <= (minutes * 60 * 1000);
+  }
+
+  function v17684MaybeAutoReceipt(client, t, rows) {
+    try {
+      if (!client || !t || !t.id) return;
+      if (__v17684AutoSent[t.id] || __v17684AutoInflight[t.id]) return;
+      var tot = chargeTotals(rows || []);
+      if (!(tot.subtotal > 0)) return;
+      if (Math.round(tot.balance * 100) > 0) return;
+      if (t.receipt_sent_at) return;
+      if (!v17684FreshDepositWithin(rows || [], 10)) return;
+      var to = trim(t.customer_email || '');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return;
+      __v17684AutoInflight[t.id] = true;
+      /* The filed receipt is refreshed first (idempotent upsert),
+       * so the emailed copy is the receipt of record. */
+      generateReceipt(client, t, function (filed) {
+        if (!filed) { delete __v17684AutoInflight[t.id]; return; }
+        callSendReceipt(client, t.id, { auto: true }, function (out) {
+          delete __v17684AutoInflight[t.id];
+          var msg = $('p2-gen-receipt-msg');
+          if (out && out.ok) {
+            __v17684AutoSent[t.id] = true;
+            v17684MarkReceiptSent(client, t);
+            if (msg) msg.textContent = 'Receipt sent automatically to ' + (out.recipient || to) + '.';
+          } else if (out && out.deduped) {
+            __v17684AutoSent[t.id] = true;
+          } else {
+            if (msg) msg.textContent = 'The automatic receipt did not send — use Email receipt to send it.';
+          }
+        });
+      });
+    } catch (e) {}
+  }
+
+  /* V176_84_AUTO_PRINT_2026_12_01 (Austin, Dec 1, 2026: "it will
+   * pop a receipt if I have a receipt printer connected to my
+   * phone or iPad"): after a payment is taken in this session,
+   * the receipt prints on the device through the same printReceipt
+   * path as the Print receipt button (printArea + the portal print
+   * stylesheet, which prints only the receipt). Printing never
+   * blocks or delays the email send — the send is dispatched
+   * first and the print follows. The toggle lives in Setup and is
+   * stored in the portal database (portal_setup_items, template
+   * 'setting'), never a code constant. Default ON: with no saved
+   * row, receipts print. */
+  function v17684AutoPrintEnabledFromRows(rows) {
+    var found = null;
+    (rows || []).forEach(function (r) {
+      if (!r || r.template !== 'setting') return;
+      var cfg = setupCfg(r);
+      if (cfg && cfg.setting === 'auto_print_receipts') found = r;
+    });
+    if (!found) return true;
+    return !!setupCfg(found).enabled;
+  }
+
+  function v17684AutoPrintEnabled(done) {
+    try {
+      if (setupRows) { done(v17684AutoPrintEnabledFromRows(setupRows)); return; }
+      setupFetch(function () { done(v17684AutoPrintEnabledFromRows(setupRows || [])); });
+    } catch (e) { done(true); }
+  }
+
+  function v17684MaybeAutoPrint(client, t) {
+    try {
+      if (!client || !t || !t.id) return;
+      var paidAt = __v17684JustPaid[t.id] || 0;
+      if (!paidAt || (Date.now() - paidAt) > 2 * 60 * 1000) return;
+      delete __v17684JustPaid[t.id];
+      var tot = chargeTotals(t._charges || []);
+      if (!(tot.subtotal > 0)) return;
+      if (Math.round(tot.balance * 100) > 0) return;
+      v17684AutoPrintEnabled(function (on) {
+        if (!on) return;
+        try { printReceipt(client, t); } catch (e) {}
+      });
+    } catch (e) {}
+  }
+
+  function v17684AfterChargesLoad(client, t, rows) {
+    /* The one refresh point after every charge change: the drawer
+     * payment callbacks funnel back through loadCharges, and so
+     * does every other charge write — so the auto-send check lives
+     * here, gated by the fresh-payment window, and the print pop
+     * lives here too, gated by the just-paid session mark. */
+    v17684MaybeAutoReceipt(client, t, rows);
+    v17684MaybeAutoPrint(client, t);
+  }
+
+  function v17684SaveAutoPrint(enabled, msgEl) {
+    /* Upsert the singleton setting row. Update when the row
+     * exists, insert when it does not. A save failure restores
+     * the checkbox to the stored value. */
+    function note(text) { if (msgEl) msgEl.textContent = text; }
+    withClient(function (client) {
+      if (!client) { note('Could not reach the database.'); v17684SyncAutoPrintToggle(); return; }
+      var existing = null;
+      (setupRows || []).forEach(function (r) {
+        if (r && r.template === 'setting' && setupCfg(r).setting === 'auto_print_receipts') existing = r;
+      });
+      var row = {
+        template: 'setting',
+        label: 'Auto-print receipts',
+        icon: 'fas fa-print',
+        url: null,
+        config: { setting: 'auto_print_receipts', enabled: !!enabled },
+        location: 'setup',
+        active: true
+      };
+      var q = existing
+        ? client.from('portal_setup_items').update(row).eq('id', existing.id)
+        : client.from('portal_setup_items').insert(row);
+      q.then(function (res) {
+        if (res.error) { note('Could not save — try again.'); v17684SyncAutoPrintToggle(); return; }
+        note(enabled ? 'On — receipts will print after a payment on this device.' : 'Off — receipts will not print automatically.');
+        setupFetch(function () { renderSetupPanel(); });
+      }).catch(function () { note('Could not save — try again.'); v17684SyncAutoPrintToggle(); });
+    });
+  }
+
+  function v17684SyncAutoPrintToggle() {
+    var box = $('portal-setup-autoprint');
+    if (!box) return;
+    v17684AutoPrintEnabled(function (on) { box.checked = !!on; });
+  }
+
+  function v17684WireAutoPrintToggle() {
+    var box = $('portal-setup-autoprint');
+    if (!box || box.getAttribute('data-v17684-wired')) return;
+    box.setAttribute('data-v17684-wired', '1');
+    v17684SyncAutoPrintToggle();
+    box.addEventListener('change', function () {
+      v17684SaveAutoPrint(box.checked, $('portal-setup-autoprint-msg'));
+    });
   }
 
   /* STATUS_UPDATE_EMAILS_2026_11_06 (Austin, Nov 6, 2026: "every
@@ -9495,7 +9720,35 @@ function loadTicketThread(client, ticketId) {
    * share tier, and on the mailto tier it only leaves To empty
    * with a status line saying the address needs adding — no
    * address is ever invented. */
+  /* V176_84_AUTO_RECEIPTS_2026_12_01: Email receipt sends from
+   * the portal first (no-reply, via send-receipt). Only when the
+   * portal send fails does it fall back to the device mail-app
+   * handoff below (v17684EmailReceiptHandoff, the Nov 3 flow,
+   * preserved), with a visible note — never a silent
+   * pretend-send. */
   function emailReceipt(client, t) {
+    var btn = $('p2-email-receipt-btn');
+    var msg = $('p2-gen-receipt-msg');
+    function note(text) { if (msg) msg.textContent = text; }
+    if (btn) btn.disabled = true;
+    note('Sending receipt\u2026');
+    generateReceipt(client, t, function (filed) {
+      if (!filed) { if (btn) btn.disabled = false; note('Couldn\u2019t build the receipt \u2014 try again.'); return; }
+      callSendReceipt(client, t.id, function (out) {
+        if (out && out.ok) {
+          if (btn) btn.disabled = false;
+          note('Receipt sent from the portal to ' + (out.recipient || 'the guest') + '.');
+          v17684MarkReceiptSent(client, t);
+          return;
+        }
+        note('The portal could not send the receipt' + (out && out.error ? ' (' + out.error + ')' : '') + ' \u2014 opening your mail app instead.');
+        if (btn) btn.disabled = false;
+        v17684EmailReceiptHandoff(client, t);
+      });
+    });
+  }
+
+  function v17684EmailReceiptHandoff(client, t) {
     var btn = $('p2-email-receipt-btn');
     var msg = $('p2-gen-receipt-msg');
     function note(text) { if (msg) msg.textContent = text; }
@@ -11168,6 +11421,7 @@ function loadTicketThread(client, ticketId) {
           else if (split.remaining > 0) msg.textContent = 'Recorded ' + fmtMoney(split.deposit) + ' cash. ' + fmtMoney(split.remaining) + ' still due.';
           else if (split.deposit > balance) msg.textContent = 'Recorded ' + fmtMoney(split.deposit) + ' cash. ' + fmtMoney(Math.round((split.deposit - balance) * 100) / 100) + ' over the balance \u2014 credit on the ticket.';
           else msg.textContent = 'Marked paid \u2014 cash. Balance is now $0.00.';
+          v17684MarkJustPaid(t);
           loadCharges(client, t);
           /* V174_PAID_METHODS_2026_11_18: the receipt is generated when a payment is marked paid — same as the card / Square app buttons below. */
           generateReceipt(client, t);
@@ -11258,6 +11512,7 @@ function loadTicketThread(client, ticketId) {
           if (paySel) { paySel.disabled = false; paySel.value = ''; }
           if (res.error) { msg.textContent = 'Couldn\u2019t record that payment. Try again.'; return; }
           msg.textContent = 'Marked paid \u2014 ' + desc.toLowerCase() + '. Balance is now $0.00.';
+          v17684MarkJustPaid(t);
           loadCharges(client, t);
           generateReceipt(client, t);
         }).catch(function () { if (paySel) paySel.disabled = false; msg.textContent = 'Couldn\u2019t record that payment. Try again.'; });
@@ -11276,6 +11531,354 @@ function loadTicketThread(client, ticketId) {
       if (choice === 'card') { v176_82ArmCard('Paid by card', 'Recording card payment\u2026', 'Paid by card'); return; }
       if (choice === 'squareapp') { v176_82ArmCard('Paid by Square app', 'Recording Square app payment\u2026', 'Paid by Square app'); return; }
       if (choice === 'link') { v176_82MakeLink(); return; }
+    });
+  }
+
+  /* V176_84_PAYMENT_TAB_2026_12_01 (Austin, Dec 1, 2026: a
+   * separate Payment button among the action buttons under Guest —
+   * staff types any guest name or ticket number, picks the ticket,
+   * and takes the payment): the Payment action button in the
+   * Guest Services sidebar group, opening the Payment panel below.
+   * There is no per-guest action-button row anywhere in the portal
+   * — the sidebar buttons ARE the action buttons (portal.html,
+   * "Action Button" label) — so the button lives there, and the
+   * hub search picks it up on its own from the live sidebar.
+   * Picking a ticket opens that ticket's existing drawer at
+   * Charges and Payment: the drawer payment control (v176.82
+   * dropdown + v176.81 cash/tip flow, fee by channel, tax sync)
+   * is reused untouched — no second payment form exists. The
+   * drawer payment stays exactly as-is; this is the direct way
+   * in. Staff-only under the same money gate as the drawer
+   * control (canMoveMoney — Admins cannot move money, and the
+   * tab itself is NOT TAB_GATES money-tier, or Technicians who
+   * can take payments in the drawer would lose the tab). */
+
+  function v17684TicketCode(t) {
+    /* The drawer code when a ticket row carries one, else the
+     * short code (first 8 of the id, uppercased — the # number
+     * on every receipt). Both spellings match in the lookup. */
+    try {
+      if (t && t.code) return String(t.code).toUpperCase();
+    } catch (e) {}
+    return shortCode(t || {});
+  }
+
+  function v17684MatchTicket(q, t) {
+    var needle = String(q == null ? '' : q).toLowerCase().replace(/^\s+|\s+$/g, '');
+    if (!needle || !t) return false;
+    var qd = needle.replace(/\D/g, '');
+    var hay = [
+      t.customer_name || '',
+      t.customer_email || '',
+      t.customer_phone || '',
+      t.issue || ''
+    ].join(' ').toLowerCase();
+    if (hay.indexOf(needle) !== -1) return true;
+    if (qd.length >= 3) {
+      var pd = String(t.customer_phone || '').replace(/\D/g, '');
+      if (pd && pd.indexOf(qd) !== -1) return true;
+    }
+    var codeQ = needle.replace(/^#/, '').toUpperCase();
+    var codes = [shortCode(t || {}), v17684TicketCode(t)];
+    for (var i = 0; i < codes.length; i++) {
+      if (codes[i] && codes[i].indexOf(codeQ) !== -1) return true;
+    }
+    try {
+      var dev = String(deviceLabel(t) || '').toLowerCase();
+      if (dev && dev.indexOf(needle) !== -1) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  /* V176_84_CASH_DRAWER_2026_12_01 (Austin, Dec 1, 2026: daily
+   * cash management is part of the POS — starting cash and the
+   * cash safe balance entered every day, so the books carry the
+   * cash data): one cash drawer session at a time. Open with the
+   * starting cash; close with the counted cash and the safe
+   * balance. Expected cash is computed from the day's recorded
+   * cash payments — deposit_credit rows described exactly
+   * 'Paid in cash', the same description the drawer cash flow
+   * and Financials manual recording write — inside the session
+   * window, never a second count. Variance is counted minus
+   * expected, shown as over / short / exact. A second open while
+   * one is open is blocked: close the open session first. */
+
+  function v17684CashIn(rows, openedAt, closedAt) {
+    var open = Date.parse(openedAt || '');
+    var close = closedAt ? Date.parse(closedAt) : 0;
+    var sum = 0;
+    (rows || []).forEach(function (c) {
+      if (c.kind !== 'deposit_credit') return;
+      if (String(c.description || '') !== 'Paid in cash') return;
+      var ms = Date.parse(c.created_at || '');
+      if (!isFinite(ms)) return;
+      if (isFinite(open) && ms < open) return;
+      if (close && ms >= close) return;
+      sum += Number(c.qty || 0) * Number(c.unit_price || 0);
+    });
+    return Math.round(sum * 100) / 100;
+  }
+
+  function v17684CashVariance(counted, starting, cashIn) {
+    return Math.round((Number(counted || 0) - (Number(starting || 0) + Number(cashIn || 0))) * 100) / 100;
+  }
+
+  function v17684CashVarianceWords(v) {
+    if (v > 0) return fmtMoney(v) + ' over';
+    if (v < 0) return fmtMoney(-v) + ' short';
+    return 'exact';
+  }
+
+  var __v17684PayWired = false;
+  var __v17684PayTickets = null;
+  var __v17684PayTicketsAt = 0;
+
+  function v17684PayFetchTickets(done) {
+    var now = Date.now();
+    if (__v17684PayTickets && (now - __v17684PayTicketsAt) < 30000) { done(__v17684PayTickets); return; }
+    withClient(function (client) {
+      if (!client) { done(__v17684PayTickets || []); return; }
+      client.from('tickets').select('*').order('created_at', { ascending: false }).limit(200).then(function (res) {
+        if (res.error) { done(__v17684PayTickets || []); return; }
+        __v17684PayTickets = res.data || [];
+        __v17684PayTicketsAt = Date.now();
+        done(__v17684PayTickets);
+      }).catch(function () { done(__v17684PayTickets || []); });
+    });
+  }
+
+  function v17684PayRenderResults() {
+    var box = $('p17684-pay-results');
+    var hint = $('p17684-pay-hint');
+    var input = $('p17684-pay-search');
+    if (!box || !input) return;
+    var q = trim(input.value || '');
+    v17684PayFetchTickets(function (rows) {
+      var list = rows || [];
+      var label = '';
+      if (q) {
+        list = list.filter(function (t) { return v17684MatchTicket(q, t); });
+        label = list.length
+          ? list.length + (list.length === 1 ? ' ticket matches.' : ' tickets match.')
+          : 'No ticket matches "' + q + '". Check the spelling, or open the ticket from the Service Queue.';
+      } else {
+        list = list.slice(0, 6);
+        label = 'Recent tickets. Type a guest name, ticket number, phone, or email to find one.';
+      }
+      if (hint) hint.textContent = label;
+      if (!list.length) { box.innerHTML = '<p class="portal-muted">Nothing to show.</p>'; return; }
+      box.innerHTML = list.slice(0, 8).map(function (t) {
+        return '<button type="button" class="portal-btn portal-btn-outline p17684-pay-row" data-v17684-pay-ticket="' + esc(t.id) + '">' +
+          '<span class="p17684-pay-main">' + esc(t.customer_name || 'No name given') + ' &middot; ' + esc(deviceLabel(t)) + '</span>' +
+          '<span class="portal-muted portal-small">Ticket #' + esc(shortCode(t)) + (t.code ? ' &middot; ' + esc(String(t.code)) : '') + ' &middot; ' + esc(t.status || '') + '</span>' +
+          '<span class="portal-btn portal-btn-primary portal-btn-sm">Take payment</span>' +
+          '</button>';
+      }).join('');
+    });
+  }
+
+  function v17684WirePaymentPanel() {
+    if (__v17684PayWired) return;
+    __v17684PayWired = true;
+    try { state.loaded.payment = true; } catch (e) {}
+    var panel = $('portal-panel-payment');
+    if (!panel) return;
+    if (!canMoveMoney()) {
+      var box = $('p17684-pay-results');
+      if (box) box.innerHTML = '<p class="portal-muted">Taking payments is limited to staff who can move money.</p>';
+      var cash = $('p17684-cash-box');
+      if (cash) cash.innerHTML = '<p class="portal-muted">The cash drawer is limited to staff who can move money.</p>';
+      var hint = $('p17684-pay-hint');
+      if (hint) hint.textContent = '';
+      return;
+    }
+    var input = $('p17684-pay-search');
+    if (input) input.addEventListener('input', function () { v17684PayRenderResults(); });
+    var results = $('p17684-pay-results');
+    if (results) results.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== results) {
+        if (el.getAttribute && el.getAttribute('data-v17684-pay-ticket')) {
+          openTicket(el.getAttribute('data-v17684-pay-ticket'), 'charges');
+          return;
+        }
+        el = el.parentNode;
+      }
+    });
+    v17684PayRenderResults();
+    v17684CashRenderBox();
+    v17684WirePayFullscreen();
+  }
+
+  function v17684WirePayFullscreen() {
+    /* Full-screen POS: the Payment panel fills the screen with
+     * large touch targets, and the same button brings the portal
+     * back. The Fullscreen API is tried first; where the device
+     * refuses it (iPhone Safari), the fixed-overlay class alone
+     * still fills the screen, and the button still exits. */
+    var btn = $('p17684-pay-full');
+    var panel = $('portal-panel-payment');
+    if (!btn || !panel || btn.getAttribute('data-v17684-wired')) return;
+    btn.setAttribute('data-v17684-wired', '1');
+    function label() {
+      var full = !!document.fullscreenElement || panel.classList.contains('portal-pos-full');
+      btn.innerHTML = full
+        ? '<i class="fas fa-compress"></i> Exit full screen'
+        : '<i class="fas fa-expand"></i> Full screen';
+    }
+    function sync() { panel.classList.toggle('portal-pos-full', !!document.fullscreenElement || panel.classList.contains('portal-pos-full')); label(); }
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement) panel.classList.remove('portal-pos-full');
+      sync();
+    });
+    btn.addEventListener('click', function () {
+      var isFull = !!document.fullscreenElement || panel.classList.contains('portal-pos-full');
+      if (isFull) {
+        panel.classList.remove('portal-pos-full');
+        if (document.exitFullscreen) { try { document.exitFullscreen(); } catch (e) {} }
+        label();
+        return;
+      }
+      panel.classList.add('portal-pos-full');
+      var req = panel.requestFullscreen || panel.webkitRequestFullscreen;
+      if (req) { try { var p = req.call(panel); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+      label();
+      var input = $('p17684-pay-search');
+      if (input) { try { input.focus(); } catch (e) {} }
+    });
+    label();
+  }
+
+  function v17684CashRenderBox() {
+    var box = $('p17684-cash-box');
+    if (!box) return;
+    if (!canMoveMoney()) return;
+    box.innerHTML = '<p class="portal-muted">Loading cash drawer&hellip;</p>';
+    withClient(function (client) {
+      if (!client) { box.innerHTML = '<p class="portal-error">Couldn&rsquo;t reach the database.</p>'; return; }
+      client.from('cash_drawer_sessions').select('*').eq('status', 'open').order('opened_at', { ascending: false }).limit(1).then(function (openRes) {
+        if (openRes.error) {
+          box.innerHTML = '<p class="portal-muted">Cash drawer needs the database step first — run cash_drawer_sessions.sql, then open the drawer here.</p>';
+          return;
+        }
+        var open = (openRes.data || [])[0] || null;
+        if (open) { v17684CashRenderOpen(box, client, open); return; }
+        client.from('cash_drawer_sessions').select('*').eq('status', 'closed').order('closed_at', { ascending: false }).limit(1).then(function (lastRes) {
+          var last = (!lastRes.error && lastRes.data && lastRes.data[0]) ? lastRes.data[0] : null;
+          v17684CashRenderClosed(box, client, last);
+        }).catch(function () { v17684CashRenderClosed(box, client, null); });
+      }).catch(function () { box.innerHTML = '<p class="portal-error">Couldn&rsquo;t load the cash drawer.</p>'; });
+    });
+  }
+
+  function v17684CashRenderOpen(box, client, session) {
+    var starting = Number(session.starting_cash || 0);
+    client.from('ticket_charges').select('*').gte('created_at', session.opened_at).eq('kind', 'deposit_credit').then(function (res) {
+      var cashIn = (!res.error) ? v17684CashIn(res.data || [], session.opened_at, null) : 0;
+      var expected = Math.round((starting + cashIn) * 100) / 100;
+      box.innerHTML =
+        '<p><strong>Drawer open</strong> — opened by ' + esc(session.opened_by_name || 'staff') + ' at ' + esc(fmtDateTime(session.opened_at)) + '.</p>' +
+        '<p class="portal-muted">Starting cash ' + fmtMoney(starting) + ' &middot; Cash taken since opening ' + fmtMoney(cashIn) + ' &middot; Expected in drawer ' + fmtMoney(expected) + '.</p>' +
+        '<div class="portal-field"><label for="p17684-cash-counted">Counted cash in the drawer ($)</label>' +
+        '<input type="number" id="p17684-cash-counted" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Counted cash" /></div>' +
+        '<div class="portal-field"><label for="p17684-cash-safe">Cash safe balance ($)</label>' +
+        '<input type="number" id="p17684-cash-safe" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Cash safe balance" /></div>' +
+        '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p17684-cash-close">Close drawer</button> ' +
+        '<span class="portal-muted portal-small" id="p17684-cash-msg"></span></p>';
+      var closeBtn = $('p17684-cash-close');
+      if (closeBtn) closeBtn.addEventListener('click', function () { v17684CashClose(box, client, session, expected); });
+    }).catch(function () {
+      box.innerHTML = '<p class="portal-error">Couldn&rsquo;t read the day&rsquo;s cash payments.</p>';
+    });
+  }
+
+  function v17684CashClose(box, client, session, expected) {
+    var msg = $('p17684-cash-msg');
+    var countedEl = $('p17684-cash-counted');
+    var safeEl = $('p17684-cash-safe');
+    var counted = countedEl ? Number(countedEl.value) : NaN;
+    var safe = safeEl ? Number(safeEl.value) : NaN;
+    if (!isFinite(counted) || counted < 0) { if (msg) msg.textContent = 'Enter the counted cash.'; return; }
+    if (!isFinite(safe) || safe < 0) { if (msg) msg.textContent = 'Enter the cash safe balance.'; return; }
+    counted = Math.round(counted * 100) / 100;
+    safe = Math.round(safe * 100) / 100;
+    var variance = v17684CashVariance(counted, Number(session.starting_cash || 0), Math.round((expected - Number(session.starting_cash || 0)) * 100) / 100);
+    client.from('cash_drawer_sessions').update({
+      status: 'closed',
+      closed_at: new Date().toISOString(),
+      closed_by_name: (state.profile && state.profile.name) || null,
+      counted_cash: counted,
+      safe_balance: safe,
+      expected_cash: expected,
+      variance_cash: variance
+    }).eq('id', session.id).eq('status', 'open').then(function (res) {
+      if (res.error) { if (msg) msg.textContent = 'Couldn\u2019t close the drawer — try again.'; return; }
+      v17684CashRenderBox();
+    }).catch(function () { if (msg) msg.textContent = 'Couldn\u2019t close the drawer — try again.'; });
+  }
+
+  function v17684CashRenderClosed(box, client, last) {
+    var summary = '';
+    if (last) {
+      summary = '<p class="portal-muted">Last close: ' + esc(fmtDateTime(last.closed_at)) + ' — expected ' + fmtMoney(last.expected_cash) + ', counted ' + fmtMoney(last.counted_cash) + ' (' + esc(v17684CashVarianceWords(Number(last.variance_cash || 0))) + '), safe ' + fmtMoney(last.safe_balance) + '.</p>';
+    }
+    box.innerHTML = summary +
+      '<p>No drawer is open.</p>' +
+      '<div class="portal-field"><label for="p17684-cash-start">Starting cash ($)</label>' +
+      '<input type="number" id="p17684-cash-start" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Starting cash" /></div>' +
+      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p17684-cash-open">Open drawer</button> ' +
+      '<span class="portal-muted portal-small" id="p17684-cash-msg"></span></p>';
+    var openBtn = $('p17684-cash-open');
+    if (openBtn) openBtn.addEventListener('click', function () { v17684CashOpen(box, client); });
+  }
+
+  function v17684CashOpen(box, client) {
+    var msg = $('p17684-cash-msg');
+    var startEl = $('p17684-cash-start');
+    var starting = startEl ? Number(startEl.value) : NaN;
+    if (!isFinite(starting) || starting < 0) { if (msg) msg.textContent = 'Enter the starting cash.'; return; }
+    starting = Math.round(starting * 100) / 100;
+    /* One open session at a time: re-check first, so two taps
+     * or two devices can never open two drawers at once. */
+    client.from('cash_drawer_sessions').select('id').eq('status', 'open').limit(1).then(function (chk) {
+      if (!chk.error && chk.data && chk.data.length) {
+        if (msg) msg.textContent = 'A drawer is already open — close it before opening another.';
+        v17684CashRenderBox();
+        return;
+      }
+      client.from('cash_drawer_sessions').insert({
+        status: 'open',
+        opened_by: (state.profile && state.profile.id) || null,
+        opened_by_name: (state.profile && state.profile.name) || null,
+        starting_cash: starting
+      }).then(function (res) {
+        if (res.error) { if (msg) msg.textContent = 'Couldn\u2019t open the drawer — try again.'; return; }
+        v17684CashRenderBox();
+      }).catch(function () { if (msg) msg.textContent = 'Couldn\u2019t open the drawer — try again.'; });
+    }).catch(function () { if (msg) msg.textContent = 'Couldn\u2019t open the drawer — try again.'; });
+  }
+
+  /* V176_84_CASH_FINANCIALS_2026_12_01: Financials reads the cash
+   * drawer sessions — the day's open / close / variance, read
+   * only. Financials totals are untouched; this is display only,
+   * and a missing cash table hides the card instead of breaking
+   * Financials. */
+  function v17684RenderFinCash(body) {
+    var slot = body ? body.querySelector('#fin-cash-drawer') : null;
+    if (!slot) return;
+    withClient(function (client) {
+      if (!client) return;
+      client.from('cash_drawer_sessions').select('*').order('opened_at', { ascending: false }).limit(1).then(function (res) {
+        if (res.error || !res.data || !res.data.length) return;
+        var s = res.data[0];
+        var html = '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Cash drawer</h3></div>';
+        if (s.status === 'open') {
+          html += '<p class="portal-muted portal-small">Drawer open — opened by ' + esc(s.opened_by_name || 'staff') + ' at ' + esc(fmtDateTime(s.opened_at)) + ', starting cash ' + fmtMoney(s.starting_cash) + '. Close it in Payment.</p>';
+        } else {
+          html += '<p class="portal-muted portal-small">Last close ' + esc(fmtDateTime(s.closed_at)) + ' — expected ' + fmtMoney(s.expected_cash) + ', counted ' + fmtMoney(s.counted_cash) + ' (' + esc(v17684CashVarianceWords(Number(s.variance_cash || 0))) + '), safe balance ' + fmtMoney(s.safe_balance) + '.</p>';
+        }
+        slot.innerHTML = html;
+      }).catch(function () {});
     });
   }
 
@@ -14243,6 +14846,7 @@ function loadTicketThread(client, ticketId) {
     var bSave = $('portal-setup-btn-save'); if (bSave) bSave.addEventListener('click', setupSaveButton);
     var bCancel = $('portal-setup-btn-cancel'); if (bCancel) bCancel.addEventListener('click', function () { $('portal-setup-btn-form').hidden = true; });
     var dSave = $('portal-setup-dev-save'); if (dSave) dSave.addEventListener('click', setupSaveDevice);
+    v17684WireAutoPrintToggle();
     var dCancel = $('portal-setup-dev-cancel'); if (dCancel) dCancel.addEventListener('click', function () { $('portal-setup-dev-form').hidden = true; });
     var bl = $('portal-setup-btn-list'); if (bl) bl.addEventListener('click', setupListClick);
     var dl = $('portal-setup-dev-list'); if (dl) dl.addEventListener('click', setupListClick);
@@ -15210,6 +15814,7 @@ function loadTicketThread(client, ticketId) {
       '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="fin-manual-go">Record payment</button> <span class="portal-muted portal-small" id="fin-manual-msg"></span></p>';
     /* V176_80_VENMO_LINK_2026_12_01 (Austin, Dec 1, 2026): the business Venmo profile link in Financials, next to manual payment recording — opens in a new tab. Staff-only view via the Financials gate above; no payment data passes through the link. */
     html += '<p><a class="portal-btn portal-btn-outline portal-btn-sm" href="https://www.venmo.com/u/austinstechrepairgroup" target="_blank" rel="noopener noreferrer"><i class="fas fa-money-bill-wave"></i> Venmo — @austinstechrepairgroup</a> <span class="portal-muted portal-small">Opens the business Venmo profile in a new tab.</span></p>';
+    html += '<div id="fin-cash-drawer"></div>';
     html += finTaxHtml();
     html += '<div class="fin-chart-wrap">' + finDonut(t.revenue, t.partsCost, t.gross) +
       '<div class="fin-legend">' +
@@ -15234,6 +15839,7 @@ function loadTicketThread(client, ticketId) {
     finWireReconcile(body);
     finWireManualAdd(body);
     finWireTaxRemit(body);
+    v17684RenderFinCash(body);
     renderPayrollSummary(); /* PAYROLL_SPLIT_2026_11_03: the Payroll panel's totals ride the same render — same finCache, same figures */
   }
 

@@ -297,6 +297,10 @@
         <button class="portal-tab" id="portal-tab-customers" type="button" role="tab" data-tab="customers">
           <i class="fas fa-users"></i> Guest
         </button>
+        <!-- V176_84_PAYMENT_TAB_2026_12_01 (Austin, Dec 1, 2026): Payment — the direct POS-style entry alongside the ticket drawer payment (which stays as-is). Staff types a guest name, ticket number, phone, or email, picks the ticket, and the drawer opens at Charges and Payment. Money-gated in the panel itself (canMoveMoney), same as the drawer control. Panel: portal-panel-payment, loader in portal.js. -->
+        <button class="portal-tab" id="portal-tab-payment" type="button" role="tab" data-tab="payment">
+          <i class="fas fa-cash-register"></i> Payment
+        </button>
         <!-- ATRG_REMOTE_2026_11_10 (Austin, Nov 10, 2026): ATRG Remote is the ASSOCIATE side of Virtual One-on-One — it moved to the Guest group Nov 12, 2026 by Austin's order ("ATRG remote should not be in associates. It should be in guests"), after Guest Chat: Guest Chat is the guest-conversation surface, Remote is the guest-session surface, so they sit together. ATRG Connect is the guest side (the website page the guest opens). From Remote an associate runs the session: makes the one-time code, sends the guest their ATRG Connect link (text or email), and controls the session. The gate itself lives in the virtual-session Edge Function; this panel only mints and revokes. Panel: portal-panel-virtual, loader loadVirtualSessions in portal.js. -->
         <button class="portal-tab" id="portal-tab-virtual" type="button" role="tab" data-tab="virtual">
           <i class="fas fa-display"></i> ATRG Remote
@@ -1088,6 +1092,12 @@
           </div>
         </div>
         <div id="portal-setup-dev-list"><p class="portal-muted">Loading devices&hellip;</p></div>
+        <!-- V176_84_AUTO_PRINT_2026_12_01 (Austin, Dec 1, 2026): when a receipt printer is connected to the phone or iPad, the receipt pops to print after a payment. Saved in the portal database (portal_setup_items, template 'setting'), editable here, default on. -->
+        <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Receipts</h3></div>
+        <div class="portal-field"><label for="portal-setup-autoprint"><input type="checkbox" id="portal-setup-autoprint" /> Print receipts automatically after a payment</label>
+          <p class="portal-muted portal-small">When on, taking a payment prints the receipt on this device — use it with a receipt printer connected to this phone or iPad. The emailed receipt still goes out on its own either way.</p>
+          <p class="portal-muted portal-small" id="portal-setup-autoprint-msg"></p></div>
+
         <!-- V176_18_PASSCODE_GATE_2026_11_22 (Austin, Nov 20, 2026): the Financials passcode lives here — one code guards Financials, Shop Expenses, Payroll, Business Files, and Square, asked on every open. V176_35_CAB_PASSCODE_2026_11_24: the same code guards any custom action button set to Admin and up or higher. Only the top tier sees this section; only a salted hash is stored, never the code itself. -->
         <div id="portal-passcode-section" hidden>
           <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Financials passcode</h3></div>
@@ -1126,6 +1136,23 @@
       </div>
 
       <!-- LEADS — LEADS_2026_11_15 (Austin, Nov 15, 2026): people who reached out but are not guests yet — a Google Voice call, a text, a walk-in, a referral — tracked here until they book or go cold. Rows live in public.leads (leads-table.sql, staged with this build). Every staff tier that sees the Guest group works leads; deletes sit with Admin and above, the portal's standing rule. No placeholder leads: the list starts empty and staff add real people with New lead. -->
+      <!-- PAYMENT — V176_84_PAYMENT_TAB_2026_12_01 (Austin, Dec 1, 2026): the direct POS entry. Lookup finds the ticket; picking one opens the existing drawer at Charges and Payment, reusing the drawer payment control. Below it, the daily cash drawer session (open / close / variance). Full-screen POS via the Full screen button. Square stays the payment processor only — the Square-link and Square-app paths in the drawer are the routing. -->
+      <div class="portal-panel" id="portal-panel-payment" role="tabpanel" hidden>
+        <div class="portal-panel-head">
+          <h2 class="portal-h2">Payment</h2>
+          <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p17684-pay-full"><i class="fas fa-expand"></i> Full screen</button>
+        </div>
+        <p class="portal-muted portal-small">Take a payment fast: type a guest name, ticket number, phone, or email, pick the ticket, and the drawer opens at Charges and Payment with the payment control ready. The ticket drawer payment stays right where it is — this is the direct way in. When the balance reaches $0.00 the receipt goes out from the portal on its own, and prints when auto-print is on in Setup.</p>
+        <div class="portal-queue-search">
+          <input type="search" id="p17684-pay-search" placeholder="Guest name, ticket number, phone, or email" aria-label="Find a ticket to take a payment" autocomplete="off" />
+        </div>
+        <p class="portal-muted portal-small" id="p17684-pay-hint">Type to find a ticket. Recent tickets show below.</p>
+        <div id="p17684-pay-results"><p class="portal-muted">Loading tickets&hellip;</p></div>
+        <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Cash drawer</h3></div>
+        <p class="portal-muted portal-small">Open the drawer with the starting cash, close it at the end of the day with the counted cash and the safe balance. Expected cash comes from the cash payments recorded in the portal while the drawer is open.</p>
+        <div id="p17684-cash-box"><p class="portal-muted">Loading cash drawer&hellip;</p></div>
+      </div>
+
       <div class="portal-panel" id="portal-panel-leads" role="tabpanel" hidden>
         <div class="portal-panel-head">
           <h2 class="portal-h2">Leads</h2>
@@ -2570,7 +2597,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
   <script src="html2pdf.bundle.min.js"></script>
-  <script src="portal.js?v=176-83"></script>
+  <script src="portal.js?v=176-84"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -6129,6 +6156,13 @@
     @page atr-label { size: 2.25in 1.25in; margin: 0; }
     #portal-print-area.receipt { page: atr-receipt; }
     #portal-print-area.label { page: atr-label; }
+    /* V176_84_PAYMENT_TAB_2026_12_01: full-screen POS — the Payment panel fills the screen with large touch targets. The class alone fills the screen where the Fullscreen API is refused (iPhone Safari); the API path adds true fullscreen on top. */
+    #portal-panel-payment.portal-pos-full { position: fixed; inset: 0; z-index: 1200; overflow: auto; background: var(--portal-panel-bg, var(--portal-bg, #fff)); padding: 1rem; }
+    #portal-panel-payment.portal-pos-full #p17684-pay-search { font-size: 1.25rem; padding: 0.9rem; }
+    #portal-panel-payment .p17684-pay-row { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 52px; margin: 0.35rem 0; text-align: left; }
+    #portal-panel-payment .p17684-pay-row .p17684-pay-main { flex: 1; min-width: 0; }
+    #portal-panel-payment.portal-pos-full .p17684-pay-row { min-height: 64px; font-size: 1.1rem; }
+    #portal-panel-payment.portal-pos-full .p17684-pay-row .portal-btn { min-height: 48px; }
     @media print {
       body.portal-printing > *:not(#portal-print-area) { display: none !important; }
       /* V171_PRINT_FIX_2026_11_18: the area is kept in layout off-screen on screen (see above) —
