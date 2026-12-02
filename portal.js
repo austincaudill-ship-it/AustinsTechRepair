@@ -6321,6 +6321,39 @@ function loadTicketThread(client, ticketId) {
     });
   }
 
+  /* V176_85_DRAWER_CANCELLED_BALANCE_2026_12_01 (Austin, Dec 1, 2026):
+   * the drawer totals never got the cancelled branch v176.79 gave the
+   * receipt composer, so a cancelled ticket with a recorded refund
+   * still printed a balance-due row for the computed balance (deposits
+   * minus refunds net to $0 paid, leaving the full subtotal due).
+   * The drawer totals now mirror the receipt: on a Cancelled ticket
+   * there is no balance-due row and no card-total line — the refund
+   * wording states that nothing is due. chargeTotals math, charge
+   * rows, the receipt composer, the Guest Hub, and the payment logic
+   * are untouched; only these displayed totals lines change. The
+   * exempt and open-ticket branches below are byte-identical to the
+   * code they replace. */
+  function v17685DrawerTotalsTail(t, tot, v175Balance, v176CardView, v176CardWhich) {
+    if (t && t.status === 'Cancelled') {
+      var note = tot.refunds
+        ? 'Refund recorded: ' + fmtMoney(tot.refunds) + ' — money returned via the Square app. No balance due on this cancelled service.'
+        : 'No balance due on this cancelled service.';
+      return '<div><span>' + esc(note) + '</span></div></div>';
+    }
+    if (t && t.warranty_exempt) {
+      return '<div><span>Warranty exemption</span><span>&minus;' + fmtMoney(v175Balance) + '</span></div>' +
+        '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(0) + '</span></div></div>';
+    }
+    return '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(v175Balance) + '</span></div>' + (v176CardView && v176CardView.fee > 0 ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (includes ' + fmtMoney(v176CardView.fee) + ' fee)</span></div>' : (v176CardView && t._atrOneMember ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (no processing fee - ATR One member)</span></div>' : '')) + '</div>';
+  }
+
+  function v17685ChargesHint(t, hasRows, accBalance) {
+    if (t && t.status === 'Cancelled') return 'No balance due';
+    if (t && t.warranty_exempt) return 'Warranty — exempt';
+    if (!hasRows) return '';
+    return accBalance > 0 ? fmtMoney(accBalance) + ' due' : 'Paid in full';
+  }
+
   function renderCharges(t, rows) {
     var box = $('p2-charges');
     if (!box) return;
@@ -6385,10 +6418,7 @@ function loadTicketThread(client, ticketId) {
         '<div><span>Subtotal</span><span>' + fmtMoney(v175Subtotal) + '</span></div>' +
         (tot.deposits ? '<div><span>Deposits received</span><span>&minus;' + fmtMoney(tot.deposits) + '</span></div>' : '') +
         (tot.refunds ? '<div><span>Refunds recorded</span><span>&minus;' + fmtMoney(tot.refunds) + '</span></div>' : '') +
-        (t.warranty_exempt
-          ? '<div><span>Warranty exemption</span><span>&minus;' + fmtMoney(v175Balance) + '</span></div>' +
-            '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(0) + '</span></div></div>'
-          : '<div class="p2-grand"><span>Balance due</span><span>' + fmtMoney(v175Balance) + '</span></div>' + (v176CardView && v176CardView.fee > 0 ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (includes ' + fmtMoney(v176CardView.fee) + ' fee)</span></div>' : (v176CardView && t._atrOneMember ? '<div><span>Card total (' + (v176CardWhich === 'paylink' ? 'Square link' : 'in person') + ')</span><span>' + fmtMoney(v176CardView.total) + ' (no processing fee - ATR One member)</span></div>' : '')) + '</div>');
+        v17685DrawerTotalsTail(t, tot, v175Balance, v176CardView, v176CardWhich);
       if (v175TaxSyncNote) html += '<p class="portal-muted portal-small">' + esc(v175TaxSyncNote) + '</p>';
       box.innerHTML = exemptBar + html;
     }
@@ -6451,7 +6481,7 @@ function loadTicketThread(client, ticketId) {
     /* V175_COUNTY_TAX_2026_11_19: the closed Charges header carries the tax-inclusive balance, like the totals above. */
     var v175AccTax = atrTaxEffective(rows, t.service_address, atrTaxClosedPaid(t, rows), v17683OverridePct(t)); /* V176_TAX_GUARD_2026_11_19 */
     var v175AccBalance = accTot.balance + (v175AccTax.hasSynced ? 0 : v175AccTax.amount);
-    tkAccSetHint('charges', t.warranty_exempt ? 'Warranty — exempt' : (rows.length ? (v175AccBalance > 0 ? fmtMoney(v175AccBalance) + ' due' : 'Paid in full') : ''));
+    tkAccSetHint('charges', v17685ChargesHint(t, !!rows.length, v175AccBalance));
   }
 
   function loadCharges(client, t) {
