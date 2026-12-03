@@ -465,6 +465,7 @@
   }
 
   function showFormError(form, html) {
+    try { form._v17688Flight = false; } catch (e) {} /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 */
     var box = form.querySelector('.atr-form-error');
     if (!box) return;
     box.innerHTML = html;
@@ -493,6 +494,7 @@
   }
 
   function showSuccess(form, kind, values) {
+    try { form._v17688Flight = false; } catch (e) {} /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 */
     var wrap = form.closest('[data-form-wrap]') || form.parentNode;
     var success = wrap.querySelector('.atr-success');
     form.hidden = true;
@@ -548,6 +550,119 @@
       success.appendChild(againP);
     }
     success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 (Austin, Dec 2, 2026):
+   * a guest who asked for an estimate kept seeing "something went
+   * wrong, call or text" after submitting, even when the estimate
+   * row had saved — and submitted again and again. Two rules fix
+   * it. First, the insert result alone never gets the last word
+   * on a doubtful response: v176_88EstimateSaved reads the row
+   * back by its own token (the estimate page already reads by
+   * token this way), so a row that exists means the estimate is
+   * in, whatever the insert response looked like. Second, the
+   * post-insert email and display steps are best-effort and are
+   * guarded, so they can never flip a saved estimate into a
+   * failure message. A genuine failure — no row on read-back —
+   * still shows the truthful failure message. */
+  function v176_88EstimateSaved(client, estRow, cb) {
+    try {
+      client.from('estimates').select('id').eq('public_token', estRow.public_token).maybeSingle().then(function (r) {
+        cb(!!(r && !r.error && r.data && r.data.id));
+      }).catch(function () { cb(false); });
+    } catch (e) { cb(false); }
+  }
+  function v176_88EstimateOk(form, summary, v) {
+    try {
+      sendAlert("Your estimate from Austin's Tech Repair Group", [
+        ['Email', summary.email], ['Name', summary.name],
+        ['Device', summary.device],
+        ["What's wrong", summary.issue],
+        ['Visit fee when confirmed', summary.feeText],
+        ['Your estimate page', window.location.origin + '/#estimate/' + summary.token],
+        ['What happens next', 'Tap the link above to view your estimate. You can confirm or decline it there — nothing is booked until you confirm.']
+      ], 'estimate-link', summary.token);
+    } catch (e) {}
+    try { showSuccess(form, 'service-estimate', v); } catch (e2) {}
+    try { v176_88ShowEstimate(form, summary); } catch (e3) {}
+  }
+  function v176_88ShowEstimate(form, summary) {
+    var wrap = form.closest('[data-form-wrap]') || form.parentNode;
+    if (!wrap) return;
+    var success = wrap.querySelector('.atr-success');
+    if (!success) return;
+    var receipt = success.querySelector('[data-estimate-receipt]');
+    if (!receipt) return;
+    var body = receipt.querySelector('[data-estimate-receipt-body]');
+    if (body) {
+      var rows = [];
+      rows.push(['Device', summary.device]);
+      rows.push(["What's wrong", summary.issue]);
+      if (summary.guidedRange) rows.push(['Estimate range you were shown', summary.guidedRange]);
+      rows.push(['Visit fee when confirmed', summary.feeText]);
+      if (summary.visitText) rows.push(['Requested visit', summary.visitText]);
+      if (summary.address) rows.push(['Service address', summary.address]);
+      body.innerHTML = rows.map(function (r) {
+        return '<p style="margin:0 0 0.4rem;"><strong>' + escHtml(r[0]) + ':</strong> ' + escHtml(r[1]) + '</p>';
+      }).join('') + '<p class="atr-help">Your written estimate with the exact price will be emailed to ' + escHtml(summary.email) + '. Nothing is booked until you confirm it.</p>';
+    }
+    var link = receipt.querySelector('[data-estimate-link]');
+    if (link) link.href = '#estimate/' + summary.token;
+    if (!receipt._v17688Wired) {
+      receipt._v17688Wired = true;
+      receipt._v17688Summary = summary;
+      var pdfBtn = receipt.querySelector('[data-estimate-pdf]');
+      if (pdfBtn) pdfBtn.addEventListener('click', function () { v176_88PrintEstimate(receipt._v17688Summary); });
+      var acctBtn = receipt.querySelector('[data-estimate-account]');
+      if (acctBtn) acctBtn.addEventListener('click', function () {
+        var tok = receipt._v17688Summary ? receipt._v17688Summary.token : null;
+        try { if (tok) localStorage.setItem('atr-pending-estimate', tok); } catch (e) {}
+        try { if (typeof window.atrClaimPendingEstimate === 'function') window.atrClaimPendingEstimate(); } catch (e2) {}
+        window.location.hash = '#account';
+      });
+    } else {
+      receipt._v17688Summary = summary;
+    }
+    /* The panel itself is unhidden here too, so the receipt stays
+       visible even if the shared success routine died partway
+       through on this submit. */
+    success.hidden = false;
+    receipt.hidden = false;
+  }
+  function v176_88PrintEstimate(summary) {
+    if (!summary) return;
+    function line(label, val) {
+      if (!val) return '';
+      return '<p style="margin:0 0 0.4rem;"><strong>' + escHtml(label) + ':</strong> ' + escHtml(val) + '</p>';
+    }
+    var doc = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
+      '<title>Estimate request &mdash; Austin&rsquo;s Tech Repair Group</title></head>' +
+      '<body style="font-family:Georgia,serif;color:#2C231A;margin:0;padding:2rem;">' +
+      '<h1 style="font-size:1.4rem;margin:0 0 0.25rem;">Austin&rsquo;s Tech Repair Group</h1>' +
+      '<p style="margin:0 0 1.5rem;">(937) 280-6243 &middot; austinstechrepairgroup.com</p>' +
+      '<h2 style="font-size:1.15rem;margin:0 0 0.75rem;">Your estimate request</h2>' +
+      line('Name', summary.name) +
+      line('Device', summary.device) +
+      line("What's wrong", summary.issue) +
+      line('Estimate range you were shown', summary.guidedRange) +
+      line('Visit fee when confirmed', summary.feeText) +
+      line('Requested visit', summary.visitText) +
+      line('Service address', summary.address) +
+      '<p>Your written estimate with the exact price will be emailed to ' + escHtml(summary.email) + '.</p>' +
+      '<p>Estimate page: https://austinstechrepairgroup.com/#estimate/' + escHtml(summary.token) + '</p>' +
+      '<p>Nothing is booked until you confirm it.</p>' +
+      '</body></html>';
+    try {
+      var w = window.open('', '_blank');
+      if (w && w.document) {
+        w.document.write(doc);
+        w.document.close();
+        w.focus();
+        setTimeout(function () { try { w.print(); } catch (e) {} }, 300);
+        return;
+      }
+    } catch (e) {}
+    try { window.print(); } catch (e2) {}
   }
 
   /* SITE_PAYSTEP_2026_10_30: fill and reveal the payment-step panel
@@ -957,6 +1072,10 @@
     wireSignature(form);
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02: one submit in
+         flight at a time — a repeat tap while the first request is
+         still out can never stack a second estimate row. */
+      if (form._v17688Flight) return;
       clearErrors(form);
       if (isSpam(form)) { showSuccess(form, 'service-request', { first_name: field(form, 'first_name') }); return; }
 
@@ -1125,6 +1244,7 @@
       }
 
       setBusy(form, true);
+      form._v17688Flight = true; /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 */
       if (isOO && isVirtual) {
         /* VIRTUAL_ONE_ON_ONE_2026_11_10: the internal alert keeps the
            same 'service-request' kind (service@), with the trip rows
@@ -1264,19 +1384,28 @@
               work_auth_accepted: !!field(form, 'work_auth_accepted'),
               preferred_date: visitDate || null, preferred_window: arrivalWindow || null
             };
-            client.from('estimates').insert(estRow).then(function (res) {
+            /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02: success is
+               decided by the insert result AND, on any doubt, by a
+               read-back of the row itself (see v176_88EstimateSaved).
+               Post-insert display and email steps are best-effort and
+               can never turn a saved estimate into a failure message. */
+            var v176_88Summary = {
+              name: row.customer_name, email: v.email, phone: v.phone,
+              device: [estRow.device_type, estRow.brand, estRow.model].filter(Boolean).join(' '),
+              issue: issue, guidedRange: (guided && guided.priceRange) || '',
+              feeText: v176_20FeeTextForDisplay(estAudience, false, miles, failed, approx),
+              visitText: [visitDate, arrivalWindow].filter(Boolean).join(' · '),
+              address: address || '', token: estRow.public_token
+            };
+            function v176_88Finish(saved) {
               setBusy(form, false);
-              if (res.error) { showFormError(form, dbFailMessage()); return; }
-              sendAlert("Your estimate from Austin's Tech Repair Group", [
-                ['Email', v.email], ['Name', row.customer_name],
-                ['Device', [v.device_type, v.device_info].filter(Boolean).join(' · ')],
-                ["What's wrong", v.problem || v.repair_needed || ''],
-                ['Visit fee when confirmed', v176_20FeeTextForDisplay(estAudience, false, miles, failed, approx)],
-                ['Your estimate page', window.location.origin + '/#estimate/' + estRow.public_token],
-                ['What happens next', 'Tap the link above to view your estimate. You can confirm or decline it there — nothing is booked until you confirm.']
-              ], 'estimate-link', estRow.public_token);
-              showSuccess(form, 'service-estimate', v);
-            }).catch(function () { setBusy(form, false); showFormError(form, dbFailMessage()); });
+              if (saved) v176_88EstimateOk(form, v176_88Summary, v);
+              else showFormError(form, dbFailMessage());
+            }
+            client.from('estimates').insert(estRow).then(function (res) {
+              if (res && !res.error) { v176_88Finish(true); return; }
+              v176_88EstimateSaved(client, estRow, v176_88Finish);
+            }).catch(function () { v176_88EstimateSaved(client, estRow, v176_88Finish); });
           }
           v176_20ComputeMiles(address || '').then(function (r) {
             if (r && r.miles > 0) v176_20GoEstimate(v176_20MileageNote(r.miles, estAudience, false, r.approx), r.miles, false, r.approx);

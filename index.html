@@ -1407,6 +1407,16 @@
   <div class="form-success atr-success" hidden>
     <h3><i class="fas fa-circle-check"></i> Request received!</h3>
     <p data-success-msg>Thanks! Your service request is in. We&rsquo;ll reach out shortly to confirm your appointment.</p>
+    <!-- V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02: after a website estimate request saves, the guest sees the estimate itself here, with save/download and sign in / sign up actions. Filled by atr-forms.js; hidden for every other form kind. -->
+    <div data-estimate-receipt hidden>
+      <h4 style="margin:1rem 0 0.5rem;">Your estimate request</h4>
+      <div data-estimate-receipt-body></div>
+      <p style="margin-top:0.75rem;">
+        <button type="button" class="btn btn-primary" data-estimate-pdf>Save or download PDF</button>
+        <button type="button" class="btn btn-outline" data-estimate-account>Sign in / Sign up</button>
+      </p>
+      <p><a href="#estimate/" data-estimate-link>View your estimate page</a></p>
+    </div>
     <!-- SITE_PAYSTEP_2026_10_30: atr-forms.js fills this panel with the
          Square house-call fee step after a successful submit. -->
     <div class="atr-paystep" data-paystep hidden></div>
@@ -4563,7 +4573,7 @@
        the repo unreferenced and inert. -->
   <script src="script.js"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
-  <script src="atr-forms.js?v=176-74"></script>
+  <script src="atr-forms.js?v=176-88"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box
@@ -9358,6 +9368,46 @@
     } catch (e) { miss(); }
   }
 
+  /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 (Austin, Dec 2, 2026):
+   * a guest who asked for an estimate from the website form, then
+   * signs in or signs up, must find that estimate under their
+   * account in Estimates. Public estimates are created with no
+   * guest link (customer_id null), and My Estimates lists by that
+   * link — so the sign-in that follows a website estimate claims
+   * it: the token saved by the success screen is matched to the
+   * signed-in guest's own email, and only then is the link set.
+   * Best-effort and silent throughout: a miss leaves the
+   * estimate-page link (and Confirm) as the road in, exactly
+   * as before. */
+  function v176_88ClaimPendingEstimate(cust) {
+    var token = null;
+    try { token = localStorage.getItem('atr-pending-estimate'); } catch (e) { token = null; }
+    if (!token) return;
+    var c = cust || null;
+    try { if (!c && typeof currentCust !== 'undefined' && currentCust) c = currentCust; } catch (e2) {}
+    try { if (!c && typeof currentCustomer !== 'undefined' && currentCustomer) c = currentCustomer; } catch (e3) {}
+    if (!c || !c.id || !sb) return;
+    function clearToken() { try { localStorage.removeItem('atr-pending-estimate'); } catch (e) {} }
+    try {
+      sb.from('estimates').select('id, email, customer_id').eq('public_token', token).maybeSingle().then(function (res) {
+        if (!res || res.error || !res.data || !res.data.id) return;
+        var row = res.data;
+        if (row.customer_id) { clearToken(); return; }
+        var rowEmail = String(row.email || '').toLowerCase();
+        var custEmail = String(c.email || '').toLowerCase();
+        if (!rowEmail || !custEmail || rowEmail !== custEmail) return;
+        sb.from('estimates').update({ customer_id: c.id }).eq('id', row.id).then(function (r2) {
+          if (r2 && !r2.error) {
+            clearToken();
+            try { if (typeof loadMyEstimates === 'function') loadMyEstimates(c); } catch (e4) {}
+            try { if (typeof window.atrGuestHubShowTab === 'function') window.atrGuestHubShowTab('estimates'); } catch (e5) {}
+          }
+        }).catch(function () {});
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  window.atrClaimPendingEstimate = function () { try { v176_88ClaimPendingEstimate(null); } catch (e) {} };
+
   function finishAccountLoad(uid, cust) {
     linkedUid = uid;
     currentCustomer = cust;
@@ -9389,6 +9439,7 @@
              sheet left to nudge. */
     });
     recordAppVersion(cust); /* VERSION_VISIBILITY_2026_11_10 */
+    try { v176_88ClaimPendingEstimate(cust); } catch (e) {} /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 */
     paintAppVersion();
   }
   /* V165_SERVICES_SELFHEAL_2026_11_17 (Austin, Nov 17, 2026): the Guest
