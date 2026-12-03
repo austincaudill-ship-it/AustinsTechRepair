@@ -558,18 +558,37 @@
    * row had saved — and submitted again and again. Two rules fix
    * it. First, the insert result alone never gets the last word
    * on a doubtful response: v176_88EstimateSaved reads the row
-   * back by its own token (the estimate page already reads by
-   * token this way), so a row that exists means the estimate is
-   * in, whatever the insert response looked like. Second, the
+   * back by its own token, so a row that exists means the estimate
+   * is in, whatever the insert response looked like. Second, the
    * post-insert email and display steps are best-effort and are
    * guarded, so they can never flip a saved estimate into a
    * failure message. A genuine failure — no row on read-back —
-   * still shows the truthful failure message. */
+   * still shows the truthful failure message.
+   * V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: the read-back MUST
+   * go through the token-gated get_estimate_by_token RPC, the same
+   * call the estimate page uses — the anon role has NO select
+   * grant or policy on public.estimates (v165 estimates.sql grants
+   * anon nothing on the table), so the direct .select() read-back
+   * could never succeed and every doubtful insert read as a
+   * failure. The RPC is SECURITY DEFINER and anon holds EXECUTE,
+   * so it is the only anon read path. The direct select stays
+   * only as a fallback for a client without .rpc; it fails closed
+   * to cb(false), exactly as before. */
   function v176_88EstimateSaved(client, estRow, cb) {
+    function direct() {
+      try {
+        client.from('estimates').select('id').eq('public_token', estRow.public_token).maybeSingle().then(function (r) {
+          cb(!!(r && !r.error && r.data && r.data.id));
+        }).catch(function () { cb(false); });
+      } catch (e) { cb(false); }
+    }
     try {
-      client.from('estimates').select('id').eq('public_token', estRow.public_token).maybeSingle().then(function (r) {
-        cb(!!(r && !r.error && r.data && r.data.id));
-      }).catch(function () { cb(false); });
+      if (client.rpc) {
+        client.rpc('get_estimate_by_token', { p_token: estRow.public_token }).then(function (r) {
+          if (!r.error && r.data && r.data.id) { cb(true); return; }
+          direct();
+        }).catch(function () { direct(); });
+      } else direct();
     } catch (e) { cb(false); }
   }
   function v176_88EstimateOk(form, summary, v) {
