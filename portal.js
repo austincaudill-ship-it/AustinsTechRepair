@@ -1895,7 +1895,14 @@ function showLogin(errorMsg) {
      * before the (possibly diverting) password-age check, so a
      * forced rotation does not eat the choice. */
     applySignInTrustChoice(client);
-    if (passwordIsStale()) { showForcedPasswordChange(); return; }
+    /* V176_89_SUPER_ADMIN_NO_ROTATION_2026_12_02 (Austin, Dec 2, 2026): the
+     * Super Admin never faces the forced 30-day rotation — his password
+     * never expires and he never sees the reset screen. Sign-in stays
+     * password plus authenticator code; there is no backdoor or master
+     * password, and a voluntary change (reset view, email-link recovery)
+     * still works whenever he chooses it. Every other role keeps the
+     * exact 30-day behavior below. */
+    if (!isSuperAdmin() && passwordIsStale()) { showForcedPasswordChange(); return; }
     proceedToDashboard();
   }
 
