@@ -6584,6 +6584,78 @@
     if (!m) return '';
     return String(m[1]).replace(/\s+$/, '').trim();
   }
+  /* V176_93_DIAGNOSTICS_WORDING_2026_12_03 (Austin, Dec 3, 2026): the
+   * diagnostics fee is not the estimate - estimates are free. When
+   * the breakdown block carries diag=.., the estimate view shows
+   * "Estimate: Free" plus a "Diagnostics (tech bench fee)" line
+   * instead of an "Estimate $X" row. Same block format and same
+   * arithmetic as portal.js (keep in sync): tax and total always
+   * follow the stored estimate amount through atrTaxEstimate,
+   * never the components. */
+  function v176_93ParseItems(note) {
+    var m = String(note || '').match(/\[\[ATRG-ITEMS(?:\s+part=([\d.]+))?(?:\s+labor=([\d.]+))?(?:\s+diag=([\d.]+))?\s*\]\]/);
+    if (!m) return null;
+    var part = (m[1] != null && isFinite(Number(m[1])) && Number(m[1]) >= 0) ? Math.round(Number(m[1]) * 100) / 100 : null;
+    var labor = (m[2] != null && isFinite(Number(m[2])) && Number(m[2]) >= 0) ? Math.round(Number(m[2]) * 100) / 100 : null;
+    var diag = (m[3] != null && isFinite(Number(m[3])) && Number(m[3]) >= 0) ? Math.round(Number(m[3]) * 100) / 100 : null;
+    if (part == null && labor == null && diag == null) return null;
+    return { part: part, labor: labor, diag: diag };
+  }
+  function v176_93EstimateLines(e, fee, feeNote) {
+    var amount = Number(e.estimate_amount);
+    if (!(amount > 0)) return null;
+    var items = v176_93ParseItems(e.estimate_note);
+    var tax = atrTaxEstimate(amount, fee, e.service_address);
+    var lines = [];
+    var partVal = items ? items.part : null;
+    var laborVal = items ? items.labor : null;
+    var diagVal = items ? items.diag : null;
+    if (diagVal != null && partVal == null && laborVal == null) {
+      lines.push({ label: 'Estimate', amount: 0, note: '', total: false, free: true });
+      lines.push({ label: 'Diagnostics (tech bench fee)', amount: diagVal, note: '', total: false });
+    } else if (partVal != null || laborVal != null) {
+      if (diagVal != null) lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
+      if (partVal != null) lines.push({ label: 'Part', amount: partVal, note: 'Tax and shipping included', total: false });
+      if (laborVal != null) lines.push({ label: 'Labor', amount: laborVal, note: '', total: false });
+      if (diagVal != null) lines.push({ label: 'Diagnostics (tech bench fee)', amount: diagVal, note: '', total: false });
+    } else {
+      lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
+    }
+    var feeNum = Number(fee || 0);
+    lines.push({ label: 'Dispatch (visit fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
+    if (tax) {
+      lines.push({ label: 'Estimated sales tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+      lines.push({ label: 'Estimated total', amount: tax.total, note: '', total: true });
+    }
+    var mismatch = null;
+    if (items) {
+      var sum = (partVal || 0) + (laborVal || 0) + (diagVal || 0);
+      if (Math.abs(Math.round(sum * 100) - Math.round(amount * 100)) >= 1) {
+        var names = [];
+        if (partVal != null) names.push('Part');
+        if (laborVal != null) names.push('labor');
+        if (diagVal != null) names.push('diagnostics');
+        var label = names.join(' + ');
+        mismatch = label.charAt(0).toUpperCase() + label.slice(1) + ' ($' + sum.toFixed(2) + ') differ from the estimate amount ($' + amount.toFixed(2) + ') - the total above follows the estimate amount.';
+      }
+    }
+    return { lines: lines, mismatch: mismatch };
+  }
+  function v176_93LinesHtml(built, esc) {
+    if (!built) return '';
+    var s = '<ul style="list-style:none;margin:12px 0;padding:0;background:#ffffff;border:1px solid #E8D9C8;border-radius:10px;overflow:hidden">';
+    built.lines.forEach(function (ln, i) {
+      var row = ln.total
+        ? 'background:#FDEEE2;border-top:2px solid #B4551F;font-weight:700;'
+        : 'background:#ffffff;' + (i ? 'border-top:1px solid #F0E4D4;' : '');
+      s += '<li style="display:flex;justify-content:space-between;gap:16px;padding:10px 14px;' + row + '">';
+      s += '<span style="color:#2B2118">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
+      s += '<span style="color:' + (ln.total ? '#B4551F' : '#2B2118') + ';white-space:nowrap">' + (ln.free ? 'Free' : '$' + Number(ln.amount).toFixed(2)) + '</span></li>';
+    });
+    s += '</ul>';
+    if (built.mismatch) s += '<p style="margin:8px 0 0;font-size:13px;color:#8A5A2B">' + esc(built.mismatch) + '</p>';
+    return s;
+  }
   function estViewRender() {
     var body = $('est-view-body');
     if (!body || !estViewRow || !estViewRow.id) { estViewRenderError(); return; }
@@ -6594,7 +6666,7 @@
       '<h3 style="margin-top:0">' + escX(estDeviceLabel(e)) + '</h3>' +
       '<p>' + escX(e.issue || '') + '</p>' +
       (function () { var vl = v176_30VisitLine(e); return vl ? '<p>' + escX(vl) + '</p>' : ''; })() +
-      (function () { var v176_92b = v176_92EstimateLines(e, e.atr_one === 'member' ? 0 : fee, v176_92FeeNote(e)); if (v176_92b) return v176_92LinesHtml(v176_92b, escX); var v176_92r = v176_92GuidedRange(e); return '<p><strong>Estimate: ' + (v176_92r ? escX(v176_92r) : escX(estMoney(estFloor(e.estimate_amount, e.issue)))) + '</strong></p>'; })() + /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: itemized list when the record carries an amount; range text when the guest was shown a range and no amount is stored; the original $0.00 rendering otherwise. */
+      (function () { var v176_93b = v176_93EstimateLines(e, e.atr_one === 'member' ? 0 : fee, v176_92FeeNote(e)); if (v176_93b) return v176_93LinesHtml(v176_93b, escX); var v176_92r = v176_92GuidedRange(e); return '<p><strong>Estimate: ' + (v176_92r ? escX(v176_92r) : escX(estMoney(estFloor(e.estimate_amount, e.issue)))) + '</strong></p>'; })() + /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: itemized list when the record carries an amount; range text when the guest was shown a range and no amount is stored; the original $0.00 rendering otherwise. */
       (function () { var bd = v176_20BreakdownText(e); return bd ? '<p class="acct-muted">' + escX(bd) + '</p>' : ''; })() +
       (fee > 0 ? '<p class="acct-muted">When you confirm, the visit fee (' + escX(estMoney(fee)) + ') is due as we schedule your visit, and we will confirm your date and time with you. Nothing is booked until you confirm.</p>' : '<p class="acct-muted">No visit fee — this is a drop-off, so there is no trip charge. Nothing is booked until you confirm.</p>') +
       '</div>';

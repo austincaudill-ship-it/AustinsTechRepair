@@ -4166,10 +4166,10 @@ function showLogin(errorMsg) {
         var v176_20fl = v176_20FeeLine(e);
         var v176_20stored = v176_20ParseMileageNote(e.estimate_note);
         var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address);
-        var v176_92built = v176_92EstimateLines(e, v176_20fl.fee, v176_92FeeNote(e)); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: itemized list replaces the single Estimate/Visit/Tax/Total rows when the record carries an amount; amount-less records keep the original rows below. */
-        var v176_92items = v176_92ParseItems(e.estimate_note); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: prefill the Part/Labor edit fields from the stored breakdown block. */
-        var v176_92money = v176_92built
-          ? v176_92LinesHtml(v176_92built, esc) + (v176_20fl.text ? '<p class="portal-muted">' + esc(v176_20fl.text) + '</p>' : '')
+        var v176_93built = v176_93EstimateLines(e, v176_20fl.fee, v176_92FeeNote(e)); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: itemized list replaces the single Estimate/Visit/Tax/Total rows when the record carries an amount; amount-less records keep the original rows below. */
+        var v176_93items = v176_93ParseItems(e.estimate_note); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: prefill the Part/Labor edit fields from the stored breakdown block. */
+        var v176_93money = v176_93built
+          ? v176_93LinesHtml(v176_93built, esc) + (v176_20fl.text ? '<p class="portal-muted">' + esc(v176_20fl.text) + '</p>' : '')
           : '<dl class="portal-kv">' + '<dt>Estimate</dt><dd><strong>' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong></dd>' + '<dt>Visit fee when confirmed</dt><dd>' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' — ' + esc(v176_20fl.text) : (e.atr_one === 'member' ? ' (ATR One member — no visit fee)' : '')) + '</dd>' + '</dl>';
         var body =
           '<div class="portal-drawer-section"><h3>Estimate</h3>' +
@@ -4204,9 +4204,11 @@ function showLogin(errorMsg) {
             '<div class="portal-field"><label for="est-edit-address">Service address</label><input type="text" id="est-edit-address" value="' + esc(e.service_address || '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-issue">Issue</label><textarea id="est-edit-issue" rows="2">' + esc(e.issue || '') + '</textarea></div>' +
             '<div class="portal-field"><label for="est-edit-amount">Estimate amount ($)</label><input type="number" id="est-edit-amount" min="0" step="0.01" value="' + esc(e.estimate_amount == null ? '' : String(e.estimate_amount)) + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-part">Part amount ($) — optional</label><input type="number" id="est-edit-part" min="0" step="0.01" inputmode="decimal" value="' + (v176_92items && v176_92items.part != null ? v176_92items.part.toFixed(2) : '') + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-labor">Labor amount ($) — optional</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_92items && v176_92items.labor != null ? v176_92items.labor.toFixed(2) : '') + '" /></div>' +
-            '<p class="portal-muted portal-small">Part and labor show as itemized lines on the estimate. Leave both blank to show the single estimate amount. The part amount includes its tax and shipping.</p>' +
+            '<div class="portal-field"><label for="est-edit-part">Part amount ($) — optional</label><input type="number" id="est-edit-part" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.part != null ? v176_93items.part.toFixed(2) : '') + '" /></div>' +
+            '<div class="portal-field"><label for="est-edit-labor">Labor amount ($) — optional</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.labor != null ? v176_93items.labor.toFixed(2) : '') + '" /></div>' +
+            '<div class="portal-field"><label for="est-edit-diag">Diagnostics amount ($) — optional</label><input type="number" id="est-edit-diag" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.diag != null ? v176_93items.diag.toFixed(2) : '') + '" /></div>' +
+            '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic needed</button><span class="portal-muted portal-small">Sets the diagnostics fee for this guest or business. The visit fee still applies in the total.</span></div>' +
+            '<p class="portal-muted portal-small">Part, labor, and diagnostics show as itemized lines on the estimate. Leave all three blank to show the single estimate amount. The part amount includes its tax and shipping.</p>' +
             '<div class="portal-field"><label for="est-edit-miles">Road miles (optional \u2014 blank recalculates from the address)</label><input type="number" id="est-edit-miles" min="0" step="0.1" inputmode="decimal" value="' + esc(v176_20stored ? String(v176_20stored.miles) : '') + '" /></div>' +
             '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-save-btn">Save changes</button><span class="portal-muted portal-small" id="est-save-msg"></span></div>' +
             '</div></div>';
@@ -4249,7 +4251,9 @@ function showLogin(errorMsg) {
           var v176_92laborRaw = $('est-edit-labor') ? $('est-edit-labor').value : '';
           var v176_92part = (v176_92partRaw.trim() === '') ? null : Number(v176_92partRaw);
           var v176_92labor = (v176_92laborRaw.trim() === '') ? null : Number(v176_92laborRaw);
-          if ((v176_92part != null && (!isFinite(v176_92part) || v176_92part < 0)) || (v176_92labor != null && (!isFinite(v176_92labor) || v176_92labor < 0))) { if (sm) sm.textContent = 'Enter valid part and labor amounts.'; return; } /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: blank part/labor means no breakdown block. */
+          var v176_93diagRaw = $('est-edit-diag') ? $('est-edit-diag').value : '';
+          var v176_93diag = (v176_93diagRaw.trim() === '') ? null : Number(v176_93diagRaw);
+          if ((v176_92part != null && (!isFinite(v176_92part) || v176_92part < 0)) || (v176_92labor != null && (!isFinite(v176_92labor) || v176_92labor < 0)) || (v176_93diag != null && (!isFinite(v176_93diag) || v176_93diag < 0))) { if (sm) sm.textContent = 'Enter valid part, labor, and diagnostics amounts.'; return; } /* V176_93_DIAGNOSTICS_WORDING_2026_12_03: blank part/labor/diagnostics means no breakdown block. */
           var upd = {
             name: trim($('est-edit-name').value), phone: trim($('est-edit-phone').value),
             email: trim($('est-edit-email').value) || null, service_address: trim($('est-edit-address').value) || null,
@@ -4267,20 +4271,39 @@ function showLogin(errorMsg) {
               });
             });
           }
-          if (milesVal) { upd.estimate_note = v176_92WithItems(v176_30withSegs(v176_20MileageNote(milesVal, e.audience, true, memberNow)), v176_92part, v176_92labor); doSave(); return; }
+          if (milesVal) { upd.estimate_note = v176_93WithItems(v176_30withSegs(v176_20MileageNote(milesVal, e.audience, true, memberNow)), v176_92part, v176_92labor, v176_93diag); doSave(); return; }
           if (newAddr && newAddr !== e.service_address) {
             if (sm) sm.textContent = 'Calculating road miles\u2026';
             v176_20ComputeMiles(newAddr).then(function (r) {
-              if (r && r.miles > 0) upd.estimate_note = v176_92WithItems(v176_30withSegs(v176_20MileageNote(r.miles, e.audience, false, memberNow, r.approx)), v176_92part, v176_92labor);
-              else if (!memberNow) upd.estimate_note = v176_92WithItems(v176_30withSegs(v176_20MileageNote(null, e.audience, false, false)), v176_92part, v176_92labor);
+              if (r && r.miles > 0) upd.estimate_note = v176_93WithItems(v176_30withSegs(v176_20MileageNote(r.miles, e.audience, false, memberNow, r.approx)), v176_92part, v176_92labor, v176_93diag);
+              else if (!memberNow) upd.estimate_note = v176_93WithItems(v176_30withSegs(v176_20MileageNote(null, e.audience, false, false)), v176_92part, v176_92labor, v176_93diag);
               doSave();
             });
             return;
           }
-          var v176_92itemsNote = v176_92WithItems(e.estimate_note || '', v176_92part, v176_92labor);
-          if (v176_92itemsNote !== (e.estimate_note || '')) upd.estimate_note = v176_92itemsNote;
+          var v176_93itemsNote = v176_93WithItems(e.estimate_note || '', v176_92part, v176_92labor, v176_93diag);
+          if (v176_93itemsNote !== (e.estimate_note || '')) upd.estimate_note = v176_93itemsNote;
           doSave();
         });
+        /* V176_93_DIAGNOSTICS_WORDING_2026_12_03: "Diagnostic needed" sets the Diagnostics field to the audience diagnostics fee (guest $34.99, business $64.99, same e.audience source the visit-fee helper uses) without touching the estimate amount field; the dispatch fee still applies in the total through the existing fee computation. The field stays editable after the click. No order-locking: Part/Labor stay usable alongside and after a Diagnostics value. */
+        var v176_93diagBtn = $('est-diag-btn');
+        var v176_93diagInput = $('est-edit-diag');
+        function v176_93diagState() {
+          var raw = v176_93diagInput ? v176_93diagInput.value : '';
+          var n = (String(raw).trim() === '') ? null : Number(raw);
+          var on = (n != null && isFinite(n) && n >= 0);
+          if (v176_93diagBtn) {
+            v176_93diagBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            v176_93diagBtn.className = 'portal-btn ' + (on ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm';
+          }
+        }
+        if (v176_93diagInput) v176_93diagInput.addEventListener('input', v176_93diagState);
+        if (v176_93diagBtn) v176_93diagBtn.addEventListener('click', function () {
+          var fee = v176_93DiagFee(e.audience);
+          if (v176_93diagInput) v176_93diagInput.value = fee.toFixed(2);
+          v176_93diagState();
+        });
+        v176_93diagState();
         if (focusConfirm) {
           var cb = $('est-confirm-block');
           if (cb) setTimeout(function () { try { cb.scrollIntoView({ block: 'start' }); } catch (err) {} }, 60);
@@ -6129,6 +6152,99 @@ function loadTicketThread(client, ticketId) {
       s += '<li style="display:flex;justify-content:space-between;gap:16px;padding:10px 14px;' + row + '">';
       s += '<span style="color:#2B2118">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
       s += '<span style="color:' + (ln.total ? '#B4551F' : '#2B2118') + ';white-space:nowrap">$' + Number(ln.amount).toFixed(2) + '</span></li>';
+    });
+    s += '</ul>';
+    if (built.mismatch) s += '<p style="margin:8px 0 0;font-size:13px;color:#8A5A2B">' + esc(built.mismatch) + '</p>';
+    return s;
+  }
+
+  /* V176_93_DIAGNOSTICS_WORDING_2026_12_03 (Austin, Dec 3, 2026): the
+   * diagnostics fee is not the estimate - estimates are free. When
+   * the staff edit form saves a Diagnostics ($) value, the
+   * breakdown block carries it as diag=.., and the itemized list
+   * shows "Estimate: Free" plus a "Diagnostics (tech bench fee)"
+   * line instead of an "Estimate $X" row. Diagnostics always come
+   * first in the staff workflow (diagnose, then parts), but the
+   * code does not lock any order: Part/Labor stay usable
+   * alongside and after a Diagnostics value - nothing is
+   * disabled, hidden, or gated on it. Same block format and
+   * same arithmetic as v176.92 (keep in sync): tax and total
+   * always follow the stored estimate amount through
+   * atrTaxEstimate, never the components. */
+  function v176_93ParseItems(note) {
+    var m = String(note || '').match(/\[\[ATRG-ITEMS(?:\s+part=([\d.]+))?(?:\s+labor=([\d.]+))?(?:\s+diag=([\d.]+))?\s*\]\]/);
+    if (!m) return null;
+    var part = (m[1] != null && isFinite(Number(m[1])) && Number(m[1]) >= 0) ? Math.round(Number(m[1]) * 100) / 100 : null;
+    var labor = (m[2] != null && isFinite(Number(m[2])) && Number(m[2]) >= 0) ? Math.round(Number(m[2]) * 100) / 100 : null;
+    var diag = (m[3] != null && isFinite(Number(m[3])) && Number(m[3]) >= 0) ? Math.round(Number(m[3]) * 100) / 100 : null;
+    if (part == null && labor == null && diag == null) return null;
+    return { part: part, labor: labor, diag: diag };
+  }
+  function v176_93WithItems(note, part, labor, diag) {
+    var raw = String(note || '');
+    var base = v176_92StripItems(raw);
+    var had = base !== raw;
+    var p = (part != null && isFinite(Number(part)) && Number(part) >= 0) ? Math.round(Number(part) * 100) / 100 : null;
+    var l = (labor != null && isFinite(Number(labor)) && Number(labor) >= 0) ? Math.round(Number(labor) * 100) / 100 : null;
+    var d = (diag != null && isFinite(Number(diag)) && Number(diag) >= 0) ? Math.round(Number(diag) * 100) / 100 : null;
+    if (p == null && l == null && d == null) return had ? base.replace(/\s+$/, '') : raw;
+    var block = '[[ATRG-ITEMS' + (p != null ? ' part=' + p.toFixed(2) : '') + (l != null ? ' labor=' + l.toFixed(2) : '') + (d != null ? ' diag=' + d.toFixed(2) : '') + ']]';
+    var trimmed = base.replace(/\s+$/, '');
+    return trimmed ? trimmed + ' ' + block : block;
+  }
+  /* Same audience source the visit-fee helper uses (the record's
+   * e.audience via v165VisitFee): guest $34.99, business $64.99. */
+  function v176_93DiagFee(audience) { return audience === 'business' ? 64.99 : 34.99; }
+  function v176_93EstimateLines(e, fee, feeNote) {
+    var amount = Number(e.estimate_amount);
+    if (!(amount > 0)) return null;
+    var items = v176_93ParseItems(e.estimate_note);
+    var tax = atrTaxEstimate(amount, fee, e.service_address);
+    var lines = [];
+    var partVal = items ? items.part : null;
+    var laborVal = items ? items.labor : null;
+    var diagVal = items ? items.diag : null;
+    if (diagVal != null && partVal == null && laborVal == null) {
+      lines.push({ label: 'Estimate', amount: 0, note: '', total: false, free: true });
+      lines.push({ label: 'Diagnostics (tech bench fee)', amount: diagVal, note: '', total: false });
+    } else if (partVal != null || laborVal != null) {
+      if (diagVal != null) lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
+      if (partVal != null) lines.push({ label: 'Part', amount: partVal, note: 'Tax and shipping included', total: false });
+      if (laborVal != null) lines.push({ label: 'Labor', amount: laborVal, note: '', total: false });
+      if (diagVal != null) lines.push({ label: 'Diagnostics (tech bench fee)', amount: diagVal, note: '', total: false });
+    } else {
+      lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
+    }
+    var feeNum = Number(fee || 0);
+    lines.push({ label: 'Dispatch (visit fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
+    if (tax) {
+      lines.push({ label: 'Estimated sales tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+      lines.push({ label: 'Estimated total', amount: tax.total, note: '', total: true });
+    }
+    var mismatch = null;
+    if (items) {
+      var sum = (partVal || 0) + (laborVal || 0) + (diagVal || 0);
+      if (Math.abs(Math.round(sum * 100) - Math.round(amount * 100)) >= 1) {
+        var names = [];
+        if (partVal != null) names.push('Part');
+        if (laborVal != null) names.push('labor');
+        if (diagVal != null) names.push('diagnostics');
+        var label = names.join(' + ');
+        mismatch = label.charAt(0).toUpperCase() + label.slice(1) + ' ($' + sum.toFixed(2) + ') differ from the estimate amount ($' + amount.toFixed(2) + ') - the total above follows the estimate amount.';
+      }
+    }
+    return { lines: lines, mismatch: mismatch };
+  }
+  function v176_93LinesHtml(built, esc) {
+    if (!built) return '';
+    var s = '<ul style="list-style:none;margin:12px 0;padding:0;background:#ffffff;border:1px solid #E8D9C8;border-radius:10px;overflow:hidden">';
+    built.lines.forEach(function (ln, i) {
+      var row = ln.total
+        ? 'background:#FDEEE2;border-top:2px solid #B4551F;font-weight:700;'
+        : 'background:#ffffff;' + (i ? 'border-top:1px solid #F0E4D4;' : '');
+      s += '<li style="display:flex;justify-content:space-between;gap:16px;padding:10px 14px;' + row + '">';
+      s += '<span style="color:#2B2118">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
+      s += '<span style="color:' + (ln.total ? '#B4551F' : '#2B2118') + ';white-space:nowrap">' + (ln.free ? 'Free' : '$' + Number(ln.amount).toFixed(2)) + '</span></li>';
     });
     s += '</ul>';
     if (built.mismatch) s += '<p style="margin:8px 0 0;font-size:13px;color:#8A5A2B">' + esc(built.mismatch) + '</p>';
