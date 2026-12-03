@@ -520,7 +520,137 @@
   }
 
   /* ================= AUTH ================= */
-  var resetSuccessMessage = null; function isRecoveryHash() { var h = window.location.hash || ""; var q = window.location.search || ""; return h.indexOf("type=recovery") !== -1 || q.indexOf("type=recovery") !== -1; } function showResetView(msg) { clearSigningIn(); var dv = $("portal-dash-view"); if (dv) { dv.hidden = true; } var lv = $("portal-login-view"); if (lv) { lv.hidden = false; } var rf = $("portal-login-form"); if (rf) { rf.hidden = true; } var rv = $("portal-reset-view"); if (rv) { rv.hidden = false; } var mv2 = $("portal-mfa-view"); if (mv2) { mv2.hidden = true; } /* PORTAL_MFA_2026_11_02: recovery view never shares the card with the two-step check. */ var re = $("portal-reset-error"); if (re) { if (msg) { re.textContent = msg; re.hidden = false; } else { re.hidden = true; re.textContent = ""; } } var fm2 = $("portal-forgot-msg"); if (fm2) { fm2.hidden = true; } } function initPasswordReset() { withClient(function (client) { if (!client) { return; } var fb = $("portal-forgot-btn"); if (fb) { fb.addEventListener("click", function () { var em = $("portal-login-email"); var email = em ? trim(em.value) : ""; var mg = $("portal-forgot-msg"); if (!email) { if (mg) { mg.textContent = "Enter your associate email first"; mg.hidden = false; } return; } client.auth.resetPasswordForEmail(email, { redirectTo: "https://austinstechrepairgroup.com/portal.html" }).then(function (res) { if (mg) { if (res.error) { mg.textContent = res.error.message || "Could not send the reset email. Try again."; } else { mg.textContent = "Check your email for a password reset link"; } mg.hidden = false; } }).catch(function (err) { if (mg) { mg.textContent = (err && err.message) || "Could not send the reset email. Try again."; mg.hidden = false; } }); }); } /* PORTAL_DEADEND_2026_10_30: "Back to sign in" exits the recovery view and restores the normal sign-in form. */ var bb = $("portal-reset-back-btn"); if (bb) { bb.addEventListener("click", function () { /* PORTAL_DEVICE_TRUST_2026_11_02: during a forced 30-day rotation, Back is the only exit and it must close the session - landing on the plain form with a live session would bounce straight back to the forced step. signOut fires SIGNED_OUT, whose handler shows the sign-in form. */ if (pwGateState.forced) { pwGateState.forced = false; var _pn = $("portal-reset-note"); if (_pn) { _pn.hidden = true; } client.auth.signOut(); return; } showLogin(null); }); } var rb = $("portal-reset-btn"); if (rb) { rb.addEventListener("click", function () { var pwEl = $("portal-reset-password"); var cfEl = $("portal-reset-confirm"); var er = $("portal-reset-error"); var pw = pwEl ? pwEl.value : ""; var cf = cfEl ? cfEl.value : ""; if (er) { er.hidden = true; er.textContent = ""; } if (pw !== cf) { if (er) { er.textContent = "Passwords do not match"; er.hidden = false; } return; } if (pw.length < 8) { if (er) { er.textContent = "Password must be at least 8 characters"; er.hidden = false; } return; } client.auth.updateUser({ password: pw }).then(function (res) { if (res.error) { if (er) { er.textContent = res.error.message || "Could not update the password. Try again."; er.hidden = false; } return; } /* PORTAL_DEVICE_TRUST_2026_11_02: any successful set through this view restarts the 30-day password clock (best-effort stamp, see stampPasswordChanged). A forced rotation then continues straight to the dashboard - password and authenticator both already passed, and the factor is untouched. The email-link recovery path keeps its original sign-out ending below. */ stampPasswordChanged(client, function () { if (pwGateState.forced) { pwGateState.forced = false; var _pn2 = $("portal-reset-note"); if (_pn2) { _pn2.hidden = true; } if (state.profile) { state.profile.password_changed_at = new Date().toISOString(); } proceedToDashboard(); return; } var doneMsg = "Password updated. Sign in with your new password."; resetSuccessMessage = doneMsg; client.auth.signOut().then(function () { showLogin(doneMsg); }); }); }).catch(function (err) { if (er) { er.textContent = (err && err.message) || "Could not update the password. Try again."; er.hidden = false; } }); }); } }); }   /* V176_27_SIGNING_IN_2026_11_22 (Austin, Nov 22, 2026): the sign-in card
+  var resetSuccessMessage = null; function isRecoveryHash() { var h = window.location.hash || ""; var q = window.location.search || ""; return h.indexOf("type=recovery") !== -1 || q.indexOf("type=recovery") !== -1; } function showResetView(msg) { clearSigningIn(); var dv = $("portal-dash-view"); if (dv) { dv.hidden = true; } var lv = $("portal-login-view"); if (lv) { lv.hidden = false; } var rf = $("portal-login-form"); if (rf) { rf.hidden = true; } var rv = $("portal-reset-view"); if (rv) { rv.hidden = false; } var mv2 = $("portal-mfa-view"); if (mv2) { mv2.hidden = true; } /* PORTAL_MFA_2026_11_02: recovery view never shares the card with the two-step check. */ var re = $("portal-reset-error"); if (re) { if (msg) { re.textContent = msg; re.hidden = false; } else { re.hidden = true; re.textContent = ""; } } var fm2 = $("portal-forgot-msg"); if (fm2) { fm2.hidden = true; } v17687ClearResetMfa(); } 
+  /* V176_87_MFA_RESET_VIEW_2026_12_02 (Austin, Dec 2, 2026): the
+   * set-a-new-password view had no authenticator step. Supabase
+   * refuses updateUser with "AAL2 session is required" when a
+   * verified TOTP factor exists and the session is only AAL1.
+   * That state reaches this view two ways: the email-link
+   * recovery session never passes the sign-in MFA gate, and the
+   * forced 30-day rotation can arrive through the 30-day
+   * device-trust skip, which passes the gate WITHOUT verifying a
+   * code (trust is not AAL2). The old comment that a forced
+   * rotation continues with "password and authenticator both
+   * already passed" holds only when a code was just verified.
+   * This block adds the same code box the sign-in two-step check
+   * uses (same Supabase calls, same 6-digit rule, same error
+   * wording) INSIDE this view, before updateUser. Device trust
+   * is deliberately NOT honored here and no trust is created by
+   * verifying here: trust skips the sign-in challenge, but
+   * Supabase still demands AAL2 for a password change, and the
+   * sign-in flow owns device trust. A session already at AAL2,
+   * or an account with no verified factor, saves exactly as
+   * before with no extra step. A wrong or expired code shows
+   * the error in this view and updateUser is never called. */
+  var v17687ResetMfa = { factorId: null, challengeId: null, verified: false };
+  function v17687ClearResetMfa() {
+    v17687ResetMfa.factorId = null;
+    v17687ResetMfa.challengeId = null;
+    v17687ResetMfa.verified = false;
+    var w = $("portal-reset-mfa-wrap"); if (w) { w.hidden = true; }
+    var c = $("portal-reset-mfa-code"); if (c) { c.value = ""; }
+  }
+  function v17687ResetNeedsCode(aal) {
+    if (!aal) { return false; }
+    return aal.nextLevel === "aal2" && aal.currentLevel !== "aal2";
+  }
+  function v17687ShowResetCode() {
+    var w = $("portal-reset-mfa-wrap"); if (w) { w.hidden = false; }
+    var er = $("portal-reset-error"); if (er) { er.hidden = true; er.textContent = ""; }
+    var c = $("portal-reset-mfa-code"); if (c && c.focus) { c.focus(); }
+  }
+  function v17687ResetCodeError(msg) {
+    var er = $("portal-reset-error"); if (er) { er.textContent = msg; er.hidden = false; }
+  }
+  function v17687StartResetChallenge(client, er) {
+    var codeEl = $("portal-reset-mfa-code"); if (codeEl) { codeEl.value = ""; }
+    client.auth.mfa.listFactors().then(function (res) {
+      var f = pickVerifiedTotp(res && res.data);
+      if (!f) {
+        v17687ClearResetMfa();
+        if (er) { er.textContent = "No authenticator check is needed for this account. Tap Set new password again to continue."; er.hidden = false; }
+        return null;
+      }
+      v17687ResetMfa.factorId = f.id;
+      return client.auth.mfa.challenge({ factorId: f.id });
+    }).then(function (cres) {
+      if (!cres) { return; }
+      if (cres.error || !cres.data) {
+        v17687ResetMfa.challengeId = null;
+        v17687ShowResetCode();
+        v17687ResetCodeError("Could not start the security check. Tap Start a new check and try again.");
+        return;
+      }
+      v17687ResetMfa.challengeId = cres.data.id;
+      v17687ShowResetCode();
+    }).catch(function () {
+      v17687ResetMfa.challengeId = null;
+      v17687ShowResetCode();
+      v17687ResetCodeError("Could not start the security check. Check your connection, or tap Start a new check.");
+    });
+  }
+  function v17687StartOrSave(client, pw, er) {
+    /* The AAL level says a factor exists, but the factor list is
+     * the proof: no verified factor means there is nothing to
+     * challenge, so save exactly as before and let Supabase rule
+     * on the session. A failed list lookup also saves, mirroring
+     * the sign-in gate availability-first fallback. The direct
+     * Start-a-new-check tap still goes to v17687StartResetChallenge,
+     * which never saves on its own. */
+    client.auth.mfa.listFactors().then(function (res) {
+      var f = pickVerifiedTotp(res && res.data);
+      if (f) { v17687StartResetChallenge(client, er); }
+      else { v17687SaveNewPassword(client, pw, er); }
+    }).catch(function () { v17687SaveNewPassword(client, pw, er); });
+  }
+  function v17687VerifyResetCode(client, pw, rb, er) {
+    var codeEl = $("portal-reset-mfa-code");
+    var code = codeEl ? trim(codeEl.value).replace(/\s+/g, "") : "";
+    if (!v17687ResetMfa.factorId || !v17687ResetMfa.challengeId) {
+      if (er) { er.textContent = "This check is no longer active. Tap Start a new check, or go back to sign in."; er.hidden = false; }
+      return;
+    }
+    if (!/^\d{6}$/.test(code)) {
+      if (er) { er.textContent = "Enter the 6-digit code from your authenticator app."; er.hidden = false; }
+      return;
+    }
+    if (rb) { rb.disabled = true; }
+    client.auth.mfa.verify({ factorId: v17687ResetMfa.factorId, challengeId: v17687ResetMfa.challengeId, code: code }).then(function (res) {
+      if (rb) { rb.disabled = false; }
+      if (res.error) {
+        if (er) { er.textContent = "That code did not match, or the check timed out. Enter the newest code from the app - if it keeps failing, tap Start a new check."; er.hidden = false; }
+        return;
+      }
+      v17687ResetMfa.challengeId = null;
+      v17687ResetMfa.verified = true;
+      if (codeEl) { codeEl.value = ""; }
+      var w = $("portal-reset-mfa-wrap"); if (w) { w.hidden = true; }
+      v17687SaveNewPassword(client, pw, er);
+    }).catch(function () {
+      if (rb) { rb.disabled = false; }
+      if (er) { er.textContent = "Could not verify the code. Check your connection and try again."; er.hidden = false; }
+    });
+  }
+  function v17687ResetGate(client, pw, rb, er) {
+    if (v17687ResetMfa.verified) { v17687SaveNewPassword(client, pw, er); return; }
+    if (v17687ResetMfa.challengeId) { v17687VerifyResetCode(client, pw, rb, er); return; }
+    if (!client.auth.mfa) { v17687SaveNewPassword(client, pw, er); return; }
+    client.auth.mfa.getAuthenticatorAssuranceLevel().then(function (res) {
+      var d = (res && res.data) || {};
+      if (!v17687ResetNeedsCode(d)) { v17687SaveNewPassword(client, pw, er); return; }
+      v17687StartOrSave(client, pw, er);
+    }).catch(function () {
+      client.auth.mfa.listFactors().then(function (res) {
+        var f = pickVerifiedTotp(res && res.data);
+        if (f) { v17687StartOrSave(client, pw, er); }
+        else { v17687SaveNewPassword(client, pw, er); }
+      }).catch(function () { v17687SaveNewPassword(client, pw, er); });
+    });
+  }
+  function v17687SaveNewPassword(client, pw, er) {
+    client.auth.updateUser({ password: pw }).then(function (res) { if (res.error) { if (er) { er.textContent = res.error.message || "Could not update the password. Try again."; er.hidden = false; } return; } /* PORTAL_DEVICE_TRUST_2026_11_02: any successful set through this view restarts the 30-day password clock (best-effort stamp, see stampPasswordChanged). A forced rotation then continues straight to the dashboard - password and authenticator both already passed, and the factor is untouched. The email-link recovery path keeps its original sign-out ending below. */ stampPasswordChanged(client, function () { if (pwGateState.forced) { pwGateState.forced = false; var _pn2 = $("portal-reset-note"); if (_pn2) { _pn2.hidden = true; } if (state.profile) { state.profile.password_changed_at = new Date().toISOString(); } proceedToDashboard(); return; } var doneMsg = "Password updated. Sign in with your new password."; resetSuccessMessage = doneMsg; client.auth.signOut().then(function () { showLogin(doneMsg); }); }); }).catch(function (err) { if (er) { er.textContent = (err && err.message) || "Could not update the password. Try again."; er.hidden = false; } });
+  }
+  function initPasswordReset() { withClient(function (client) { if (!client) { return; } var fb = $("portal-forgot-btn"); if (fb) { fb.addEventListener("click", function () { var em = $("portal-login-email"); var email = em ? trim(em.value) : ""; var mg = $("portal-forgot-msg"); if (!email) { if (mg) { mg.textContent = "Enter your associate email first"; mg.hidden = false; } return; } client.auth.resetPasswordForEmail(email, { redirectTo: "https://austinstechrepairgroup.com/portal.html" }).then(function (res) { if (mg) { if (res.error) { mg.textContent = res.error.message || "Could not send the reset email. Try again."; } else { mg.textContent = "Check your email for a password reset link"; } mg.hidden = false; } }).catch(function (err) { if (mg) { mg.textContent = (err && err.message) || "Could not send the reset email. Try again."; mg.hidden = false; } }); }); } /* PORTAL_DEADEND_2026_10_30: "Back to sign in" exits the recovery view and restores the normal sign-in form. */ var bb = $("portal-reset-back-btn"); if (bb) { bb.addEventListener("click", function () { /* PORTAL_DEVICE_TRUST_2026_11_02: during a forced 30-day rotation, Back is the only exit and it must close the session - landing on the plain form with a live session would bounce straight back to the forced step. signOut fires SIGNED_OUT, whose handler shows the sign-in form. */ if (pwGateState.forced) { pwGateState.forced = false; var _pn = $("portal-reset-note"); if (_pn) { _pn.hidden = true; } client.auth.signOut(); return; } showLogin(null); }); } var v17687nb = $("portal-reset-mfa-newcheck-btn"); if (v17687nb) { v17687nb.addEventListener("click", function () { var er2 = $("portal-reset-error"); if (er2) { er2.hidden = true; er2.textContent = ""; } v17687StartResetChallenge(client, er2); }); } var v17687rc = $("portal-reset-mfa-code"); if (v17687rc) { v17687rc.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); var _rb2 = $("portal-reset-btn"); if (_rb2) { _rb2.click(); } } }); } var rb = $("portal-reset-btn"); if (rb) { rb.addEventListener("click", function () { var pwEl = $("portal-reset-password"); var cfEl = $("portal-reset-confirm"); var er = $("portal-reset-error"); var pw = pwEl ? pwEl.value : ""; var cf = cfEl ? cfEl.value : ""; if (er) { er.hidden = true; er.textContent = ""; } if (pw !== cf) { if (er) { er.textContent = "Passwords do not match"; er.hidden = false; } return; } if (pw.length < 8) { if (er) { er.textContent = "Password must be at least 8 characters"; er.hidden = false; } return; } v17687SaveNewPassword(client, pw, er); }); } }); }   /* V176_27_SIGNING_IN_2026_11_22 (Austin, Nov 22, 2026): the sign-in card
    * says the sign-in is still running. After a correct password, the gate
    * chain (associate-profile check, assurance level, device trust, factor
    * list, authenticator challenge) runs one step after another before the
