@@ -4184,7 +4184,7 @@ function showLogin(errorMsg) {
           '<dt>Device</dt><dd>' + esc(estimateDeviceLabel(e)) + '</dd>' +
           '<dt>Issue</dt><dd>' + esc(e.issue || '—') + '</dd>' +
           '</dl>' +
-          v176_92money +
+          v176_93money + /* V176_94_ESTIMATE_DRAWER_FIX_2026_12_03 */
           '<dl class="portal-kv">' +
           '<dt>Received</dt><dd>' + esc(fmtDateTime(e.created_at)) + '</dd>' +
           '</dl></div>';
