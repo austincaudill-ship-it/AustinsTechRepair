@@ -1366,6 +1366,14 @@
         if (!isOO) {
           /* V165_ESTIMATE_2026_11_17 (Austin, Nov 17, 2026): estimate-first — a repair request from the website becomes an ESTIMATE, never a ticket and never a queue entry. No appointment is booked, no visit fee is charged, no account is made or offered here: the guest gets the estimate by email, and the account is made only when they tap the link in it. The web signature they drew is recorded as signer + accepted on the estimate row; the signature document itself is collected when the ticket is created (see REPORT.md). */
           var estAudience = (guidedEarly && guidedEarly.business) ? 'business' : 'guest';
+          /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (live test, Dec 2, 2026): a signed-out guest submission stored audience 'business' with the $34.99 fee, because the wizard flag rides a session flag a much earlier business tap can leave set, and the Request-an-estimate bar bypasses the Services chooser. The stored audience follows the signed-in account first, then the remembered chooser pick, then the wizard flag — a stale flag never overrides a guest account or a guest pick. Default is guest. */
+          try {
+            var v176_92acct = (typeof window.atrAccountType === 'string') ? window.atrAccountType : null;
+            var v176_92rem = null; try { v176_92rem = localStorage.getItem('atrAudience'); } catch (e92a) {}
+            if (v176_92acct === 'business') estAudience = 'business';
+            else if (v176_92acct === 'guest') estAudience = 'guest';
+            else if (v176_92rem === 'guest' || v176_92rem === 'business') estAudience = v176_92rem;
+          } catch (e92b) {}
           var estNoteBase = guided && guided.priceRange ? ('Guided estimate shown: ' + guided.priceRange) : null;
           /* V176_20_MILEAGE_2026_11_22: the public form records ATR One
              coverage as Yes/No/Not sure — never 'member' — so the
@@ -1395,7 +1403,7 @@
               name: row.customer_name, contact_name: null,
               phone: v.phone, email: v.email, service_address: address || null,
               device_type: v.device_type, brand: guided && guided.brand ? guided.brand : null, model: v.device_info || null,
-              issue: issue, estimate_amount: null,
+              issue: issue, estimate_amount: (guided && typeof guided.price === 'number' && isFinite(guided.price) && guided.price > 0) ? Math.round(guided.price * 100) / 100 : null, /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (live test, Dec 2, 2026): the guided single price the guest was shown (guided.price, set only when the combined estimate is one number) is stored, so the estimate page shows it instead of $0.00. A range-only guided estimate keeps null — the page shows the range text from the note instead of inventing a figure. */
               estimate_note: [estNoteBase, note, v176_30WebsiteTriage(row)].filter(Boolean).join(' '),
               atr_one: atrOneCovered || '',
               status: 'Awaiting Estimate', source: leadSource(form) || 'website',

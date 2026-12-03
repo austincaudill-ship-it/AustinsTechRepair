@@ -4574,7 +4574,7 @@
   <script src="script.js"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
-  <script src="atr-forms.js?v=176-91"></script>
+  <script src="atr-forms.js?v=176-92"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box
@@ -6513,6 +6513,77 @@
       '<p class="acct-muted">The link may be old, or the estimate may have been withdrawn. Call or text (937) 280-6243 and we will sort it out.</p>' +
       '<p><a class="btn btn-outline btn-sm" href="#account">Back to my account</a></p></div>';
   }
+  /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (Austin, Dec 2, 2026): every
+   * estimate shows itemized lines INLINE - in the email body and on
+   * the estimate view, never hidden behind a link or a collapsed
+   * section. Same block format and same arithmetic as portal.js
+   * (keep in sync): the breakdown rides estimate_note as
+   * [[ATRG-ITEMS part=.. labor=..]], presentation only - tax and
+   * total always follow the stored estimate amount through
+   * atrTaxEstimate, never the components. A range-only guided
+   * estimate (no stored amount) shows the range text the guest was
+   * shown instead of $0.00 - see v176_92GuidedRange. */
+  function v176_92ParseItems(note) {
+    var m = String(note || '').match(/\[\[ATRG-ITEMS(?:\s+part=([\d.]+))?(?:\s+labor=([\d.]+))?\s*\]\]/);
+    if (!m) return null;
+    var part = (m[1] != null && isFinite(Number(m[1])) && Number(m[1]) >= 0) ? Math.round(Number(m[1]) * 100) / 100 : null;
+    var labor = (m[2] != null && isFinite(Number(m[2])) && Number(m[2]) >= 0) ? Math.round(Number(m[2]) * 100) / 100 : null;
+    if (part == null && labor == null) return null;
+    return { part: part, labor: labor };
+  }
+  function v176_92StripItems(note) {
+    return String(note || '').replace(/\s*\[\[ATRG-ITEMS[^\]]*\]\]/g, '');
+  }
+  function v176_92FeeNote(e) {
+    if (e.atr_one === 'member') return 'No visit fee (ATR One member)';
+    if (/dropped off/i.test(e.estimate_note || '')) return 'Dropped off - no visit fee';
+    return '';
+  }
+  function v176_92EstimateLines(e, fee, feeNote) {
+    var amount = Number(e.estimate_amount);
+    if (!(amount > 0)) return null;
+    var items = v176_92ParseItems(e.estimate_note);
+    var tax = atrTaxEstimate(amount, fee, e.service_address);
+    var lines = [];
+    if (items && (items.part != null || items.labor != null)) {
+      if (items.part != null) lines.push({ label: 'Part', amount: items.part, note: 'Tax and shipping included', total: false });
+      if (items.labor != null) lines.push({ label: 'Labor', amount: items.labor, note: '', total: false });
+    } else {
+      lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
+    }
+    var feeNum = Number(fee || 0);
+    lines.push({ label: 'Dispatch (visit fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
+    if (tax) {
+      lines.push({ label: 'Estimated sales tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+      lines.push({ label: 'Estimated total', amount: tax.total, note: '', total: true });
+    }
+    var mismatch = null;
+    if (items) {
+      var sum = (items.part || 0) + (items.labor || 0);
+      if (Math.abs(Math.round(sum * 100) - Math.round(amount * 100)) >= 1) mismatch = 'Part + labor ($' + sum.toFixed(2) + ') differ from the estimate amount ($' + amount.toFixed(2) + ') - the total above follows the estimate amount.';
+    }
+    return { lines: lines, mismatch: mismatch };
+  }
+  function v176_92LinesHtml(built, esc) {
+    if (!built) return '';
+    var s = '<ul style="list-style:none;margin:12px 0;padding:0;background:#ffffff;border:1px solid #E8D9C8;border-radius:10px;overflow:hidden">';
+    built.lines.forEach(function (ln, i) {
+      var row = ln.total
+        ? 'background:#FDEEE2;border-top:2px solid #B4551F;font-weight:700;'
+        : 'background:#ffffff;' + (i ? 'border-top:1px solid #F0E4D4;' : '');
+      s += '<li style="display:flex;justify-content:space-between;gap:16px;padding:10px 14px;' + row + '">';
+      s += '<span style="color:#2B2118">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
+      s += '<span style="color:' + (ln.total ? '#B4551F' : '#2B2118') + ';white-space:nowrap">$' + Number(ln.amount).toFixed(2) + '</span></li>';
+    });
+    s += '</ul>';
+    if (built.mismatch) s += '<p style="margin:8px 0 0;font-size:13px;color:#8A5A2B">' + esc(built.mismatch) + '</p>';
+    return s;
+  }
+  function v176_92GuidedRange(e) {
+    var m = String((e && e.estimate_note) || '').match(/Guided estimate shown:\s*(.+?)(?=\s+Mileage\s|\s*;\s*powers-on\s*:|$)/);
+    if (!m) return '';
+    return String(m[1]).replace(/\s+$/, '').trim();
+  }
   function estViewRender() {
     var body = $('est-view-body');
     if (!body || !estViewRow || !estViewRow.id) { estViewRenderError(); return; }
@@ -6523,8 +6594,7 @@
       '<h3 style="margin-top:0">' + escX(estDeviceLabel(e)) + '</h3>' +
       '<p>' + escX(e.issue || '') + '</p>' +
       (function () { var vl = v176_30VisitLine(e); return vl ? '<p>' + escX(vl) + '</p>' : ''; })() +
-      '<p><strong>Estimate: ' + escX(estMoney(estFloor(e.estimate_amount, e.issue))) /* V173_PRICING_FLOOR_2026_11_18 */ + '</strong></p>' +
-      (function () { var tx = atrTaxEstimate(estFloor(e.estimate_amount, e.issue), e.atr_one === 'member' ? 0 : fee, e.service_address); if (!tx) return ''; return '<p>Estimated sales tax (' + escX(tx.county) + ' County, ' + escX(tx.rate.toFixed(2)) + '%): <strong>' + escX(estMoney(tx.amount)) + '</strong>' + (tx.fallback ? ' <span class="acct-muted">\u2014 county not determined from the service address, Greene County rate applied</span>' : '') + '</p><p><strong>Estimated total: ' + escX(estMoney(tx.total)) + '</strong></p>'; })() +
+      (function () { var v176_92b = v176_92EstimateLines(e, e.atr_one === 'member' ? 0 : fee, v176_92FeeNote(e)); if (v176_92b) return v176_92LinesHtml(v176_92b, escX); var v176_92r = v176_92GuidedRange(e); return '<p><strong>Estimate: ' + (v176_92r ? escX(v176_92r) : escX(estMoney(estFloor(e.estimate_amount, e.issue)))) + '</strong></p>'; })() + /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: itemized list when the record carries an amount; range text when the guest was shown a range and no amount is stored; the original $0.00 rendering otherwise. */
       (function () { var bd = v176_20BreakdownText(e); return bd ? '<p class="acct-muted">' + escX(bd) + '</p>' : ''; })() +
       (fee > 0 ? '<p class="acct-muted">When you confirm, the visit fee (' + escX(estMoney(fee)) + ') is due as we schedule your visit, and we will confirm your date and time with you. Nothing is booked until you confirm.</p>' : '<p class="acct-muted">No visit fee — this is a drop-off, so there is no trip charge. Nothing is booked until you confirm.</p>') +
       '</div>';
@@ -6852,7 +6922,7 @@
       power: null, volts: null, amps: null, watts: null,
       powersOn: null, backedUp: null, prior: null, warranty: null, serial: null,
       oneonone: null, hours: null, kind: null, goal: null };
-    var note = String((e && e.estimate_note) || '');
+    var note = v176_92StripItems(String((e && e.estimate_note) || '')); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: the [[ATRG-ITEMS]] block carries no intake data - strip it so it never lands in a displayed intake value. */
     if (!note) return out;
     var keys = ['window', 'services', 'power', 'powers-on', 'backed-up', 'prior', 'warranty', 'serial', 'oneonone', 'hours', 'kind', 'goal'];
     var re = new RegExp('(?:^|[;.])\\s*(' + keys.join('|') + '):\\s*', 'g');
