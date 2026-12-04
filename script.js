@@ -1616,6 +1616,67 @@
       if (stepNum === 4) { prefillIntakeFromGuided(); applyVirtualFormEffects(); }
     }
 
+/* V176_95_GUEST_HUB_ESTIMATE_RESET_2026_12_03 (Austin, Dec 3, 2026, voice call): "Request an estimate" in the Guest Hub must land on a working, blank estimate form every time. The form is a single-page flow that never reloads: after one estimate is sent, atr-forms.js hides the form and shows the success panel, and the wizard stays parked on its last step with its picks still in repairState - and no code anywhere puts a fresh form back. The hub button only closed the hub and set the hash, so a guest who had already sent an estimate landed on the used-up form and nothing worked. This reset restores a blank step-1 form: picks cleared, one-on-one mode off, step state back to 1, intake form unhidden and reset, success panel hidden. The audience flag (repairState.business) is deliberately NOT cleared - it follows the entry point, never the device pick (V144). Called by both Guest Hub "Request an estimate" buttons before the hub closes. */
+function v176_95ResetEstimateRequest() {
+  try {
+    if (repairState.mode === 'oneonone') setOneOnOneMode(false);
+    pendingOneOnOne = false;
+    repairState.device = '';
+    repairState.brand = '';
+    repairState.model = '';
+    repairState.issue = '';
+    repairState.issues = [];
+    repairState.atrOne = '';
+    repairState.describe = '';
+    repairState.modelState = 'pending';
+    repairState.priceExact = null;
+    repairState.serviceKind = '';
+    repairState.ooHours = 0;
+    repairState.ooPlace = '';
+    repairState.year = '';
+    repairState.size = '';
+    repairState.conn = '';
+    rfBuildClear();
+    bkResetSize();
+    bkResetConn();
+    document.querySelectorAll('[data-device]').forEach(function (b) { b.classList.remove('selected'); });
+    document.querySelectorAll('input[name="bk-atrone"]').forEach(function (r) { r.checked = false; });
+    var brandSel = document.getElementById('bk-brand-select');
+    if (brandSel) brandSel.value = '';
+    var modelSel = document.getElementById('bk-model-select');
+    if (modelSel) modelSel.value = '';
+    var modelWrap = document.getElementById('bk-model-wrap');
+    if (modelWrap) modelWrap.hidden = true;
+    var repairWrap = document.getElementById('bk-repair-wrap');
+    if (repairWrap) repairWrap.hidden = true;
+    var yearWrap = document.getElementById('bk-year-wrap');
+    if (yearWrap) yearWrap.hidden = true;
+    var issueList = document.getElementById('issue-list');
+    if (issueList) issueList.innerHTML = '';
+    var describe = document.getElementById('bk-describe');
+    if (describe) describe.value = '';
+    var wrap = document.getElementById('full-intake');
+    var form = wrap ? wrap.querySelector('form[data-form="service-request"]') : null;
+    if (form) {
+      try { form.reset(); } catch (e2) {}
+      form.querySelectorAll('[data-error-for]').forEach(function (el) { el.textContent = ''; });
+      form.hidden = false;
+    }
+    var success = wrap ? wrap.querySelector('.atr-success') : null;
+    if (success) {
+      success.hidden = true;
+      var receipt = success.querySelector('[data-estimate-receipt]');
+      if (receipt) receipt.hidden = true;
+    }
+    currentRepairStep = 1;
+    furthestRepairStep = 1;
+    goToRepairStep(1);
+    rfRenderSummary();
+    rfGate();
+  } catch (e) {}
+}
+window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
