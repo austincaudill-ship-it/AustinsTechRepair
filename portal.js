@@ -7801,13 +7801,13 @@ function loadTicketThread(client, ticketId) {
     var wrap = document.createElement('div');
     wrap.id = 'doc-preview-modal';
     wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    wrap.innerHTML = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#2C231A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<div class="p2-actions" style="margin:0 0 0.75rem;">' +
       '<span class="p2-kind" style="margin-right:auto;">Document</span>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open" disabled>Open in new tab</button> ' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="doc-preview-close">Close</button></div>' +
       '<div id="doc-preview-loading" class="portal-muted" style="flex:1;display:flex;align-items:center;justify-content:center;">Loading&hellip;</div>' +
-      '<iframe id="doc-preview-frame" title="Document preview" sandbox="" style="flex:1;width:100%;border:1px solid #E6D9C0;border-radius:8px;background:#fff;display:none;"></iframe>' +
+      '<iframe id="doc-preview-frame" title="Document preview" sandbox="" style="flex:1;width:100%;border:1px solid var(--line,#E6D9C0);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
       '</div>';
     document.body.appendChild(wrap);
     function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
@@ -7853,20 +7853,33 @@ function loadTicketThread(client, ticketId) {
    * already carries a block, so a staff member who is also signed into the site never gets a
    * double signature. The frame runs the viewer with scripts + same-origin (our own page, same
    * origin); the filed-copy preview keeps sandbox="" — an untrusted file must never run scripts. */
+  /* V176_98_CALL_CHOOSER_CENTER_DARKDOCS_2026_12_04: the portal theme (localStorage 'atr-theme' / data-theme on <html>) is passed to the document viewer so its chrome follows the portal toggle instead of the device setting. The filed-copy and site-doc shells above take the same tokens. The legal document page itself stays paper-white on purpose - it is the site's light stylesheet and must stay legible and printable. */
+  function v176_98PortalTheme() {
+    try {
+      var t = document.documentElement.getAttribute('data-theme');
+      if (t === 'dark' || t === 'light') return t;
+      var s = null;
+      try { s = localStorage.getItem('atr-theme'); } catch (e2) {}
+      if (s === 'dark' || s === 'light') return s;
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch (e) {}
+    return 'light';
+  }
+  /* v176_98PortalTheme end */
   function previewSiteDoc(docKind, ticketId, sigRow) {
-    var url = 'view-doc.html?doc=' + encodeURIComponent(docKind) + '&t=' + encodeURIComponent(ticketId);
+    var url = 'view-doc.html?doc=' + encodeURIComponent(docKind) + '&t=' + encodeURIComponent(ticketId) + '&theme=' + v176_98PortalTheme();
     var old = document.getElementById('doc-preview-modal');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = document.createElement('div');
     wrap.id = 'doc-preview-modal';
     wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    wrap.innerHTML = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#2C231A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<div class="p2-actions" style="margin:0 0 0.75rem;">' +
       '<span class="p2-kind" style="margin-right:auto;">Document</span>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open">Open in new tab</button> ' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="doc-preview-close">Close</button></div>' +
       '<div id="doc-preview-loading" class="portal-muted" style="flex:1;display:flex;align-items:center;justify-content:center;">Loading&hellip;</div>' +
-      '<iframe id="doc-preview-frame" title="Document preview" sandbox="allow-scripts allow-same-origin" src="' + esc(url) + '" style="flex:1;width:100%;border:1px solid #E6D9C0;border-radius:8px;background:#fff;display:none;"></iframe>' +
+      '<iframe id="doc-preview-frame" title="Document preview" sandbox="allow-scripts allow-same-origin" src="' + esc(url) + '" style="flex:1;width:100%;border:1px solid var(--line,#E6D9C0);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
       '</div>';
     document.body.appendChild(wrap);
     function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }

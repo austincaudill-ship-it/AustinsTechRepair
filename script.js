@@ -316,6 +316,70 @@
       if (e.key === 'Escape' && svcChooserEl && svcChooserEl.style.display === 'flex') svcHideChooser();
     });
 
+    /* ---------------- Call / Text chooser ---------------- */
+    /* V176_98_CALL_CHOOSER_CENTER_DARKDOCS_2026_12_04 (Austin, Dec 3, 2026, voice call): every tel: / sms: link did literally nothing on desktop - no handler, no prompt. Tapping a Call/Text entry point ([data-atr-call]) now opens this one shared chooser: Call (tel:), Text (sms:), Copy number. No WhatsApp, no Google Chat - WhatsApp is personal-only and whether the business number is on it is unverified. Device-neutral on purpose: the Call/Text options are plain scheme anchors, so on a phone they open the dialer / messaging app exactly as a direct link would, and Copy always works. Body-copy phone links (legal pages, FAQs) are NOT wired - only the entry points carry [data-atr-call]. */
+    var v176_98CallChooserEl = document.getElementById('atr-call-chooser');
+    var v176_98CallChooserCloseEl = document.getElementById('atr-call-chooser-close');
+    var v176_98CallChooserCopyEl = document.getElementById('atr-call-chooser-copy');
+    var v176_98CallChooserCopiedEl = document.getElementById('atr-call-chooser-copied');
+    var v176_98CallChooserCallEl = document.getElementById('atr-call-chooser-call');
+    var v176_98CallChooserTextEl = document.getElementById('atr-call-chooser-text');
+    var v176_98CallOpener = null;
+    function v176_98CallShowChooser(opener) {
+      if (!v176_98CallChooserEl) return;
+      v176_98CallOpener = opener || null;
+      if (v176_98CallChooserCopiedEl) v176_98CallChooserCopiedEl.style.display = 'none';
+      v176_98CallChooserEl.style.display = 'flex';
+      try { lockPageScroll(); } catch (e) {}
+      if (v176_98CallChooserCallEl) v176_98CallChooserCallEl.focus();
+    }
+    function v176_98CallHideChooser() {
+      if (!v176_98CallChooserEl) return;
+      v176_98CallChooserEl.style.display = 'none';
+      try { unlockPageScroll(); } catch (e) {}
+      if (v176_98CallOpener && v176_98CallOpener.focus) { try { v176_98CallOpener.focus(); } catch (e2) {} }
+      v176_98CallOpener = null;
+    }
+    function v176_98CopyNumberFallback(done) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = '9372806243';
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+      if (done) done();
+    }
+    function v176_98CopyNumber() {
+      var done = function () { if (v176_98CallChooserCopiedEl) v176_98CallChooserCopiedEl.style.display = 'block'; };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('9372806243').then(done, function () { v176_98CopyNumberFallback(done); });
+          return;
+        }
+      } catch (e) {}
+      v176_98CopyNumberFallback(done);
+    }
+    if (v176_98CallChooserCloseEl) v176_98CallChooserCloseEl.addEventListener('click', v176_98CallHideChooser);
+    if (v176_98CallChooserEl) v176_98CallChooserEl.addEventListener('click', function (e) { if (e.target === v176_98CallChooserEl) v176_98CallHideChooser(); });
+    if (v176_98CallChooserCopyEl) v176_98CallChooserCopyEl.addEventListener('click', v176_98CopyNumber);
+    if (v176_98CallChooserCallEl) v176_98CallChooserCallEl.addEventListener('click', v176_98CallHideChooser);
+    if (v176_98CallChooserTextEl) v176_98CallChooserTextEl.addEventListener('click', v176_98CallHideChooser);
+    document.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-atr-call]') : null;
+      if (!t) return;
+      e.preventDefault();
+      v176_98CallShowChooser(t);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && v176_98CallChooserEl && v176_98CallChooserEl.style.display === 'flex') v176_98CallHideChooser();
+    });
+    window.atrCallChooser = { show: v176_98CallShowChooser, hide: v176_98CallHideChooser, copy: v176_98CopyNumber };
+    /* V176_98_CALL_CHOOSER_END */
+
     if (window.location.hash) { switchPage(window.location.hash); }
     window.addEventListener('hashchange', function () {
       if (window.location.hash) { switchPage(window.location.hash); }

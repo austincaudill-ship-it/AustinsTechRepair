@@ -192,7 +192,7 @@
   <!-- V176_58_REQUEST_AN_ESTIMATE_2026_11_27 (Austin, Nov 27, 2026, correcting himself in the same call): "Book a visit" and "Start a Service" are superseded — guest-facing wording is always estimate wording, "Request an estimate." Guests go Lead, then Estimate, then Service Order. Bar position from v176.57 unchanged: directly underneath the sticky top header on phones, same buttons and links. -->
   <div class="mobile-action-bar" id="mobile-action-bar">
     <a class="btn btn-primary btn-sm" href="#repair" data-page="repair"><i class="fas fa-calendar-check"></i> Request an estimate</a>
-    <a class="btn btn-dark btn-sm" href="tel:9372806243"><i class="fas fa-phone"></i> Call or text</a>
+    <a class="btn btn-dark btn-sm" href="tel:9372806243" data-atr-call><i class="fas fa-phone"></i> Call or text</a>
   </div>
 
 
@@ -302,7 +302,7 @@
               <p class="hero-sub" id="holiday-sub">It happens. We come to you and fix it at your door. Closed Thanksgiving Day &mdash; book before or after and we will be there.</p>
               <div class="hero-cta-group" id="holiday-ctas">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
-                <a class="btn btn-outline btn-lg" href="tel:+19372806243"><i class="fas fa-phone"></i> 937-280-6243</a>
+                <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
                 <img id="holiday-img" src="images/holiday-thanksgiving.webp" alt="A phone on a Thanksgiving table beside pumpkin pie and fall leaves" loading="eager" />
@@ -314,7 +314,7 @@
               <p class="hero-fineprint">*Within 25 miles &mdash; $14.99 dispatch for guests, $34.99 for business. Over 25 miles is an extra $1 per mile.</p>
               <div class="hero-cta-group">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
-                <a class="btn btn-outline btn-lg" href="tel:+19372806243"><i class="fas fa-phone"></i> 937-280-6243</a>
+                <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
                 <img src="images/work/phone-repair.jpg" alt="Technician repairing a smartphone" loading="eager" />
@@ -326,7 +326,7 @@
               <p class="hero-sub">We will set your electronics up, turn them on, and teach you how to work your computer, tablet, or phone &mdash; right at your home, at your pace, for as long as you need. One-on-one help is only $24.99 an hour, booked by the hour.</p>
               <div class="hero-cta-group">
                 <a class="btn btn-primary btn-lg" href="#classes" data-page="classes" data-open-oneonone><i class="fas fa-graduation-cap"></i> One-on-One Classes</a>
-                <a class="btn btn-outline btn-lg" href="tel:+19372806243"><i class="fas fa-phone"></i> 937-280-6243</a>
+                <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
                 <img src="images/values/values-education-code.webp" alt="Learning new tech one on one, guide in hand" loading="lazy" />
@@ -337,7 +337,7 @@
               <p class="hero-sub">We can come out same-day to diagnose your device, then order parts and return for the repair.</p>
               <div class="hero-cta-group">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
-                <a class="btn btn-outline btn-lg" href="tel:+19372806243"><i class="fas fa-phone"></i> 937-280-6243</a>
+                <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
                 <img src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" />
@@ -348,7 +348,7 @@
               <p class="hero-sub">Tell us what is wrong and get a straight answer on price before any work starts. No charge to find out what your repair will cost.</p>
               <div class="hero-cta-group">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
-                <a class="btn btn-outline btn-lg" href="tel:+19372806243"><i class="fas fa-phone"></i> 937-280-6243</a>
+                <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
                 <img src="images/work/hp-laptop-board.jpg" alt="Laptop on a repair bench" loading="lazy" />
@@ -359,7 +359,7 @@
               <p class="hero-sub">One year on ATRG-supplied parts and labor. Every technology, big or small &mdash; we tackle them all, since 2010.</p>
               <div class="hero-cta-group">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
-                <a class="btn btn-outline btn-lg" href="tel:+19372806243"><i class="fas fa-phone"></i> 937-280-6243</a>
+                <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
                 <img src="images/work/ps4-teardown.jpg" alt="Game console opened for repair on a bench" loading="lazy" />
@@ -401,7 +401,7 @@
             var lab = nthDow(y, 8, 1, 1);
             var STD = [
               { href: '#whatwedo', page: 'whatwedo', icon: 'fas fa-wrench', text: 'Request an estimate', route: 1 },
-              { href: 'tel:+19372806243', page: null, icon: 'fas fa-phone', text: '937-280-6243' }
+              { href: 'tel:+19372806243', page: null, icon: 'fas fa-phone', text: '937-280-6243', call: true }
             ];
             var GIFT = [
               { href: '#whatwedo', page: 'whatwedo', icon: 'fas fa-gift', text: 'Give a service' },
@@ -456,7 +456,7 @@
               var html = '';
               for (var i = 0; i < h.ctas.length; i++) {
                 var c = h.ctas[i];
-                html += '<a class="btn ' + (i === 0 ? 'btn-primary' : 'btn-outline') + ' btn-lg" href="' + c.href + '"' + (c.page ? ' data-page="' + c.page + '"' : '') + (c.route ? ' data-services-route' : '') + '><i class="' + c.icon + '"></i> ' + c.text + '</a>';
+                html += '<a class="btn ' + (i === 0 ? 'btn-primary' : 'btn-outline') + ' btn-lg" href="' + c.href + '"' + (c.page ? ' data-page="' + c.page + '"' : '') + (c.route ? ' data-services-route' : '') + (c.call ? ' data-atr-call' : '') + '><i class="' + c.icon + '"></i> ' + c.text + '</a>';
               }
               box.innerHTML = html;
             }
@@ -722,7 +722,7 @@
             <p>Start your repair request online in under a minute, or call us and we can come out today to diagnose it.</p>
             <div class="hero-cta-group">
               <a class="btn btn-cream btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
-              <a class="btn btn-ghostlight btn-lg" href="tel:9372806243"><i class="fas fa-phone"></i> 937-280-6243</a>
+              <a class="btn btn-ghostlight btn-lg" href="tel:9372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
             </div>
           </div>
         </div>
@@ -3169,8 +3169,8 @@
 </div>
 <!-- END SNIPPET: contact -->
             <div style="display:flex; gap:0.8rem; flex-wrap:wrap; justify-content:center; margin-bottom:1.2rem;">
-              <a class="btn btn-primary btn-lg" href="tel:9372806243"><i class="fas fa-phone"></i> Call 937-280-6243</a>
-              <a class="btn btn-dark btn-lg" href="sms:9372806243"><i class="fas fa-comment-sms"></i> Text Us</a>
+              <a class="btn btn-primary btn-lg" href="tel:9372806243" data-atr-call><i class="fas fa-phone"></i> Call 937-280-6243</a>
+              <a class="btn btn-dark btn-lg" href="sms:9372806243" data-atr-call><i class="fas fa-comment-sms"></i> Text Us</a>
               <a class="btn btn-outline btn-lg" href="mailto:service@austinstechrepairgroup.com"><i class="fas fa-envelope"></i> Email</a>
               <a class="btn btn-outline btn-lg" href="#repair" data-page="repair"><i class="fas fa-calendar-check"></i> Request an estimate</a>
             </div>
@@ -3311,7 +3311,7 @@
             <a class="support-icon-door" href="#whatwedo" data-page="whatwedo" data-services-route><span class="support-icon-chip"><i class="fas fa-screwdriver-wrench"></i></span>Services</a>
           </div>
           <p style="text-align:center; margin-top:2rem;">Prefer to read the terms first? <a href="#warranty" data-page="warranty">Read the warranty terms</a></p>
-          <p style="text-align:center; color:var(--muted); margin-top:1.5rem;">Call or text <a href="tel:9372806243" style="font-weight:800;">(937) 280-6243</a> &mdash; or <a href="sms:9372806243" style="font-weight:700;">send a text</a></p>
+          <p style="text-align:center; color:var(--muted); margin-top:1.5rem;">Call or text <a href="tel:9372806243" style="font-weight:800;" data-atr-call>(937) 280-6243</a> &mdash; or <a href="sms:9372806243" style="font-weight:700;" data-atr-call>send a text</a></p>
           <p style="text-align:center; color:var(--muted);"><strong>Hours:</strong> Mon&ndash;Fri 5:30 AM&ndash;10:00 PM &middot; Sat 8:30 AM&ndash;9:00 PM &middot; Sun 9:00 AM&ndash;5:00 PM</p>
           <p style="text-align:center; margin-top:1.5rem;"><a class="btn btn-outline" href="#home" data-page="home">Back to Home</a></p>
         </div>
@@ -4399,7 +4399,7 @@
         <div>
           <span class="footer-col-title">Austin's Tech Repair Group</span>
           <p style="color:#B9A98F; font-size:0.88rem; margin-bottom:0.6rem;">Mobile electronics repair across Xenia, Dayton, Beavercreek &amp; the Miami Valley. We come to you.</p>
-          <a class="footer-link" href="tel:9372806243" style="font-weight:800; color:var(--gold);"><i class="fas fa-phone"></i> 937-280-6243</a>
+          <a class="footer-link" href="tel:9372806243" style="font-weight:800; color:var(--gold);" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
           <a class="footer-link footer-email" href="mailto:service@austinstechrepairgroup.com"><i class="fas fa-envelope"></i> service@<wbr>austinstechrepairgroup.com</a>
           <p style="color:#B9A98F; font-size:0.88rem; margin-top:0.6rem;">Mon-Fri 5:30 AM-10:00 PM<br>Sat 8:30 AM-9:00 PM<br>Sun 9:00 AM-5:00 PM</p>
         </div>
@@ -4571,7 +4571,7 @@
        Cloudflare Turnstile API and shared helper scripts are gone
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
-  <script src="script.js?v=176-95"></script>
+  <script src="script.js?v=176-98"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <script src="atr-forms.js?v=176-92"></script>
@@ -10649,6 +10649,21 @@
         <!-- V176_60_ORGANIZATION_CHOOSER_2026_11_27 (Austin, Nov 27, 2026, voice call): one popup, three buttons — Guest, Business, Organization. Organization routes to the Business Services estimate path (see script.js); no organization pricing or fees exist yet. -->
         <button type="button" class="btn btn-outline btn-lg" id="svc-chooser-organization">Organization</button>
       </div>
+    </div>
+  </div>
+
+<!-- V176_98_CALL_CHOOSER_CENTER_DARKDOCS_2026_12_04 (Austin, Dec 3, 2026, voice call): tapping a Call/Text entry point opens this chooser instead of firing tel:/sms: straight at the browser - on desktop those links did nothing at all. Exactly three options: Call, Text, Copy number. No WhatsApp, no Google Chat. Wiring in script.js (delegated, [data-atr-call]). -->
+  <div id="atr-call-chooser" role="dialog" aria-modal="true" aria-labelledby="atr-call-chooser-title" style="position:fixed; inset:0; z-index:10000; display:none; align-items:center; justify-content:center; padding:1rem; background:rgba(20,16,11,0.55);">
+    <div style="background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:1.4rem; box-shadow:0 18px 50px rgba(0,0,0,0.35); max-width:26rem; width:100%; padding:1.6rem 1.6rem 1.4rem; text-align:center; position:relative;">
+      <button type="button" id="atr-call-chooser-close" aria-label="Close" style="position:absolute; top:0.6rem; right:0.6rem; width:2rem; height:2rem; border-radius:50%; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; font-size:1rem; line-height:1;"><i class="fas fa-times" aria-hidden="true"></i></button>
+      <h2 id="atr-call-chooser-title" style="font-family:var(--font-display); font-size:1.5rem; line-height:1.2; margin-bottom:0.5rem;">Call or text us</h2>
+      <p style="color:var(--ink-soft); margin-bottom:1.2rem;">(937) 280-6243</p>
+      <div style="display:grid; gap:0.7rem;">
+        <a class="btn btn-primary btn-lg" id="atr-call-chooser-call" href="tel:9372806243"><i class="fas fa-phone" aria-hidden="true"></i> Call</a>
+        <a class="btn btn-outline btn-lg" id="atr-call-chooser-text" href="sms:9372806243"><i class="fas fa-comment-sms" aria-hidden="true"></i> Text</a>
+        <button type="button" class="btn btn-outline btn-lg" id="atr-call-chooser-copy"><i class="fas fa-copy" aria-hidden="true"></i> Copy number</button>
+      </div>
+      <p id="atr-call-chooser-copied" style="display:none; color:var(--ink-soft); margin-top:0.9rem;">Number copied.</p>
     </div>
   </div>
 

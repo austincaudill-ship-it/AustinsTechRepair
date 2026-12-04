@@ -3011,6 +3011,12 @@ html .dt-tile.active {
   .pricing-grid { grid-template-columns: 1fr; }
 }
 
+/* V176_98_CALL_CHOOSER_CENTER_DARKDOCS_2026_12_04 (Austin, Dec 3, 2026, voice call): the #atr-one and #b2b "Pick your plan" grids hold TWO cards each, but the shared .pricing-grid rule pins 4 columns - the two cards sat in the left half with the right half empty at desktop width. Scope the two-card sections to 2 columns (max-width 900px, the base rule's width) so the pair centers; the 4-column desktop rule above still governs any 4-card grid, and phones keep 1 column. */
+#atr-one .pricing-grid, #b2b .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; }
+@media (max-width: 620px) {
+  #atr-one .pricing-grid, #b2b .pricing-grid { grid-template-columns: 1fr; }
+}
+
 /* CLOUDFLARE_OFFICIAL_BADGE_2026_11_09: the official Protected by
    Cloudflare badge image (owner-supplied, Nov 9, 2026) replaces the
    homemade text .cf-badge in the footer disclaimer line. Same spot,
