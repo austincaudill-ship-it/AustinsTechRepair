@@ -5380,29 +5380,39 @@ if ("serviceWorker" in navigator) {
     return Promise.all(jobs);
   }
 
+  /* V176_101_POINTS_CAP_2026_12_04: the option list below is capped. An overflow
+   * balance (2,147,483,647 points on one guest record) made max 21,474,836, and the
+   * loop built one <option> per $5 block synchronously — the page froze for minutes
+   * on every "Request an estimate" tap, which also calls this refresh. The cap keeps
+   * the widget instant for any balance; the detail line still states the true
+   * balance, and the full discount still applies at the visit (intent only). */
+  var V176_101_MAX_POINT_BLOCKS = 2000;
   function refreshTicketPoints() {
     var wrap = $('acct-t-points-wrap');
     if (!wrap) return;
     var s = getSession();
     if (!s || !s.id) { wrap.hidden = true; return; }
     fetchBalance(s.id).then(function (bal) {
+      bal = Number(bal);
+      if (!isFinite(bal) || bal < 0) bal = 0;
       lastBalance = bal;
       var max = Math.floor(bal / BLOCK_POINTS);
+      var shown = Math.min(max, V176_101_MAX_POINT_BLOCKS);
       if (max < 1) { wrap.hidden = true; return; }
       wrap.hidden = false;
       var det = $('acct-t-points-detail');
-      if (det) det.textContent = 'You have ' + fmtPts(bal) + ' points — up to $' + (max * BLOCK_VALUE) + ' off this repair.';
+      if (det) det.textContent = 'You have ' + fmtPts(bal) + ' points — up to $' + (max * BLOCK_VALUE) + ' off this repair.' + (max > shown ? ' Pick up to $' + (shown * BLOCK_VALUE) + ' here — the rest still counts at your visit.' : '');
       var sel = $('acct-t-points-blocks');
       if (sel) {
         var cur = sel.value;
         sel.innerHTML = '';
-        for (var i = 1; i <= max; i++) {
+        for (var i = 1; i <= shown; i++) {
           var o = document.createElement('option');
           o.value = i;
           o.textContent = '$' + (i * BLOCK_VALUE) + ' off — ' + fmtPts(i * BLOCK_POINTS) + ' points';
           sel.appendChild(o);
         }
-        if (cur && Number(cur) <= max) sel.value = cur;
+        if (cur && Number(cur) <= shown) sel.value = cur;
       }
     }).catch(function () { wrap.hidden = true; });
   }
