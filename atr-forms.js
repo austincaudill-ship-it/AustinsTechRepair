@@ -162,13 +162,13 @@
   /* ---------------- small helpers ---------------- */
   /* V176_20_MILEAGE_2026_11_22 (Austin, Nov 20-22, 2026): the website
    * estimate form calculates road miles on submit only. The visit fee
-   * covers the first 25 road miles from Spring Valley; over 25 miles
-   * is $1 a mile. Free Nominatim + OSRM stack, fixed home pin (the
+   * covers the first 30 road miles from Spring Valley; over 30 miles
+   * is $1 a mile past 30. Free Nominatim + OSRM stack, fixed home pin (the
    * v176.6 Nominatim result, lot number stripped), lot-strip retry,
    * Ohio check, per-address cache. A failed lookup falls back to the
    * flat fee and never blocks the submit. The record rides in the
    * estimate's estimate_note. */
-  var V176_20_INCLUDED_MILES = 25;
+  var V176_20_INCLUDED_MILES = 30; /* V176_103_MILEAGE_GRACE_2026_12_05: same 30-mile grace as index.html. */
   var V176_20_SHOP_ORIGIN = { lat: 39.6171906, lng: -84.0088582 };
   function v176_20RoundMiles(m) { var v = Number(m); if (!(v > 0) || !isFinite(v)) return null; return Math.round(v * 10) / 10; }
   function v176_20BaseFee(audience) { return audience === 'business' ? 34.99 : 14.99; }
@@ -186,10 +186,10 @@
       if (!m) return null;
       return 'Mileage ' + m + ' road miles from Spring Valley; no dispatch fee (ATR One member covers the trip).';
     }
-    if (!m) return 'Mileage could not be calculated for this address; dispatch fee is the flat $' + v176_20BaseFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 25 miles.';
+    if (!m) return 'Mileage could not be calculated for this address; dispatch fee is the flat $' + v176_20BaseFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 30 miles.';
     var fee = v176_20DispatchFee(audience, m);
     var over = Math.max(0, m - V176_20_INCLUDED_MILES);
-    var tail = over > 0 ? '25 miles included, ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : 'within the 25 included miles';
+    var tail = over > 0 ? '30 miles included, ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : 'within the 30 included miles';
     return 'Mileage ' + m + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ' (' + tail + '); dispatch fee $' + fee.toFixed(2) + '.';
   }
   function v176_20FeeTextForDisplay(audience, member, miles, failed, approx) {
