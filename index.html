@@ -4571,7 +4571,7 @@
        Cloudflare Turnstile API and shared helper scripts are gone
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
-  <script src="script.js?v=176-98"></script>
+  <script src="script.js?v=176-99"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <script src="atr-forms.js?v=176-92"></script>
@@ -6283,15 +6283,17 @@
   var myServicesFilter = 'open'; /* 'open' | 'completed' */
   var myServicesFilterWired = false;
   function myServicesIsComplete(t) { return t.status === 'Completed' || t.status === 'Paid & Closed'; }
-  function myServicesTicketCard(t, isSupport) {
+  function myServicesTicketCard(t, isSupport, linkedEst) {
     var c = STATUS_COPY[t.status] || { note: '' };
     var dev = isSupport ? (t.model || 'One-on-one support') : ticketDevice(t);
     var chip = isSupport ? '<span class="acct-support-chip">Support</span> ' : '';
+    var estLine = linkedEst ? '<span class="acct-ticket-meta">Estimate confirmed \u00b7 ' + escX(estMoney(estFloor(linkedEst.estimate_amount, linkedEst.issue))) + '</span>' : '';
     return '<button type="button" class="acct-ticket-card" data-ticket="' + t.id + '">' +
       '<span class="acct-ticket-top"><strong>' + chip + escX(dev) + '</strong>' + statusPill(t.status) + '</span>' +
       '<span class="acct-ticket-issue">' + escX(t.issue || '') + '</span>' +
       '<span class="acct-ticket-meta">' + escX(ticketDate(t)) + ' \u00b7 ' + escX(c.note) + '</span>' +
       (window.atrFmtAppt ? '<span class="acct-ticket-meta">' + escX(window.atrFmtAppt(t)) + '</span>' : '') +
+      estLine +
       '<span class="acct-ticket-cta">View service estimate <i class="fas fa-arrow-right"></i></span>' +
     '</button>';
   }
@@ -6303,6 +6305,45 @@
         if (t) openThread(t);
       });
     });
+  }
+  /* V176_99_SERVICE_CENTER_MERGE_2026_12_04 (Austin, Dec 4, 2026): My Services is the one service center — the separate My Estimates section is gone (V176_99). Estimates render in this list: awaiting ones keep their View estimate link, a confirmed estimate rides its ticket, and a guest with nothing yet is brought to the estimate form. The Guest Hub and the Business Hub share this list; business wording and pricing ride the row's audience, as before. */
+  var myEstimatesRows = null;
+  var myEstimatesSettled = false;
+  var myEstimatesFailed = false;
+  var myServicesEstimateOffered = false;
+  var v176_99LinkedByTicket = {};
+  function myServicesEstimateCard(e) {
+        var awaiting = e.status === 'Awaiting Estimate';
+        var v175EstTax = atrTaxEstimate(estFloor(e.estimate_amount, e.issue), v176_20FeeFor(e), e.service_address);
+        var cls = e.status === 'Accepted' ? 'acct-st-done' : 'acct-st-waiting';
+        return '<div class="acct-ticket-card" style="cursor:default">' +
+          '<span class="acct-ticket-top"><strong>' + escX(estDeviceLabel(e)) + '</strong><span class="acct-status ' + cls + '">' + escX(e.status || '') + '</span></span>' +
+          '<span class="acct-ticket-issue">' + escX(e.issue || '') + '</span>' +
+          (function () { var vl = v176_30VisitLine(e); return vl ? '<span class="acct-ticket-meta">' + escX(vl) + '</span>' : ''; })() +
+          '<span class="acct-ticket-meta">' + escX(estMoney(estFloor(e.estimate_amount, e.issue))) /* V173_PRICING_FLOOR_2026_11_18 */ + (awaiting ? ' · waiting for your answer' : '') + (v175EstTax ? ' · + ' + escX(estMoney(v175EstTax.amount)) + ' est. tax (' + escX(v175EstTax.county) + ' County, ' + escX(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</span>' +
+          (awaiting && e.public_token ? '<span class="acct-ticket-cta"><a class="btn btn-primary btn-sm" href="#estimate/' + escX(e.public_token) + '">View estimate</a></span>' : '') +
+        '</div>';
+  }
+  function v176_99LinkedEstimate(t) {
+    if (!t) return null;
+    var list = v176_99LinkedByTicket[String(t.id)] || null;
+    return list && list.length ? list[0] : null;
+  }
+  function v176_99MaybeOfferEstimate() {
+    /* V176_99: a guest with no tickets and no estimates who opens My Services is brought to the estimate form — blank step 1, the same reset the Request an estimate button runs. Once per page load, only while the hub is open on the My Services pane, only after both loads settled empty. The empty-state box stays behind it for the next visit. */
+    if (myServicesEstimateOffered) return;
+    if (!myRepairsRows || myRepairsRows.length) return;
+    if (!myEstimatesSettled || myEstimatesFailed) return;
+    if (myEstimatesRows && myEstimatesRows.length) return;
+    var hub = $('guest-hub');
+    if (!hub || hub.hidden) return;
+    var pane = null;
+    try { pane = document.querySelector('[data-pane="myservices"]'); } catch (e) {}
+    if (!pane || pane.hidden) return;
+    myServicesEstimateOffered = true;
+    if (typeof window.atrResetEstimateRequest === 'function') { try { window.atrResetEstimateRequest(); } catch (e) {} }
+    if (window.atrCloseGuestHub) window.atrCloseGuestHub();
+    window.location.hash = '#repair';
   }
   function renderMyServicesList() {
     var list = $('acct-ticket-list');
@@ -6328,16 +6369,25 @@
     /* V176_6_OO_IN_SERVICES_2026_11_19 (Austin, Nov 19, 2026): My Services houses everything a guest requests - repairs AND one-on-ones together in the open/completed lists, each in its correct area. A one-on-one keeps its Support chip (the card's second flag). The My One-on-Ones pane still shows the one-on-ones on their own as well. */
     var openRows = rows.filter(function (t) { return !myServicesIsComplete(t); });
     var doneRows = rows.filter(myServicesIsComplete);
-    var shown = myServicesFilter === 'completed' ? doneRows : openRows;
-    var oc = document.querySelector('[data-myservices-count="open"]');
-    if (oc) oc.textContent = openRows.length ? '(' + openRows.length + ')' : '';
-    var dc = document.querySelector('[data-myservices-count="completed"]');
-    if (dc) dc.textContent = doneRows.length ? '(' + doneRows.length + ')' : '';
-    document.querySelectorAll('[data-myservices-filter]').forEach(function (b) {
-      b.classList.toggle('btn-primary', b.getAttribute('data-myservices-filter') === myServicesFilter);
-      b.classList.toggle('btn-outline', b.getAttribute('data-myservices-filter') !== myServicesFilter);
-      b.setAttribute('aria-pressed', b.getAttribute('data-myservices-filter') === myServicesFilter ? 'true' : 'false');
+    /* V176_99: estimates join the same list. A confirmed estimate whose ticket_id matches a loaded ticket rides that ticket (no second card); every other estimate is its own entry — awaiting under Open, finished (declined, or confirmed with no ticket here) under Completed. */
+    var estRows = myEstimatesRows || [];
+    var ticketIdSet = {};
+    rows.forEach(function (t) { ticketIdSet[String(t.id)] = true; });
+    var linked = {};
+    var unmatchedEst = estRows.filter(function (e) {
+      if (e.ticket_id && ticketIdSet[String(e.ticket_id)]) { (linked[String(e.ticket_id)] = linked[String(e.ticket_id)] || []).push(e); return false; }
+      return true;
     });
+    v176_99LinkedByTicket = linked;
+    var allItems = rows.map(function (t) { return { kind: 'ticket', t: t, at: t.created_at }; }).concat(unmatchedEst.map(function (e) { return { kind: 'estimate', e: e, at: e.created_at }; }));
+    allItems.sort(function (a, b) { var x = String(a.at || ''), y = String(b.at || ''); return x < y ? 1 : (x > y ? -1 : 0); });
+    var openItems = allItems.filter(function (it) { return it.kind === 'ticket' ? !myServicesIsComplete(it.t) : it.e.status === 'Awaiting Estimate'; });
+    var doneItems = allItems.filter(function (it) { return it.kind === 'ticket' ? myServicesIsComplete(it.t) : it.e.status !== 'Awaiting Estimate'; });
+    var shown = myServicesFilter === 'completed' ? doneItems : openItems;
+    var oc = document.querySelector('[data-myservices-count="open"]');
+    if (oc) oc.textContent = openItems.length ? '(' + openItems.length + ')' : '';
+    var dc = document.querySelector('[data-myservices-count="completed"]');
+    if (dc) dc.textContent = doneItems.length ? '(' + doneItems.length + ')' : '';
     if (!myServicesFilterWired) {
       myServicesFilterWired = true;
       document.querySelectorAll('[data-myservices-filter]').forEach(function (b) {
@@ -6347,21 +6397,39 @@
         });
       });
     }
-    list.innerHTML = shown.length
-      ? shown.map(function (t) { return myServicesTicketCard(t, /^\[SERVICE\]/.test(t.issue || '')); }).join('')
-      : (myServicesFilter === 'completed'
-        ? '<p class="acct-muted">No completed services yet \u2014 when a repair is finished, it will show up here.</p>'
-        : (rows.length
-          ? '<p class="acct-muted">No open services right now \u2014 your finished services are under Completed Services.</p>'
-          : '<div class="ghub-card"><p style="margin:0;"><strong>You don\'t have any services going yet.</strong></p><p class="ghub-muted" style="margin:.35rem 0 0;">When you book a service, you\'ll see its progress here, step by step.</p></div>'));
+    var listHtml;
+    if (!myEstimatesSettled) {
+      listHtml = '<p class="acct-muted">Loading your services\u2026</p><button type="button" class="btn btn-secondary btn-sm" id="acct-repairs-retry">Retry loading your services</button>';
+    } else if (shown.length) {
+      listHtml = shown.map(function (it) {
+        if (it.kind === 'estimate') return myServicesEstimateCard(it.e);
+        return myServicesTicketCard(it.t, /^\[SERVICE\]/.test(it.t.issue || ''), v176_99LinkedEstimate(it.t));
+      }).join('');
+    } else if (myServicesFilter === 'completed') {
+      listHtml = '<p class="acct-muted">No completed services yet \u2014 when a repair is finished, it will show up here.</p>';
+    } else if (rows.length || estRows.length) {
+      listHtml = '<p class="acct-muted">No open services right now \u2014 your finished services are under Completed Services.</p>';
+    } else {
+      listHtml = '<div class="ghub-card"><p style="margin:0;"><strong>You don\'t have any services going yet.</strong></p><p class="ghub-muted" style="margin:.35rem 0 0;">When you book a service, you\'ll see its progress here, step by step.</p></div>';
+    }
+    if (myEstimatesFailed) listHtml += '<p class="acct-muted">We couldn\'t load your estimates just now \u2014 pull this page up again in a moment.</p>';
+    list.innerHTML = listHtml;
+    if (!myEstimatesSettled) {
+      var rb2 = $('acct-repairs-retry');
+      if (rb2) rb2.addEventListener('click', function () {
+        if (typeof window.atrReloadMyRepairs === 'function') window.atrReloadMyRepairs();
+        if (typeof window.atrReloadMyEstimates === 'function') window.atrReloadMyEstimates();
+      });
+    }
     myServicesWireCards(list);
     var supList = $('acct-support-list');
     if (supList) {
       supList.innerHTML = supportRows.length
-        ? supportRows.map(function (t) { return myServicesTicketCard(t, true); }).join('')
+        ? supportRows.map(function (t) { return myServicesTicketCard(t, true, v176_99LinkedEstimate(t)); }).join('')
         : '<p class="acct-muted">No one-on-ones yet \u2014 book a support visit and it will show up here.</p>';
       myServicesWireCards(supList);
     }
+    v176_99MaybeOfferEstimate();
   }
   window.atrMyServicesFilter = function (f) { if (f === 'open' || f === 'completed') { myServicesFilter = f; renderMyServicesList(); } };
 
@@ -6398,7 +6466,7 @@
       });
   }
   /* ================= V165_ESTIMATE_2026_11_17 =================
-   * Public estimate page (#estimate/<token>) + My Estimates list.
+   * Public estimate page (#estimate/<token>) + the My Services estimate list (V176_99).
    * Reached ONLY from the link in the estimate email. No account
    * is needed to VIEW an estimate. THE ACCOUNT RULE: the account
    * is made on THIS page, only when the guest presses Confirm —
@@ -6434,37 +6502,25 @@
     } catch (err) {}
     return 'Requested visit: ' + ds + ((ds && w) ? ' \u00b7 ' : '') + w;
   }
+  /* V176_99: estimates no longer paint their own list — they feed My Services (see renderMyServicesList). The select adds ticket_id so a confirmed estimate can ride its ticket. */
   function loadMyEstimates(cust) {
-    var list = $('acct-estimates-list');
-    if (!list || !sb || !cust) return;
-    list.innerHTML = '<p class="acct-muted">Loading your estimates…</p>';
-    sb.from('estimates').select('id, public_token, created_at, device_type, brand, model, issue, estimate_amount, status, audience, service_address, atr_one, estimate_note, preferred_date, preferred_window')
+    myEstimatesSettled = false; myEstimatesFailed = false;
+    if (!sb || !cust) { myEstimatesRows = []; myEstimatesSettled = true; myEstimatesFailed = true; renderMyServicesList(); return; }
+    sb.from('estimates').select('id, public_token, ticket_id, created_at, device_type, brand, model, issue, estimate_amount, status, audience, service_address, atr_one, estimate_note, preferred_date, preferred_window')
       .eq('customer_id', cust.id).order('created_at', { ascending: false }).limit(50)
       .then(function (res) {
         if (res.error) throw res.error;
-        var allRows = res.data || [];
-        var rows = allRows.filter(function (e) { return e.status !== 'Accepted'; }); /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23: a confirmed estimate is a ticket now — it lives in My Services, not here. */
-        if (!rows.length) {
-          list.innerHTML = '<p class="acct-muted">' + (allRows.length ? 'No open estimates — confirmed estimates live in My Services.' : 'No estimates yet — when you ask for an estimate, it will show up here for you to confirm or decline.') + '</p>';
-          return;
-        }
-        list.innerHTML = rows.map(function (e) {
-          var awaiting = e.status === 'Awaiting Estimate';
-          var v175EstTax = atrTaxEstimate(estFloor(e.estimate_amount, e.issue), v176_20FeeFor(e), e.service_address);
-          var cls = e.status === 'Accepted' ? 'acct-st-done' : 'acct-st-waiting';
-          return '<div class="acct-ticket-card" style="cursor:default">' +
-            '<span class="acct-ticket-top"><strong>' + escX(estDeviceLabel(e)) + '</strong><span class="acct-status ' + cls + '">' + escX(e.status || '') + '</span></span>' +
-            '<span class="acct-ticket-issue">' + escX(e.issue || '') + '</span>' +
-            (function () { var vl = v176_30VisitLine(e); return vl ? '<span class="acct-ticket-meta">' + escX(vl) + '</span>' : ''; })() +
-            '<span class="acct-ticket-meta">' + escX(estMoney(estFloor(e.estimate_amount, e.issue))) /* V173_PRICING_FLOOR_2026_11_18 */ + (awaiting ? ' · waiting for your answer' : '') + (v175EstTax ? ' · + ' + escX(estMoney(v175EstTax.amount)) + ' est. tax (' + escX(v175EstTax.county) + ' County, ' + escX(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</span>' +
-            (awaiting && e.public_token ? '<span class="acct-ticket-cta"><a class="btn btn-primary btn-sm" href="#estimate/' + escX(e.public_token) + '">View estimate</a></span>' : '') +
-          '</div>';
-        }).join('');
+        myEstimatesRows = res.data || [];
+        myEstimatesSettled = true; myEstimatesFailed = false;
+        renderMyServicesList();
       })
       .catch(function () {
-        list.innerHTML = '<p class="acct-muted">We couldn\'t load your estimates just now — pull this page up again in a moment.</p>';
+        myEstimatesRows = [];
+        myEstimatesSettled = true; myEstimatesFailed = true;
+        renderMyServicesList();
       });
   }
+
   var estViewToken = null, estViewRow = null;
   function estViewTokenFromHash() {
     var h = window.location.hash || '';
@@ -9222,7 +9278,7 @@
     var ntBtn = $('acct-new-ticket-btn'); if (ntBtn) ntBtn.addEventListener('click', function () {
       /* V176_95_GUEST_HUB_ESTIMATE_RESET_2026_12_03: reset the estimate form first, so a guest who already sent an estimate lands on a blank step-1 form instead of the used-up success panel. */
       if (typeof window.atrResetEstimateRequest === 'function') { try { window.atrResetEstimateRequest(); } catch (e) {} }
-      /* V176_75_GUEST_HUB_ESTIMATE_DIRECT_2026_11_29 (Austin, Nov 29, 2026): "Request an estimate" goes STRAIGHT into the estimate form flow — no separate "Repair or one-on-one?" chooser first. The old chooser (V176_6_2) intercepted the tap and its buttons dead-ended for guests with no services listed; the form's own steps already ask which of the three services they need (fix, teach, set up and install). Same direct path as the My Estimates button: close the hub first so the form is on screen, then the hash routes there (script.js listens for hashchange). The hub face's audience rides the same mechanisms as every other #repair entry — no audience code is set here. */
+      /* V176_75_GUEST_HUB_ESTIMATE_DIRECT_2026_11_29 (Austin, Nov 29, 2026): "Request an estimate" goes STRAIGHT into the estimate form flow — no separate "Repair or one-on-one?" chooser first. The old chooser (V176_6_2) intercepted the tap and its buttons dead-ended for guests with no services listed; the form's own steps already ask which of the three services they need (fix, teach, set up and install). Same direct path as the My Services button: close the hub first so the form is on screen, then the hash routes there (script.js listens for hashchange). The hub face's audience rides the same mechanisms as every other #repair entry — no audience code is set here. */
       if (window.atrCloseGuestHub) window.atrCloseGuestHub();
       window.location.hash = '#repair';
     });
@@ -9325,7 +9381,7 @@
       if (!row.terms_accepted) { err.textContent = 'Please accept the Terms and Conditions to continue.'; err.hidden = false; return; }
       if (!row.dispatch_acknowledged) { err.textContent = 'Please acknowledge the dispatch fee to continue.'; err.hidden = false; return; }
       if (!row.work_auth_accepted) { err.textContent = 'Please authorize the work order to continue.'; err.hidden = false; return; }
-      /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23 (Austin, Nov 22-23, 2026): a signed-in repair request starts as an ESTIMATE — no ticket until the guest confirms it from My Estimates. The visit date and arrival window ride preferred_date / preferred_window (the window label, so the guest reads it back) and land on the ticket at conversion. Points intent rides in the issue text. No estimate email on this path — the guest is signed in and sees it in My Estimates. */
+      /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23 (Austin, Nov 22-23, 2026): a signed-in repair request starts as an ESTIMATE — no ticket until the guest confirms it from My Services. The visit date and arrival window ride preferred_date / preferred_window (the window label, so the guest reads it back) and land on the ticket at conversion. Points intent rides in the issue text. No estimate email on this path — the guest is signed in and sees it in My Services. */
       var estAudience = (typeof window.atrAccountType === 'string' && window.atrAccountType === 'business') ? 'business' : 'guest';
       var estWindowEl = $('acct-t-window');
       var estWindowLabel = '';
@@ -9337,7 +9393,7 @@
         if (res.error) { err.textContent = 'Couldn\'t submit — try again, or call or text (937) 280-6243.'; err.hidden = false; return; }
         tForm.reset();
         var ptsAmt = $('acct-t-points-amount'); if (ptsAmt) ptsAmt.hidden = true;
-        if (typeof window.atrGuestHubShowTab === 'function') window.atrGuestHubShowTab('estimates');
+        if (typeof window.atrGuestHubShowTab === 'function') window.atrGuestHubShowTab('myservices');
         loadMyEstimates(currentCust);
       }).catch(function () { err.textContent = 'Couldn\'t submit — try again.'; err.hidden = false; });
     });
@@ -9519,8 +9575,8 @@
   /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 (Austin, Dec 2, 2026):
    * a guest who asked for an estimate from the website form, then
    * signs in or signs up, must find that estimate under their
-   * account in Estimates. Public estimates are created with no
-   * guest link (customer_id null), and My Estimates lists by that
+   * account in My Services. Public estimates are created with no
+   * guest link (customer_id null), and My Services lists by that
    * link — so the sign-in that follows a website estimate claims
    * it: the token saved by the success screen is matched to the
    * signed-in guest's own email, and only then is the link set.
@@ -9548,7 +9604,7 @@
           if (r2 && !r2.error) {
             clearToken();
             try { if (typeof loadMyEstimates === 'function') loadMyEstimates(c); } catch (e4) {}
-            try { if (typeof window.atrGuestHubShowTab === 'function') window.atrGuestHubShowTab('estimates'); } catch (e5) {}
+            try { if (typeof window.atrGuestHubShowTab === 'function') window.atrGuestHubShowTab('myservices'); } catch (e5) {}
           }
         }).catch(function () {});
       }).catch(function () {});
@@ -9823,7 +9879,7 @@
     }).catch(function () {});
     return true;
   };
-  /* V169_HUB_SPLIT_2026_11_18: the My Estimates self-heal (see showTab) mirrors
+  /* V169_HUB_SPLIT_2026_11_18: the estimates self-heal (see showTab) mirrors
      atrReloadMyRepairs — same fallbacks, same shape. */
   window.atrReloadMyEstimates = function () {
     if (currentCust) { loadMyEstimates(currentCust); return true; }
@@ -10870,13 +10926,9 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
            sidebar button goes. -->
       <!-- V176_6_NO_SR_BUTTON_2026_11_19 (Austin, Nov 19, 2026): the Service Request sidebar button is GONE - pressing too many buttons broke the page, so My Services is the one entry point now: the list lives there and its "Request an estimate" button asks repair or one-on-one first (v176.6.2). The service PANE itself stays (ticket thread + new-service form), reached from a ticket and from Refresh. -->
       <button class="ghub-tab" type="button" data-ghub="account"><i class="fas fa-user"></i> Account</button>
-      <!-- V169_HUB_SPLIT_2026_11_18 (Austin, Nov 18, 2026): three separate action
-           buttons right under Account — My Services (the repair tickets;
-           "service request is literally the services"), My One-on-Ones,
-           My Estimates — each its own, never mixed. -->
+      <!-- V176_99 (Austin, Dec 4, 2026): My Services is the one service center — estimates live in the My Services list. The My Estimates sidebar button and pane are gone. -->
       <button class="ghub-tab" type="button" data-ghub="myservices"><i class="fas fa-clipboard-list"></i> My Services</button>
       <button class="ghub-tab" type="button" data-ghub="oneonones"><i class="fas fa-graduation-cap"></i> My One-on-Ones</button>
-      <button class="ghub-tab" type="button" data-ghub="estimates"><i class="fas fa-file-invoice-dollar"></i> My Estimates</button>
       <button class="ghub-tab" type="button" data-ghub="chat"><i class="fas fa-comment-dots"></i> Service Messages <span class="acct-msg-badge" id="acct-msg-badge" hidden>0</span></button>
       <button class="ghub-tab" type="button" data-ghub="connect"><i class="fas fa-display"></i> ATRG Connect</button>
       <button class="ghub-tab" type="button" data-ghub="membership"><i class="fas fa-star"></i> ATR One Membership</button>
@@ -11082,11 +11134,11 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
 
         <!-- V169_HUB_SPLIT_2026_11_18: My One-on-Ones moved to its own pane (below). -->
 
-        <!-- V169_HUB_SPLIT_2026_11_18: My Estimates moved to its own pane (below). -->
+        <!-- V176_99: estimates live in My Services (below) — there is no separate estimates pane. -->
 
         </div>
       </div>
-      <!-- V169_HUB_SPLIT_2026_11_18: the three split panes. The lists keep their
+      <!-- V169_HUB_SPLIT_2026_11_18: the two split panes. The lists keep their
            own ids, so the account loaders paint them wherever they sit;
            only the pane around them changed. -->
       <div class="ghub-pane" data-pane="myservices" hidden>
@@ -11118,18 +11170,6 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
             <a class="btn btn-primary btn-sm" id="acct-new-oneonone-btn" href="#repair" data-page="repair" data-open-oneonone><i class="fas fa-calendar-check"></i> Schedule a one-on-one</a>
           </div>
           <div id="acct-support-list"><p class="acct-muted">Loading your one-on-ones…</p></div>
-        </div>
-      </div>
-      <div class="ghub-pane" data-pane="estimates" hidden>
-        <h2>My Estimates</h2>
-        <!-- V165_ESTIMATE_2026_11_17: the guest's own estimates — awaiting ones link out to the estimate page, where they confirm or decline. Estimates are not tickets and never appear in My Services until confirmed. -->
-        <div class="acct-repairs" id="acct-myestimates">
-          <div class="acct-repairs-head">
-            <h4><i class="fas fa-file-invoice-dollar"></i> My Estimates</h4>
-            <!-- V176_6_ESTIMATE_BTN_2026_11_19 (Austin, Nov 19, 2026): this is where a guest asks for an estimate - the button opens the website's estimate-first request form (#repair). A request from there becomes an ESTIMATE, emailed to the guest, and lands in this list to confirm or decline. -->
-            <button class="btn btn-primary btn-sm" id="acct-new-estimate-btn" type="button"><i class="fas fa-file-invoice-dollar"></i> Request an estimate</button>
-          </div>
-          <div id="acct-estimates-list"><p class="acct-muted">Loading your estimates…</p></div>
         </div>
       </div>
       <div class="ghub-pane" data-pane="account" hidden>
@@ -11551,7 +11591,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       <div class="ghub-search-head"><strong id="ghub-search-title">Search the Guest Hub</strong><button type="button" id="ghub-search-close" aria-label="Close search">&times;</button></div>
       <div id="ghub-search-results"></div>
       <input type="search" id="ghub-search-input" placeholder="Try &ldquo;membership&rdquo;, &ldquo;warranty&rdquo;, or a ticket number&hellip;" aria-label="Search the Guest Hub" autocomplete="off"> <!-- V176_6_1_SEARCH_FLIP_2026_11_19 (Austin, Nov 19, 2026): the field is LAST now - action buttons above it, field right above the keyboard when it opens. Same stack as the Associate Hub sheet (Nov 9 fix); the Guest sheet still had the field on top. -->
-      <p class="ghub-muted">Every section of the Hub is here — Home, Account, My Services, My One-on-Ones, My Estimates, Service Messages, ATRG Connect, ATR One Membership, Documents, Warranty.</p>
+      <p class="ghub-muted">Every section of the Hub is here — Home, Account, My Services, My One-on-Ones, Service Messages, ATRG Connect, ATR One Membership, Documents, Warranty.</p>
     </div>
   </div>
   <!-- V169_DOC_OVERLAY_2026_11_18 (Austin, Nov 18, 2026): the document preview is an
@@ -11747,6 +11787,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     });
   }
   function showTab(name) {
+    if (name === 'estimates') name = 'myservices'; /* V176_99: the separate My Estimates pane is gone — every estimates entry lands in My Services, including stale saved tabs and old callers. */
     /* V176_HUB_STATE_2026_11_19 (Austin, Nov 19, 2026): remember the open
        pane so a reload re-opens the hub on the same pane instead of kicking
        the guest back to the main site. Cleared by closeHub / sign-out. */
@@ -11790,11 +11831,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       if (ol && ol.innerHTML.indexOf('Loading your one-on-ones') !== -1
         && typeof window.atrReloadMyRepairs === 'function') window.atrReloadMyRepairs();
     }
-    if (name === 'estimates') {
-      var el = $('acct-estimates-list');
-      if (el && el.innerHTML.indexOf('Loading your estimates') !== -1
-        && typeof window.atrReloadMyEstimates === 'function') window.atrReloadMyEstimates();
-    }
+    /* V176_99: no separate estimates self-heal — the My Services branch above repaints from the loaded rows. */
     if (name === 'documents') renderDocs();
     if (name === 'feedback') prefillGhubFeedback(); /* V176_70_HUB_WEBSITE_FEEDBACK_2026_11_29: name/email prefill runs when the pane opens, so a guest with no ticket yet still gets it. */
     if (name === 'warranty') prefillGhubWarranty();
@@ -12486,7 +12523,6 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     { name: 'account', label: 'Account', icon: 'fas fa-user' },
     { name: 'myservices', label: 'My Services', icon: 'fas fa-clipboard-list' },
     { name: 'oneonones', label: 'My One-on-Ones', icon: 'fas fa-graduation-cap' },
-    { name: 'estimates', label: 'My Estimates', icon: 'fas fa-file-invoice-dollar' },
     { name: 'chat', label: 'Service Messages', icon: 'fas fa-comment-dots' },
     { name: 'connect', label: 'ATRG Connect', icon: 'fas fa-display' },
     { name: 'membership', label: 'ATR One Membership', icon: 'fas fa-star' },
@@ -12639,8 +12675,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     function ghubRefreshCurrent() {
       var tab = ghubCurrentTab || 'home';
       if (tab === 'home') { loaded = false; loadAll(); showTab('home'); }
-      else if (tab === 'myservices' || tab === 'oneonones') { if (typeof window.atrReloadMyRepairs === 'function') window.atrReloadMyRepairs(); showTab(tab); }
-      else if (tab === 'estimates') { if (typeof window.atrReloadMyEstimates === 'function') window.atrReloadMyEstimates(); showTab('estimates'); }
+      else if (tab === 'myservices' || tab === 'oneonones') { if (typeof window.atrReloadMyRepairs === 'function') window.atrReloadMyRepairs(); if (tab === 'myservices' && typeof window.atrReloadMyEstimates === 'function') window.atrReloadMyEstimates(); showTab(tab); }
       else if (tab === 'chat') { loadInbox(currentCust); showTab('chat'); }
       else if (tab === 'documents') { renderDocs(); showTab('documents'); }
       else if (tab === 'warranty') { prefillGhubWarranty(); showTab('warranty'); }
@@ -12684,14 +12719,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     }
     var ghubGetAppClose = $('ghub-getapp-close');
     if (ghubGetAppClose) ghubGetAppClose.addEventListener('click', function () { var p = $('ghub-getapp-panel'); if (p) p.hidden = true; });
-    var ghubEstBtn = $('acct-new-estimate-btn');
-    if (ghubEstBtn) ghubEstBtn.addEventListener('click', function () {
-      /* Same blank-form reset as the My Services Request an estimate button. */
-      if (typeof window.atrResetEstimateRequest === 'function') { try { window.atrResetEstimateRequest(); } catch (e) {} }
-      /* V176_6_ESTIMATE_BTN_2026_11_19 (Austin, Nov 19, 2026): My Estimates is where a guest asks for an estimate. The request form is the website's estimate-first form (#repair) - close the hub first so the form is on screen. Setting the hash routes there (script.js listens for hashchange). */
-      if (window.atrCloseGuestHub) window.atrCloseGuestHub();
-      window.location.hash = '#repair';
-    });
+    /* V176_99: the My Estimates pane and its Request an estimate button are gone — the My Services Request an estimate button (wireRepairs) owns this path now. */
     /* V176_6_HUB_LINKS_2026_11_19 (Austin, Nov 19, 2026): "Schedule a one-on-one does nothing" - a link inside the hub navigates the page UNDER the hub overlay, so the guest sees no change at all. These three in-hub page links close the hub first; the listener neither prevents nor stops the click, so each link's own navigation (data-page router, data-open-oneonone flag) still runs. */
     ['acct-new-oneonone-btn', 'acct-msg-schedule-link', 'acct-open-connect-btn'].forEach(function (id) {
       var a = $(id);

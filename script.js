@@ -1680,7 +1680,7 @@
       if (stepNum === 4) { prefillIntakeFromGuided(); applyVirtualFormEffects(); }
     }
 
-/* V176_95_GUEST_HUB_ESTIMATE_RESET_2026_12_03 (Austin, Dec 3, 2026, voice call): "Request an estimate" in the Guest Hub must land on a working, blank estimate form every time. The form is a single-page flow that never reloads: after one estimate is sent, atr-forms.js hides the form and shows the success panel, and the wizard stays parked on its last step with its picks still in repairState - and no code anywhere puts a fresh form back. The hub button only closed the hub and set the hash, so a guest who had already sent an estimate landed on the used-up form and nothing worked. This reset restores a blank step-1 form: picks cleared, one-on-one mode off, step state back to 1, intake form unhidden and reset, success panel hidden. The audience flag (repairState.business) is deliberately NOT cleared - it follows the entry point, never the device pick (V144). Called by both Guest Hub "Request an estimate" buttons before the hub closes. */
+/* V176_95_GUEST_HUB_ESTIMATE_RESET_2026_12_03 (Austin, Dec 3, 2026, voice call): "Request an estimate" in the Guest Hub must land on a working, blank estimate form every time. The form is a single-page flow that never reloads: after one estimate is sent, atr-forms.js hides the form and shows the success panel, and the wizard stays parked on its last step with its picks still in repairState - and no code anywhere puts a fresh form back. The hub button only closed the hub and set the hash, so a guest who had already sent an estimate landed on the used-up form and nothing worked. This reset restores a blank step-1 form: picks cleared, one-on-one mode off, step state back to 1, intake form unhidden and reset, success panel hidden. The audience flag (repairState.business) is deliberately NOT cleared - it follows the entry point, never the device pick (V144). Called by the Guest Hub "Request an estimate" button and the empty-service-center offer (V176_99) before the hub closes. */
 function v176_95ResetEstimateRequest() {
   try {
     if (repairState.mode === 'oneonone') setOneOnOneMode(false);
@@ -4516,7 +4516,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       var btn = ticketForm.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.innerHTML = 'Submitting…'; }
 
-      /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23: estimate-first — a repair request from the account area creates an estimate, never a ticket. The guest confirms it from My Estimates. (This legacy handler only fires with a legacy localStorage session; the live path is the index.html handler — both now create estimates.) */
+      /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23: estimate-first — a repair request from the account area creates an estimate, never a ticket. The guest confirms it from My Services. V176_99_SERVICE_CENTER_MERGE_2026_12_04. (This legacy handler only fires with a legacy localStorage session; the live path is the index.html handler — both now create estimates.) */
       var estAudience = (s.account_type || s.audience) === 'business' ? 'business' : 'guest';
       var estId = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : ('est-' + Date.now() + '-' + Math.floor(Math.random() * 1000000000));
       var estToken = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : estId;

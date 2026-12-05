@@ -4188,9 +4188,10 @@ function showLogin(errorMsg) {
           '<dl class="portal-kv">' +
           '<dt>Received</dt><dd>' + esc(fmtDateTime(e.created_at)) + '</dd>' +
           '</dl></div>';
+        /* V176_99_SERVICE_CENTER_MERGE_2026_12_04: the guest confirms from My Services now — the separate My Estimates section is gone. */
         if (e.status === 'Awaiting Estimate') {
           body += '<div class="portal-drawer-section" id="est-confirm-block"><h3>Guest confirmation</h3>' +
-            '<p class="portal-muted portal-small">Only the guest can confirm this estimate — from the link in their estimate email, or from My Estimates in their account. Staff cannot confirm an estimate for a guest. If the guest is on the phone, ask them to tap the link while you wait; the three documents are already in their account under Documents, ready to sign.</p>' +
+            '<p class="portal-muted portal-small">Only the guest can confirm this estimate — from the link in their estimate email, or from My Services in their account. Staff cannot confirm an estimate for a guest. If the guest is on the phone, ask them to tap the link while you wait; the three documents are already in their account under Documents, ready to sign.</p>' +
             '<div class="p2-actions">' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-decline-btn">Record Deny</button>' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-delete-btn"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: same deleteEstimate path as the card button — unconfirmed only, no email. */
