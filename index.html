@@ -4939,6 +4939,8 @@
     try {
       var _h = window.location.hash || '', _q = window.location.search || '';
       if (/type=(invite|email|magiclink|signup)/.test(_h + _q)) sessionStorage.setItem('atr-set-password-after-signin', '1');
+      /* V176_105_DOC_NUDGE_DISMISS_HARDENED_2026_12_05: this page load arrived on an auth link (invite / confirmation / magic link / sign-up, or an OAuth callback carrying access_token/code) — a genuine fresh sign-in, so the stored nudge dismissal is cleared here, explicitly, and nowhere else on restore. The auth-state listener must never clear it: a spurious SIGNED_IN replay on session restore is the v176.104 failure mode. */
+      try { if (/type=(invite|email|magiclink|signup)/.test(_h + _q) || /(^|[?&#])(access_token|code)=/.test(_h + _q)) { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } } catch (e) {}
     } catch (e) {}
 
     var client = getClient();
@@ -6822,7 +6824,7 @@
       if (account && sb && sb.auth && sb.auth.signInWithPassword) {
         try {
           sb.auth.signInWithPassword({ email: account.email, password: account.password }).then(function (res) {
-            if (res && res.data && res.data.session) { try { enterAccount(res.data.session); } catch (e2) {} }
+            if (res && res.data && res.data.session) { try { try { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } catch (e) {} enterAccount(res.data.session); } catch (e2) {} }
           }).catch(function () {});
         } catch (e3) {}
       }
@@ -10009,7 +10011,7 @@
        device and the person holding it. Success follows the same road as password
        login (enterAccount); any failure lands soft on the
        password form with one plain line. */
-    var pkBtn=$('authx-passkey-btn'); if(pkBtn)pkBtn.addEventListener('click',function(){ showErr($('authx-login-error'),''); if(!sb||!sb.auth||!sb.auth.signInWithPasskey){ showErr($('authx-login-error'),'Passkeys are not available in this browser. Sign in with your password below.'); return; } pkBtn.disabled=true; sb.auth.signInWithPasskey().then(function(res){ pkBtn.disabled=false; if(res.error){ showErr($('authx-login-error'),'Passkey sign-in did not work on this device. Sign in with your password below \u2014 if you have never set up a passkey, you can set one up in your profile after you sign in.'); return; } if(res.data&&res.data.session){ enterAccount(res.data.session); } else { window.location.reload(); } }).catch(function(){ pkBtn.disabled=false; showErr($('authx-login-error'),'Passkey sign-in was cancelled. Sign in with your password below.'); }); }); var forgot = $('authx-forgot-btn');
+    var pkBtn=$('authx-passkey-btn'); if(pkBtn)pkBtn.addEventListener('click',function(){ showErr($('authx-login-error'),''); if(!sb||!sb.auth||!sb.auth.signInWithPasskey){ showErr($('authx-login-error'),'Passkeys are not available in this browser. Sign in with your password below.'); return; } pkBtn.disabled=true; sb.auth.signInWithPasskey().then(function(res){ pkBtn.disabled=false; if(res.error){ showErr($('authx-login-error'),'Passkey sign-in did not work on this device. Sign in with your password below \u2014 if you have never set up a passkey, you can set one up in your profile after you sign in.'); return; } if(res.data&&res.data.session){ try{ if(typeof window.atrClearDocNudgeDismissal==='function') window.atrClearDocNudgeDismissal(); }catch(e){} enterAccount(res.data.session); } else { window.location.reload(); } }).catch(function(){ pkBtn.disabled=false; showErr($('authx-login-error'),'Passkey sign-in was cancelled. Sign in with your password below.'); }); }); var forgot = $('authx-forgot-btn');
     if (forgot) forgot.addEventListener('click', function () {
       if (window.atrOpenReset) window.atrOpenReset();
     });
@@ -10039,7 +10041,7 @@
             showErr($('authx-login-error'), 'That email and password did not match. New here? Tap Sign Up — or use "Forgot your password?" below.');
             return;
           }
-          if (res.data && res.data.session) enterAccount(res.data.session, true); /* V176_76_PASSKEY_ASK_2026_11_29: a fresh password sign-in arms the one-time Face ID / Touch ID ask in finishAccountLoad. */
+          if (res.data && res.data.session) { try { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } catch (e) {} enterAccount(res.data.session, true); } /* V176_76_PASSKEY_ASK_2026_11_29: a fresh password sign-in arms the one-time Face ID / Touch ID ask in finishAccountLoad. */
         }).catch(function () {
           if (btn) { btn.disabled = false; btn.innerHTML = 'Log In <i class="fas fa-arrow-right"></i>'; }
           showErr($('authx-login-error'), 'Something went wrong. Please try again.');
@@ -10106,7 +10108,7 @@
             : 'We could not create that account. Please try again.');
           return;
         }
-        if (res.data && res.data.session) { enterAccount(res.data.session, true); return; } /* V176_76_PASSKEY_ASK_2026_11_29: a fresh sign-up that lands signed in is a fresh sign-in, so the same after-sign-in ask applies — no separate at-sign-up prompt, per Austin's choice. */
+        if (res.data && res.data.session) { try { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } catch (e) {} enterAccount(res.data.session, true); return; } /* V176_76_PASSKEY_ASK_2026_11_29: a fresh sign-up that lands signed in is a fresh sign-in, so the same after-sign-in ask applies — no separate at-sign-up prompt, per Austin's choice. */
         /* No session yet: the project requires email confirmation first. */
         var note = $('authx-signup-note');
         if (note) { note.textContent = 'Account created — check your email for a confirmation link, then come back and log in.'; note.hidden = false; }
@@ -10125,6 +10127,7 @@
 
     var logoutBtn = $('authx-logout');
     if (logoutBtn) logoutBtn.addEventListener('click', function () {
+      try { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } catch (e) {}
       if (sb) sb.auth.signOut().catch(function () {});
       exitAccount(); /* QR_FIX_PASS_2_2026_11_05: no sheet to close — the auth view simply replaces the dashboard on the same page */
     });
@@ -10248,9 +10251,6 @@
     sb.auth.onAuthStateChange(function (event, session) {
       if (event === 'SIGNED_IN' && session) {
         enterAccount(session);
-        /* V176_104_DOC_NUDGE_DISMISS_2026_12_05: a fresh sign-in clears the stored nudge dismissal and resets the in-memory flag, so the popup shows again on hub entry while still unsigned. A restored session fires INITIAL_SESSION, not SIGNED_IN, so reloads never clear it. */
-        try { window.localStorage.removeItem('atr-doc-nudge-dismissed'); } catch (e) {}
-        try { if (typeof window.atrResetDocNudgeShown === 'function') window.atrResetDocNudgeShown(); } catch (e) {}
         /* V158_GUEST_PORTAL_2026_11_17: an invite / confirmation / magic link just
          * signed this guest in with no password set — open the
          * set-password step once they land, so signing out later
@@ -10263,9 +10263,6 @@
         } catch (e) {}
       }
       if (event === 'SIGNED_OUT') {
-        /* V176_104_DOC_NUDGE_DISMISS_2026_12_05: signing out clears the stored nudge dismissal and resets the in-memory flag, so the next sign-in starts clean. */
-        try { window.localStorage.removeItem('atr-doc-nudge-dismissed'); } catch (e) {}
-        try { if (typeof window.atrResetDocNudgeShown === 'function') window.atrResetDocNudgeShown(); } catch (e) {}
         exitAccount();
       }
     });
@@ -11946,16 +11943,35 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       : Promise.resolve([]);
     return Promise.all([ticketQ, ghubStandingSigs()]).then(function (pair) { return pair[0].concat(pair[1]); });
   }
-  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): the sign-in nudge. A guest who has not signed yet sees one gentle, dismissible popup when they enter the Guest Hub or Business Hub — never on the website home screen after sign-in. The ONLY condition is the signed flag: if the guest lacks a signature on file for at least one of the three standard documents, the popup shows; if all three are signed and on file, it never shows. No other condition besides hub entry — the check runs only once the guest is inside the hub. It shows once per sign-in while still unsigned: dismissing it (Not right now or the x) records the dismissal in this browser (V176_104_DOC_NUDGE_DISMISS_2026_12_05), so it stays dismissed across hub entries, reloads, and tabs until the next sign-in; signing in (or out) clears the dismissal and the in-memory flag, so the next sign-in shows it again while still unsigned. It never blocks anything — no backdrop, no modal trap, and the guest may still sign on arrival. The work gate is unchanged: no work commences until signed. */
+  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): the sign-in nudge. A guest who has not signed yet sees one gentle, dismissible popup when they enter the Guest Hub or Business Hub — never on the website home screen after sign-in. The ONLY condition is the signed flag: if the guest lacks a signature on file for at least one of the three standard documents, the popup shows; if all three are signed and on file, it never shows. No other condition besides hub entry — the check runs only once the guest is inside the hub. It shows once per sign-in while still unsigned: dismissing it (Not right now or the x) records the dismissal in this browser in two stores (V176_105_DOC_NUDGE_DISMISS_HARDENED_2026_12_05), so it stays dismissed across hub entries, reloads, and tabs until the next sign-in; only an explicit sign-in (sign-in form, passkey, sign-up landing signed in, auth-link landing, estimate confirmation) or sign-out clears the dismissal, so the next sign-in shows it again while still unsigned. It never blocks anything — no backdrop, no modal trap, and the guest may still sign on arrival. The work gate is unchanged: no work commences until signed. */
   var ghubDocNudgeShown = false;
-  /* V176_104_DOC_NUDGE_DISMISS_2026_12_05 (Austin, Dec 5, 2026 - "Stay dismissed until next sign in"): dismissing the nudge records 'atr-doc-nudge-dismissed' in localStorage, so it stays dismissed across hub entries, reloads, and tabs for the rest of the sign-in - the in-memory flag alone cannot survive "Back to site", which is a full page navigation. ghubMaybeDocNudge checks the stored dismissal before the unsigned check; the if(!sign) condition is untouched. The stored dismissal is cleared only on a real SIGNED_IN or SIGNED_OUT auth event (see the account module's onAuthStateChange listener - same file, separate closure, so the key literal is duplicated there, the codebase's own pattern for cross-closure keys); a restored session (INITIAL_SESSION) and token refreshes never clear it. The bridge below lets that listener reset the in-memory flag too, so a sign-out/sign-in inside one page life starts the check fresh - the same window-bridge pattern as atrClearGhubStaffRole. */
+  /* V176_105_DOC_NUDGE_DISMISS_HARDENED_2026_12_05 (Austin, Dec 5, 2026 - "Stay dismissed until next sign in"; dual-store hardening supersedes V176_104_DOC_NUDGE_DISMISS_2026_12_05): dismissing the nudge records 'atr-doc-nudge-dismissed' in BOTH localStorage and a first-party cookie (either store suppresses the popup), so it stays dismissed across hub entries, reloads, and tabs for the rest of the sign-in - the in-memory flag alone cannot survive "Back to site", which is a full page navigation, and the v176.104 single-store write proved defeatable in real browsers by a mechanism stub harnesses cannot see. ghubMaybeDocNudge checks the stored dismissal before the unsigned check; the if(!sign) condition is untouched. The stored dismissal is cleared ONLY at explicit sign-in/sign-out action sites (sign-in form, passkey, sign-up landing signed in, auth-link landing, estimate confirmation, sign-out click) through the window.atrClearDocNudgeDismissal bridge below; the auth-state listener NEVER clears it, so a spurious SIGNED_IN replay on session restore cannot resurrect the popup. The bridge also resets the in-memory flag, so a sign-out/sign-in inside one page life starts the check fresh - the same window-bridge pattern as atrClearGhubStaffRole. */
   window.atrResetDocNudgeShown = function () { ghubDocNudgeShown = false; };
+  function ghubDocNudgeCookieDismissed() {
+    try {
+      var _parts = String(document.cookie || '').split(';');
+      for (var _i = 0; _i < _parts.length; _i++) {
+        var _kv = _parts[_i].split('=');
+        if (_kv[0] && _kv[0].trim() === 'atr-doc-nudge-dismissed' && (_kv[1] || '').trim() === '1') return true;
+      }
+    } catch (e) {}
+    return false;
+  }
   function ghubDocNudgeDismissed() {
-    try { return window.localStorage.getItem('atr-doc-nudge-dismissed') === '1'; } catch (e) { return false; }
+    try { if (window.localStorage.getItem('atr-doc-nudge-dismissed') === '1') return true; } catch (e) {}
+    return ghubDocNudgeCookieDismissed();
   }
   function ghubDismissDocNudge() {
     try { window.localStorage.setItem('atr-doc-nudge-dismissed', '1'); } catch (e) {}
+    try { document.cookie = 'atr-doc-nudge-dismissed=1; Max-Age=31536000; Path=/; SameSite=Lax'; } catch (e) {}
   }
+  /* V176_105_DOC_NUDGE_DISMISS_HARDENED_2026_12_05: the dismissal is cleared ONLY by an explicit sign-in or sign-out action (sign-in form, passkey, sign-up landing signed in, auth-link landing, estimate confirmation, sign-out click) — never by the auth-state listener, so a spurious SIGNED_IN replay on session restore cannot resurrect the popup. Called through the guarded window bridge from the other closures. */
+  function ghubClearDocNudgeDismissal() {
+    try { window.localStorage.removeItem('atr-doc-nudge-dismissed'); } catch (e) {}
+    try { document.cookie = 'atr-doc-nudge-dismissed=; Max-Age=0; Path=/; SameSite=Lax'; } catch (e) {}
+    ghubDocNudgeShown = false;
+  }
+  window.atrClearDocNudgeDismissal = ghubClearDocNudgeDismissal;
   function ghubMaybeDocNudge() {
     if (ghubDocNudgeShown) return;
     ghubDocNudgeShown = true;
@@ -12891,6 +12907,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         if (k === 'getapp') { ghubToggleGetApp(); }
         if (k === 'logout') {
           clearGhubStaffRole(); /* V174_BOTH_HUBS_2026_11_18: sign-out clears the cached staff role. */
+          ghubClearDocNudgeDismissal(); /* V176_105_DOC_NUDGE_DISMISS_HARDENED_2026_12_05: explicit sign-out clears both dismissal stores. */
           if (sb) { try { var pr = sb.auth.signOut(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
           closeHub(); /* the account module's SIGNED_OUT listener shows the sign-in view */
         }
