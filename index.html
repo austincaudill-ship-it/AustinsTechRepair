@@ -4571,7 +4571,7 @@
        Cloudflare Turnstile API and shared helper scripts are gone
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
-  <script src="script.js?v=176-101"></script>
+  <script src="script.js?v=176-102"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <script src="atr-forms.js?v=176-92"></script>
@@ -11871,6 +11871,68 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     });
     return best;
   }
+  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): a signature on a standard document is GOOD FOREVER — the three documents are fixed and identical for every guest and repair, never changed or customized per ticket, so one signature per document per guest covers every ticket they ever have. A signature saved with no ticket (a pre-signature) is stored with ticket_id null against the guest's account; every read merges those standing signatures with the ticket's own rows, and ghubLatestSig never looks at ticket_id, so the standing signature wins exactly like a ticket row. The SQL that allows a null ticket_id and its RLS branches ships in document-signatures-presign.sql and must run before this publish. */
+  function ghubStandingSigs() {
+    if (!sb) return Promise.resolve([]);
+    var q = sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').is('ticket_id', null).order('signed_at', { ascending: false });
+    if (cust && cust.id) q = q.eq('customer_id', cust.id);
+    else if (user && user.email) q = q.eq('signer_email', user.email);
+    else return Promise.resolve([]);
+    return q.then(function (res) { return (res && res.data) || []; }).catch(function () { return []; });
+  }
+  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the ONE place that merges every signature this guest has on file — the ticket rows plus the standing signatures (ticket_id null). renderDocs paints from it, and any future sign-in-time check (for example an unsigned-documents nudge) hooks in here: ghubAllSigs() plus ghubLatestSig per type answers whether all three standard documents are signed. */
+  function ghubAllSigs() {
+    if (!sb) return Promise.resolve([]);
+    var ids = tickets.map(function (t) { return t.id; });
+    var ticketQ = ids.length
+      ? sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids).order('signed_at', { ascending: false }).then(function (res) { return (res && res.data) || []; }).catch(function () { return []; })
+      : Promise.resolve([]);
+    return Promise.all([ticketQ, ghubStandingSigs()]).then(function (pair) { return pair[0].concat(pair[1]); });
+  }
+  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): the sign-in nudge. A guest who has not signed yet sees one gentle, dismissible popup the moment the hub loads after sign-in. The ONLY condition is the signed flag: if the guest lacks a signature on file for at least one of the three standard documents, the popup shows; if all three are signed and on file, it never shows. No other condition, no extra gate. It shows once per sign-in (the in-memory flag resets on a fresh load, so dismissing it brings it back next sign-in while still unsigned) and it never blocks anything — no backdrop, no modal trap, and the guest may still sign on arrival. The work gate is unchanged: no work commences until signed. */
+  var ghubDocNudgeShown = false;
+  function ghubMaybeDocNudge() {
+    if (ghubDocNudgeShown) return;
+    ghubDocNudgeShown = true;
+    ghubAllSigs().then(function (sigs) {
+      var sign = true;
+      GHUB_STD_DOCS.forEach(function (d) { if (!ghubLatestSig(sigs, d.type)) sign = false; });
+      if (!sign) ghubShowDocNudge();
+    }).catch(function () {});
+  }
+  function ghubShowDocNudge() {
+    if (document.getElementById('ghub-doc-nudge')) return;
+    var card = document.createElement('div');
+    card.id = 'ghub-doc-nudge';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', 'Your documents are waiting for your signature');
+    card.className = 'ghub-card';
+    card.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:1500;width:min(92vw,420px);margin:0;box-shadow:0 10px 30px rgba(0,0,0,.25);';
+    card.innerHTML = '<button type="button" id="ghub-doc-nudge-x" aria-label="Dismiss" style="position:absolute;top:6px;right:10px;background:transparent;border:0;padding:6px;font-size:20px;line-height:1;cursor:pointer;color:inherit;">&times;</button>' +
+      '<p class="ghub-muted" style="margin:0;padding-right:28px;">You haven\'t signed your documents yet. It takes only a few moments &mdash; save some time and pre-sign yours today.</p>' +
+      '<p style="margin:.7rem 0 0;display:flex;gap:.5rem;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" type="button" id="ghub-doc-nudge-go">Sign your documents</button>' +
+      '<button class="btn btn-outline btn-sm" type="button" id="ghub-doc-nudge-later">Not right now</button></p>';
+    document.body.appendChild(card);
+    function close() { if (card.parentNode) card.parentNode.removeChild(card); }
+    document.getElementById('ghub-doc-nudge-x').addEventListener('click', close);
+    document.getElementById('ghub-doc-nudge-later').addEventListener('click', close);
+    document.getElementById('ghub-doc-nudge-go').addEventListener('click', function () { close(); showTab('documents'); });
+  }
+  function ghubSigRow(type, ticketId) {
+    if (!sb) return Promise.resolve(null);
+    function pick(p) { return p.then(function (r) { return (r && r.data && r.data[0]) || null; }).catch(function () { return null; }); }
+    var ticketP = ticketId
+      ? pick(sb.from('document_signatures').select('signer_name,signed_at,signature_image').eq('ticket_id', ticketId).eq('document_type', type).order('signed_at', { ascending: false }).limit(1))
+      : Promise.resolve(null);
+    return ticketP.then(function (row) {
+      if (row) return row;
+      var q = sb.from('document_signatures').select('signer_name,signed_at,signature_image').eq('document_type', type).is('ticket_id', null).order('signed_at', { ascending: false }).limit(1);
+      if (cust && cust.id) q = q.eq('customer_id', cust.id);
+      else if (user && user.email) q = q.eq('signer_email', user.email);
+      else return null;
+      return pick(q);
+    });
+  }
   function ghubAnchorTicket() {
     if (!tickets.length) return null;
     for (var i = 0; i < tickets.length; i++) { if (tickets[i].status !== 'Completed' && tickets[i].status !== 'Paid & Closed') return tickets[i]; }
@@ -11886,12 +11948,14 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     setTimeout(function () { document.body.removeChild(a); window.URL.revokeObjectURL(url); }, 500);
   }
   function ghubPreviewDoc(type, ticketId, resign) {
-    if (!ticketId) return;
-    var rq = resign ? '&resign=1' : ''; /* V173_RESIGN_2026_11_18 */
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): the standard documents are the site's own published texts and must be readable any time — View works with zero tickets, so the ticket id is appended only when there is one. Signing is not gated on a ticket either: view-doc.html shows its sign box with no ticket (a pre-signature), and the hub's sign controls render with no anchor ticket. */
     if (type === 'agreement' || type === 'terms' || type === 'warranty' || type === 'media') {
-      window.atrOpenDocOverlay('view-doc.html?doc=' + encodeURIComponent(type) + '&t=' + encodeURIComponent(ticketId) + rq, 'Your document');
+      var rq = (resign && ticketId) ? '&resign=1' : ''; /* V173_RESIGN_2026_11_18 */
+      var t = ticketId ? '&t=' + encodeURIComponent(ticketId) : '';
+      window.atrOpenDocOverlay('view-doc.html?doc=' + encodeURIComponent(type) + t + rq, 'Your document');
       return;
     }
+    if (!ticketId) return;
     if (!sb) return;
     sb.auth.getSession().then(function (sres) {
       var token = sres && sres.data && sres.data.session ? sres.data.session.access_token : null;
@@ -11904,7 +11968,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
   }
   function ghubDownloadDoc(btn, type, ticketId) {
     if (!btn) return;
-    if (type === 'agreement' || type === 'terms' || type === 'warranty') { ghubDownloadSiteDoc(btn, type, ticketId); return; }
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: media downloads from the site's own published text too, so it rides the same no-ticket-tolerant path as the other standard documents (ghubDownloadSiteDoc already maps media to the media section and resolves a null signature when there is no ticket). */
+    if (type === 'agreement' || type === 'terms' || type === 'warranty' || type === 'media') { ghubDownloadSiteDoc(btn, type, ticketId); return; }
     if (!sb || !ticketId) return;
     var old = btn.textContent; btn.textContent = 'Opening…'; btn.disabled = true;
     function done() { if (btn.textContent === 'Opening…') { btn.textContent = old; btn.disabled = false; } }
@@ -11944,8 +12009,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     var section = type === 'warranty' ? 'warranty' : type === 'terms' ? 'terms' : type === 'media' ? 'media' : 'service-agreement';
     var old = btn.textContent; btn.textContent = 'Opening…'; btn.disabled = true;
     function done() { if (btn.textContent === 'Opening…') { btn.textContent = old; btn.disabled = false; } }
-    var sigP = (sb && ticketId) ? sb.from('document_signatures').select('signer_name,signed_at,signature_image') /* V173_SIGNATURE_ON_LINE_2026_11_18 */.eq('ticket_id', ticketId).eq('document_type', type).order('signed_at', { ascending: false }).limit(1)
-      .then(function (r) { return (r && r.data && r.data[0]) || null; }).catch(function () { return null; }) : Promise.resolve(null);
+    var sigP = ghubSigRow(type, ticketId); /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: ticket row first, standing signature second. */
     Promise.all([
       fetch('/index.html', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('x'); return r.text(); }),
       sigP
@@ -11962,7 +12026,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
   function ghubSignBoth() {
     var agree = $('ghub-sign-agree'), nameEl = $('ghub-sign-name'), msg = $('ghub-sign-msg'), go = $('ghub-sign-go');
     var anchor = ghubAnchorTicket();
-    if (!agree || !nameEl || !anchor || !sb || !user) return;
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: signing works with no anchor ticket — the rows are stored with a null ticket_id as standing signatures on the guest's account. */
+    if (!agree || !nameEl || !sb || !user) return;
     var name = (nameEl.value || '').trim();
     if (!agree.checked) { if (msg) msg.textContent = 'Tick the box to agree first.'; return; }
     if (!name) { if (msg) msg.textContent = 'Please type your full name first.'; nameEl.focus(); return; }
@@ -11972,7 +12037,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     if (!ghubLatestSig(ghubSigs, 'agreement')) types.push('agreement');
     if (!ghubLatestSig(ghubSigs, 'warranty')) types.push('warranty');
     if (!types.length) { renderDocs(); return; }
-    var rows = types.map(function (t) { return { ticket_id: anchor.id, customer_id: cust ? cust.id : null, document_type: t, document_path: null, signer_name: name, signer_email: user.email }; });
+    var rows = types.map(function (t) { return { ticket_id: anchor ? anchor.id : null, customer_id: cust ? cust.id : null, document_type: t, document_path: null, signer_name: name, signer_email: user.email }; });
     sb.from('document_signatures').insert(rows).then(function (res) {
       if (res.error) throw res.error;
       renderDocs();
@@ -11983,9 +12048,10 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
   }
   function ghubSignMedia(btn) {
     var anchor = ghubAnchorTicket();
-    if (!anchor || !sb || !user || !cust) return;
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the Media Release signs with no anchor ticket too — a null ticket_id stores it as a standing signature. */
+    if (!sb || !user || !cust) return;
     var old = btn.textContent; btn.textContent = 'Signing…'; btn.disabled = true;
-    sb.from('document_signatures').insert([{ ticket_id: anchor.id, customer_id: cust.id, document_type: 'media', document_path: null, signer_name: cust.name || '', signer_email: user.email }]).then(function (res) {
+    sb.from('document_signatures').insert([{ ticket_id: anchor ? anchor.id : null, customer_id: cust.id, document_type: 'media', document_path: null, signer_name: cust.name || '', signer_email: user.email }]).then(function (res) {
       if (res.error) throw res.error;
       renderDocs();
     }).catch(function () { btn.textContent = 'That did not save — try again.'; btn.disabled = false; });
@@ -12024,6 +12090,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         }
       }
       var signedCount = 0;
+      /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): View and Download are never disabled — the standard documents are readable with zero tickets. Re-sign stays gated on an anchor ticket, as do all sign controls below. */
       GHUB_STD_DOCS.forEach(function (s) {
         var sig = ghubLatestSig(ghubSigs, s.type);
         if (sig) {
@@ -12031,8 +12098,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
           html += '<div class="ghub-docline"><strong>' + esc(s.label) + '</strong>';
           html += '<br><span class="ghub-muted">Signed — ' + esc(sig.signer_name || '') + (sig.signer_name ? ', ' : '') + esc(ghubDocDay(sig.signed_at)) + '.</span>';
           html += '<div class="ghub-docbtns">';
-          html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="view" data-type="' + s.type + '"' + (anchor ? '' : ' disabled') + '>View</button>';
-          html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="download" data-type="' + s.type + '"' + (anchor ? '' : ' disabled') + '>Download</button>';
+          html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="view" data-type="' + s.type + '">View</button>';
+          html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="download" data-type="' + s.type + '">Download</button>';
           html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="resign" data-type="' + s.type + '"' + (anchor ? '' : ' disabled') + '>Re-sign</button>';
           html += '</div></div>';
           return;
@@ -12040,32 +12107,32 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         html += '<div class="ghub-docline"><strong>' + esc(s.label) + '</strong>';
         html += '<br><span class="ghub-muted">Waiting for your signature.</span>';
         html += '<div class="ghub-docbtns">';
-        html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="view" data-type="' + s.type + '"' + (anchor ? '' : ' disabled') + '>View</button>';
-        html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="download" data-type="' + s.type + '"' + (anchor ? '' : ' disabled') + '>Download</button>';
-        if (s.type === 'media' && anchor) html += '<button class="btn btn-primary btn-sm" type="button" data-ghub-doc="sign-media" data-type="media">Sign</button>';
+        html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="view" data-type="' + s.type + '">View</button>';
+        html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="download" data-type="' + s.type + '">Download</button>';
+        if (s.type === 'media' && user) html += '<button class="btn btn-primary btn-sm" type="button" data-ghub-doc="sign-media" data-type="media">Sign</button>';
         html += '</div></div>';
       });
+      var needA = !ghubLatestSig(ghubSigs, 'agreement'), needW = !ghubLatestSig(ghubSigs, 'warranty'), needM = !ghubLatestSig(ghubSigs, 'media');
       if (!tickets.length) {
-        html += '<p class="ghub-muted">No service estimates on your account yet — your documents will appear here once you have one.</p>';
-      } else if (anchor && user) {
-        var needA = !ghubLatestSig(ghubSigs, 'agreement'), needW = !ghubLatestSig(ghubSigs, 'warranty');
-        if (needA || needW) {
-          html += '<div class="ghub-signblock" id="ghub-signblock"><h4>Sign your documents</h4>' +
+        html += '<p class="ghub-muted">No service estimates on your account yet — the documents above are yours to read any time.</p>';
+      }
+      if (user && (needA || needW)) {
+        html += '<div class="ghub-signblock" id="ghub-signblock"><h4>Sign your documents</h4>' +
             '<p class="ghub-muted">One signature covers both the Repair Authorization and Service Agreement and the 1-Year Limited Warranty.</p>' +
             '<label class="atr-check"><input type="checkbox" id="ghub-sign-agree"> <span>I agree to the Repair Authorization and Service Agreement and the 1-Year Limited Warranty.</span></label>' +
             '<label class="acct-field"><span>Print your full name</span><input type="text" id="ghub-sign-name" autocomplete="name" placeholder="Type your full name" value="' + esc(cust && cust.name ? cust.name : '') + '"></label>' +
             '<p class="ghub-muted">Date: ' + esc(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '</p>' +
             '<p><button class="btn btn-primary btn-sm" type="button" id="ghub-sign-go">Sign both documents</button> <span class="ghub-muted" id="ghub-sign-msg"></span></p></div>';
-        }
+      } else if (user && !needM) {
+        /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): a returning guest is told plainly their documents are already on file — no sign demand when every document is signed. The demand block above only ever lists documents with no signature on file. */
+        html += '<p class="ghub-muted">Your documents are already on file — you do not need to sign again.</p>';
       }
       box.innerHTML = html;
     }
-    if (!sb || !tickets.length) { paint([]); return; }
-    var ids = tickets.map(function (t) { return t.id; });
+    if (!sb) { paint([]); return; }
     /* V176_16_DOCS_HOME_PARITY_2026_11_21 (Austin, Nov 19, 2026 rule; Nov 21, 2026 audit): this panel reads signatures only and is the ONE renderer for both hub faces — Guest and Business share it, so a signed document shows identically in both, with View, Download, Re-sign right here. Signed documents live in Documents, never on the repair ticket (V176_6_DOCS_HOME_2026_11_19). The filed estimate / invoice / receipt copies live on the ticket's own Documents section, so there is no second query here. */
-    sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids).order('signed_at', { ascending: false })
-      .then(function (res) { paint((res && res.data) || []); })
-      .catch(function () { paint([]); });
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the ticket rows merge with the guest's standing signatures (ticket_id null) — with zero tickets the standing signatures are the whole list, so a pre-signature shows Signed here before any ticket exists. A failed ticket read still paints the standing signatures. */
+    ghubAllSigs().then(function (sigs) { paint(sigs); });
   }
   /* V169_GUEST_GREETING_2026_11_18 (Austin, Nov 18, 2026): the Home
      greeting never rendered because loadAll() set `loaded = true` BEFORE
@@ -12133,6 +12200,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         }
       }
       v176_72RenderHomeActions();
+      /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the sign-in nudge fires here — the moment the hub finishes loading after sign-in, with no delay and no waiting for a tab tap. ghubMaybeDocNudge runs the unsigned check itself; the only condition is the signed flag. */
+      ghubMaybeDocNudge();
       /* V176_72_PAY_RETURN_LANDING_2026_11_29 (Austin, Nov 29, 2026): after a hub Pay-button payment, the guest comes back to the hub — land on their ticket with the paperwork section open, so the receipt row is visible instead of Home with nothing pointing at it. Reads the same sessionStorage return flag the receipt autosend uses; it is NOT consumed here, so the autosend still fires when the ticket re-reads at $0. Only the same-tab hub-Pay path sets the flag — a staff-link return carries no flag, so it still lands on Home (the undeployed function redirect owns that path; see VERIFICATION.md). */
       try {
         var v176_72ret = window.sessionStorage && sessionStorage.getItem('atr-pay-return');
@@ -12186,10 +12255,12 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     var anchorOpen = !!(anchor && anchor.status !== 'Completed' && anchor.status !== 'Paid & Closed' && anchor.status !== 'Unrepairable' && anchor.status !== 'Cancelled');
     Promise.all([
       sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids).order('signed_at', { ascending: false }),
-      sb.from('customer_ticket_charges').select('id,ticket_id,kind,qty,unit_price').in('ticket_id', ids).order('id', { ascending: true })
-    ]).then(function (pair) {
-      var sigs = (pair[0] && pair[0].data) || [];
-      var charges = (pair[1] && pair[1].data) || [];
+      sb.from('customer_ticket_charges').select('id,ticket_id,kind,qty,unit_price').in('ticket_id', ids).order('id', { ascending: true }),
+      /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the standing signatures merge in, so a guest with every document on file never sees the sign card again on Home. */
+      ghubStandingSigs()
+    ]).then(function (triple) {
+      var sigs = ((triple[0] && triple[0].data) || []).concat((triple[2] || []));
+      var charges = (triple[1] && triple[1].data) || [];
       var html = '';
       if (anchorOpen) {
         var missing = 0;

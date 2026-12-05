@@ -441,21 +441,32 @@
 
   function checkSigned(session) {
     /* V173_RESIGN_2026_11_18: re-signing never takes the already-signed shortcut — the gate stays closed until the guest scrolls, and the sign form stays usable, exactly as for a first sign. */
-    if (!sb || !session || !ticketId || vdResign) return;
+    if (!sb || !session || vdResign) return;
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: a standing signature (no ticket) is good forever — with no ticket id, or when the ticket has no row of its own, the guest's signature on file still shows Signed here. */
+    function standingRow() {
+      var q = sb.from('document_signatures').select('signer_name,signed_at,signature_image').eq('document_type', sigDocType).is('ticket_id', null).order('signed_at', { ascending: false }).limit(1);
+      if (session.id) q = q.eq('customer_id', session.id);
+      else if (session.email) q = q.eq('signer_email', session.email);
+      else return Promise.resolve(null);
+      return q.then(function (r) { return (r && r.data && r.data.length) ? r.data[0] : null; }).catch(function () { return null; });
+    }
+    if (!ticketId) { standingRow().then(function (row) { if (row) setSignedState(row); }); return; }
     sb.from('document_signatures').select('signer_name,signed_at,signature_image') /* V173_SIGNATURE_ON_LINE_2026_11_18 */
       .eq('ticket_id', ticketId).eq('document_type', sigDocType)
       .order('signed_at', { ascending: false }).limit(1)
       .then(function (res) {
         if (res && res.data && res.data.length) setSignedState(res.data[0]);
+        else standingRow().then(function (row) { if (row) setSignedState(row); });
       })
-      .catch(function () { /* unsigned state stays */ });
+      .catch(function () { standingRow().then(function (row) { if (row) setSignedState(row); }); });
   }
 
   function setupSigning() {
     /* V169_SIGNED_DOC_2026_11_18: a receipt or part_order copy is a
        record, not a document the guest signs — no signature row can
        exist for it, so the sign box stays hidden here. */
-    if (!ticketId || sigDocType === 'receipt' || sigDocType === 'part_order') { signBox.hidden = true; return; }
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the sign box shows with no ticket too — pre-signing saves a standing signature to the guest's account, good forever. */
+    if (sigDocType === 'receipt' || sigDocType === 'part_order') { signBox.hidden = true; return; }
     signBox.hidden = false;
     /* V173_RESIGN_2026_11_18: the guest already signed this one — say so plainly, and that signing again replaces the earlier signature. */
     if (vdResign && signText) signText.textContent = 'You have already signed this document. Read it again, then sign — your new signature replaces the earlier one.';
@@ -466,7 +477,8 @@
          (vdOpenGate), so the document is read before anyone is sent to sign in. */
       signNote.textContent = 'Sign in first, then come back here to sign.';
       signinBtn.addEventListener('click', function () {
-        try { sessionStorage.setItem('atr-pending-sign', JSON.stringify({ ticket_id: ticketId, document_type: sigDocType })); } catch (e) { /* storage unavailable */ }
+        /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: a pending sign only reopens with a ticket id — with no ticket there is nothing to reopen after sign-in, so nothing is stored. */
+        if (ticketId) { try { sessionStorage.setItem('atr-pending-sign', JSON.stringify({ ticket_id: ticketId, document_type: sigDocType })); } catch (e) { /* storage unavailable */ } }
         location.href = '/#account';
       });
       return;
@@ -517,12 +529,22 @@
          * database only accepts a signature whose signer email matches
          * the signed-in user, so nobody can sign for someone else. */
         /* V173_RESIGN_2026_11_18: re-signing replaces the earlier signature — one row per ticket + document, never two. Delete the existing row(s) for this ticket + document first, then insert the new one; if the delete fails the new signature is NOT written, so a half-replaced signature can never leave two rows. (The guest delete policy ships in the staged document-signatures-resign-delete.sql — it must run before this path can succeed.) */
+        /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: re-signing with no ticket replaces the standing signature — the delete targets the guest's ticketless rows for this document, never another guest's. */
         var writeP = vdResign
-          ? sb.from('document_signatures').delete().eq('ticket_id', ticketId).eq('document_type', sigDocType).then(function (dres) { if (dres.error) throw dres.error; })
+          ? (function () {
+              var dq = sb.from('document_signatures').delete().eq('document_type', sigDocType);
+              if (ticketId) dq = dq.eq('ticket_id', ticketId);
+              else {
+                dq = dq.is('ticket_id', null);
+                if (session.id) dq = dq.eq('customer_id', session.id);
+                else if (session.email) dq = dq.eq('signer_email', session.email);
+              }
+              return dq.then(function (dres) { if (dres.error) throw dres.error; });
+            })()
           : Promise.resolve();
         return writeP.then(function () {
           return sb.from('document_signatures').insert([{
-            ticket_id: ticketId,
+            ticket_id: ticketId || null, /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: null stores a standing signature — good forever, covers every ticket. */
             customer_id: session.id || null,
             document_type: sigDocType,
             document_path: docPath || null,
@@ -614,7 +636,8 @@
     try { window.parent.postMessage({ type: 'atr-doc-print-html', html: html }, window.location.origin); } catch (err2) {}
   });
 
-  if ((docKind === 'agreement' || docKind === 'terms' || docKind === 'warranty' || docKind === 'media') && ticketId) {
+  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): a standard document renders from the live site with no ticket id — the hub's View button opens it this way when the account has zero tickets. setupSigning() below shows its sign box with no ticket too, so the guest can pre-sign from this view. */
+  if (docKind === 'agreement' || docKind === 'terms' || docKind === 'warranty' || docKind === 'media') {
     loadSiteDoc(docKind);
   } else if (rawUrl) {
     loadFileUrl();

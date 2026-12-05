@@ -7991,12 +7991,16 @@ document.addEventListener('click', function (e) {
           return;
         }
         var ids = tickets.map(function (t) { return t.id; });
+        /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: merge the guest's standing signatures (ticket_id null — one signature per document, good forever) with the ticket rows, so every ticket shows its documents signed without a fresh signature. currentSignatureFor only reads document_type + signed_at, so merged rows need no other change. A failed standing read falls back to no standing rows rather than failing the whole list. */
+        var standingQ = sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').is('ticket_id', null).eq('customer_id', s.id).order('signed_at', { ascending: false })
+          .then(function (r) { return r; }).catch(function () { return { data: [] }; });
         return Promise.all([
           sb.from('ticket_documents').select('id,ticket_id,doc_type,storage_path,created_at').in('ticket_id', ids),
-          sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids)
-        ]).then(function (pair) {
-          var docs = (pair[0] && pair[0].data) || [];
-          var sigs = (pair[1] && pair[1].data) || [];
+          sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids),
+          standingQ
+        ]).then(function (res3) {
+          var docs = (res3[0] && res3[0].data) || [];
+          var sigs = ((res3[1] && res3[1].data) || []).concat((res3[2] && res3[2].data) || []);
           renderList(tickets, docs, sigs);
         });
       })

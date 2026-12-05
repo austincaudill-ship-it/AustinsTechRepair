@@ -7579,9 +7579,12 @@ function loadTicketThread(client, ticketId) {
     }
     if (sigs) { paint(sigs); return; }
     if (!client) return;
-    client.from('document_signatures').select('document_type').eq('ticket_id', t.id).then(function (res) {
-      if (!res.error) paint(res.data || []);
-    }).catch(function () { /* banner stays empty on a failed read — the Signatures hint still flags it */ });
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: a standing signature (ticket_id null, saved with no ticket) is good forever and covers every ticket — merge it with this ticket's own rows before painting, or the gate would demand a signature the guest already gave. */
+    var gateTicketQ = client.from('document_signatures').select('document_type').eq('ticket_id', t.id).then(function (res) { return res.error ? [] : (res.data || []); }).catch(function () { return []; });
+    var gateStandingQ = t.customer_id
+      ? client.from('document_signatures').select('document_type').is('ticket_id', null).eq('customer_id', t.customer_id).then(function (res) { return res.error ? [] : (res.data || []); }).catch(function () { return []; })
+      : Promise.resolve([]);
+    Promise.all([gateTicketQ, gateStandingQ]).then(function (pair) { paint(pair[0].concat(pair[1])); }).catch(function () { /* banner stays empty on a failed read — the Signatures hint still flags it */ });
   }
 
   function renderTicketSignatures(client, t, docRows) {
@@ -7601,11 +7604,17 @@ function loadTicketThread(client, ticketId) {
       var cur = document.getElementById('p4-signatures');
       if (cur && cur.innerHTML.indexOf('Loading signatures') !== -1) cur.innerHTML = '<p class="portal-muted">Signatures could not be loaded.</p>';
     }, 12000);
-    client.from('document_signatures').select('id,document_type,signer_name,signed_at,signature_image') /* V173_SIGNATURE_ON_LINE_2026_11_18 */ .eq('ticket_id', t.id)
-      .order('signed_at', { ascending: false })
-      .then(function (res) {
+    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: merge the guest's standing signatures (ticket_id null) with this ticket's own rows — one signature per document covers every ticket, so a standing signature shows Signed here with no Sign button, and the gate below reads the same merged list. */
+    var drawerTicketQ = client.from('document_signatures').select('id,document_type,signer_name,signed_at,signature_image') /* V173_SIGNATURE_ON_LINE_2026_11_18 */ .eq('ticket_id', t.id)
+      .order('signed_at', { ascending: false }).then(function (res) { return res.error ? [] : (res.data || []); }).catch(function () { return []; });
+    var drawerStandingQ = t.customer_id
+      ? client.from('document_signatures').select('id,document_type,signer_name,signed_at,signature_image') /* V173_SIGNATURE_ON_LINE_2026_11_18 */ .is('ticket_id', null).eq('customer_id', t.customer_id)
+        .order('signed_at', { ascending: false }).then(function (res) { return res.error ? [] : (res.data || []); }).catch(function () { return []; })
+      : Promise.resolve([]);
+    Promise.all([drawerTicketQ, drawerStandingQ])
+      .then(function (pair) {
         v176_61SigSettled = true;
-        var sigs = res.error ? [] : (res.data || []);
+        var sigs = pair[0].concat(pair[1]);
         var labels = { agreement: 'Service Agreement', estimate: 'Estimate', invoice: 'Invoice', warranty: '1-Year Limited Warranty', media: 'Media Release', terms: 'Terms & Conditions' }; /* V171_SIGNATURE_VIEW_2026_11_18 */
         var sigDocByType = {};
         docRows.forEach(function (d) { if (!sigDocByType[d.doc_type]) sigDocByType[d.doc_type] = d; });
@@ -20767,9 +20776,9 @@ function loadTicketThread(client, ticketId) {
                   });
                 }
               }
-              if (!ids.length) { render([]); return; }
+              if (!ids.length) { loadCustAgreements(client, [], customerId, function (agreements) { render([], agreements); }); return; }
               client.from('ticket_charges').select('ticket_id, kind, qty, unit_price').in('ticket_id', ids)
-                .then(function (cres) { loadCustAgreements(client, ids, function (agreements) { render(cres.error ? [] : (cres.data || []), agreements); }); })
+                .then(function (cres) { loadCustAgreements(client, ids, customerId, function (agreements) { render(cres.error ? [] : (cres.data || []), agreements); }); })
                 .catch(function () { render([]); });
             })
             .catch(function () { $('portal-drawer-body').innerHTML = '<p class="portal-error">Couldn&rsquo;t load that guest&rsquo;s repairs.</p>'; });
@@ -20787,20 +20796,31 @@ function loadTicketThread(client, ticketId) {
    * staff: there is no sign button here, and no code path in the
    * portal ever inserts into document_signatures. A missing table
    * (SQL not run yet) just renders the section empty. */
-  function loadCustAgreements(client, ids, cb) {
+  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the guest's standing signatures (ticket_id null — one signature per document, good forever) merge into the Agreements list, and load even when the guest has no tickets yet. */
+  function loadCustAgreements(client, ids, customerId, cb) {
     var done = { sigs: null, docs: null };
     function maybe() {
       if (done.sigs === null || done.docs === null) return;
       cb({ signatures: done.sigs, authDocs: done.docs });
     }
-    client.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids)
-      .order('signed_at', { ascending: false })
-      .then(function (res) { done.sigs = res.error ? [] : (res.data || []); maybe(); })
+    var agreeTicketQ = ids.length
+      ? client.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').in('ticket_id', ids).order('signed_at', { ascending: false })
+      : Promise.resolve({ data: [] });
+    var agreeStandingQ = customerId
+      ? client.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').is('ticket_id', null).eq('customer_id', customerId).order('signed_at', { ascending: false })
+      : Promise.resolve({ data: [] });
+    Promise.all([agreeTicketQ, agreeStandingQ])
+      .then(function (pair) { done.sigs = ((pair[0] && pair[0].data) || []).concat((pair[1] && pair[1].data) || []); maybe(); })
       .catch(function () { done.sigs = []; maybe(); });
-    client.from('ticket_documents').select('id,ticket_id,doc_type,file_name,signed_at,signer_name,created_at').eq('doc_type', 'repair_authorization').in('ticket_id', ids)
-      .order('created_at', { ascending: false })
-      .then(function (res) { done.docs = res.error ? [] : (res.data || []); maybe(); })
-      .catch(function () { done.docs = []; maybe(); });
+    /* An empty id list must never reach an .in() filter — PostgREST rejects it, which would fail the whole profile load for a guest with no tickets. */
+    if (ids.length) {
+      client.from('ticket_documents').select('id,ticket_id,doc_type,file_name,signed_at,signer_name,created_at').eq('doc_type', 'repair_authorization').in('ticket_id', ids)
+        .order('created_at', { ascending: false })
+        .then(function (res) { done.docs = res.error ? [] : (res.data || []); maybe(); })
+        .catch(function () { done.docs = []; maybe(); });
+    } else {
+      done.docs = []; maybe();
+    }
   }
 
   /* V165_MANUAL_POINTS_2026_11_17: the Add points save path. Reads the
