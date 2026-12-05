@@ -136,8 +136,11 @@
            the finger. The typed name above stays as the printed name;
            drawing is optional. -->
       <label for="vd-pad">Draw your signature</label>
-      <canvas id="vd-pad" width="520" height="160" style="width:100%;height:160px;border:1px solid #c7c7cc;border-radius:10px;background:#fff;touch-action:none;"></canvas>
-      <div class="vd-row"><button class="vd-btn" type="button" id="vd-pad-clear">Clear signature</button><span class="vd-note">Drawing is optional — your typed name is the printed name.</span></div>
+      <div style="position:relative;">
+        <canvas id="vd-pad" width="520" height="160" style="width:100%;height:160px;border:1px solid #c7c7cc;border-radius:10px;background:#fff;touch-action:none;"></canvas>
+        <div id="vd-typed-sig" hidden style="position:absolute;left:12px;right:12px;bottom:16px;pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:'Snell Roundhand','Brush Script MT','Segoe Script',cursive;font-size:32px;line-height:1.2;color:#1c1c1e;"></div>
+      </div>
+      <div class="vd-row"><button class="vd-btn" type="button" id="vd-pad-clear">Clear signature</button><span class="vd-note">Your typed name shows as your signature — drawing is optional.</span></div>
       <div class="vd-row">
         <button class="vd-btn vd-btn--primary" type="button" id="vd-sign-btn">Sign</button>
         <span class="vd-note" id="vd-sign-note"></span>
@@ -264,12 +267,14 @@
   function vdOpenGate() {
     vdGateOpened = true;
     if (vdGateNote) vdGateNote.hidden = true;
-    var session = getSiteSession();
-    if (!session || !session.email) {
-      if (vdSigninRow) vdSigninRow.hidden = false;
-      return;
-    }
-    if (vdAgreeRow) vdAgreeRow.hidden = false;
+    /* V176_106_LIVE_SESSION_GUARD_2026_12_05: the gate offers I Agree only on a live session — the saved note alone used to open the gate onto a form that could not save. */
+    vdLiveSession().then(function (liveUser) {
+      if (!liveUser || !liveUser.email) {
+        if (vdSigninRow) vdSigninRow.hidden = false;
+        return;
+      }
+      if (vdAgreeRow) vdAgreeRow.hidden = false;
+    });
   }
   function sigBlockHtml(row) {
     var date = new Date(row.signed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -461,6 +466,30 @@
       .catch(function () { standingRow().then(function (row) { if (row) setSignedState(row); }); });
   }
 
+  /* V176_106_LIVE_SESSION_GUARD_2026_12_05: one live-session verdict per viewer life — the saved 'atr-account' note has no expiry, so only sb.auth.getSession() can say whether signing can save. */
+  var vdLiveSessionP = null;
+  var vdSigninWired = false;
+  function vdLiveSession() {
+    if (vdLiveSessionP) return vdLiveSessionP;
+    vdLiveSessionP = Promise.resolve().then(function () {
+      if (!sb || !sb.auth || typeof sb.auth.getSession !== 'function') return null;
+      return sb.auth.getSession().then(function (sres) {
+        var u = sres && sres.data && sres.data.session ? sres.data.session.user : null;
+        return (u && u.email) ? u : null;
+      }).catch(function () { return null; });
+    });
+    return vdLiveSessionP;
+  }
+  function vdGoSignin() {
+    /* V176_106_LIVE_SESSION_GUARD_2026_12_05: return the signer to THIS document after sign-in — the full viewer URL is stored for every case now, ticket or no ticket (the old ticket-only pending-sign stays as the fallback for the account-page dialog). */
+    if (ticketId) { try { sessionStorage.setItem('atr-pending-sign', JSON.stringify({ ticket_id: ticketId, document_type: sigDocType })); } catch (e) { /* storage unavailable */ } }
+    try { sessionStorage.setItem('atr-pending-doc-url', location.href); } catch (e2) { /* storage unavailable */ }
+    location.href = '/#account';
+  }
+  function vdShowSigninFirst() {
+    /* V171_DOC_SIGNER_2026_11_18: signed-out guests still read first — the Sign in to sign button stays in its hidden row until the scroll gate opens it (vdOpenGate), so the document is read before anyone is sent to sign in. */
+    signNote.textContent = 'Sign in first, then come back here to sign.';
+  }
   function setupSigning() {
     /* V169_SIGNED_DOC_2026_11_18: a receipt or part_order copy is a
        record, not a document the guest signs — no signature row can
@@ -470,23 +499,32 @@
     signBox.hidden = false;
     /* V173_RESIGN_2026_11_18: the guest already signed this one — say so plainly, and that signing again replaces the earlier signature. */
     if (vdResign && signText) signText.textContent = 'You have already signed this document. Read it again, then sign — your new signature replaces the earlier one.';
-    var session = getSiteSession();
-    if (!session || !session.email) {
-      /* V171_DOC_SIGNER_2026_11_18: signed-out guests still read first — the Sign in to sign
-         button stays in its hidden row until the scroll gate opens it
-         (vdOpenGate), so the document is read before anyone is sent to sign in. */
-      signNote.textContent = 'Sign in first, then come back here to sign.';
-      signinBtn.addEventListener('click', function () {
-        /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: a pending sign only reopens with a ticket id — with no ticket there is nothing to reopen after sign-in, so nothing is stored. */
-        if (ticketId) { try { sessionStorage.setItem('atr-pending-sign', JSON.stringify({ ticket_id: ticketId, document_type: sigDocType })); } catch (e) { /* storage unavailable */ } }
-        location.href = '/#account';
-      });
-      return;
-    }
+    /* The Sign in to sign click is wired synchronously, so a fast tap on the revealed row cannot precede it; the row itself only appears once the live verdict is known. */
+    if (signinBtn && !vdSigninWired) { vdSigninWired = true; signinBtn.addEventListener('click', vdGoSignin); }
+    /* V176_106_LIVE_SESSION_GUARD_2026_12_05: the form opens only on a LIVE session — the saved 'atr-account' note has no expiry and survives a dead session, which showed the form and then refused the save ("Please sign in again") after the guest had drawn. Verify with sb.auth.getSession() first; without a live session the guest gets the sign-in-first path, never a form that cannot save. */
+    vdLiveSession().then(function (liveUser) {
+      if (!liveUser || !liveUser.email) { vdShowSigninFirst(); return; }
+      /* The live session is the authority; the saved note only pre-fills the name and the customer id when it is still there. */
+      var mirror = getSiteSession();
+      var session = { id: (mirror && mirror.id) || null, email: liveUser.email, name: (mirror && mirror.name) || (liveUser.user_metadata && liveUser.user_metadata.full_name) || '' };
     /* V169_SIGN_PAD_2026_11_18: the pad is wired once; the drawing is read when the
        guest taps Sign, and kept on the signed row for this session. */
     var pad = vdPadSetup(document.getElementById('vd-pad'), document.getElementById('vd-pad-clear'));
     nameInput.value = session.name || '';
+    /* V176_106_TYPED_NAME_SIGNATURE_2026_12_05 (Austin, Dec 5, 2026): drawing is never required — the typed name live-renders in script in the signature area as the guest types, so the signature exists without any drawing. A stroke hides it (drawing wins); Clear brings it back. Storage is unchanged: an empty pad stores a null image and the document already renders the name in script. */
+    var vdTypedSigEl = document.getElementById('vd-typed-sig');
+    function vdSyncTypedSig() {
+      if (!vdTypedSigEl) return;
+      var nm = (nameInput.value || '').trim();
+      if (nm && !(pad && pad.hasStroke && pad.hasStroke())) { vdTypedSigEl.textContent = nm; vdTypedSigEl.hidden = false; }
+      else { vdTypedSigEl.hidden = true; }
+    }
+    nameInput.addEventListener('input', vdSyncTypedSig);
+    var vdPadEl = document.getElementById('vd-pad');
+    if (vdPadEl) { vdPadEl.addEventListener('pointerup', vdSyncTypedSig); vdPadEl.addEventListener('pointerleave', vdSyncTypedSig); }
+    var vdClearBtn = document.getElementById('vd-pad-clear');
+    if (vdClearBtn) vdClearBtn.addEventListener('click', function () { setTimeout(vdSyncTypedSig, 0); });
+    vdSyncTypedSig();
     checkSigned(session);
     /* V171_DOC_SIGNER_2026_11_18: I Agree opens the sign form (typed name + finger pad, as
        today); I Decline records nothing, shows the call/text note, and tells
@@ -566,6 +604,7 @@
         signNote.className = 'vd-note vd-error';
       });
     });
+    }).catch(function () { vdShowSigninFirst(); });
   }
 
   /* V173_WARRANTY_DOC_BUTTON_2026_11_18 (Austin, Nov 18, 2026): a link inside a viewed

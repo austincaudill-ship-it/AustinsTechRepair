@@ -7869,10 +7869,27 @@ document.addEventListener('click', function (e) {
       });
   }
 
+  /* V176_106_LIVE_SESSION_GUARD_2026_12_05: the twin of the view-doc.html dead end — this dialog opened from the saved 'atr-account' note alone, then its save re-checked the live session and refused. Verify the live session before the dialog opens; without one, send the guest to sign in and return them to the document (same stored-URL mechanism as the viewer). */
   function openSignModal(ticketId, type) {
     var row = null;
     lastRows.forEach(function (r) { if (r.ticket.id === ticketId && r.type === type) row = r; });
     if (!row) return;
+    if (!sb || !sb.auth || typeof sb.auth.getSession !== 'function') { atrModalSigninFirst(ticketId, type); return; }
+    sb.auth.getSession().then(function (sres) {
+      var user = sres && sres.data && sres.data.session ? sres.data.session.user : null;
+      if (!user || !user.email) { atrModalSigninFirst(ticketId, type); return; }
+      openSignModalLive(ticketId, type, row, user);
+    }).catch(function () { atrModalSigninFirst(ticketId, type); });
+  }
+  function atrModalSigninFirst(ticketId, type) {
+    /* V176_106_LIVE_SESSION_GUARD_2026_12_05: the viewer reopens from its own URL for the standard documents; a filed estimate/invoice copy has no rebuildable viewer URL (its signed file URL is minted per preview), so only the ticket pending-sign is stored for those and the guest lands back on their account to reopen it. */
+    try { sessionStorage.setItem('atr-pending-sign', JSON.stringify({ ticket_id: ticketId, document_type: type })); } catch (e) { /* storage unavailable */ }
+    if (type === 'agreement' || type === 'terms' || type === 'warranty' || type === 'media') {
+      try { sessionStorage.setItem('atr-pending-doc-url', window.location.origin + '/view-doc.html?doc=' + encodeURIComponent(type) + '&t=' + encodeURIComponent(ticketId)); } catch (e2) { /* storage unavailable */ }
+    }
+    window.location.href = '/#account';
+  }
+  function openSignModalLive(ticketId, type, row, liveUser) {
     var s = getSession();
     var label = DOC_LABELS[type] || 'Document';
     var overlay = document.createElement('div');
@@ -7885,8 +7902,12 @@ document.addEventListener('click', function (e) {
       '<label for="atr-signdoc-name">Your full name</label>' +
       '<input id="atr-signdoc-name" type="text" autocomplete="name" placeholder="Type your full name">' +
       '<label>Draw your signature</label>' +
+      '<div style="position:relative;">' +
       '<canvas id="atr-signdoc-pad" width="520" height="160" style="width:100%;height:160px;border:1px solid #c7c7cc;border-radius:10px;background:#fff;touch-action:none;"></canvas>' +
+      '<div id="atr-signdoc-typed" hidden style="position:absolute;left:12px;right:12px;bottom:16px;pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:\'Snell Roundhand\',\'Brush Script MT\',\'Segoe Script\',cursive;font-size:32px;line-height:1.2;color:#1c1c1e;"></div>' +
+      '</div>' +
       '<button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-pad-clear">Clear signature</button>' +
+      '<p class="atr-signmodal-note">Your typed name shows as your signature — drawing is optional.</p>' +
       '<p class="atr-signmodal-err" id="atr-signdoc-err" hidden></p>' +
       '<div class="atr-signmodal-btns">' +
       '<button type="button" class="acct-signdoc-btn" id="atr-signdoc-go">Sign</button>' +
@@ -7901,6 +7922,20 @@ document.addEventListener('click', function (e) {
     /* V169_SIGN_PAD_2026_11_18: the same finger pad as the viewer — the drawing is
        kept for this ticket + type, so the downloads carry it. */
     var signPad = window.__atrSigPadSetup ? window.__atrSigPadSetup(overlay.querySelector('#atr-signdoc-pad'), overlay.querySelector('#atr-signdoc-pad-clear')) : null;
+    /* V176_106_TYPED_NAME_SIGNATURE_2026_12_05 (Austin, Dec 5, 2026): drawing is never required — the typed name live-renders in script in the signature area as the guest types. A stroke hides it (drawing wins); Clear brings it back. Storage is unchanged: an empty pad stores a null image. */
+    var typedEl = overlay.querySelector('#atr-signdoc-typed');
+    function syncTypedSig() {
+      if (!typedEl) return;
+      var nm = (input.value || '').trim();
+      if (nm && !(signPad && signPad.hasStroke && signPad.hasStroke())) { typedEl.textContent = nm; typedEl.hidden = false; }
+      else { typedEl.hidden = true; }
+    }
+    input.addEventListener('input', syncTypedSig);
+    var padCanvas = overlay.querySelector('#atr-signdoc-pad');
+    if (padCanvas) { padCanvas.addEventListener('pointerup', syncTypedSig); padCanvas.addEventListener('pointerleave', syncTypedSig); }
+    var padClear = overlay.querySelector('#atr-signdoc-pad-clear');
+    if (padClear) padClear.addEventListener('click', function () { setTimeout(syncTypedSig, 0); });
+    syncTypedSig();
     function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
     overlay.querySelector('#atr-signdoc-cancel').addEventListener('click', close);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });

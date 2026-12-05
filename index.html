@@ -10251,6 +10251,17 @@
     sb.auth.onAuthStateChange(function (event, session) {
       if (event === 'SIGNED_IN' && session) {
         enterAccount(session);
+        /* V176_106_LIVE_SESSION_GUARD_2026_12_05: the document viewer (or the ticket Sign dialog) sent the guest here to sign in first, and stored the document's own URL — a fresh sign-in returns them to it, ticket or no ticket. Consume-first, same-origin view-doc.html only; session restore (INITIAL_SESSION) never reaches this branch, so an old stored URL cannot hijack a later visit. A set-password-after-signin flag wins: the pending URL stays stored for the next fresh sign-in. */
+        try {
+          if (sessionStorage.getItem('atr-set-password-after-signin') !== '1') {
+            var pendingDocUrl = sessionStorage.getItem('atr-pending-doc-url');
+            if (pendingDocUrl) {
+              sessionStorage.removeItem('atr-pending-doc-url');
+              var u106 = new URL(pendingDocUrl, window.location.origin);
+              if (u106.origin === window.location.origin && u106.pathname === '/view-doc.html' && /[?&](doc|u)=/.test(u106.search)) window.location.href = u106.href;
+            }
+          }
+        } catch (e106) {}
         /* V158_GUEST_PORTAL_2026_11_17: an invite / confirmation / magic link just
          * signed this guest in with no password set — open the
          * set-password step once they land, so signing out later
