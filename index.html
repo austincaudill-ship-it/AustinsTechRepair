@@ -10248,6 +10248,9 @@
     sb.auth.onAuthStateChange(function (event, session) {
       if (event === 'SIGNED_IN' && session) {
         enterAccount(session);
+        /* V176_104_DOC_NUDGE_DISMISS_2026_12_05: a fresh sign-in clears the stored nudge dismissal and resets the in-memory flag, so the popup shows again on hub entry while still unsigned. A restored session fires INITIAL_SESSION, not SIGNED_IN, so reloads never clear it. */
+        try { window.localStorage.removeItem('atr-doc-nudge-dismissed'); } catch (e) {}
+        try { if (typeof window.atrResetDocNudgeShown === 'function') window.atrResetDocNudgeShown(); } catch (e) {}
         /* V158_GUEST_PORTAL_2026_11_17: an invite / confirmation / magic link just
          * signed this guest in with no password set — open the
          * set-password step once they land, so signing out later
@@ -10259,7 +10262,12 @@
           }
         } catch (e) {}
       }
-      if (event === 'SIGNED_OUT') exitAccount();
+      if (event === 'SIGNED_OUT') {
+        /* V176_104_DOC_NUDGE_DISMISS_2026_12_05: signing out clears the stored nudge dismissal and resets the in-memory flag, so the next sign-in starts clean. */
+        try { window.localStorage.removeItem('atr-doc-nudge-dismissed'); } catch (e) {}
+        try { if (typeof window.atrResetDocNudgeShown === 'function') window.atrResetDocNudgeShown(); } catch (e) {}
+        exitAccount();
+      }
     });
   });
 })();
@@ -11938,11 +11946,20 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       : Promise.resolve([]);
     return Promise.all([ticketQ, ghubStandingSigs()]).then(function (pair) { return pair[0].concat(pair[1]); });
   }
-  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): the sign-in nudge. A guest who has not signed yet sees one gentle, dismissible popup when they enter the Guest Hub or Business Hub — never on the website home screen after sign-in. The ONLY condition is the signed flag: if the guest lacks a signature on file for at least one of the three standard documents, the popup shows; if all three are signed and on file, it never shows. No other condition besides hub entry — the check runs only once the guest is inside the hub. It shows once per sign-in (the in-memory flag resets on a fresh load, so dismissing it brings it back next sign-in while still unsigned) and it never blocks anything — no backdrop, no modal trap, and the guest may still sign on arrival. The work gate is unchanged: no work commences until signed. */
+  /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): the sign-in nudge. A guest who has not signed yet sees one gentle, dismissible popup when they enter the Guest Hub or Business Hub — never on the website home screen after sign-in. The ONLY condition is the signed flag: if the guest lacks a signature on file for at least one of the three standard documents, the popup shows; if all three are signed and on file, it never shows. No other condition besides hub entry — the check runs only once the guest is inside the hub. It shows once per sign-in while still unsigned: dismissing it (Not right now or the x) records the dismissal in this browser (V176_104_DOC_NUDGE_DISMISS_2026_12_05), so it stays dismissed across hub entries, reloads, and tabs until the next sign-in; signing in (or out) clears the dismissal and the in-memory flag, so the next sign-in shows it again while still unsigned. It never blocks anything — no backdrop, no modal trap, and the guest may still sign on arrival. The work gate is unchanged: no work commences until signed. */
   var ghubDocNudgeShown = false;
+  /* V176_104_DOC_NUDGE_DISMISS_2026_12_05 (Austin, Dec 5, 2026 - "Stay dismissed until next sign in"): dismissing the nudge records 'atr-doc-nudge-dismissed' in localStorage, so it stays dismissed across hub entries, reloads, and tabs for the rest of the sign-in - the in-memory flag alone cannot survive "Back to site", which is a full page navigation. ghubMaybeDocNudge checks the stored dismissal before the unsigned check; the if(!sign) condition is untouched. The stored dismissal is cleared only on a real SIGNED_IN or SIGNED_OUT auth event (see the account module's onAuthStateChange listener - same file, separate closure, so the key literal is duplicated there, the codebase's own pattern for cross-closure keys); a restored session (INITIAL_SESSION) and token refreshes never clear it. The bridge below lets that listener reset the in-memory flag too, so a sign-out/sign-in inside one page life starts the check fresh - the same window-bridge pattern as atrClearGhubStaffRole. */
+  window.atrResetDocNudgeShown = function () { ghubDocNudgeShown = false; };
+  function ghubDocNudgeDismissed() {
+    try { return window.localStorage.getItem('atr-doc-nudge-dismissed') === '1'; } catch (e) { return false; }
+  }
+  function ghubDismissDocNudge() {
+    try { window.localStorage.setItem('atr-doc-nudge-dismissed', '1'); } catch (e) {}
+  }
   function ghubMaybeDocNudge() {
     if (ghubDocNudgeShown) return;
     ghubDocNudgeShown = true;
+    if (ghubDocNudgeDismissed()) return;
     ghubAllSigs().then(function (sigs) {
       var sign = true;
       GHUB_STD_DOCS.forEach(function (d) { if (!ghubLatestSig(sigs, d.type)) sign = false; });
@@ -11972,8 +11989,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       '<button class="btn btn-outline btn-sm" type="button" id="ghub-doc-nudge-later">Not right now</button></p>';
     document.body.appendChild(card);
     function close() { if (card.parentNode) card.parentNode.removeChild(card); }
-    document.getElementById('ghub-doc-nudge-x').addEventListener('click', close);
-    document.getElementById('ghub-doc-nudge-later').addEventListener('click', close);
+    document.getElementById('ghub-doc-nudge-x').addEventListener('click', function () { ghubDismissDocNudge(); close(); });
+    document.getElementById('ghub-doc-nudge-later').addEventListener('click', function () { ghubDismissDocNudge(); close(); });
     document.getElementById('ghub-doc-nudge-go').addEventListener('click', function () { close(); showTab('documents'); });
   }
   function ghubSigRow(type, ticketId) {
