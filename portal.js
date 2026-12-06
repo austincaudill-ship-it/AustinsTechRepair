@@ -3399,6 +3399,43 @@ function showLogin(errorMsg) {
     return 'Dropped off — no service address, no trip; no visit fee.';
   }
   function v176_25IsDroppedOffNote(note) { return /dropped off/i.test(String(note || '')); }
+  /* V176_107_DROP_OFF_BUTTON_2026_12_05 (Austin, Dec 5, 2026 - "If drop
+   * off then dispatch fee is waved"): pressing Drop Off on the staff
+   * estimate screen waives the visit fee by writing the dropped-off
+   * marker into estimate_note (the same marker v176.25/v176.30
+   * established - every fee reader keys off it), and fills the staff
+   * message composer with the meet text. Fill only: nothing here
+   * sends anything. The meet point is a one-off Austin named, not a
+   * shop - it appears ONLY in this staff-side constant, never on a
+   * public page. Austin's directed wording, verbatim including the
+   * repeated "Hickman Rd": "1400 Hickman Rd Hickman Rd Xenia Ohio I
+   * will meet you outside." The filled text uses the cleaned single
+   * address; he can correct it if he meant otherwise. */
+  var V176_107_DROP_OFF_TEXT = '1400 Hickman Rd, Xenia, Ohio. I will meet you outside.';
+  var v176_107fillMsg = null;
+  var v176_107fillFor = null;
+  function v176_107DropOffNote(note) {
+    var raw = String(note || '');
+    var cleaned = raw
+      .replace(/;\s*dispatch fee is the flat \$[\d.]+\./gi, '.')
+      .replace(/;\s*dispatch fee \$[\d.]+\./gi, '.')
+      .replace(/dispatch fee is the flat \$[\d.]+\.\s*/gi, '')
+      .replace(/dispatch fee \$[\d.]+\.\s*/gi, '')
+      .replace(/;?\s*dispatch fee is the flat \$[\d.]+/gi, '')
+      .replace(/;?\s*dispatch fee \$[\d.]+/gi, '')
+      .replace(/ +/g, ' ')
+      .replace(/ \./g, '.')
+      .replace(/^\s*[;.]\s*/, '')
+      .trim();
+    if (v176_25IsDroppedOffNote(cleaned)) return cleaned;
+    return (cleaned ? cleaned.replace(/\s+$/, '') + ' ' : '') + v176_25DroppedOffNote();
+  }
+  function v176_107KeepDropOff(note, wasDropped) {
+    if (!wasDropped) return note;
+    var s = String(note || '');
+    if (v176_25IsDroppedOffNote(s)) return s;
+    return (s ? s.replace(/\s+$/, '') + ' ' : '') + v176_25DroppedOffNote();
+  }
   /* V176_20_MILEAGE_2026_11_22 (Austin, Nov 20-22, 2026): the estimate
    * flow calculates road miles. The visit fee covers the first 30
    * road miles from Spring Valley (V154_MILEAGE_INCLUDED); over 30
@@ -3449,12 +3486,12 @@ function showLogin(errorMsg) {
     var member = e.atr_one === 'member';
     var stored = v176_20ParseMileageNote(e.estimate_note);
     if (member) return { fee: 0, text: stored ? 'About ' + stored.miles + ' road miles from Spring Valley' + (stored.approx ? ' (approximate)' : '') + ' \u2014 no visit fee (ATR One member covers the trip).' : 'No visit fee (ATR One member).' };
+    if (v176_25IsDroppedOffNote(e.estimate_note)) return { fee: 0, text: 'Dropped off — no visit fee, no trip.' }; /* V176_107_DROP_OFF_BUTTON_2026_12_05: dropped-off wins over a stored mileage note (a record can carry both) - aligns this staff reader with the guest twin v176_20FeeFor in index.html, which already checks dropped-off first. V176_30_DROPPED_OFF_FEE_2026_11_23: a drop-off carries no visit fee. */
     if (stored) {
       var fee = v176_20DispatchFee(e.audience, stored.miles);
       var over = Math.max(0, stored.miles - V154_MILEAGE_INCLUDED);
       return { fee: fee, text: 'About ' + stored.miles + ' road miles from Spring Valley' + (stored.approx ? ' (approximate)' : '') + (stored.byHand ? ' (set by hand)' : '') + ' \u2014 30 miles included' + (over > 0 ? ', ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : '') + '.' };
     }
-    if (v176_25IsDroppedOffNote(e.estimate_note)) return { fee: 0, text: 'Dropped off — no visit fee, no trip.' }; /* V176_30_DROPPED_OFF_FEE_2026_11_23: a drop-off carries no visit fee. */
     var failedNote = /could not be calculated/i.test(e.estimate_note || '');
     return { fee: v165VisitFee(e.audience), text: failedNote ? 'Road miles could not be calculated \u2014 flat fee; set miles by hand in the estimate.' : '' };
   }
@@ -4204,6 +4241,7 @@ function showLogin(errorMsg) {
         }
         var e = res.data;
         var v176_20fl = v176_20FeeLine(e);
+        var v176_107wasDropped = v176_25IsDroppedOffNote(e.estimate_note); /* V176_107_DROP_OFF_BUTTON_2026_12_05: Edit-save rebuilds the note - the marker rides along below so a later save cannot silently re-add the fee. */
         var v176_20stored = v176_20ParseMileageNote(e.estimate_note);
         var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address);
         var v176_93built = v176_93EstimateLines(e, v176_20fl.fee, v176_92FeeNote(e)); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: itemized list replaces the single Estimate/Visit/Tax/Total rows when the record carries an amount; amount-less records keep the original rows below. */
@@ -4250,9 +4288,15 @@ function showLogin(errorMsg) {
             '<div class="portal-field"><label for="est-edit-labor">Labor amount ($) — optional</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.labor != null ? v176_93items.labor.toFixed(2) : '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-diag">Diagnostics amount ($) — optional</label><input type="number" id="est-edit-diag" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.diag != null ? v176_93items.diag.toFixed(2) : '') + '" /></div>' +
             '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic needed</button><span class="portal-muted portal-small">Sets the diagnostics fee for this guest or business. The visit fee still applies in the total.</span></div>' +
+            '<div class="p2-actions"><button class="portal-btn ' + (v176_107wasDropped ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-dropoff-btn" aria-pressed="' + (v176_107wasDropped ? 'true' : 'false') + '">Drop Off</button><span class="portal-muted portal-small">Waives the visit fee for this estimate and fills the message below with the drop-off meet text. Nothing is sent from here.</span><span class="portal-muted portal-small" id="est-dropoff-status"></span></div>' +
             '<p class="portal-muted portal-small">Part, labor, and diagnostics show as itemized lines on the estimate. Leave all three blank to show the single estimate amount. The part amount includes its tax and shipping.</p>' +
             '<div class="portal-field"><label for="est-edit-miles">Road miles (optional \u2014 blank recalculates from the address)</label><input type="number" id="est-edit-miles" min="0" step="0.1" inputmode="decimal" value="' + esc(v176_20stored ? String(v176_20stored.miles) : '') + '" /></div>' +
             '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-save-btn">Save changes</button><span class="portal-muted portal-small" id="est-save-msg"></span></div>' +
+            '</div></div>';
+          body += '<div class="portal-drawer-section"><h3>Message to guest</h3>' +
+            '<div class="p2-form">' +
+            '<div class="portal-field"><label for="est-dropoff-text">Message text</label><textarea id="est-dropoff-text" rows="3" placeholder="Press Drop Off to fill the drop-off meet text here. Nothing is sent from here - copy it and send it yourself."></textarea></div>' +
+            '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-dropoff-copy-btn"><i class="fas fa-copy"></i> Copy message</button></div>' +
             '</div></div>';
         } else if (e.status === 'Accepted' && e.ticket_id) {
           body += '<div class="portal-drawer-section"><h3>Confirmed</h3>' +
@@ -4315,17 +4359,17 @@ function showLogin(errorMsg) {
               });
             });
           }
-          if (milesVal) { upd.estimate_note = v176_93WithItems(v176_30withSegs(v176_20MileageNote(milesVal, e.audience, true, memberNow)), v176_92part, v176_92labor, v176_93diag); doSave(); return; }
+          if (milesVal) { upd.estimate_note = v176_107KeepDropOff(v176_93WithItems(v176_30withSegs(v176_20MileageNote(milesVal, e.audience, true, memberNow)), v176_92part, v176_92labor, v176_93diag), v176_107wasDropped); doSave(); return; }
           if (newAddr && newAddr !== e.service_address) {
             if (sm) sm.textContent = 'Calculating road miles\u2026';
             v176_20ComputeMiles(newAddr).then(function (r) {
-              if (r && r.miles > 0) upd.estimate_note = v176_93WithItems(v176_30withSegs(v176_20MileageNote(r.miles, e.audience, false, memberNow, r.approx)), v176_92part, v176_92labor, v176_93diag);
-              else if (!memberNow) upd.estimate_note = v176_93WithItems(v176_30withSegs(v176_20MileageNote(null, e.audience, false, false)), v176_92part, v176_92labor, v176_93diag);
+              if (r && r.miles > 0) upd.estimate_note = v176_107KeepDropOff(v176_93WithItems(v176_30withSegs(v176_20MileageNote(r.miles, e.audience, false, memberNow, r.approx)), v176_92part, v176_92labor, v176_93diag), v176_107wasDropped);
+              else if (!memberNow) upd.estimate_note = v176_107KeepDropOff(v176_93WithItems(v176_30withSegs(v176_20MileageNote(null, e.audience, false, false)), v176_92part, v176_92labor, v176_93diag), v176_107wasDropped);
               doSave();
             });
             return;
           }
-          var v176_93itemsNote = v176_93WithItems(e.estimate_note || '', v176_92part, v176_92labor, v176_93diag);
+          var v176_93itemsNote = v176_107KeepDropOff(v176_93WithItems(e.estimate_note || '', v176_92part, v176_92labor, v176_93diag), v176_107wasDropped);
           if (v176_93itemsNote !== (e.estimate_note || '')) upd.estimate_note = v176_93itemsNote;
           doSave();
         });
@@ -4348,6 +4392,34 @@ function showLogin(errorMsg) {
           v176_93diagState();
         });
         v176_93diagState();
+        /* V176_107_DROP_OFF_BUTTON_2026_12_05: Drop Off persists the
+         * dropped-off marker (the fee waiver lives in the note - the
+         * same source the guest page reads), then re-opens the drawer
+         * so the $0 fee shows. The composer fills ONLY after the save
+         * succeeds; a failed save fills nothing, so the message can
+         * never promise a waived fee that is not waived. Nothing here
+         * sends anything - Austin copies/sends the text himself. */
+        var v176_107dropBtn = $('est-dropoff-btn');
+        var v176_107dropStatus = $('est-dropoff-status');
+        if (v176_107dropBtn) v176_107dropBtn.addEventListener('click', function () {
+          var v176_107newNote = v176_107DropOffNote(e.estimate_note);
+          if (v176_107dropStatus) v176_107dropStatus.textContent = 'Saving\u2026';
+          withClient(function (c2) {
+            if (!c2) { if (v176_107dropStatus) v176_107dropStatus.textContent = "Couldn't save \u2014 try again."; return; }
+            c2.from('estimates').update({ estimate_note: v176_107newNote }).eq('id', id).then(function (r2) {
+              if (r2.error) { if (v176_107dropStatus) v176_107dropStatus.textContent = "Couldn't save \u2014 try again."; return; }
+              v176_107fillMsg = V176_107_DROP_OFF_TEXT;
+              v176_107fillFor = id;
+              state.loaded.estimates = false; loadEstimates(true); openEstimate(id, false);
+            });
+          });
+        });
+        var v176_107copyBtn = $('est-dropoff-copy-btn');
+        if (v176_107copyBtn) v176_107copyBtn.addEventListener('click', function () {
+          var v176_107ta = $('est-dropoff-text');
+          if (v176_107ta) v176_103CopyText(v176_107ta.value, v176_107copyBtn);
+        });
+        if (v176_107fillMsg && v176_107fillFor === id) { var v176_107fillTa = $('est-dropoff-text'); if (v176_107fillTa) v176_107fillTa.value = v176_107fillMsg; v176_107fillMsg = null; v176_107fillFor = null; }
         if (focusConfirm) {
           var cb = $('est-confirm-block');
           if (cb) setTimeout(function () { try { cb.scrollIntoView({ block: 'start' }); } catch (err) {} }, 60);
