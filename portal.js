@@ -4240,6 +4240,8 @@ function showLogin(errorMsg) {
           return;
         }
         var e = res.data;
+        var v176_110verifiedMember = false;
+        function v176_110renderEstimate() {
         var v176_20fl = v176_20FeeLine(e);
         var v176_107wasDropped = v176_25IsDroppedOffNote(e.estimate_note); /* V176_107_DROP_OFF_BUTTON_2026_12_05: Edit-save rebuilds the note - the marker rides along below so a later save cannot silently re-add the fee. */
         var v176_20stored = v176_20ParseMileageNote(e.estimate_note);
@@ -4287,7 +4289,7 @@ function showLogin(errorMsg) {
             '<div class="portal-field"><label for="est-edit-part">Part amount ($) — optional</label><input type="number" id="est-edit-part" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.part != null ? v176_93items.part.toFixed(2) : '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-labor">Labor amount ($) — optional</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.labor != null ? v176_93items.labor.toFixed(2) : '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-diag">Diagnostics amount ($) — optional</label><input type="number" id="est-edit-diag" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.diag != null ? v176_93items.diag.toFixed(2) : '') + '" /></div>' +
-            '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic needed</button><span class="portal-muted portal-small">Sets the diagnostics fee for this guest or business. The visit fee still applies in the total.</span></div>' +
+            '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic needed</button>' + (e.atr_one === 'member' ? '<span class="portal-muted portal-small">Diagnostics are free for ATR One members \u2014 the diagnostics amount stays $0.</span>' : '<span class="portal-muted portal-small">Sets the diagnostics fee for this guest or business. The visit fee still applies in the total.</span>') + '</div>' +
             '<div class="p2-actions"><button class="portal-btn ' + (v176_107wasDropped ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-dropoff-btn" aria-pressed="' + (v176_107wasDropped ? 'true' : 'false') + '">Drop Off</button><span class="portal-muted portal-small">Waives the visit fee for this estimate and fills the message below with the drop-off meet text. Nothing is sent from here.</span><span class="portal-muted portal-small" id="est-dropoff-status"></span></div>' +
             '<p class="portal-muted portal-small">Part, labor, and diagnostics show as itemized lines on the estimate. Leave all three blank to show the single estimate amount. The part amount includes its tax and shipping.</p>' +
             '<div class="portal-field"><label for="est-edit-miles">Road miles (optional \u2014 blank recalculates from the address)</label><input type="number" id="est-edit-miles" min="0" step="0.1" inputmode="decimal" value="' + esc(v176_20stored ? String(v176_20stored.miles) : '') + '" /></div>' +
@@ -4342,11 +4344,13 @@ function showLogin(errorMsg) {
           var v176_93diagRaw = $('est-edit-diag') ? $('est-edit-diag').value : '';
           var v176_93diag = (v176_93diagRaw.trim() === '') ? null : Number(v176_93diagRaw);
           if ((v176_92part != null && (!isFinite(v176_92part) || v176_92part < 0)) || (v176_92labor != null && (!isFinite(v176_92labor) || v176_92labor < 0)) || (v176_93diag != null && (!isFinite(v176_93diag) || v176_93diag < 0))) { if (sm) sm.textContent = 'Enter valid part, labor, and diagnostics amounts.'; return; } /* V176_93_DIAGNOSTICS_WORDING_2026_12_03: blank part/labor/diagnostics means no breakdown block. */
+          if (e.atr_one === 'member' && v176_93diag != null) v176_93diag = 0; /* V176_110_ATRONE_FEES_2026_12_07: members pay $0 diagnostics — a hand-typed diagnostics amount never survives the save on a member estimate; the stored block carries diag=0.00 so the drawer shows the $0 line and conversion writes no diagnostics row. Blank stays blank. */
           var upd = {
             name: trim($('est-edit-name').value), phone: trim($('est-edit-phone').value),
             email: trim($('est-edit-email').value) || null, service_address: trim($('est-edit-address').value) || null,
             issue: trim($('est-edit-issue').value), estimate_amount: amt
           };
+          if (v176_110verifiedMember) upd.atr_one = 'member'; /* V176_110_ATRONE_FEES_2026_12_07: the verified membership heals the row permanently, so the next open needs no re-check. Never clears an existing value. */
           var newAddr = upd.service_address;
           var milesVal = v176_20RoundMiles(v176_22EffectiveOverride(e, $('est-edit-miles') ? $('est-edit-miles').value : ''));
           var memberNow = e.atr_one === 'member';
@@ -4387,7 +4391,7 @@ function showLogin(errorMsg) {
         }
         if (v176_93diagInput) v176_93diagInput.addEventListener('input', v176_93diagState);
         if (v176_93diagBtn) v176_93diagBtn.addEventListener('click', function () {
-          var fee = v176_93DiagFee(e.audience);
+          var fee = (e.atr_one === 'member') ? 0 : v176_93DiagFee(e.audience); /* V176_110_ATRONE_FEES_2026_12_07: members pay $0 diagnostics — the button fills $0.00 instead of the audience rate. */
           if (v176_93diagInput) v176_93diagInput.value = fee.toFixed(2);
           v176_93diagState();
         });
@@ -4424,6 +4428,10 @@ function showLogin(errorMsg) {
           var cb = $('est-confirm-block');
           if (cb) setTimeout(function () { try { cb.scrollIntoView({ block: 'start' }); } catch (err) {} }, 60);
         }
+        }
+        /* V176_110_ATRONE_FEES_2026_12_07: the drawer renders only after the verified read settles — a paid-tier member's in-memory row reads atr_one 'member', so the fee line, the money rows, the miles preview, the diagnostics button, and the save math all waive. A failed read renders exactly as before. */
+        if (!e.customer_id || e.atr_one === 'member') { v176_110renderEstimate(); }
+        else v176_110IsPaidAtrMember(client, e.customer_id, function (v176_110isMember) { if (v176_110isMember) { v176_110verifiedMember = true; e.atr_one = 'member'; } v176_110renderEstimate(); });
       }).catch(function () {
         $('portal-drawer-body').innerHTML = '<p class="portal-error">Couldn&rsquo;t load that estimate.</p>';
       });
@@ -6479,6 +6487,19 @@ function loadTicketThread(client, ticketId) {
         try { done(ok); } catch (e) {}
       }).catch(function () { try { done(false); } catch (e) {} });
     } catch (e) { try { done(false); } catch (e) {} }
+  }
+
+  /* V176_110_ATRONE_FEES_2026_12_07 (Austin, Dec 7, 2026, live test: a Business Pro member was charged the visit fee because the staff estimate drawer never verified membership — every fee read keyed off the self-declared estimates.atr_one field): the verified paid-tier read, same query shape as v176_26IsAtrOneMember above, but the tier must be a PAID tier — single, family, business, business_plus, business_pro. A missing row, a failed read, or any other tier reads as NOT a paid member, so normal fees apply and the drawer is never blocked. done() fires exactly once. */
+  var V176_110_PAID_TIERS = { single: true, family: true, business: true, business_plus: true, business_pro: true };
+  function v176_110IsPaidAtrMember(client, customerId, done) {
+    function no() { try { done(false); } catch (e) {} }
+    if (!client || !customerId) { no(); return; }
+    try {
+      client.from('customer_memberships').select('tier').eq('customer_id', customerId).eq('status', 'active').order('started_on', { ascending: false }).limit(1).maybeSingle().then(function (res) {
+        var tier = (res && !res.error && res.data) ? res.data.tier : null;
+        try { done(!!(tier && V176_110_PAID_TIERS[tier])); } catch (e) {}
+      }).catch(function () { no(); });
+    } catch (e) { no(); }
   }
 
   /* V175_COUNTY_TAX_2026_11_19: the tax-row sync - staff-side only.

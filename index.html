@@ -4555,7 +4555,8 @@
   <script src="script.js?v=176-102"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
-  <script src="atr-forms.js?v=176-109"></script>
+  <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
+  <script src="atr-forms.js?v=176-110"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box
@@ -6480,6 +6481,7 @@
   }
 
   var estViewToken = null, estViewRow = null;
+  var v176_110estViewMemberCheckId = null; /* V176_110_ATRONE_FEES_2026_12_07: once-per-estimate guard for the verified-membership display check below. */
   function estViewTokenFromHash() {
     var h = window.location.hash || '';
     var m = h.match(/^#estimate\/([A-Za-z0-9-]+)/);
@@ -6677,6 +6679,12 @@
     var body = $('est-view-body');
     if (!body || !estViewRow || !estViewRow.id) { estViewRenderError(); return; }
     var e = estViewRow;
+    /* V176_110_ATRONE_FEES_2026_12_07: a signed-in owner with a verified paid-tier membership sees $0 fees here even when the estimate row predates the verified signal — the row itself is untouched; the override lives in memory only. Fail-soft: the page renders at once with the stored values and re-renders if the read verifies. */
+    if (typeof currentCust !== 'undefined' && currentCust && currentCust.id && sb && e.atr_one !== 'member' && v176_110estViewMemberCheckId !== e.id) {
+      v176_110estViewMemberCheckId = e.id;
+      var v176_110owner = (currentCust.id === e.customer_id) || (!!e.email && !!currentCust.email && String(currentCust.email).toLowerCase() === String(e.email).toLowerCase());
+      if (v176_110owner) v176_110IsPaidAtrMember(sb, currentCust.id, function (v176_110isMember) { if (v176_110isMember) { e.atr_one = 'member'; try { estViewRender(); } catch (err2) {} } });
+    }
     var fee = v176_20FeeFor(e);
     var html = '<div class="est-view-card">' +
       '<p class="acct-muted" style="margin-top:0">' + escX(e.audience === 'business' ? 'For your business' : 'For you') + ' · ' + escX(estDate(e)) + '</p>' +
@@ -6962,6 +6970,29 @@
       }
     });
   }
+  /* V176_110_ATRONE_FEES_2026_12_07 (Austin, Dec 7, 2026, live test: a Business Pro member was charged the visit fee because the guest/estimate flow never verified membership — every fee waiver keyed off the self-declared estimates.atr_one field, and the signed-in form hardcoded atr_one '' — so the real membership in customer_memberships was never consulted): the verified paid-tier read. Same query shape as portal.js v176_26IsAtrOneMember (latest ACTIVE row for the account), but the tier must be a PAID tier — single, family, business, business_plus, business_pro. A missing row, a failed read, or any other tier (including a Free row) reads as NOT a paid member, so normal fees apply and submit is never blocked. done() fires exactly once. */
+  var V176_110_PAID_TIERS = { single: true, family: true, business: true, business_plus: true, business_pro: true };
+  function v176_110IsPaidAtrMember(client, customerId, done) {
+    function no() { try { done(false); } catch (e) {} }
+    if (!client || !customerId) { no(); return; }
+    try {
+      client.from('customer_memberships').select('tier').eq('customer_id', customerId).eq('status', 'active').order('started_on', { ascending: false }).limit(1).maybeSingle().then(function (res) {
+        var tier = (res && !res.error && res.data) ? res.data.tier : null;
+        try { done(!!(tier && V176_110_PAID_TIERS[tier])); } catch (e) {}
+      }).catch(function () { no(); });
+    } catch (e) { no(); }
+  }
+  /* V176_110_ATRONE_FEES_2026_12_07: fee-note state for the signed-in account form — set by the verified read at account load (finishAccountLoad), read by paintBhubAudience in the other script block through window. False until verified: a guest never sees member wording on a failed read. */
+  function v176_110VerifyAcctMember(cust) {
+    try { window.v176_110acctMember = false; } catch (e) {}
+    var c = cust || null;
+    try { if (!c && typeof currentCust !== 'undefined' && currentCust) c = currentCust; } catch (e2) {}
+    if (!c || !c.id || !sb) return;
+    v176_110IsPaidAtrMember(sb, c.id, function (isMember) {
+      try { window.v176_110acctMember = !!isMember; } catch (e3) {}
+      try { if (typeof window.atrPaintBhubAudience === 'function') window.atrPaintBhubAudience(); } catch (e4) {}
+    });
+  }
   /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23: the client fallback for a
    * guest Confirm (used only when the estimate-decide Edge Function path
    * is unavailable) carries the same window + triage mapping as
@@ -7062,6 +7093,44 @@
     if (isNaN(d.getTime())) return null;
     return d.toISOString();
   }
+  /* V176_110_ESTIMATE_LINES_TO_CHARGES_2026_12_07 (Austin, Dec 7, 2026, live test: a confirmed $190 repair estimate never reached the ticket charges — the Confirm fallback wrote only the dispatch row, plus cleaning/one-on-one rows, and the estimate-decide reference wrote only the dispatch row): the estimate's own lines become charge rows at conversion. The [[ATRG-ITEMS]] block (part/labor/diag, same format as v176.93) wins when present; otherwise the single stored estimate_amount becomes one labor row. Diagnostics rows are skipped for members (verified or atr_one) and never written at $0. Idempotent: rows already on the ticket (same kind, description, qty, amount) are never written twice. Fail-soft: any failure still finishes the conversion — the dispatch and filing steps are unaffected. */
+  function v176_110ParseItemsBlock(note) {
+    var m = String(note || '').match(/\[\[ATRG-ITEMS(?:\s+part=([\d.]+))?(?:\s+labor=([\d.]+))?(?:\s+diag=([\d.]+))?\s*\]\]/);
+    if (!m) return null;
+    function num(x) { var n = (x != null) ? Number(x) : NaN; return (isFinite(n) && n >= 0) ? Math.round(n * 100) / 100 : null; }
+    var out = { part: num(m[1]), labor: num(m[2]), diag: num(m[3]) };
+    if (out.part == null && out.labor == null && out.diag == null) return null;
+    return out;
+  }
+  function v176_110EstimateLinesRows(ticketId, e) {
+    var device = [e.device_type, e.brand, e.model].filter(function (x) { return x; }).join(' ') || 'device';
+    var member = e.atr_one === 'member';
+    var items = v176_110ParseItemsBlock(e.estimate_note);
+    var rows = [];
+    if (items) {
+      if (items.part != null && items.part > 0) rows.push({ ticket_id: ticketId, kind: 'part', description: 'Part \u2014 ' + device, qty: 1, unit_price: items.part, unit_cost: null });
+      if (items.labor != null && items.labor > 0) rows.push({ ticket_id: ticketId, kind: 'labor', description: 'Labor \u2014 ' + device, qty: 1, unit_price: items.labor, unit_cost: null });
+      if (!member && items.diag != null && items.diag > 0) rows.push({ ticket_id: ticketId, kind: 'dispatch', description: 'Diagnostics (tech bench fee)', qty: 1, unit_price: items.diag, unit_cost: null });
+    } else {
+      var amt = Number(e.estimate_amount);
+      if (amt > 0) rows.push({ ticket_id: ticketId, kind: 'labor', description: 'Repair \u2014 ' + device, qty: 1, unit_price: Math.round(amt * 100) / 100, unit_cost: null });
+    }
+    return rows;
+  }
+  function v176_110InsertEstimateLines(client, ticketId, e, done) {
+    function finish() { try { done(); } catch (err) {} }
+    var rows = v176_110EstimateLinesRows(ticketId, e);
+    if (!rows.length) { finish(); return; }
+    try {
+      client.from('ticket_charges').select('kind, description, unit_price, qty').eq('ticket_id', ticketId).then(function (res) {
+        var have = (res && !res.error && res.data) ? res.data : [];
+        function same(a, b) { return a.kind === b.kind && String(a.description || '') === String(b.description || '') && Number(a.qty || 0) === Number(b.qty || 0) && Math.round(Number(a.unit_price || 0) * 100) === Math.round(Number(b.unit_price || 0) * 100); }
+        var fresh = rows.filter(function (r) { return !have.some(function (h) { return same(r, h); }); });
+        if (!fresh.length) { finish(); return; }
+        client.from('ticket_charges').insert(fresh).then(function () { finish(); }, function () { finish(); });
+      }).catch(function () { finish(); });
+    } catch (err) { finish(); }
+  }
   function estViewDecideDirect(decision, done, custId) {
     var e = estViewRow;
     var cust = custId ? { id: custId } : ((typeof currentCust !== 'undefined' && currentCust) ? currentCust : null);
@@ -7074,6 +7143,11 @@
       }).catch(function () { done(false); });
       return;
     }
+    v176_110IsPaidAtrMember(sb, cust.id, function (v176_110isMember) {
+      if (v176_110isMember) e.atr_one = 'member';
+      v176_110DecideWithMileage();
+    });
+    function v176_110DecideWithMileage() {
     v176_20ResolveMileage(e, function (res) {
     var fee = res.fee;
     var intake = v176_30ParseIntake(e);
@@ -7091,12 +7165,14 @@
         var keptNote = res.note;
         if (res.note != null && segText && res.note.indexOf(segText) === -1) keptNote = [res.note, segText].filter(Boolean).join(' ');
         else if (res.note == null) keptNote = e.estimate_note;
-        sb.from('estimates').update({ status: 'Accepted', ticket_id: newId, customer_id: cust.id, decided_at: new Date().toISOString(), estimate_note: keptNote }).eq('id', e.id).then(function () { done(true); }).catch(function () { done(true); });
+        sb.from('estimates').update({ status: 'Accepted', ticket_id: newId, customer_id: cust.id, atr_one: e.atr_one, decided_at: new Date().toISOString(), estimate_note: keptNote }).eq('id', e.id).then(function () { done(true); }).catch(function () { done(true); });
       };
       var chargeSteps = [];
       if (!isOO && fee > 0 && newId) chargeSteps.push(function (next) {
         sb.from('ticket_charges').insert({ ticket_id: newId, kind: 'dispatch', description: res.miles ? v176_20ChargeDesc(res) : 'Visit fee', qty: 1, unit_price: fee }).then(function () { next(); }, function () { next(); });
       });
+      /* V176_110_ESTIMATE_LINES_TO_CHARGES_2026_12_07: the estimate itself becomes charges — cleaning and one-on-one keep their own rows above and never double-populate. */
+      if (!isOO && !isCleaning && newId) chargeSteps.push(function (next) { v176_110InsertEstimateLines(sb, newId, e, next); });
       if (isOO && newId) chargeSteps.push(function (next) {
         var svcRows = v176_30ServiceChargeRows(newId, intake.kind || '', intake.hours || '', e.atr_one || '');
         if (svcRows.length) sb.from('ticket_charges').insert(svcRows).then(function () { next(); }, function () { next(); });
@@ -7110,6 +7186,7 @@
       (function runStep() { if (stepI >= chargeSteps.length) { finish(); return; } chargeSteps[stepI++](runStep); })();
     }).catch(function () { done(false); });
     });
+    }
   }
   function estViewSendDeclineEmail(e) {
     try {
@@ -9350,6 +9427,7 @@
       if (!estWindowLabel || estWindowLabel === 'Pick a time') estWindowLabel = estWindowEl ? estWindowEl.value : '';
       var estIssue = row.issue + (ptsBlocks > 0 ? '\n[Points: guest asked to use ' + (ptsBlocks * 100) + ' points ($' + (ptsBlocks * 5) + ') toward this repair — apply at the visit.]' : '');
       var estRow = { customer_id: currentCust.id, ticket_id: null, audience: estAudience, name: row.customer_name, contact_name: null, phone: row.customer_phone, email: row.customer_email, service_address: row.service_address, device_type: row.device_type, brand: row.brand, model: row.model, issue: estIssue, estimate_amount: null, estimate_note: null, atr_one: '', status: 'Awaiting Estimate', source: 'website-account', terms_accepted: row.terms_accepted, work_auth_accepted: row.work_auth_accepted, preferred_date: row.job_date, preferred_window: estWindowLabel || null };
+      function v176_110SubmitEstRow() {
       sb.from('estimates').insert(estRow).then(function (res) {
         if (res.error) { err.textContent = 'Couldn\'t submit — try again, or call or text (937) 280-6243.'; err.hidden = false; return; }
         tForm.reset();
@@ -9357,6 +9435,9 @@
         if (typeof window.atrGuestHubShowTab === 'function') window.atrGuestHubShowTab('myservices');
         loadMyEstimates(currentCust);
       }).catch(function () { err.textContent = 'Couldn\'t submit — try again.'; err.hidden = false; });
+      }
+      /* V176_110_ATRONE_FEES_2026_12_07: the estimate row carries the VERIFIED membership — a paid-tier member's row reads atr_one 'member' so every downstream fee read (drawer, estimate page, Confirm) waives the visit fee. A failed read leaves '' and normal fees apply; submit is never blocked. */
+      v176_110IsPaidAtrMember(sb, currentCust.id, function (v176_110isMember) { if (v176_110isMember) estRow.atr_one = 'member'; v176_110SubmitEstRow(); });
     });
   }
 
@@ -9636,6 +9717,7 @@
     recordAppVersion(cust); /* VERSION_VISIBILITY_2026_11_10 */
     try { v176_88ClaimPendingEstimate(cust); } catch (e) {} /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 */
     try { v176_109ClaimEstimatesByEmail(cust); } catch (e) {} /* V176_109_ESTIMATES_UNDER_MY_SERVICES_2026_12_07 */
+    try { v176_110VerifyAcctMember(cust); } catch (e) {} /* V176_110_ATRONE_FEES_2026_12_07 */
     paintAppVersion();
   }
   /* V165_SERVICES_SELFHEAL_2026_11_17 (Austin, Nov 17, 2026): the Guest
@@ -12486,6 +12568,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
      one-on-one door goes to the audience-switched site page — so
      there is nothing else to swap. */
   var ghubFeeNoteBizInner = 'The <strong>visit fee is $34.99</strong> &mdash; and <strong>the tech bench fee is $64.99</strong>, if my device needs a full diagnosis &mdash; covers the trip to you, is due at scheduling, and is <strong>non-refundable</strong>.'; /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: plain fee notice, no agreement asterisk. */
+  var ghubFeeNoteMemberInner = 'As an ATR One member, the <strong>visit fee is $0</strong> &mdash; and <strong>the tech bench fee is $0</strong> for covered devices &mdash; no trip charge and no diagnosis charge.'; /* V176_110_ATRONE_FEES_2026_12_07: shown only once the paid-tier membership is verified (window.v176_110acctMember); a failed read keeps the guest/business wording. */
   function paintBhubAudience() {
     var biz = ghubIsBusiness();
     var name = biz ? 'Business Hub' : 'Guest Hub';
@@ -12522,7 +12605,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     var fee = $('acct-t-fee-note');
     if (fee) {
       if (ghubFeeNoteGuestInner === null) ghubFeeNoteGuestInner = fee.innerHTML;
-      fee.innerHTML = biz ? ghubFeeNoteBizInner : ghubFeeNoteGuestInner;
+      fee.innerHTML = (typeof window !== 'undefined' && window.v176_110acctMember) ? ghubFeeNoteMemberInner : (biz ? ghubFeeNoteBizInner : ghubFeeNoteGuestInner);
     }
   }
   window.atrHubIsBusiness = ghubIsBusiness;
