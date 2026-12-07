@@ -7452,8 +7452,13 @@
        such a ticket. Future tickets only: Daniel's closed ticket stays
        $69.99 and is never touched. A tax row synced while the ticket was
        open is part of the paid record and stays; only a NEW line is
-       stopped. */
-    if (!t || t.status !== 'Completed') return false;
+       stopped.
+       V176_108_TAX_GUARD_CLOSED_2026_12_06: Paid & Closed joins
+       Completed — identical change to portal.js (this block is
+       kept in sync with it). Paid & Closed IS closed and paid in
+       full, but the guard only named Completed, so guest views
+       showed a computed tax line on paid-and-closed tickets. */
+    if (!t || (t.status !== 'Completed' && t.status !== 'Paid & Closed')) return false;
     var sub = 0, dep = 0;
     (rows || []).forEach(function (c) {
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);

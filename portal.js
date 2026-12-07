@@ -5319,18 +5319,18 @@ function loadTicketThread(client, ticketId) {
           '<p class="portal-muted portal-small">Edit the ticket details here. Save, and the reference rows below refresh.</p>' +
           /* V163_GUEST_EDIT_2026_11_17 (Austin, Nov 17, 2026): Issue is
            * the first editable field in Ticket Details, and the guest
-           * name / phone / email / address sit right with it. Guest
-           * fields write to the customers record; the service address
-           * writes to the ticket row. Two separate address fields on
-           * purpose — a guest can be serviced somewhere other than
-           * home, so the guest address and the service address are
-           * never merged. */
+           * name / phone / email sit right with it. Guest fields write
+           * to the customers record; the service address writes to
+           * the ticket row.
+           * V176_108_SERVICE_ADDRESS_ONLY_2026_12_06 (Austin, Dec 6,
+           * 2026): the address shows once, labeled Service address
+           * only. The second address field is gone — it showed the
+           * same address twice under a second label. */
           '<div class="portal-field"><label for="p2-edit-issue">Issue</label><textarea id="p2-edit-issue" rows="2">' + esc(t.issue || '') + '</textarea></div>' +
           '<p class="portal-muted portal-small">Guest details — these update the guest&rsquo;s record, not just this ticket.</p>' +
           '<div class="portal-field"><label for="p2-edit-guest-name">Guest name</label><input type="text" id="p2-edit-guest-name" value="' + esc(t.customer_name || '') + '" /></div>' +
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-guest-phone">Guest phone number</label><input type="tel" id="p2-edit-guest-phone" value="' + esc(t.customer_phone || '') + '" /></div>' +
           '<div class="portal-field"><label for="p2-edit-guest-email">Guest email</label><input type="email" id="p2-edit-guest-email" value="' + esc(t.customer_email || '') + '" /></div></div>' +
-          '<div class="portal-field"><label for="p2-edit-guest-address">Guest address</label><input type="text" id="p2-edit-guest-address" value="' + esc(((custRowById(t.customer_id) || {}).address) || '') + '" /></div>' +
           '<div class="portal-field"><label for="p2-edit-jobdate">Job date</label><input type="date" id="p2-edit-jobdate" value="' + esc(v154EditJobDateValue(t)) + '" /></div>' +
           '<div class="portal-field"><label>Arrival window</label><div class="v154-win-row" id="p2-edit-windows" role="group" aria-label="Arrival window">' +
           v154WindowsForDate(t.job_date || v154LocalDateStr()).map(function (w) { return '<button class="portal-btn portal-btn-outline portal-btn-sm v154-win-btn" type="button" data-edit-window="' + w.start + '" aria-pressed="false">' + w.label + '</button>'; }).join('') +
@@ -5626,6 +5626,7 @@ function loadTicketThread(client, ticketId) {
         loadCharges(client, t);
         loadParts(client, t);
         var docsP = loadDocuments(client, t);
+        v176_108EnsureEstimateFiled(client, t);
         v176_61PaintDocGate(client, t, null);
         /* V171_INVOICE_BUTTON_2026_11_18: the Invoices list opens the ticket straight at its invoice —
            once the Documents section has rendered, open it and scroll to the
@@ -5669,12 +5670,12 @@ function loadTicketThread(client, ticketId) {
           var cached = t.customer_id ? custRowById(t.customer_id) : null;
           if (cached) p2GuestRow = cached;
           var init = {};
-          ['name', 'phone', 'email', 'address'].forEach(function (k) {
+          ['name', 'phone', 'email'].forEach(function (k) {
             var el = $('p2-edit-guest-' + k);
             if (el) init[k] = el.value;
           });
           function p2GuestFill(row) {
-            [['name', row.name], ['phone', row.phone], ['email', row.email], ['address', row.address]].forEach(function (pair) {
+            [['name', row.name], ['phone', row.phone], ['email', row.email]].forEach(function (pair) {
               var el = $('p2-edit-guest-' + pair[0]);
               if (el && el.value === init[pair[0]]) el.value = pair[1] || '';
             });
@@ -5723,12 +5724,12 @@ function loadTicketThread(client, ticketId) {
            * Only changed fields write, so a stale ticket copy can
            * never overwrite a newer guest record. */
           var guestChanges = {};
-          var _gBefore = p2GuestRow || { name: t.customer_name, phone: t.customer_phone, email: t.customer_email, address: '' };
-          /* V163_NAME_SYNC_2026_11_17: the old guest address, captured
-           * before any write — the address only flows to tickets
-           * whose service address still matches it. */
-          var _gOldAddress = (p2GuestRow && p2GuestRow.address) || '';
-          [['name', 'p2-edit-guest-name'], ['phone', 'p2-edit-guest-phone'], ['email', 'p2-edit-guest-email'], ['address', 'p2-edit-guest-address']].forEach(function (pair) {
+          var _gBefore = p2GuestRow || { name: t.customer_name, phone: t.customer_phone, email: t.customer_email };
+          /* V176_108_SERVICE_ADDRESS_ONLY_2026_12_06: name / phone /
+           * email only. The address is edited on the ticket itself
+           * (the Service address field above) and never flows from
+           * this form to any other ticket. */
+          [['name', 'p2-edit-guest-name'], ['phone', 'p2-edit-guest-phone'], ['email', 'p2-edit-guest-email']].forEach(function (pair) {
             var el = $(pair[1]);
             var v = el ? trim(el.value) : '';
             if (v !== trim(_gBefore[pair[0]] || '')) guestChanges[pair[0]] = v;
@@ -5761,7 +5762,8 @@ function loadTicketThread(client, ticketId) {
                 /* V163_NAME_SYNC_2026_11_17: the new name/phone/email
                  * flow to the guest's OTHER tickets too (this ticket's
                  * copies already rode in the patch above). */
-                propagateGuestContact(client, t.customer_id, guestChanges, _gOldAddress, function (ok) {
+                /* V176_108_SERVICE_ADDRESS_ONLY_2026_12_06: the old-address argument is kept for signature compatibility and ignored — nothing flows to other tickets' addresses. */
+                propagateGuestContact(client, t.customer_id, guestChanges, '', function (ok) {
                   if (!ok) p2EditNotice = 'Saved \u2014 ticket and guest record updated, but the guest\u2019s other tickets could not be updated. Check the name on them.';
                   /* V163_NAME_SYNC_QUEUE_2026_11_17: the Service Queue
                    * loads once per tab open (activateTab only loads a
@@ -6160,8 +6162,14 @@ function loadTicketThread(client, ticketId) {
        such a ticket. Future tickets only: Daniel's closed ticket stays
        $69.99 and is never touched. A tax row synced while the ticket was
        open is part of the paid record and stays; only a NEW row is
-       stopped. */
-    if (!t || t.status !== 'Completed') return false;
+       stopped.
+       V176_108_TAX_GUARD_CLOSED_2026_12_06: Paid & Closed joins
+       Completed. Paid & Closed IS closed and paid in full, but the
+       guard only named Completed, so the sync kept adding a tax row
+       to paid-and-closed tickets on every drawer open, and the
+       drawer showed a computed tax line plus a card-fee line for
+       the phantom balance. The synced-row-stays rule is unchanged. */
+    if (!t || (t.status !== 'Completed' && t.status !== 'Paid & Closed')) return false;
     /* Money is compared in whole cents: 20 + 49.99 - 69.99 is 1.4e-14 in
        float, not 0, so an unrounded compare would never fire. */
     return Math.round(chargeTotals(rows || []).balance * 100) / 100 <= 0;
@@ -6826,6 +6834,43 @@ function loadTicketThread(client, ticketId) {
     return accBalance > 0 ? fmtMoney(accBalance) + ' due' : 'Paid in full';
   }
 
+  function v176_108ResetDelBtn(btn) {
+    if (!btn) return;
+    btn.disabled = false;
+    btn.removeAttribute('data-confirm');
+    var orig = btn.getAttribute('data-orig-html');
+    if (orig != null) btn.innerHTML = orig;
+    btn.setAttribute('aria-label', 'Remove charge');
+  }
+
+  /* V176_108_CHARGE_DELETE_2026_12_06: the delete itself, shared by
+   * the wired buttons above. Guarded by .select('id'): a delete the
+   * database refuses reads as zero rows and fails closed — the row
+   * stays, the button resets, no silent drop. Success writes ONE
+   * internal repair-log note (ticket_notes) recording what was
+   * deleted, so the record is never silently lost; the note never
+   * moves money. Refunds stay their own negative rows (kind
+   * 'refund') — deleting a row never edits another row to fake one. */
+  function v176_108DeleteChargeRow(client, t, chargeId, line, done) {
+    function fail() { try { done(false); } catch (e) {} }
+    if (!client || !t || !chargeId) { fail(); return; }
+    try {
+      client.from('ticket_charges').delete().eq('id', chargeId).select('id').then(function (res) {
+        if (!res || res.error || !res.data || !res.data.length) { fail(); return; }
+        var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', deposit_credit: 'Deposit', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[(line && line.kind) || ''] || ((line && line.kind) || 'charge');
+        var amt = line ? Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0)) : 0;
+        var note = 'Removed a charge line: ' + kindLabel + ' \u2014 ' + ((line && line.description) || '') + ' (' + fmtMoney(amt) + '). Deleted by ' + ((state.profile && state.profile.name) || 'staff') + ' from the ticket drawer.';
+        if (line && (line.kind === 'deposit_credit' || line.kind === 'fee' || line.kind === 'refund')) note += ' Record only \u2014 money itself moves only in the Square app.';
+        client.from('ticket_notes').insert({ ticket_id: t.id, author: (state.profile && state.profile.name) || null, note: note }).then(function () {
+          if (typeof loadRepairLog === 'function') { try { loadRepairLog(client, t.id); } catch (e) {} }
+          try { done(true); } catch (e) {}
+        }).catch(function () {
+          try { done(true); } catch (e) {}
+        });
+      }).catch(function () { fail(); });
+    } catch (e) { fail(); }
+  }
+
   function renderCharges(t, rows) {
     var box = $('p2-charges');
     if (!box) return;
@@ -6894,11 +6939,33 @@ function loadTicketThread(client, ticketId) {
       if (v175TaxSyncNote) html += '<p class="portal-muted portal-small">' + esc(v175TaxSyncNote) + '</p>';
       box.innerHTML = exemptBar + html;
     }
+    /* V176_108_CHARGE_DELETE_2026_12_06: every charge row
+     * deletes, including fee and tax rows, on a two-tap confirm
+     * on the button itself — no pop-up dialogs. The
+     * delete itself is v176_108DeleteChargeRow below. Note: on an
+     * OPEN ticket the tax sync still owns the one tax row, so a
+     * deleted tax row is re-synced on reload until the ticket is
+     * closed and paid in full; on closed-and-paid tickets a
+     * deleted row stays deleted. */
     box.querySelectorAll('[data-charge-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        if (btn.getAttribute('data-confirm') !== '1') {
+          if (btn.getAttribute('data-orig-html') == null) btn.setAttribute('data-orig-html', btn.innerHTML);
+          btn.setAttribute('data-confirm', '1');
+          btn.textContent = 'Tap again';
+          btn.setAttribute('aria-label', 'Tap again to remove this charge');
+          return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '&times;';
+        var chargeId = btn.getAttribute('data-charge-del');
+        var line = null;
+        (rows || []).forEach(function (c) { if (String(c.id) === String(chargeId)) line = c; });
         withClient(function (client) {
-          client.from('ticket_charges').delete().eq('id', btn.getAttribute('data-charge-del')).then(function (res) {
-            if (!res.error) loadCharges(client, t);
+          if (!client) { v176_108ResetDelBtn(btn); btn.textContent = 'Try again'; return; }
+          v176_108DeleteChargeRow(client, t, chargeId, line, function (ok) {
+            if (!ok) { v176_108ResetDelBtn(btn); btn.textContent = 'Try again'; return; }
+            loadCharges(client, t);
           });
         });
       });
@@ -9287,18 +9354,40 @@ function loadTicketThread(client, ticketId) {
     area.innerHTML = html;
     area.hidden = false;
     document.body.classList.add('portal-printing');
+    /* V176_108_PRINT_UNLOCK_2026_12_06: the drawer scroll lock
+     * (body.portal-scroll-locked: position:fixed plus a negative top
+     * offset) stays on while a print runs, and on iOS Safari and in
+     * print-to-PDF it clips the print area blank. Printing unlocks
+     * it; finish() below puts it back exactly as it was, so the
+     * drawer keeps its scroll position. */
+    var v108HadLock = document.body.classList.contains('portal-scroll-locked');
+    var v108SavedTop = v108HadLock ? (document.body.style.top || '') : '';
+    if (v108HadLock) { document.body.classList.remove('portal-scroll-locked'); document.body.style.top = ''; }
     var done = false;
     function finish() {
       if (done) return;
       done = true;
       window.removeEventListener('afterprint', finish);
+      window.removeEventListener('beforeprint', v108BeforePrint);
       if (printCleanupTimer) { clearTimeout(printCleanupTimer); printCleanupTimer = null; }
       document.body.classList.remove('portal-printing');
+      if (v108HadLock) { document.body.classList.add('portal-scroll-locked'); document.body.style.top = v108SavedTop; }
       area.hidden = true;
       area.innerHTML = '';
     }
+    /* V176_108_PRINT_HOLD_2026_12_06: the old 60-second wipe fired
+     * while the print sheet was still open on iPad (picking a
+     * printer takes longer than 60 seconds), blanking the print.
+     * Now the wipe only fires when printing never started: once
+     * beforeprint fires, only afterprint cleans up. */
+    var v108PrintStarted = false;
+    function v108BeforePrint() {
+      v108PrintStarted = true;
+      if (printCleanupTimer) { clearTimeout(printCleanupTimer); printCleanupTimer = null; }
+    }
+    window.addEventListener('beforeprint', v108BeforePrint);
     window.addEventListener('afterprint', finish);
-    printCleanupTimer = setTimeout(finish, 60000);
+    printCleanupTimer = setTimeout(function () { if (!v108PrintStarted) finish(); }, 60000);
     /* V171_PRINT_FIX_2026_11_18 (Austin, Nov 18, 2026): Print receipt / Print device label /
        Print estimate / Print invoice all came out BLANK on his iPad, even though
        the Nov 11 fix (hold the content until afterprint) is live — and View of a
@@ -9553,10 +9642,27 @@ function loadTicketThread(client, ticketId) {
     return html;
   }
 
+  /* V176_108_PRINT_FRESH_CHARGES_2026_12_06: Print receipt
+   * reads the charges fresh, like Print estimate / Print invoice
+   * and Generate receipt already do — a drawer re-render could
+   * leave t._charges stale or empty, printing "No charges
+   * recorded" for a ticket that has charges. A failed fresh read
+   * falls back to the cached figures rather than blocking the
+   * print. */
   function printReceipt(client, t) {
-    fetchReceiptAuthorization(client, t, function (auth) {
-      printArea(composeReceiptHtml(t, auth), 'receipt');
-    });
+    try {
+      /* loadFreshReceiptCharges(client, t, fail, done): the fresh
+       * read succeeds into done(auth); a failed read calls fail
+       * with a message, and the print falls back to the cached
+       * figures rather than blocking. */
+      loadFreshReceiptCharges(client, t, function () {
+        fetchReceiptAuthorization(client, t, function (auth) { printArea(composeReceiptHtml(t, auth), 'receipt'); });
+      }, function (auth) {
+        printArea(composeReceiptHtml(t, auth), 'receipt');
+      });
+    } catch (e) {
+      fetchReceiptAuthorization(client, t, function (auth) { printArea(composeReceiptHtml(t, auth), 'receipt'); });
+    }
   }
 
   /* The styles of the filed receipt document: the same .rc rules
@@ -10586,6 +10692,46 @@ function loadTicketThread(client, ticketId) {
         }).catch(function () { fail('Saving the ' + spec.lower + ' failed \u2014 try again.'); });
       }).catch(function () { fail('Saving the ' + spec.lower + ' failed \u2014 try again.'); });
     }).catch(function () { fail('Couldn\u2019t read the charges \u2014 try again.'); });
+  }
+
+  /* V176_108_AUTO_FILE_2026_12_06: the estimate files itself.
+   * Silent and fail-soft: any failure simply leaves the manual
+   * Generate button as the fallback, and nothing here ever
+   * blocks the drawer. Runs at most once per ticket per page
+   * load; the fixed-path select-first check keeps repeats from
+   * stacking a second document. */
+  var v176_108AutoFiled = {};
+  function v176_108EnsureEstimateFiled(client, t) {
+    if (!client || !t || !t.id) return;
+    if (v176_108AutoFiled[t.id]) return;
+    v176_108AutoFiled[t.id] = true;
+    try {
+      client.from('estimates').select('id,status,decided_at').eq('ticket_id', t.id).eq('status', 'Accepted').order('decided_at', { ascending: false }).limit(1).then(function (er) {
+        if (er.error || !er.data || !er.data.length) return;
+        var path = ticketDocPath(t, 'estimate');
+        client.from('ticket_documents').select('id').eq('ticket_id', t.id).eq('storage_path', path).limit(1).then(function (q) {
+          if (!q.error && q.data && q.data.length) return;
+          client.from('ticket_charges').select('*').eq('ticket_id', t.id).order('created_at', { ascending: true }).then(function (res) {
+            if (res.error || !res.data || !res.data.length) return;
+            t._charges = res.data;
+            var html = ticketDocDocumentHtml(t, 'estimate');
+            client.storage.from(DOC_BUCKET).upload(path, html, { contentType: 'text/html', upsert: true }).then(function (up) {
+              if (up.error) return;
+              var fileName = 'Estimate \u2014 generated ' + fmtDate(new Date().toISOString()) + '.html';
+              var noteText = 'Filed automatically when the estimate was accepted \u2014 no Generate press needed.';
+              client.from('ticket_documents').select('id').eq('ticket_id', t.id).eq('storage_path', path).limit(1).then(function (q2) {
+                if (!q2.error && q2.data && q2.data.length) {
+                  client.from('ticket_documents').update({ file_name: fileName, note: noteText, created_at: new Date().toISOString() }).eq('id', q2.data[0].id).catch(function () {});
+                } else {
+                  client.from('ticket_documents').insert({ ticket_id: t.id, doc_type: 'estimate', storage_path: path, file_name: fileName, note: noteText }).catch(function () {});
+                }
+                try { loadDocuments(client, t); } catch (e) {}
+              }).catch(function () {});
+            }).catch(function () {});
+          }).catch(function () {});
+        }).catch(function () {});
+      }).catch(function () {});
+    } catch (e) {}
   }
 
   /* Print <kind>: fresh charges, then the shared print area —
@@ -21257,10 +21403,12 @@ function loadTicketThread(client, ticketId) {
    * ticket belonging to that guest (tickets.customer_name /
    * customer_phone / customer_email where tickets.customer_id
    * matches), so the Service Queue, the ticket, receipts and labels
-   * all show the new name at once with no extra step. The guest
-   * address flows to a ticket's service address ONLY when that
-   * service address still matches the old guest address — a service
-   * address deliberately set somewhere else is never overwritten.
+   * all show the new name at once with no extra step.
+   * V176_108_SERVICE_ADDRESS_ONLY_2026_12_06: the address NEVER
+   * flows to tickets anymore — the service address is edited on
+   * the ticket itself, shown once, labeled Service address only.
+   * The oldAddress argument is kept for signature compatibility
+   * and ignored.
    * Fail-soft: a failed propagation never blocks the guest save;
    * the caller surfaces it as a note. */
   function propagateGuestContact(client, customerId, changes, oldAddress, done) {
@@ -21268,37 +21416,20 @@ function loadTicketThread(client, ticketId) {
     var contact = {};
     Object.keys(map).forEach(function (k) { if (changes[k] !== undefined) contact[map[k]] = changes[k]; });
     var hasContact = Object.keys(contact).length > 0;
-    var newAddress = (changes.address !== undefined) ? changes.address : null;
     function finish(ok) { if (done) done(ok); }
-    function propagateAddress() {
-      if (newAddress === null || newAddress === undefined) { finish(true); return; }
-      client.from('tickets').select('id, service_address').eq('customer_id', customerId).then(function (res) {
-        if (res.error || !res.data) { finish(false); return; }
-        var oldA = trim(oldAddress || '');
-        var ids = [];
-        res.data.forEach(function (row) { if (trim(row.service_address || '') === oldA) ids.push(row.id); });
-        if (!ids.length) { finish(true); return; }
-        client.from('tickets').update({ service_address: newAddress }).in('id', ids).then(function (res2) {
-          finish(!res2.error);
-        }).catch(function () { finish(false); });
-      }).catch(function () { finish(false); });
-    }
     if (hasContact) {
       client.from('tickets').update(contact).eq('customer_id', customerId).then(function (res) {
-        if (res.error) { finish(false); return; }
-        propagateAddress();
+        finish(!res.error);
       }).catch(function () { finish(false); });
     } else {
-      propagateAddress();
+      finish(true);
     }
   }
   function saveCustomerEdit(customerId) {
     var msg = $('cust-prof-edit-msg');
     var cust = custProfileCurrent;
-    /* V163_NAME_SYNC_2026_11_17: the old guest address, captured
-     * before the save — the address only flows to tickets whose
-     * service address still matches it. */
-    var _oldAddress = cust ? cust.address : '';
+    /* V176_108_SERVICE_ADDRESS_ONLY_2026_12_06: no old-address
+     * capture — nothing flows to tickets' addresses anymore. */
     if (!cust || cust.id !== customerId) return;
     var changes = {};
     CUST_EDIT_FIELDS.forEach(function (f) {
@@ -21376,9 +21507,10 @@ function loadTicketThread(client, ticketId) {
             return;
           }
           /* V163_NAME_SYNC_2026_11_17: the new name/phone/email flow
-           * to the guest's tickets (the address only where the
-           * service address still matches the old guest address). */
-          propagateGuestContact(client, customerId, changes, _oldAddress, function (ok) {
+           * to the guest's tickets.
+           * V176_108_SERVICE_ADDRESS_ONLY_2026_12_06: the address
+           * never flows — the old-address argument is ignored. */
+          propagateGuestContact(client, customerId, changes, '', function (ok) {
             custProfileNotice = ok ? 'Saved.' : 'Saved, but the guest\u2019s tickets could not be updated \u2014 check the name on the ticket.';
             if (memChange) loadAtrOneMembers(true);
             /* V163_NAME_SYNC_QUEUE_2026_11_17: the Service Queue
@@ -21552,8 +21684,10 @@ function loadTicketThread(client, ticketId) {
             Object.keys(req.changes || {}).forEach(function (k) { custProfileCurrent[k] = req.changes[k]; });
           }
           /* V163_NAME_SYNC_2026_11_17: an approved guest change flows
-           * to the guest's tickets too (same rule as a direct edit). */
-          propagateGuestContact(client, req.customer_id, req.changes || {}, _decOldAddr, function () { loadTickets(true); stamp('approved', finish); });
+           * to the guest's tickets too (same rule as a direct edit).
+           * V176_108_SERVICE_ADDRESS_ONLY_2026_12_06: the address
+           * never flows — the old-address argument is ignored. */
+          propagateGuestContact(client, req.customer_id, req.changes || {}, '', function () { loadTickets(true); stamp('approved', finish); });
         })
         .catch(function () { renderCustEditPanel('Could not apply that change. The request is still waiting.'); });
     });

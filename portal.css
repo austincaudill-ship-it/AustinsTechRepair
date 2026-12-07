@@ -223,14 +223,24 @@ html { background: var(--bg, #FAF6EE); }
  * a drawer open; its first tap closes the drawer (portalNavGoBack),
  * the next navigates back. It stays below the Scan In modal. */
 #portal-back-btn { position: relative; z-index: 62; }
+/* V176_108_DRAWER_IPHONE_2026_12_06: on phones the drawer is
+   full-width, and the raised Back button painted over its top
+   corner — over the close button. Below the drawer overlay
+   here, the overlay tap still closes the drawer first (the
+   existing portalNavGoBack behavior); desktop keeps the
+   raised button exactly as the V176_35 fix set it. */
+@media (max-width: 700px) { #portal-back-btn { z-index: 59; } }
+/* V176_108_DRAWER_IPHONE_2026_12_06: the drawer head clears the
+   status bar / notch on iPhone (safe-area inset) instead of
+   sitting under it. */
 .portal-drawer-head {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  padding: 1rem 1.25rem; border-bottom: 1px solid var(--line, #E6D9C0);
+  padding: calc(1rem + env(safe-area-inset-top, 0px)) 1.25rem 1rem; border-bottom: 1px solid var(--line, #E6D9C0);
   background: var(--surface, #FFFDF8);
 }
 .portal-drawer-close {
   border: 1px solid var(--line, #E6D9C0); background: var(--surface, #FFFDF8);
-  width: 2.2rem; height: 2.2rem; border-radius: 8px; cursor: pointer; color: var(--ink, #2C231A);
+  width: 2.75rem; height: 2.75rem; min-width: 2.75rem; min-height: 2.75rem; font-size: 1.1rem; border-radius: 8px; cursor: pointer; color: var(--ink, #2C231A);
 }
 .portal-drawer-close:hover { border-color: var(--brand, #D9540D); }
 .portal-drawer-body { padding: 1.1rem 1.25rem 2rem; overflow-y: auto; }
