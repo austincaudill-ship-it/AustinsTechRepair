@@ -30,8 +30,9 @@
  *
  * SITE_AUDIT_FIXES_2026_10_30: the service-request form now also
  * lives at step 4 of the repair wizard (one form, one insert path),
- * carries the guided selections in, and requires the customer's
- * signature on the Repair Authorization before it can send.
+ * carries the guided selections in, and sends with no agreement
+ * gates — the estimate comes first; terms and work authorization
+ * are settled at Confirm and in Documents (v176.109).
  *
  * SITE_PAYSTEP_2026_10_30: after a successful service-request submit,
  * the success panel gains a payment step — the customer pays the
@@ -686,9 +687,8 @@
 
   /* SITE_PAYSTEP_2026_10_30: fill and reveal the payment-step panel
    * inside the service-request success block. Called only from the
-   * real success path of handleServiceRequest (after the ticket
-   * insert and the best-effort signature filing), never for the
-   * honeypot fake success. Display only — nothing here writes data. */
+ * real success path of handleServiceRequest (after the ticket
+ * insert), never for the honeypot fake success. Display only — nothing here writes data. */
   function showPayStep(form, isOneOnOne, opts) {
     var wrap = form.closest('[data-form-wrap]') || form.parentNode;
     var panel = wrap.querySelector('[data-paystep]');
@@ -871,27 +871,7 @@
     return any;
   }
 
-  /* ================= WEB SIGNATURE (Repair Authorization) =================
-   * SITE_AUDIT_FIXES_2026_10_30. The service-request form ends with an
-   * "I authorize" button that opens the signature popup in index.html
-   * (full published Repair Authorization text, signature pad, printed
-   * name — the same pattern as the portal's sign flow). The completed
-   * signature is held in webSignature; the submit handler refuses to
-   * send without it. After the ticket insert succeeds, the signing is
-   * uploaded to web-signatures/<ticketId>/ in the ticket-documents
-   * bucket and a ticket_documents row (doc_type 'repair_authorization')
-   * is filed against the ticket. Anon access for exactly that path is
-   * granted by web-signature-filings.sql (run at publish time).
-   * SITE_SIGNEDDOC_2026_10_30 (Oct 30, 2026): the filed artifact is no
-   * longer the bare signature PNG — it is the COMPLETE signed document
-   * composed as one self-contained HTML file (header, customer /
-   * phone / device, the published authorization text, and the
-   * signature affixed in a signature block; see
-   * buildWebSignedAuthorizationHtml). The bare PNG upload remains only
-   * as a fallback if composition is impossible, so a completed
-   * signature is never lost. */
-  var webSignature = null; // { signerName: string, dataUrl: string }
-  var signWired = false;
+  /* V176_109_AUTH_ON_ACCOUNT_2026_12_07 (Austin, Dec 7, 2026): the web-signature collection on the estimate form is removed outright — authorization lives on the account under Documents, never on the estimate. wireSignature / openSignPopup / buildWebSignedAuthorizationHtml / fileWebSignature / dataUrlToBlob and the webSignature state are deleted, not disabled; the submit gates and the storage-upload filing path are gone with them. Nothing in this file writes a signature row. */
 
   function newEstimateId() { return newTicketId(); }
   function newTicketId() {
@@ -904,17 +884,7 @@
     });
   }
 
-  function dataUrlToBlob(dataUrl) {
-    try {
-      var parts = String(dataUrl || '').split(',');
-      var bin = window.atob(parts[1] || '');
-      var arr = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return new Blob([arr], { type: 'image/png' });
-    } catch (e) { return null; }
-  }
-
-  function escHtml(s) {
+    function escHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -929,153 +899,7 @@
    * signature block with the printed name and date. Returns null when
    * the published text cannot be found, so the caller can fall back
    * to the bare signature PNG instead of losing the signing. */
-  function buildWebSignedAuthorizationHtml(meta, signerName, signatureDataUrl, signedAt) {
-    var srcDoc = document.querySelector('#service-agreement .legal-doc');
-    if (!srcDoc || !srcDoc.innerHTML) return null;
-    var when = signedAt.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    var lines = [
-      ['Customer', meta.customerName],
-      ['Phone', meta.phone],
-      ['Device', meta.device]
-    ].filter(function (r) { return String(r[1] == null ? '' : r[1]).trim() !== ''; }).map(function (r) {
-      return '<tr><th style="text-align:left;padding:0.3rem 0.9rem 0.3rem 0;color:#6B5B43;font-weight:600;vertical-align:top;">' + escHtml(r[0]) + '</th>' +
-        '<td style="padding:0.3rem 0;">' + escHtml(r[1]) + '</td></tr>';
-    }).join('');
-    return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-      '<title>Repair Authorization \u2014 Austin\u2019s Tech Repair Group</title></head>' +
-      '<body style="margin:0;background:#F3EDE0;color:#2C231A;font-family:Georgia,\'Times New Roman\',serif;">' +
-      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFDF8;">' +
-      '<div style="text-align:center;border-bottom:3px solid #C96A1E;padding-bottom:1rem;margin-bottom:1.25rem;">' +
-      '<div style="font-size:1.55rem;font-weight:bold;letter-spacing:0.02em;">Austin\u2019s Tech Repair Group</div>' +
-      '<div style="margin-top:0.3rem;font-size:0.95rem;">(937) 280-6243</div></div>' +
-      '<h1 style="font-size:1.3rem;margin:0 0 1rem;">Repair Authorization</h1>' +
-      (lines ? '<table style="border-collapse:collapse;margin-bottom:1.25rem;font-size:0.98rem;"><tbody>' + lines + '</tbody></table>' : '') +
-      '<div style="font-size:0.95rem;line-height:1.55;">' + srcDoc.innerHTML + '</div>' +
-      '<h2 style="font-size:1.1rem;margin:1.75rem 0 0.5rem;">Signature</h2>' +
-      '<div style="border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#fff;">' +
-      '<img alt="Customer signature" src="' + signatureDataUrl + '" style="display:block;max-width:100%;width:420px;height:auto;">' +
-      '<div style="border-top:2px solid #2C231A;margin-top:0.4rem;padding-top:0.5rem;font-size:0.95rem;">Signed by: ' + escHtml(signerName || '') + '</div>' +
-      '<div style="font-size:0.95rem;margin-top:0.25rem;">Date: ' + escHtml(when) + '</div>' +
-      '</div>' +
-      '<p style="font-size:0.8rem;color:#6B5B43;margin-top:1.5rem;">Signed electronically through austinstechrepairgroup.com and filed on the customer\u2019s repair ticket by Austin\u2019s Tech Repair Group.</p>' +
-      '</div></body></html>';
-  }
-
-  function fileWebSignature(client, ticketId, meta, done) {
-    if (!webSignature || !client) { done(); return; }
-    var stamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14);
-    var signedAt = new Date();
-    function fileArtifact(fileName, content, contentType, displayName) {
-      var path = 'web-signatures/' + ticketId + '/' + fileName;
-      client.storage.from('ticket-documents').upload(path, content, { contentType: contentType, upsert: false }).then(function (up) {
-        if (up.error) { done(); return; }
-        var row = {
-          ticket_id: ticketId, doc_type: 'repair_authorization', storage_path: path,
-          file_name: displayName || fileName, signer_name: webSignature.signerName, signed_at: signedAt.toISOString()
-        };
-        client.from('ticket_documents').insert(row).then(function () { done(); }).catch(function () { done(); });
-      }).catch(function () { done(); });
-    }
-    var html = null;
-    try { html = buildWebSignedAuthorizationHtml(meta || {}, webSignature.signerName, webSignature.dataUrl, signedAt); } catch (e) { html = null; }
-    if (html) {
-      var displayName = 'Repair Authorization \u2014 signed ' + signedAt.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) + '.html';
-      fileArtifact('repair_authorization-' + stamp + '.html', new Blob([html], { type: 'text/html' }), 'text/html', displayName);
-      return;
-    }
-    var blob = dataUrlToBlob(webSignature.dataUrl);
-    if (!blob) { done(); return; }
-    fileArtifact('repair_authorization-' + stamp + '.png', blob, 'image/png', null);
-  }
-
-  function wireSignature(form) {
-    var btn = form.querySelector('#sr-authorize-btn');
-    if (!btn) return;
-    btn.addEventListener('click', function () { openSignPopup(form); });
-  }
-
-  function openSignPopup(form) {
-    var overlay = document.getElementById('atr-sign-overlay');
-    if (!overlay) return;
-    var textBox = document.getElementById('atr-sign-text');
-    if (textBox && !textBox.getAttribute('data-filled')) {
-      /* The popup shows the site's own published Repair Authorization
-         & Service Agreement verbatim — cloned from the legal page, so
-         the text can never drift from what the site publishes. */
-      var srcDoc = document.querySelector('#service-agreement .legal-doc');
-      if (srcDoc) { textBox.innerHTML = srcDoc.innerHTML; }
-      else { textBox.textContent = 'The full Repair Authorization & Service Agreement is linked in the footer of this page (Service Agreement & Waiver).'; }
-      textBox.setAttribute('data-filled', '1');
-    }
-    var errBox = document.getElementById('atr-sign-err');
-    function showSignErr(msg) { if (errBox) { errBox.textContent = msg; errBox.hidden = !msg; } }
-    function close() { overlay.classList.remove('open'); }
-    overlay.classList.add('open');
-    showSignErr('');
-
-    if (!signWired) {
-      signWired = true;
-      var canvas = document.getElementById('atr-sign-pad');
-      var ctx = canvas.getContext('2d');
-      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2b2118';
-      var drawing = false, last = null;
-      var hasDrawn = false;
-      function pos(e) {
-        var r = canvas.getBoundingClientRect();
-        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
-      }
-      canvas.addEventListener('pointerdown', function (e) {
-        drawing = true; hasDrawn = true; last = pos(e);
-        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-        e.preventDefault();
-      });
-      canvas.addEventListener('pointermove', function (e) {
-        if (!drawing) return;
-        var p = pos(e);
-        ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-        last = p;
-      });
-      function endStroke() { drawing = false; }
-      canvas.addEventListener('pointerup', endStroke);
-      canvas.addEventListener('pointercancel', endStroke);
-      document.getElementById('atr-sign-clear').addEventListener('click', function () {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        hasDrawn = false;
-      });
-      document.getElementById('atr-sign-cancel').addEventListener('click', close);
-      document.getElementById('atr-sign-close').addEventListener('click', close);
-      overlay.addEventListener('click', function (e) {
-        /* SITE_DEADEND_2026_10_30: a stray backdrop tap must not throw
-           away a drawn signature — confirm first when the pad has been
-           used; an untouched pad still closes instantly. The Cancel,
-           Close, and Clear buttons keep their existing behavior. */
-        if (e.target !== overlay) return;
-        if (hasDrawn && !window.confirm('Discard this signature? It will be lost.')) return;
-        close();
-      });
-      document.getElementById('atr-sign-save').addEventListener('click', function () {
-        var nameInput = document.getElementById('atr-sign-name');
-        var name = trim(nameInput ? nameInput.value : '');
-        if (!name) { showSignErr('Type your printed name first.'); return; }
-        if (!hasDrawn) { showSignErr('Sign in the box first.'); return; }
-        webSignature = { signerName: name, dataUrl: canvas.toDataURL('image/png') };
-        close();
-        var status = document.getElementById('sr-signature-status');
-        if (status) status.textContent = 'Signed by ' + name + ' \u2014 now tap "Send Service Estimate" to finish.';
-        var slot = document.querySelector('form[data-form="service-request"] [data-error-for="signature"]');
-        if (slot) slot.textContent = '';
-      });
-    }
-    var nameInput = document.getElementById('atr-sign-name');
-    if (nameInput && !nameInput.value) {
-      var fn = field(form, 'first_name'), ln = field(form, 'last_name');
-      var full = (fn + ' ' + ln).trim();
-      if (full) nameInput.value = full;
-    }
-  }
-
-  /* ================= SERVICE REQUEST =================
+          /* ================= SERVICE REQUEST =================
    * Replicates JotForm "Service Request" 261955946010055 (22 cataloged
    * fields). Writes to public.tickets; source is the composed lead
    * source (see leadSource above), falling back to 'website'.
@@ -1088,7 +912,7 @@
    *    reproduced on the public form.
    *  - JotForm's CAPTCHA is replaced by the honeypot above. */
   function handleServiceRequest(form) {
-    wireSignature(form);
+    /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: no signature wiring — the authorization block is gone from the form. */
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02: one submit in
@@ -1127,25 +951,8 @@
       if (!v.device_type) errors.device_type = 'Please choose a device category.';
       if (!isOO && !v.repair_needed && !v.problem) errors.problem = 'Tell us what repair you need, or describe the problem.';
       if (isOO && !guidedEarly.serviceKind) errors.problem = 'Please go back to step 2 and pick the kind of one-on-one help you need.';
-      if (!field(form, 'terms_accepted')) errors.terms_accepted = 'Please accept the Terms and Conditions to continue.';
-      if (!field(form, 'dispatch_acknowledged')) errors.dispatch_acknowledged = 'Please check the acknowledgment box to continue.';
-      /* THREE_FORMS_2026_11_11 (Austin, Nov 11, 2026): the
-         acknowledgment gate applies to all three forms alike. The
-         row is never hidden — script.js applyVirtualFormEffects
-         words it per form: Repair keeps the visit-fee text,
-         One-on-One in person names the visit fee and the hourly
-         rate collected upon arrival, and Virtual says the first
-         hour is due at the time of the connect.
-         (VIRTUAL_FEE_APPLIES still records that a virtual booking
-         has no visit fee at all — the first hour is the session's
-         price, collected at connect time through the pay step, not
-         a fee due at scheduling.) Rates are the audience rates
-         (guest $14.99 / $24.99, business $34.99 / $49.99). */
-      /* A one-on-one visit has no repair work to authorize, so the
-         work-order authorization and the Repair Authorization signature
-         are not gates in this mode (their rows are hidden too). */
-      if (!isOO && !field(form, 'work_auth_accepted')) errors.work_auth_accepted = 'Please authorize the work order to continue.';
-      if (!isOO && !webSignature) errors.signature = 'Please tap "I authorize" and sign the Repair Authorization to continue.';
+      /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: the terms and dispatch-acknowledgment gates are gone too — they blocked every mode, one-on-one included. The fee facts are stated in the plain notice on the form; agreement to terms and work authorization are settled at Confirm and in Documents. */
+      /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: no agreement gates on the request form — the work-authorization checkbox and the signature requirement are gone. The estimate comes first; terms and work authorization are settled at Confirm and in Documents. */
       if (applyErrors(form, errors)) return;
 
       var address = composeAddress(form, 'address');
@@ -1248,7 +1055,7 @@
         warranty_status: field(form, 'warranty_status') || null,
         terms_accepted: !!field(form, 'terms_accepted'),
         dispatch_acknowledged: !!field(form, 'dispatch_acknowledged'),
-        work_auth_accepted: webSignature ? true : !!field(form, 'work_auth_accepted'), // set from the completed signature (the submit gate above guarantees it)
+        work_auth_accepted: !!field(form, 'work_auth_accepted'), // V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: false at request time (no checkbox, no signature); settled later at Confirm / Documents / conversion — never faked true here.
         marketing_opt_in: !!field(form, 'marketing_opt_in'),
         source: leadSource(form) || 'website',
         status: 'New Request / Estimate' /* V176_52: tickets constraint has no 'Awaiting Estimate' (estimates-table value only) */
@@ -1349,7 +1156,6 @@
           ['Under manufacturer warranty?', row.warranty_status],
           ['Heard about us', row.source],
           ['Marketing emails opt-in', row.marketing_opt_in ? 'Yes' : 'No'],
-          ['Authorization signed by', webSignature ? webSignature.signerName : ''],
           ['Guided estimate shown', guided ? guided.priceRange : '']
         ], 'service-request');
       }
@@ -1364,7 +1170,7 @@
          * stranded by the guest step. */
         var doInsert = function () {
         if (!isOO) {
-          /* V165_ESTIMATE_2026_11_17 (Austin, Nov 17, 2026): estimate-first — a repair request from the website becomes an ESTIMATE, never a ticket and never a queue entry. No appointment is booked, no visit fee is charged, no account is made or offered here: the guest gets the estimate by email, and the account is made only when they tap the link in it. The web signature they drew is recorded as signer + accepted on the estimate row; the signature document itself is collected when the ticket is created (see REPORT.md). */
+          /* V165_ESTIMATE_2026_11_17 (Austin, Nov 17, 2026): estimate-first — a repair request from the website becomes an ESTIMATE, never a ticket and never a queue entry. No appointment is booked, no visit fee is charged, no account is made or offered here: the guest gets the estimate by email, and the account is made only when they tap the link in it. No signature is collected on the form; authorization lives on the account under Documents (v176.109). */
           var estAudience = (guidedEarly && guidedEarly.business) ? 'business' : 'guest';
           /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (live test, Dec 2, 2026): a signed-out guest submission stored audience 'business' with the $34.99 fee, because the wizard flag rides a session flag a much earlier business tap can leave set, and the Request-an-estimate bar bypasses the Services chooser. The stored audience follows the signed-in account first, then the remembered chooser pick, then the wizard flag — a stale flag never overrides a guest account or a guest pick. Default is guest. */
           try {
@@ -1443,16 +1249,12 @@
         client.from('tickets').insert(row).then(function (res) {
           setBusy(form, false);
           if (res.error) { showFormError(form, dbFailMessage()); return; }
-          /* File the signed authorization on the new ticket (upload,
-             then the ticket_documents row), then show success. Filing
-             is best-effort like the alert email: the ticket insert
-             above is the record that decides success. */
+          /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: no signature filing — show success. The ticket insert above is the record that decides success. */
           var afterInsert = function () {
             showSuccess(form, 'service-request', v);
             /* SITE_PAYSTEP_2026_10_30: route the customer to Square
-               to pay the visit fee. Runs whether the signature
-               filing above landed or not — filing is best-effort and
-               the ticket insert already decided success.
+               to pay the visit fee. The ticket insert already
+               decided success.
                SUPPORT_BOOKING_2026_11_06: one-on-one bookings get the
                $15-tier panel (no Square link for that tier). */
             /* VIRTUAL_ONE_ON_ONE_2026_11_10: a virtual booking's pay
@@ -1475,11 +1277,8 @@
                it the same way. */
             offerSignupAfterSubmit(v, row);
           };
-          /* SUPPORT_BOOKING_2026_11_06: a one-on-one booking has no
-             signed authorization to file — it goes straight to the
-             success path. Repairs keep the filing exactly as before. */
-          if (isOO) afterInsert();
-          else fileWebSignature(client, ticketId, { customerName: row.customer_name, phone: v.phone, device: [v.device_type, v.device_info].filter(Boolean).join(' \u00b7 ') }, afterInsert);
+          /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: no signature is collected or filed from the form anywhere — authorization lives on the account under Documents. The old fileWebSignature filing path (storage upload + ticket_documents row) is removed outright; every submission goes straight to the success path. */
+          afterInsert();
         }).catch(function () {
           setBusy(form, false);
           showFormError(form, dbFailMessage());

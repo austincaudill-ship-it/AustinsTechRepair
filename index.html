@@ -1366,33 +1366,9 @@
       <span>Email me occasional offers and repair tips. <em>(Optional — no spam, ever.)</em></span>
     </label>
 
-    <label class="atr-check">
-      <input type="checkbox" name="terms_accepted" value="yes" required>
-      <span>I agree to the <strong>Terms and Conditions</strong> of service. *</span>
-    </label>
-    <span class="atr-field-error" data-error-for="terms_accepted"></span>
-
-    <label class="atr-check">
-      <input type="checkbox" name="dispatch_acknowledged" value="yes" required>
-      <span>I understand the <strong>visit fee is $14.99</strong> &mdash; and <strong>the tech bench fee is $34.99</strong> if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>non-refundable</strong>. *</span>
-    </label>
-    <span class="atr-field-error" data-error-for="dispatch_acknowledged"></span>
-
-    <!-- SUPPORT_BOOKING_2026_11_06: in One-on-One mode this authorization
-         row and the signature block below are hidden and not required —
-         a lesson or setup visit has no repair work to authorize. -->
-    <label class="atr-check" id="sr-workauth-row">
-      <input type="checkbox" name="work_auth_accepted" value="yes" required>
-      <span>I <strong>authorize</strong> Austin&rsquo;s Tech Repair Group to perform the requested diagnostic and repair work on my device. *</span>
-    </label>
-    <span class="atr-field-error" data-error-for="work_auth_accepted"></span>
-
-    <div class="atr-field" id="sr-signature-block">
-      <label class="field-label">Repair authorization signature *</label>
-      <p class="atr-help">Read the Repair Authorization &amp; Service Agreement and sign it right here. Your signature is your authorization for the work, and a signed copy is filed on your repair ticket. The form sends once you have signed.</p>
-      <button class="btn btn-outline btn-block" type="button" id="sr-authorize-btn"><i class="fas fa-pen"></i> I authorize</button>
-      <p class="atr-help" id="sr-signature-status" style="margin-top:0.5rem;">Not signed yet.</p>
-      <span class="atr-field-error" data-error-for="signature"></span>
+    <!-- V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07 (Austin, Dec 7, 2026: "They don't have to agree to anything before they agree — that's counter intuitive." The estimate request form no longer demands agreement to terms, the dispatch fee, or work authorization before the guest has agreed to the estimate itself. Those are settled later — at Confirm and in Documents. The fee facts stay visible as a plain notice, and the only authorization line is the contact permission for the request itself. The Repair Authorization signature block is gone: authorization lives on the account under Documents, never on the estimate.) -->
+    <p class="atr-help">The <strong>visit fee is $14.99</strong> &mdash; and <strong>the tech bench fee is $34.99</strong> if your device needs a full diagnosis &mdash; covers the trip to you, is due at scheduling, and is <strong>non-refundable</strong>.</p>
+    <p class="atr-help">I authorize Austin&rsquo;s Tech Repair Group to contact me via the information provided.</p>
     </div>
 
     <div class="atr-honeypot" aria-hidden="true">
@@ -4579,7 +4555,7 @@
   <script src="script.js?v=176-102"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
-  <script src="atr-forms.js?v=176-103"></script>
+  <script src="atr-forms.js?v=176-109"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box
@@ -4983,42 +4959,7 @@
 </script>
 <!-- ==================== /SELF-SERVICE PASSWORD RESET ==================== -->
 
-<!-- ==================== WEB REPAIR AUTHORIZATION SIGNATURE ==================== -->
-<style>
-  .atr-sign-overlay{position:fixed;inset:0;background:rgba(20,14,8,.55);z-index:2100;display:none;align-items:center;justify-content:center;padding:16px}
-  .atr-sign-overlay.open{display:flex}
-  .atr-sign-card{background:var(--surface,#fffaf2);border:1px solid var(--line,#e5d9c8);border-radius:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:24px;box-shadow:0 24px 60px rgba(30,20,10,.4);font-family:var(--font-body,system-ui,sans-serif);color:#2b2118}
-  .atr-sign-card h3{font-family:var(--font-display,Georgia,serif);margin:0 0 6px;font-size:1.25rem}
-  .atr-sign-card p{font-size:.92rem;line-height:1.5;margin:0 0 12px}
-  .atr-sign-text{max-height:36vh;overflow:auto;border:1px solid var(--line,#e5d9c8);border-radius:10px;padding:14px;background:#fffdf8;margin:0 0 12px}
-  .atr-sign-text h2{font-size:1.2rem;margin:0 0 .5em}
-  .atr-sign-text h3{font-size:1rem;margin:1.1em 0 .4em}
-  .atr-sign-text p,.atr-sign-text li{font-size:.88rem;line-height:1.55}
-  .atr-sign-card label{display:block;font-size:.82rem;font-weight:700;margin:12px 0 5px}
-  .atr-sign-card input{width:100%;box-sizing:border-box;border:1px solid var(--line,#e5d9c8);border-radius:10px;padding:11px 13px;font-size:.95rem;font-family:inherit;background:#fff;color:#2b2118}
-  #atr-sign-pad{width:100%;height:auto;display:block;background:#fff;border:2px solid #d8cbb6;border-radius:10px;touch-action:none}
-  .atr-sign-btn{width:100%;margin-top:16px;background:#C24A09;color:#fff;border:none;border-radius:999px;padding:12px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
-  .atr-sign-btn[disabled]{opacity:.6;cursor:wait}
-  .atr-sign-alt{width:100%;margin-top:9px;background:none;border:none;color:var(--brand,#b4551f);font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit}
-  .atr-sign-err{background:#fdeceb;border:1px solid #f2b8b0;color:#7c241a;border-radius:10px;padding:9px 12px;font-size:.88rem;margin-top:12px}
-  .atr-sign-x{float:right;background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--muted,#8a7a68)}
-</style>
-<div class="atr-sign-overlay" id="atr-sign-overlay" role="dialog" aria-modal="true" aria-label="Sign the Repair Authorization">
-  <div class="atr-sign-card">
-    <button class="atr-sign-x" id="atr-sign-close" type="button" aria-label="Close"><i class="fas fa-xmark"></i></button>
-    <h3>Repair Authorization &amp; Service Agreement</h3>
-    <p>Read the agreement, type your name, and sign in the box. Signing files this document on your repair ticket and marks your work as authorized.</p>
-    <div class="atr-sign-text" id="atr-sign-text"></div>
-    <label for="atr-sign-name">Printed name</label>
-    <input id="atr-sign-name" type="text" maxlength="120" autocomplete="name" placeholder="Your full name" />
-    <label for="atr-sign-pad">Signature</label>
-    <canvas id="atr-sign-pad" width="560" height="200"></canvas>
-    <button class="atr-sign-btn" id="atr-sign-save" type="button">Sign &amp; continue</button>
-    <button class="atr-sign-alt" id="atr-sign-clear" type="button">Clear signature</button>
-    <button class="atr-sign-alt" id="atr-sign-cancel" type="button">Cancel</button>
-    <div class="atr-sign-err" id="atr-sign-err" hidden></div>
-  </div>
-</div>
+
 <script>
 /* ===== ATRG Phase 3: customer birthday (self-service) ===== */
 (function () {
@@ -6408,10 +6349,14 @@
     if (!myEstimatesSettled) {
       listHtml = '<p class="acct-muted">Loading your services\u2026</p><button type="button" class="btn btn-secondary btn-sm" id="acct-repairs-retry">Retry loading your services</button>';
     } else if (shown.length) {
-      listHtml = shown.map(function (it) {
-        if (it.kind === 'estimate') return myServicesEstimateCard(it.e);
+      /* V176_109_ESTIMATES_UNDER_MY_SERVICES_2026_12_07: estimates group under their own Estimates heading inside My Services, below the ticket cards, each group in its current date order. Ticket cards keep their order and wiring; the heading renders only when the current filter has estimates to show. Counts, empty states, the linked-estimate rule, and the estimate card itself are untouched. */
+      var ticketHtml = shown.filter(function (it) { return it.kind === 'ticket'; }).map(function (it) {
         return myServicesTicketCard(it.t, /^\[SERVICE\]/.test(it.t.issue || ''), v176_99LinkedEstimate(it.t));
       }).join('');
+      var estHtml = shown.filter(function (it) { return it.kind === 'estimate'; }).map(function (it) {
+        return myServicesEstimateCard(it.e);
+      }).join('');
+      listHtml = ticketHtml + (estHtml ? '<div class="acct-repairs-head"><h4><i class="fas fa-file-invoice-dollar"></i> Estimates</h4></div>' + estHtml : '');
     } else if (myServicesFilter === 'completed') {
       listHtml = '<p class="acct-muted">No completed services yet \u2014 when a repair is finished, it will show up here.</p>';
     } else if (rows.length || estRows.length) {
@@ -9396,9 +9341,7 @@
       if (!row.issue) { err.textContent = 'Tell us what\'s wrong with the device.'; err.hidden = false; return; }
       if (!row.job_date) { err.textContent = 'Pick a visit date.'; err.hidden = false; return; }
       if (!row.appointment_at) { err.textContent = 'Pick an arrival window.'; err.hidden = false; return; }
-      if (!row.terms_accepted) { err.textContent = 'Please accept the Terms and Conditions to continue.'; err.hidden = false; return; }
-      if (!row.dispatch_acknowledged) { err.textContent = 'Please acknowledge the dispatch fee to continue.'; err.hidden = false; return; }
-      if (!row.work_auth_accepted) { err.textContent = 'Please authorize the work order to continue.'; err.hidden = false; return; }
+      /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: no agreement gates on the request form — terms, dispatch acknowledgment, and work authorization are settled later (Confirm / Documents / conversion), never demanded before the guest agrees to the estimate. row.terms_accepted / row.dispatch_acknowledged / row.work_auth_accepted stay false at request time; that unset state is correct and expected. */
       /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23 (Austin, Nov 22-23, 2026): a signed-in repair request starts as an ESTIMATE — no ticket until the guest confirms it from My Services. The visit date and arrival window ride preferred_date / preferred_window (the window label, so the guest reads it back) and land on the ticket at conversion. Points intent rides in the issue text. No estimate email on this path — the guest is signed in and sees it in My Services. */
       var estAudience = (typeof window.atrAccountType === 'string' && window.atrAccountType === 'business') ? 'business' : 'guest';
       var estWindowEl = $('acct-t-window');
@@ -9630,6 +9573,36 @@
   }
   window.atrClaimPendingEstimate = function () { try { v176_88ClaimPendingEstimate(null); } catch (e) {} };
 
+  /* V176_109_ESTIMATES_UNDER_MY_SERVICES_2026_12_07 (Austin, Dec 7, 2026: a staff-made estimate never appeared in My Services on its own — customer_id stays null until the guest taps the email link, and My Services only lists estimates linked to the guest's account. The v176.88 claim only fires for the estimate the guest just opened from the email link. This claim runs once per account load and links every still-unlinked estimate whose email matches the signed-in guest's account email, so the estimate paints under the Estimates heading without a refresh. Same rules as the v176.88 claim: exact email match, case-insensitive, never overwrites an existing link — the update itself carries the IS NULL guard — silent best-effort failure. The email-link and Confirm paths are untouched, and staff intake still starts customer_id null; portal.js is untouched.) */
+  var v176_109ClaimByEmailKey = null;
+  function v176_109ClaimEstimatesByEmail(cust) {
+    var c = cust || null;
+    try { if (!c && typeof currentCust !== 'undefined' && currentCust) c = currentCust; } catch (e2) {}
+    try { if (!c && typeof currentCustomer !== 'undefined' && currentCustomer) c = currentCustomer; } catch (e3) {}
+    if (!c || !c.id || !sb) return;
+    var custEmail = String(c.email || '').toLowerCase().trim();
+    if (!custEmail) return;
+    var key = String(c.id) + '|' + custEmail;
+    if (v176_109ClaimByEmailKey === key) return;
+    v176_109ClaimByEmailKey = key;
+    var likeEmail = custEmail.replace(/([\\%_])/g, '\\$1');
+    try {
+      sb.from('estimates').select('id, email, customer_id').is('customer_id', null).ilike('email', likeEmail).limit(20).then(function (res) {
+        if (!res || res.error || !res.data) return;
+        var matches = (res.data || []).filter(function (row) {
+          return String(row.email || '').toLowerCase().trim() === custEmail;
+        });
+        if (!matches.length) return;
+        var pending = matches.length, linked = 0;
+        matches.forEach(function (row) {
+          sb.from('estimates').update({ customer_id: c.id }).eq('id', row.id).is('customer_id', null).then(function (r2) {
+            if (r2 && !r2.error) linked++;
+            if (--pending === 0 && linked > 0) { try { loadMyEstimates(c); } catch (e4) {} }
+          }).catch(function () { if (--pending === 0 && linked > 0) { try { loadMyEstimates(c); } catch (e5) {} } });
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function finishAccountLoad(uid, cust) {
     linkedUid = uid;
     currentCustomer = cust;
@@ -9662,6 +9635,7 @@
     });
     recordAppVersion(cust); /* VERSION_VISIBILITY_2026_11_10 */
     try { v176_88ClaimPendingEstimate(cust); } catch (e) {} /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 */
+    try { v176_109ClaimEstimatesByEmail(cust); } catch (e) {} /* V176_109_ESTIMATES_UNDER_MY_SERVICES_2026_12_07 */
     paintAppVersion();
   }
   /* V165_SERVICES_SELFHEAL_2026_11_17 (Austin, Nov 17, 2026): the Guest
@@ -11176,19 +11150,11 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
               <input type="checkbox" id="acct-t-marketing">
               <span>Email me occasional offers and repair tips. <em>(Optional — no spam, ever.)</em></span>
             </label>
-            <label class="atr-check">
-              <input type="checkbox" id="acct-t-terms">
-              <span>I agree to the <strong>Terms and Conditions</strong> of service. *</span>
-            </label>
-            <label class="atr-check">
-              <input type="checkbox" id="acct-t-dispatch">
-              <!-- V171_AUDIENCE_FEES_2026_11_18 (Austin, Nov 18, 2026): the Guest Hub shows ONLY the guest fees — $14.99 visit / $34.99 diagnostics. The business figures live in ghubFeeNoteBizInner below and are swapped in only for the Business Hub. -->
-              <span id="acct-t-fee-note">I understand the <strong>visit fee is $14.99</strong> &mdash; and <strong>the tech bench fee is $34.99</strong>, if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>non-refundable</strong>. *</span>
-            </label>
-            <label class="atr-check">
-              <input type="checkbox" id="acct-t-work-auth">
-              <span>I <strong>authorize</strong> Austin&rsquo;s Tech Repair Group to perform the requested diagnostic and repair work on my device. *</span>
-            </label>
+            <!-- V171_AUDIENCE_FEES_2026_11_18 (Austin, Nov 18, 2026): the Guest Hub shows ONLY the guest fees — $14.99 visit / $34.99 diagnostics. The business figures live in ghubFeeNoteBizInner below and are swapped in only for the Business Hub. -->
+            <!-- V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: same rule as the public form — no agreement gates before the guest agrees to the estimate. The fee facts stay as a plain notice, the only authorization line is the contact permission, and the authorization status line below is driven by the standing-signature read (document_signatures with ticket_id null, the v176.102 system). -->
+            <p class="acct-muted"><span id="acct-t-fee-note">The <strong>visit fee is $14.99</strong> &mdash; and <strong>the tech bench fee is $34.99</strong>, if my device needs a full diagnosis &mdash; covers the trip to you, is due at scheduling, and is <strong>non-refundable</strong>.</span></p>
+            <p class="acct-muted">I authorize Austin&rsquo;s Tech Repair Group to contact me via the information provided.</p>
+            <p class="acct-muted" id="acct-t-auth-status">The Repair Authorization is signed once in your account under Documents, and it covers every repair. <button type="button" class="btn btn-outline btn-sm" id="acct-t-auth-docs-btn">Documents</button></p>
             <!-- SITE_POINTS_SPEND_2026_10_30: intent only — nothing
                  is deducted at booking; the discount lands at the
                  visit. The block stays hidden without a balance. -->
@@ -11988,6 +11954,30 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     ghubDocNudgeShown = false;
   }
   window.atrClearDocNudgeDismissal = ghubClearDocNudgeDismissal;
+  /* V176_109_AUTH_ON_ACCOUNT_2026_12_07 (Austin, Dec 7, 2026: the authorization lives on the account under Documents, never on the estimate — guests were confused because they had signed but the form did not say so. The signed-in request form carries a status line driven by the same standing-signature read the Documents panels use. The unsigned default in the static markup is always true; this paint upgrades it the moment the read proves a signature. No signature is ever written from the form.) */
+  function v176_109PaintAuthStatusWith(sigs) {
+    var el = null;
+    try { el = document.getElementById('acct-t-auth-status'); } catch (e) {}
+    if (!el) return;
+    var sig = null;
+    try { sig = ghubLatestSig(sigs, 'agreement'); } catch (e2) {}
+    if (sig) {
+      el.innerHTML = 'Your Repair Authorization is already signed and on file \u2014 it covers every repair, so you never sign it again. <button type="button" class="btn btn-outline btn-sm" id="acct-t-auth-docs-btn">Documents</button>';
+    } else {
+      el.innerHTML = 'The Repair Authorization is signed once in your account under Documents, and it covers every repair. <button type="button" class="btn btn-outline btn-sm" id="acct-t-auth-docs-btn">Documents</button>';
+    }
+    var btn = null;
+    try { btn = document.getElementById('acct-t-auth-docs-btn'); } catch (e3) {}
+    if (btn) btn.addEventListener('click', function () { try { showTab('documents'); } catch (e4) {} });
+  }
+  function v176_109PaintAuthStatus() {
+    v176_109PaintAuthStatusWith(ghubSigs);
+  }
+  function v176_109RefreshAuthStatus() {
+    try {
+      ghubAllSigs().then(function (sigs) { v176_109PaintAuthStatusWith(sigs || []); }).catch(function () { v176_109PaintAuthStatus(); });
+    } catch (e) { v176_109PaintAuthStatus(); }
+  }
   function ghubMaybeDocNudge() {
     if (ghubDocNudgeShown) return;
     ghubDocNudgeShown = true;
@@ -12184,6 +12174,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     var head = '<p class="ghub-muted">These are your documents — read them here and sign them when you are ready. Once a document is signed, it stays right here in Documents, so it is easy to find.</p>'; /* V176_6_DOCS_HOME_2026_11_19 (Austin, Nov 19, 2026): signed documents live in Documents, not in the ticket - putting them in the ticket hides them. */
     function paint(sigs) {
       ghubSigs = sigs || [];
+      v176_109PaintAuthStatus(); /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: refresh the request-form authorization status line whenever Documents data refreshes. */
       var anchor = ghubAnchorTicket();
       var html = head;
       /* V176_61_DOC_GATE_2026_11_28 (rebuilt from V176_56, Austin, Nov 27, 2026): the guest must sign the three documents before work continues — the documents are already here (they load automatically when the guest accepts the estimate; no staff send step). If the guest will not sign after being told, ATRG does not touch the device. */
@@ -12310,6 +12301,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       /* V176_103_HUB_ENTRY_NUDGE_2026_12_05 (Austin, Dec 5, 2026 — trigger correction, supersedes the v176.102 hook): the nudge fires ONLY when the guest is actually INSIDE the Guest Hub or Business Hub — never on the website home screen after sign-in. gate() preloads the hub data on page load while the hub is still hidden, so an unconditional call here would append the card behind the hub and consume the once-per-sign-in flag before the guest ever enters. The hub-visibility check keeps that from happening; hub entry itself runs the check (see openHub). ghubMaybeDocNudge runs the unsigned check itself; the only condition is the signed flag. */
       var _hubEl = $('guest-hub');
       if (_hubEl && !_hubEl.hidden) ghubMaybeDocNudge();
+      v176_109RefreshAuthStatus(); /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: refresh the request-form authorization status line on hub entry, beside the documents nudge. */
       /* V176_72_PAY_RETURN_LANDING_2026_11_29 (Austin, Nov 29, 2026): after a hub Pay-button payment, the guest comes back to the hub — land on their ticket with the paperwork section open, so the receipt row is visible instead of Home with nothing pointing at it. Reads the same sessionStorage return flag the receipt autosend uses; it is NOT consumed here, so the autosend still fires when the ticket re-reads at $0. Only the same-tab hub-Pay path sets the flag — a staff-link return carries no flag, so it still lands on Home (the undeployed function redirect owns that path; see VERIFICATION.md). */
       try {
         var v176_72ret = window.sessionStorage && sessionStorage.getItem('atr-pay-return');
@@ -12493,7 +12485,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
      anywhere inside the Hub — charges are real ticket data and the
      one-on-one door goes to the audience-switched site page — so
      there is nothing else to swap. */
-  var ghubFeeNoteBizInner = 'I understand the <strong>visit fee is $34.99</strong> &mdash; and <strong>the tech bench fee is $64.99</strong>, if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>non-refundable</strong>. *';
+  var ghubFeeNoteBizInner = 'The <strong>visit fee is $34.99</strong> &mdash; and <strong>the tech bench fee is $64.99</strong>, if my device needs a full diagnosis &mdash; covers the trip to you, is due at scheduling, and is <strong>non-refundable</strong>.'; /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: plain fee notice, no agreement asterisk. */
   function paintBhubAudience() {
     var biz = ghubIsBusiness();
     var name = biz ? 'Business Hub' : 'Guest Hub';
@@ -12659,6 +12651,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     loadAll(); setTimeout(loadPrefs, 600);
     /* V176_103_HUB_ENTRY_NUDGE_2026_12_05: hub entry runs the unsigned check when the data is already loaded (gate() preloaded it on the home screen, so the loadAll completion hook above never ran the check). If a load is still in flight, the completion hook fires it once the hub is visible; if no load has run, this loadAll() starts one and its completion fires it. The once-per-sign-in flag inside ghubMaybeDocNudge keeps it to one card across all three paths. */
     if (loaded) ghubMaybeDocNudge();
+    v176_109RefreshAuthStatus(); /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: same refresh on the loadAll completion path. */
     showTab(tab || 'home');
     paintHome();
     syncGhubThemeIcon();
