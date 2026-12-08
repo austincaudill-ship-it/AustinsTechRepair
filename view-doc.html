@@ -100,6 +100,8 @@
   </header>
 
   <div class="vd-actions">
+    <!-- V176_111_DOC_VIEWER_BACK_2026_12_08 (Austin, Dec 8, 2026): the standalone viewer had no way back after signing — the only back link lived in the hidden decline note. Back to site targets /#account, the same target the decline note and the sign-in redirect already use; the account page shows the sign-in form when signed out and the dashboard with the hub entry when signed in. Hidden inside the Hub overlay like Print (V173 rule below). -->
+    <a class="vd-btn" id="vd-back" href="/#account">Back to site</a>
     <button class="vd-btn" type="button" id="vd-print">Print</button>
     <a class="vd-btn" id="vd-open" href="#" target="_blank" rel="noopener">Open full document</a>
   </div>
@@ -227,6 +229,8 @@
      iframe does nothing on iPad Safari). Standalone (email link, top-level page) this button stays
      and prints the page. */
   if (window.parent && window.parent !== window) { var vdPrintBtn = document.getElementById('vd-print'); if (vdPrintBtn) vdPrintBtn.hidden = true; }
+  /* V176_111_DOC_VIEWER_BACK_2026_12_08 (Austin, Dec 8, 2026): same framed rule as Print — inside the Hub overlay the parent owns navigation, so the standalone Back to site link hides there too. The V156 [hidden] rule makes .hidden win over .vd-btn display. */
+  if (window.parent && window.parent !== window) { var vdBackBtn = document.getElementById('vd-back'); if (vdBackBtn) vdBackBtn.hidden = true; }
   var docType = 'agreement';
   var docPath = '';
   /* V169_SIGNED_DOC_2026_11_18 (Austin, Nov 18, 2026): the signature
