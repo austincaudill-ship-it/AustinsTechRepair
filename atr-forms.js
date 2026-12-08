@@ -193,6 +193,43 @@
     var tail = over > 0 ? '30 miles included, ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : 'within the 30 included miles';
     return 'Mileage ' + m + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ' (' + tail + '); dispatch fee $' + fee.toFixed(2) + '.';
   }
+  /* V176_112_VERIFIED_MEMBER_FEE_2026_12_08: the success-screen fee text keys off the
+     VERIFIED paid-tier membership in customer_memberships — the same query shape as
+     index.html v176_110IsPaidAtrMember (latest ACTIVE row, paid tiers only: single,
+     family, business, business_plus, business_pro). The guest is found by the email
+     on the form, through the same anon customers lookup ensureGuestRecord already
+     uses. A missing row, a failed read, a Free tier, or a lookup that takes over
+     5 seconds reads as NOT a member, so normal fees apply and submit is never
+     blocked. done() fires exactly once. The stored estimates.atr_one value is
+     left untouched: the estimate view and Confirm do their own verified read. */
+  var V176_112_PAID_TIERS = { single: true, family: true, business: true, business_plus: true, business_pro: true };
+  function v176_112IsPaidAtrMember(client, customerId, done) {
+    var settled = false;
+    function no() { if (!settled) { settled = true; try { done(false); } catch (e) {} } }
+    if (!client || !customerId) { no(); return; }
+    try {
+      client.from('customer_memberships').select('tier').eq('customer_id', customerId).eq('status', 'active').order('started_on', { ascending: false }).limit(1).maybeSingle().then(function (res) {
+        if (settled) return; settled = true;
+        var tier = (res && !res.error && res.data) ? res.data.tier : null;
+        try { done(!!(tier && V176_112_PAID_TIERS[tier])); } catch (e) {}
+      }).catch(function () { no(); });
+    } catch (e) { no(); }
+  }
+  function v176_112ResolveEstimateMember(client, email, done) {
+    var settled = false;
+    var to = setTimeout(function () { if (!settled) { settled = true; try { done(false); } catch (e) {} } }, 5000);
+    function finish(v) { if (settled) return; settled = true; clearTimeout(to); try { done(!!v); } catch (e) {} }
+    var em = String(email || '').trim().toLowerCase();
+    if (!client || !em || em.indexOf('@no-email-on-file.invalid') !== -1) { finish(false); return; }
+    try {
+      var pattern = em.replace(/([%_\\])/g, '\\$1');
+      client.from('customers').select('id').ilike('email', pattern).limit(1).then(function (res) {
+        var id = (!res.error && res.data && res.data.length) ? res.data[0].id : null;
+        if (!id) { finish(false); return; }
+        v176_112IsPaidAtrMember(client, id, finish);
+      }).catch(function () { finish(false); });
+    } catch (e) { finish(false); }
+  }
   function v176_20FeeTextForDisplay(audience, member, miles, failed, approx) {
     if (member) return miles ? 'None \u2014 ATR One member (about ' + miles + ' road miles from Spring Valley)' : 'None \u2014 ATR One member';
     if (miles) return '$' + v176_20DispatchFee(audience, miles).toFixed(2) + ' (' + miles + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ')';
@@ -606,6 +643,31 @@
     try { showSuccess(form, 'service-estimate', v); } catch (e2) {}
     try { v176_88ShowEstimate(form, summary); } catch (e3) {}
   }
+  /* V176_112_COPY_ESTIMATE_LINK_2026_12_08: copy the estimate page link — the token
+     already on the summary, no new data and no new endpoint. Clipboard write with
+     a textarea/execCommand fallback; on failure the button says so plainly and
+     the View-your-estimate-page link below it stays the copy path. */
+  function v176_112CopyEstimateText(text, btn) {
+    var label = 'Copy estimate link';
+    function restore() { try { setTimeout(function () { btn.textContent = label; }, 2000); } catch (e) {} }
+    function ok() { btn.textContent = 'Link copied'; restore(); }
+    function bad() { btn.textContent = 'Copy did not work — use the link below'; restore(); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        var good = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (good) ok(); else bad();
+      } catch (e) { bad(); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, fallback); return; }
+    } catch (e) {}
+    fallback();
+  }
   function v176_88ShowEstimate(form, summary) {
     var wrap = form.closest('[data-form-wrap]') || form.parentNode;
     if (!wrap) return;
@@ -633,6 +695,8 @@
       receipt._v17688Summary = summary;
       var pdfBtn = receipt.querySelector('[data-estimate-pdf]');
       if (pdfBtn) pdfBtn.addEventListener('click', function () { v176_88PrintEstimate(receipt._v17688Summary); });
+      var copyBtn = receipt.querySelector('[data-estimate-copy]');
+      if (copyBtn) copyBtn.addEventListener('click', function () { var tok = receipt._v17688Summary ? receipt._v17688Summary.token : null; if (!tok) return; v176_112CopyEstimateText(window.location.origin + '/#estimate/' + tok, copyBtn); });
       var acctBtn = receipt.querySelector('[data-estimate-account]');
       if (acctBtn) acctBtn.addEventListener('click', function () {
         var tok = receipt._v17688Summary ? receipt._v17688Summary.token : null;
@@ -1181,11 +1245,13 @@
             else if (v176_92rem === 'guest' || v176_92rem === 'business') estAudience = v176_92rem;
           } catch (e92b) {}
           var estNoteBase = guided && guided.priceRange ? ('Guided estimate shown: ' + guided.priceRange) : null;
-          /* V176_20_MILEAGE_2026_11_22: the public form records ATR One
-             coverage as Yes/No/Not sure — never 'member' — so the
-             existing fee rule (member means atr_one === 'member')
-             treats every website estimate as a non-member. Preserved
-             exactly; the coverage mapping is a separate decision. */
+          /* V176_112_VERIFIED_MEMBER_FEE_2026_12_08: the fee text and mileage note below
+             take the VERIFIED membership (v176_112ResolveEstimateMember), not the
+             self-declared Yes/No/Not sure coverage answer on the form and not a
+             hardcoded non-member. The stored atr_one value keeps the guest's
+             answer; the verified read governs only what this success screen
+             quotes. Supersedes the v176.20 note that treated every website
+             estimate as a non-member. */
           /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23: the website estimate
              carries the triage answers as v176_30 segments (composer-only
              mirror of portal.js v176_30IntakeNote — the portal parser
@@ -1201,7 +1267,7 @@
             add('serial', r.serial_imei);
             return parts.join('; ');
           }
-          function v176_20GoEstimate(note, miles, failed, approx) {
+          function v176_20GoEstimate(note, miles, failed, approx, member) {
             var estRow = {
               id: newEstimateId(), public_token: newEstimateId(),
               customer_id: null, ticket_id: null,
@@ -1226,7 +1292,7 @@
               name: row.customer_name, email: v.email, phone: v.phone,
               device: [estRow.device_type, estRow.brand, estRow.model].filter(Boolean).join(' '),
               issue: issue, guidedRange: (guided && guided.priceRange) || '',
-              feeText: v176_20FeeTextForDisplay(estAudience, false, miles, failed, approx),
+              feeText: v176_20FeeTextForDisplay(estAudience, !!member, miles, failed, approx),
               visitText: [visitDate, arrivalWindow].filter(Boolean).join(' · '),
               address: address || '', token: estRow.public_token
             };
@@ -1240,9 +1306,11 @@
               v176_88EstimateSaved(client, estRow, v176_88Finish);
             }).catch(function () { v176_88EstimateSaved(client, estRow, v176_88Finish); });
           }
-          v176_20ComputeMiles(address || '').then(function (r) {
-            if (r && r.miles > 0) v176_20GoEstimate(v176_20MileageNote(r.miles, estAudience, false, r.approx), r.miles, false, r.approx);
-            else v176_20GoEstimate(v176_20MileageNote(null, estAudience, false), null, true, false);
+          v176_112ResolveEstimateMember(client, v.email, function (v176_112isMember) {
+            v176_20ComputeMiles(address || '').then(function (r) {
+              if (r && r.miles > 0) v176_20GoEstimate(v176_20MileageNote(r.miles, estAudience, v176_112isMember, r.approx), r.miles, false, r.approx, v176_112isMember);
+              else v176_20GoEstimate(v176_20MileageNote(null, estAudience, v176_112isMember), null, true, false, v176_112isMember);
+            });
           });
           return;
         }

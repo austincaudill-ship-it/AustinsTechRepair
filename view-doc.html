@@ -255,6 +255,7 @@
      document never shows the gate at all (setSignedState marks it opened and
      hides the note). */
   var vdGateOpened = false;
+  var vdFailed = false; /* V176_112_VIEWER_FAIL_2026_12_08: set by showFallback — a failed load has no document to sign, so setupSigning must never re-show the sign box. */
   var vdGateNote = document.getElementById('vd-gate-note');
   var vdAgreeRow = document.getElementById('vd-agree-row');
   var vdSigninRow = document.getElementById('vd-signin-row');
@@ -323,7 +324,7 @@
   /* V171_DOC_SIGNER_2026_11_18: no document, nothing to sign — the sign box (and its scroll
      gate) hides with the frame, so a failed load never leaves the guest
      staring at a gate that can never open. */
-  function showFallback() { frameWrap.hidden = true; fallback.hidden = false; signBox.hidden = true; }
+  function showFallback() { vdFailed = true; frameWrap.hidden = true; fallback.hidden = false; signBox.hidden = true; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   /* The same allowlist the v71 viewer used: only a signed URL for an
@@ -500,6 +501,12 @@
        exist for it, so the sign box stays hidden here. */
     /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the sign box shows with no ticket too — pre-signing saves a standing signature to the guest's account, good forever. */
     if (sigDocType === 'receipt' || sigDocType === 'part_order') { signBox.hidden = true; return; }
+    /* V176_112_VIEWER_FAIL_2026_12_08: a synchronously failed load (disallowed ?u= URL, or no
+       params) already called showFallback() above, hiding this box — setupSigning runs
+       right after it in the same tick, so without this guard it un-hid the box onto a
+       scroll gate that could never open (no document, no baseShell). Async fetch
+       failures are unaffected: they call showFallback() after setupSigning ran. */
+    if (vdFailed) { signBox.hidden = true; return; }
     signBox.hidden = false;
     /* V173_RESIGN_2026_11_18: the guest already signed this one — say so plainly, and that signing again replaces the earlier signature. */
     if (vdResign && signText) signText.textContent = 'You have already signed this document. Read it again, then sign — your new signature replaces the earlier one.';
