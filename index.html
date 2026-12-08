@@ -4560,7 +4560,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-112"></script>
+  <script src="script.js?v=176-113"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -6914,7 +6914,7 @@
     return 'About ' + stored.miles + ' road miles from Spring Valley' + (stored.approx ? ' (approximate)' : '') + (stored.byHand ? ' (set by hand)' : '') + ' \u2014 30 miles included' + (over > 0 ? ', ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : '') + '.';
   }
   var v176_20GeoCache = {};
-  function v176_20CleanAddress(q) { return String(q || '').replace(/\blot\s*\d+[a-z]?\b/i, '').replace(/\s{2,}/g, ' ').trim(); }
+  function v176_20CleanAddress(q) { return String(q || '').replace(/\blot\s*\d+[a-z]?\b/i, '').replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').trim(); } /* V176_113_LOT_STRIP_SPACE_2026_12_08 (sweep D-F8): stripping the lot leaves "725 , Spring Valley" — drop the space before the comma so the cleaned address reads clean. */
   function v176_20GeocodeCandidates(text) {
     var seen = {};
     var out = [];

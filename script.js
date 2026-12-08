@@ -1951,10 +1951,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       /* A lesson or setup visit has no repair work to authorize: the
          authorization row and the signature block step aside in this
          mode, and atr-forms skips those gates for the [SERVICE] ticket. */
-      var wa = document.getElementById('sr-workauth-row');
-      if (wa) wa.hidden = on;
-      var sig = document.getElementById('sr-signature-block');
-      if (sig) sig.hidden = on;
+      /* V176_113_STALE_REFS_2026_12_08 (sweep D-F11): the sr-workauth-row / sr-signature-block markup was removed from the form in v176.109, so these guarded reads hid nothing — removed, comment kept so the one-on-one step-aside intent stays on record. */
       /* FORM_REACTS_TO_SERVICE_2026_11_11 (Austin, Nov 11, 2026):
          the intake form reacts to the service type. A one-on-one
          visit is not a repair, so the repair questions step aside —

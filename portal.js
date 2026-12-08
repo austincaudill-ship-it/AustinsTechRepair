@@ -387,7 +387,7 @@
   }
   function v154CleanAddress(q) {
     /* "lot 115" is a mobile-home lot number, not a street address - Nominatim returns nothing for "1830 SR 725 lot 115 spring valley Ohio", and a partial match once pinned the map in Virginia. Strip it and retry. */
-    return trim(String(q || '').replace(/\blot\s*\d+[a-z]?\b/i, '').replace(/\s{2,}/g, ' '));
+    return trim(String(q || '').replace(/\blot\s*\d+[a-z]?\b/i, '').replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',')); /* V176_113_LOT_STRIP_SPACE_2026_12_08 (sweep D-F8): stripping the lot leaves "725 , Spring Valley" — drop the space before the comma so the cleaned address reads clean. */
   }
   function v154UpdateAddressMap(inputEl, boxEl) {
     if (!inputEl || !boxEl) return;
@@ -4209,6 +4209,125 @@ function showLogin(errorMsg) {
       }).catch(function () { resetBtn(); say("Couldn't load that estimate — try again."); });
     });
   }
+  /* ================= V176_113_STAFF_VERBAL_YES_2026_12_08 (sweep D-P3; ordered by Austin, Dec 6, 2026) =================
+     Guest-only acceptance stands: a guest confirms from their estimate link or from My Services. This is the staff-recorded path for a spoken yes heard on the phone — it performs the same writes the guest Confirm browser fallback (estViewDecideDirect in index.html) performs, nothing more: re-read + fail closed on a race, resolve the guest record, verified membership read, ticket insert, charges, one internal note naming the staff member who heard the yes, estimate marked Accepted. No email is sent from here; the guest already has the estimate link. Charge inserts are fail-soft exactly as the fallback's — a failed insert never blocks the ticket or the decision. The stored atr_one row is never cleared; only the verified read governs the fee. */
+  /* Portal twin of the guest Confirm fallback's v176_110EstimateLinesRows / v176_110InsertEstimateLines (index.html): rows come from the [[ATRG-ITEMS]] block, never from the rendered money list — diagnostics is skipped for a verified member, no $0 row is ever written, and the insert re-reads the ticket's charges first so a retry never duplicates. */
+  function v176_113EstimateLinesRows(ticketId, e) {
+    var device = [e.device_type, e.brand, e.model].filter(function (x) { return x; }).join(' ') || 'device';
+    var member = e.atr_one === 'member';
+    var items = v176_93ParseItems(e.estimate_note);
+    var rows = [];
+    if (items) {
+      if (items.part != null && items.part > 0) rows.push({ ticket_id: ticketId, kind: 'part', description: 'Part — ' + device, qty: 1, unit_price: items.part, unit_cost: null });
+      if (items.labor != null && items.labor > 0) rows.push({ ticket_id: ticketId, kind: 'labor', description: 'Labor — ' + device, qty: 1, unit_price: items.labor, unit_cost: null });
+      if (!member && items.diag != null && items.diag > 0) rows.push({ ticket_id: ticketId, kind: 'dispatch', description: 'Diagnostics (tech bench fee)', qty: 1, unit_price: items.diag, unit_cost: null });
+    } else {
+      var amt = Number(e.estimate_amount);
+      if (amt > 0) rows.push({ ticket_id: ticketId, kind: 'labor', description: 'Repair — ' + device, qty: 1, unit_price: Math.round(amt * 100) / 100, unit_cost: null });
+    }
+    return rows;
+  }
+  function v176_113InsertEstimateLines(client, ticketId, e, done) {
+    function finish() { try { done(); } catch (err) {} }
+    var rows = v176_113EstimateLinesRows(ticketId, e);
+    if (!rows.length) { finish(); return; }
+    try {
+      client.from('ticket_charges').select('kind, description, unit_price, qty').eq('ticket_id', ticketId).then(function (res) {
+        var have = (res && !res.error && res.data) ? res.data : [];
+        function same(a, b) { return a.kind === b.kind && String(a.description || '') === String(b.description || '') && Number(a.qty || 0) === Number(b.qty || 0) && Math.round(Number(a.unit_price || 0) * 100) === Math.round(Number(b.unit_price || 0) * 100); }
+        var fresh = rows.filter(function (r) { return !have.some(function (h) { return same(r, h); }); });
+        if (!fresh.length) { finish(); return; }
+        client.from('ticket_charges').insert(fresh).then(function () { finish(); }, function () { finish(); });
+      }).catch(function () { finish(); });
+    } catch (err) { finish(); }
+  }
+  function recordVerbalConfirm(id, btn) {
+    var msg = $('est-msg');
+    function fail(m) { if (msg) msg.textContent = m; if (btn) { btn.disabled = false; btn.removeAttribute('data-armed'); btn.textContent = 'Record verbal yes'; } }
+    if (msg) msg.textContent = 'Recording verbal confirmation…';
+    if (btn) btn.disabled = true;
+    withClient(function (client) {
+      if (!client) { fail("Couldn't reach the database — try again."); return; }
+      client.from('estimates').select('*').eq('id', id).maybeSingle().then(function (res) {
+        var e = res.data;
+        if (res.error || !e) { fail("Couldn't load that estimate — try again."); return; }
+        if (e.status !== 'Awaiting Estimate' || e.ticket_id) { fail('This estimate was already decided.'); return; }
+        var storedAtr = e.atr_one;
+        var person = { name: e.name || '', email: e.email || '', phone: e.phone || '' };
+        ensureGuestForTicket(client, person).then(function (gid) {
+          if (!gid) { fail("Couldn't link a guest record — try again."); return; }
+          var staffName = (state.profile && state.profile.name) || (state.user && state.user.email) || 'teammate';
+          v176_110IsPaidAtrMember(client, gid, function (isMember) {
+            if (isMember) e.atr_one = 'member';
+            else if (e.atr_one === 'member') e.atr_one = '';
+            v176_20ResolveMileage(e, '', function (res2) {
+              var fee = res2.fee;
+              var intake = v176_30ParseIntake(e);
+              var services = intake.services || [];
+              var isOO = !!(intake.oneonone && String(intake.oneonone).toLowerCase() === 'yes');
+              var isCleaning = !isOO && services.indexOf('Cleaning') !== -1;
+              var row = estimateTicketRow(e, gid);
+              client.from('tickets').insert(row).select('id').single().then(function (tRes) {
+                var newId = tRes.data && tRes.data.id;
+                if (tRes.error || !newId) { fail("Couldn't create the ticket — try again."); return; }
+                var steps = [];
+                if (!isOO && fee > 0) {
+                  steps.push(function (next) {
+                    client.from('ticket_charges').insert([{ ticket_id: newId, kind: 'dispatch', description: res2.miles ? v176_20ChargeDesc(res2) : 'Visit fee', qty: 1, unit_price: fee }]).then(function () { next(); }, function () { next(); });
+                  });
+                }
+                if (!isOO && !isCleaning) {
+                  steps.push(function (next) { v176_113InsertEstimateLines(client, newId, e, next); });
+                }
+                if (isOO) {
+                  steps.push(function (next) {
+                    var svcRows = ciServiceChargeRows(newId, intake.kind || '', intake.hours || '', e.atr_one || '');
+                    if (!svcRows.length) { next(); return; }
+                    client.from('ticket_charges').insert(svcRows).then(function () { next(); }, function () { next(); });
+                  });
+                }
+                if (isCleaning) {
+                  steps.push(function (next) {
+                    client.from('ticket_charges').insert([{ ticket_id: newId, kind: 'labor', description: 'Cleaning — ' + ([row.device_type, row.brand, row.model].filter(function (x) { return x; }).join(' ') || 'device'), qty: 1, unit_price: 49.99 }]).then(function () { next(); }, function () { next(); });
+                  });
+                }
+                steps.push(function (next) {
+                  client.from('ticket_notes').insert([{ ticket_id: newId, author: staffName, note: 'Guest confirmed this estimate verbally by phone — recorded by ' + staffName + '.' }]).then(function () { next(); }, function () { next(); });
+                });
+                var segText = v176_30IntakeNote(intake);
+                var keptNote = res2.note;
+                if (res2.note != null && segText && res2.note.indexOf(segText) === -1) keptNote = [res2.note, segText].filter(Boolean).join(' ');
+                else if (res2.note == null) keptNote = e.estimate_note;
+                var si = 0;
+                (function runStep() {
+                  if (si >= steps.length) {
+                    client.from('estimates').update({ status: 'Accepted', ticket_id: newId, customer_id: gid, atr_one: isMember ? 'member' : storedAtr, decided_at: new Date().toISOString(), estimate_note: keptNote }).eq('id', e.id).then(function (uRes) {
+                      closeDrawer();
+                      state.loaded.estimates = false;
+                      loadEstimates(true);
+                      var dm = $('doc-msg');
+                      if (uRes.error) { if (dm) dm.textContent = 'Ticket created, but the estimate record did not update — check the Service Queue before trying again.'; }
+                      else if (dm) { dm.textContent = 'Verbal confirmation recorded — ticket created.'; }
+                      setTimeout(function () { if (dm) dm.textContent = ''; }, 4000);
+                    }, function () {
+                      closeDrawer();
+                      state.loaded.estimates = false;
+                      loadEstimates(true);
+                      var dm = $('doc-msg');
+                      if (dm) dm.textContent = 'Ticket created, but the estimate record did not update — check the Service Queue before trying again.';
+                      setTimeout(function () { if (dm) dm.textContent = ''; }, 4000);
+                    });
+                    return;
+                  }
+                  steps[si++](runStep);
+                })();
+              }, function () { fail("Couldn't create the ticket — try again."); });
+            });
+          });
+        });
+      }, function () { fail("Couldn't load that estimate — try again."); });
+    });
+  }
   function sendEstimateEmail(id) {
     var msg = $('est-msg');
     withClient(function (client) {
@@ -4216,17 +4335,30 @@ function showLogin(errorMsg) {
       client.from('estimates').select('*').eq('id', id).maybeSingle().then(function (res) {
         var e = res.data;
         if (res.error || !e) { if (msg) msg.textContent = "Couldn't load that estimate — try again."; return; }
-        v165SendAlert("Your estimate from Austin's Tech Repair Group", [
-          ['Email', e.email || ''],
-          ['Name', e.name || ''],
-          ['Device', estimateDeviceLabel(e)],
-          ["What's wrong", e.issue || ''],
-          ['Estimate', estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */],
-          ['Visit fee when confirmed', (function () { var fl = v176_20FeeLine(e); return e.atr_one === 'member' ? 'None — ATR One member' : estimateMoney(fl.fee) + (fl.text ? ' (' + fl.text + ')' : ''); })()],
-          ['Your estimate page', estimatePageLink(e)],
-          ['What happens next', 'Tap the link above to view your estimate. You can confirm or decline it there — nothing is booked until you confirm.']
-        ], 'estimate-link', e.public_token);
-        if (msg) msg.textContent = 'Estimate email sent to ' + (e.email || 'the guest') + '.';
+        /* V176_113_ITEMIZED_STAFF_EMAIL_2026_12_08 (sweep D-P2): the staff email carries the same itemized lines as the estimate drawer — the verified membership read runs first (fail-soft) so the fee line matches the drawer, and the builder is the same one the drawer renders. When the builder returns nothing (no stored amount), the email keeps the exact rows it sent before. The body is composed here in the portal — v165SendAlert only posts the rows to the form-alert function — so nothing in an Edge Function stands in the way. */
+        function sendRows() {
+          var fl = v176_20FeeLine(e);
+          var built = v176_93EstimateLines(e, fl.fee, v176_92FeeNote(e));
+          var rows = [
+            ['Email', e.email || ''],
+            ['Name', e.name || ''],
+            ['Device', estimateDeviceLabel(e)],
+            ["What's wrong", e.issue || '']
+          ];
+          if (built) {
+            built.lines.forEach(function (l) { rows.push([l.label, l.free ? 'Free' : '$' + Number(l.amount).toFixed(2)]); });
+            if (built.mismatch) rows.push(['Note', built.mismatch]);
+          } else {
+            rows.push(['Estimate', estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */]);
+            rows.push(['Visit fee when confirmed', (function () { return e.atr_one === 'member' ? 'None — ATR One member' : estimateMoney(fl.fee) + (fl.text ? ' (' + fl.text + ')' : ''); })()]);
+          }
+          rows.push(['Your estimate page', estimatePageLink(e)]);
+          rows.push(['What happens next', 'Tap the link above to view your estimate. You can confirm or decline it there — nothing is booked until you confirm.']);
+          v165SendAlert("Your estimate from Austin's Tech Repair Group", rows, 'estimate-link', e.public_token);
+          if (msg) msg.textContent = 'Estimate email sent to ' + (e.email || 'the guest') + '.';
+        }
+        if (e.customer_id) v176_110IsPaidAtrMember(client, e.customer_id, function (isMember) { if (isMember) e.atr_one = 'member'; else if (e.atr_one === 'member') e.atr_one = ''; sendRows(); });
+        else sendRows();
       });
     });
   }
@@ -4272,11 +4404,12 @@ function showLogin(errorMsg) {
         /* V176_99_SERVICE_CENTER_MERGE_2026_12_04: the guest confirms from My Services now — the separate My Estimates section is gone. */
         if (e.status === 'Awaiting Estimate') {
           body += '<div class="portal-drawer-section" id="est-confirm-block"><h3>Guest confirmation</h3>' +
-            '<p class="portal-muted portal-small">Only the guest can confirm this estimate — from the link in their estimate email, or from My Services in their account. Staff cannot confirm an estimate for a guest. If the guest is on the phone, ask them to tap the link while you wait; the three documents are already in their account under Documents, ready to sign.</p>' +
+            '<p class="portal-muted portal-small">Only the guest can confirm this estimate — from the link in their estimate email, or from My Services in their account. If the guest is on the phone and says yes, staff can record that spoken yes here: it creates the ticket exactly as a guest confirmation does, and the record names the staff member who heard it. The three documents are already in their account under Documents, ready to sign.</p>' + /* V176_113_STAFF_VERBAL_YES_2026_12_08 (sweep D-P3; ordered by Austin, Dec 6, 2026): narrow staff-recorded verbal-yes path — not a return of the removed staff-confirm checkbox (see V176_61 in acceptEstimate). */
             '<div class="p2-actions">' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-decline-btn">Record Deny</button>' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-delete-btn"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: same deleteEstimate path as the card button — unconfirmed only, no email. */
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-send-email-btn"><i class="fas fa-envelope"></i> Send estimate email</button>' +
+            '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-verbal-btn">Record verbal yes</button>' + /* V176_113_STAFF_VERBAL_YES_2026_12_08 (sweep D-P3): two-tap arm below, same pattern as Record Deny. */
             '</div><p class="portal-muted portal-small" id="est-msg"></p></div>';
           body += '<div class="portal-drawer-section"><h3>Edit estimate</h3>' +
             '<div class="p2-form">' +
@@ -4319,6 +4452,12 @@ function showLogin(errorMsg) {
         if (delb) delb.addEventListener('click', function () { deleteEstimate(id, delb); }); /* V176_68_ESTIMATE_DELETE_2026_11_29: two-tap arm lives inside deleteEstimate. */
         var sb = $('est-send-email-btn');
         if (sb) sb.addEventListener('click', function () { sendEstimateEmail(id); });
+        var vb = $('est-verbal-btn');
+        if (vb) vb.addEventListener('click', function () {
+          if (vb.getAttribute('data-armed') === '1') { recordVerbalConfirm(id, vb); return; }
+          vb.setAttribute('data-armed', '1');
+          vb.textContent = 'Tap again to record verbal yes';
+        });
         var v176_103cb = $('est-copylink-btn');
         if (v176_103cb) v176_103cb.addEventListener('click', function () { var tk = v176_103cb.getAttribute('data-est-token'); if (tk) v176_103CopyText(v176_103EstimateUrl(tk), v176_103cb); });
         var v176_20mo = $('est-miles-override'), v176_20fp = $('est-fee-preview');
@@ -4430,8 +4569,9 @@ function showLogin(errorMsg) {
         }
         }
         /* V176_110_ATRONE_FEES_2026_12_07: the drawer renders only after the verified read settles — a paid-tier member's in-memory row reads atr_one 'member', so the fee line, the money rows, the miles preview, the diagnostics button, and the save math all waive. A failed read renders exactly as before. */
-        if (!e.customer_id || e.atr_one === 'member') { v176_110renderEstimate(); }
-        else v176_110IsPaidAtrMember(client, e.customer_id, function (v176_110isMember) { if (v176_110isMember) { v176_110verifiedMember = true; e.atr_one = 'member'; } v176_110renderEstimate(); });
+        /* V176_113_DRAWER_VERIFY_2026_12_08 (sweep D-P1): the verified read runs on EVERY drawer open for a linked estimate — a stored atr_one of 'member' (staff-ticked at check-in, or healed earlier) is never trusted alone, so a lapsed membership stops waiving the moment the record is gone. A failed read still renders exactly as before, and the stored row is never cleared here; the correction is in-memory only. */
+        if (!e.customer_id) { v176_110renderEstimate(); }
+        else v176_110IsPaidAtrMember(client, e.customer_id, function (v176_110isMember) { if (v176_110isMember) { v176_110verifiedMember = true; e.atr_one = 'member'; } else if (e.atr_one === 'member') { e.atr_one = ''; } v176_110renderEstimate(); });
       }).catch(function () {
         $('portal-drawer-body').innerHTML = '<p class="portal-error">Couldn&rsquo;t load that estimate.</p>';
       });
