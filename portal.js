@@ -3845,7 +3845,7 @@ function showLogin(errorMsg) {
   function renderEstimateCard(e) {
     var pill = '<span class="portal-badge">' + esc(e.status || '') + '</span>';
     var v176_20fl = v176_20FeeLine(e);
-    var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address);
+    var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address, v176_114KnownPart(e));
     var amt = '<p class="portal-card-meta"><strong>Estimate: ' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong> &middot; visit fee ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' (' + esc(v176_20fl.text) + ')' : '') + ' due only when confirmed' + (v175EstTax ? ' &middot; est. sales tax ' + esc(estimateMoney(v175EstTax.amount)) + ' (' + esc(v175EstTax.county) + ' County, ' + esc(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</p>';
     var who = esc(e.name || 'No name given') + (e.audience === 'business' && e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + (e.audience === 'business' ? ' <span class="portal-badge portal-badge-source">Business</span>' : '');
     var phone = trim(e.phone);
@@ -4377,7 +4377,7 @@ function showLogin(errorMsg) {
         var v176_20fl = v176_20FeeLine(e);
         var v176_107wasDropped = v176_25IsDroppedOffNote(e.estimate_note); /* V176_107_DROP_OFF_BUTTON_2026_12_05: Edit-save rebuilds the note - the marker rides along below so a later save cannot silently re-add the fee. */
         var v176_20stored = v176_20ParseMileageNote(e.estimate_note);
-        var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address);
+        var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address, v176_114KnownPart(e));
         var v176_93built = v176_93EstimateLines(e, v176_20fl.fee, v176_92FeeNote(e)); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: itemized list replaces the single Estimate/Visit/Tax/Total rows when the record carries an amount; amount-less records keep the original rows below. */
         var v176_93items = v176_93ParseItems(e.estimate_note); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: prefill the Part/Labor edit fields from the stored breakdown block. */
         var v176_93money = v176_93built
@@ -6201,7 +6201,7 @@ function loadTicketThread(client, ticketId) {
    * is no ZIP (single-county cities only - a city that spans counties
    * never matches), else the business home county Greene at 6.75%,
    * labelled as the fallback. Tax base: every non-deposit charge line
-   * except a tax line itself and except a tip line (tips are never taxed) - parts + labor + dispatch/visit +
+   * except a tax line itself, except a tip line (tips are never taxed), and except a part line (parts are never taxed - V176_114_NO_TAX_ON_PARTS_2026_12_08) - labor + dispatch/visit +
    * diagnostics + one-off - AFTER discounts (a discount row is
    * negative and lowers the base). Deposits already paid lower the
    * balance due but never the tax. The tax itself is ONE
@@ -6245,8 +6245,8 @@ function loadTicketThread(client, ticketId) {
     var base = 0;
     (rows || []).forEach(function (ch) {
       if (ch.kind === 'deposit_credit' || ch.kind === 'tax' || ch.kind === 'fee' || ch.kind === 'tip') return; /* V176_81_NO_TAX_ON_TIPS_2026_12_01 (Austin, Dec 1, 2026): "We don't add tax to tips" — a tip never enters the tax base, so the synced tax row never taxes a tip. */
-      /* V176_29_PART_PAID_2026_11_23: a part line the button marked paid AND covered with its own credit leaves the tax base — the credit already took the part (and its tax share) off the balance. A paid flag covered by a pre-existing deposit stays IN the base: a deposit lowers the balance but never the tax, so the synced tax row must not move (Nick fixture: $80 deposit present, mark paid keeps tax $10.90 and balance $92.43). */
-      if (ch.kind === 'part' && v176_29PartPaidViaCredit(rows, ch)) return;
+      /* V176_29_PART_PAID_2026_11_23: a part line the button marked paid AND covered with its own credit leaves the balance via the credit row. SUBSUMED FOR TAX by V176_114_NO_TAX_ON_PARTS_2026_12_08 (Austin, Dec 8, 2026): every part line is out of the tax base now, so the paid/credit distinction no longer moves the synced tax row. The credit and deposit-pool mechanics below are unchanged. */
+      if (ch.kind === 'part') return; /* V176_114_NO_TAX_ON_PARTS_2026_12_08: parts never enter the tax base (see above). */
       base += Number(ch.qty || 0) * Number(ch.unit_price || 0);
     });
     return Math.round(base * 100) / 100;
@@ -6332,14 +6332,18 @@ function loadTicketThread(client, ticketId) {
     var info = atrTaxCompute(rows, address, overridePct);
     return { amount: info ? info.amount : 0, hasSynced: false, info: info };
   }
-  function atrTaxEstimate(amount, fee, address) {
+  /* V176_114_NO_TAX_ON_PARTS_2026_12_08: the known part component of an estimate, from its [[ATRG-ITEMS]] block when it carries one; null when no split is stored, because the part share is then unknowable and the estimate tax base stays as before. */
+  function v176_114KnownPart(e) { try { var it = v176_93ParseItems(e && e.estimate_note); return it ? it.part : null; } catch (err) { return null; } }
+  /* V176_114_NO_TAX_ON_PARTS_2026_12_08: the estimate tax base is the stored amount plus the visit fee, minus the known part component (partAmt). The total still follows the stored amount: total = amount + fee + tax. Rates and county logic are untouched. */
+  function atrTaxEstimate(amount, fee, address, partAmt) {
     if (!(Number(amount) > 0)) return null;
-    var base = Number(amount) + Number(fee || 0);
+    var partKnown = (partAmt != null && isFinite(Number(partAmt)) && Number(partAmt) >= 0) ? Number(partAmt) : 0;
+    var base = Math.max(0, Number(amount) + Number(fee || 0) - partKnown);
     var found = atrTaxCountyForAddress(address);
     var rate = atrTaxRateForCounty(found.county);
     if (rate == null) return null;
     var tax = Math.round(base * rate) / 100;
-    return { county: found.county, rate: rate, amount: tax, base: Math.round(base * 100) / 100, total: Math.round((base + tax) * 100) / 100, fallback: found.source === 'fallback' };
+    return { county: found.county, rate: rate, amount: tax, base: Math.round(base * 100) / 100, total: Math.round((Number(amount) + Number(fee || 0) + tax) * 100) / 100, fallback: found.source === 'fallback' };
   }
 
   /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (Austin, Dec 2, 2026): every
@@ -6349,8 +6353,9 @@ function loadTicketThread(client, ticketId) {
    * fee; there is no stored part/labor split, so the staff edit form
    * captures optional Part ($) / Labor ($) and saves them as a
    * machine-readable block at the end of estimate_note. The block is
-   * presentation only: tax and total always follow the stored
-   * estimate amount through atrTaxEstimate, never the components.
+   * presentation only: tax follows the stored estimate amount minus the known part
+   * component through atrTaxEstimate (V176_114), and the total still
+   * follows the stored estimate amount.
    * When the components do not add up to the stored amount, the list
    * says so in plain words instead of hiding the difference. The
    * block is stripped before intake parsing (v176_30ParseIntake) so
@@ -6390,7 +6395,7 @@ function loadTicketThread(client, ticketId) {
     var amount = Number(e.estimate_amount);
     if (!(amount > 0)) return null;
     var items = v176_92ParseItems(e.estimate_note);
-    var tax = atrTaxEstimate(amount, fee, e.service_address);
+    var tax = atrTaxEstimate(amount, fee, e.service_address, items ? items.part : null);
     var lines = [];
     if (items && (items.part != null || items.labor != null)) {
       if (items.part != null) lines.push({ label: 'Part', amount: items.part, note: 'Tax and shipping included', total: false });
@@ -6440,9 +6445,9 @@ function loadTicketThread(client, ticketId) {
    * code does not lock any order: Part/Labor stay usable
    * alongside and after a Diagnostics value - nothing is
    * disabled, hidden, or gated on it. Same block format and
-   * same arithmetic as v176.92 (keep in sync): tax and total
-   * always follow the stored estimate amount through
-   * atrTaxEstimate, never the components. */
+   * same arithmetic as v176.92 (keep in sync): tax follows the stored estimate amount minus the known
+   * part component through atrTaxEstimate (V176_114); the total
+   * still follows the stored estimate amount. */
   function v176_93ParseItems(note) {
     var m = String(note || '').match(/\[\[ATRG-ITEMS(?:\s+part=([\d.]+))?(?:\s+labor=([\d.]+))?(?:\s+diag=([\d.]+))?\s*\]\]/);
     if (!m) return null;
@@ -6471,7 +6476,7 @@ function loadTicketThread(client, ticketId) {
     var amount = Number(e.estimate_amount);
     if (!(amount > 0)) return null;
     var items = v176_93ParseItems(e.estimate_note);
-    var tax = atrTaxEstimate(amount, fee, e.service_address);
+    var tax = atrTaxEstimate(amount, fee, e.service_address, items ? items.part : null);
     var lines = [];
     var partVal = items ? items.part : null;
     var laborVal = items ? items.labor : null;
@@ -6746,7 +6751,7 @@ function loadTicketThread(client, ticketId) {
    *
    * Deposit-aware (Austin, Nov 23, 2026, spec change): marking paid adds a minus-guest-price credit ONLY when no existing deposit already covers the part. Existing deposits form one pool; part lines flagged paid WITHOUT a button-added credit consume that pool (see v176_29PartPaidPool). When the pool covers the line, the button sets the flag only — no second credit, no balance change. Marking unpaid removes ONLY the credit this button added (matched by the "Part paid — " prefix); a pre-existing deposit is never touched.
    *
-   * Tax: a flagged line covered by its own button-added credit leaves the tax base (atrTaxBaseOf) — the credit already removed the part from what is owed. A flagged line covered by a pre-existing deposit stays IN the tax base: deposits lower the balance but never the tax, so the synced tax row must not move (Nick fixture: $80 deposit present, mark paid keeps tax $10.90 and balance $92.43).
+   * Tax: no part line ever enters the tax base (atrTaxBaseOf, V176_114_NO_TAX_ON_PARTS_2026_12_08, Austin, Dec 8, 2026) - flagged or not, credited or not. The mark-paid credit and deposit-pool rules below are unchanged; only the tax base changed, so a part line can no longer move the synced tax row. (The V176_29 Nick fixture tax figure predates this rule: it was computed while part lines were still taxed.)
    *
    * Quantity greater than 1: the flag applies to the WHOLE line (all units), and the credit is the whole line total. */
   var PART_PAID_MARK_RE = /^(.*) \[part paid\]$/;

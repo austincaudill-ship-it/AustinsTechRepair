@@ -6271,7 +6271,7 @@
   var v176_99LinkedByTicket = {};
   function myServicesEstimateCard(e) {
         var awaiting = e.status === 'Awaiting Estimate';
-        var v175EstTax = atrTaxEstimate(estFloor(e.estimate_amount, e.issue), v176_20FeeFor(e), e.service_address);
+        var v175EstTax = atrTaxEstimate(estFloor(e.estimate_amount, e.issue), v176_20FeeFor(e), e.service_address, v176_114KnownPart(e));
         var cls = e.status === 'Accepted' ? 'acct-st-done' : 'acct-st-waiting';
         return '<div class="acct-ticket-card" style="cursor:default">' +
           '<span class="acct-ticket-top"><strong>' + escX(estDeviceLabel(e)) + '</strong><span class="acct-status ' + cls + '">' + escX(e.status || '') + '</span></span>' +
@@ -6545,9 +6545,9 @@
    * the estimate view, never hidden behind a link or a collapsed
    * section. Same block format and same arithmetic as portal.js
    * (keep in sync): the breakdown rides estimate_note as
-   * [[ATRG-ITEMS part=.. labor=..]], presentation only - tax and
-   * total always follow the stored estimate amount through
-   * atrTaxEstimate, never the components. A range-only guided
+   * [[ATRG-ITEMS part=.. labor=..]], presentation only - tax follows the stored estimate amount
+   * minus the known part component through atrTaxEstimate (V176_114),
+   * and the total still follows the stored estimate amount. A range-only guided
    * estimate (no stored amount) shows the range text the guest was
    * shown instead of $0.00 - see v176_92GuidedRange. */
   function v176_92ParseItems(note) {
@@ -6570,7 +6570,7 @@
     var amount = Number(e.estimate_amount);
     if (!(amount > 0)) return null;
     var items = v176_92ParseItems(e.estimate_note);
-    var tax = atrTaxEstimate(amount, fee, e.service_address);
+    var tax = atrTaxEstimate(amount, fee, e.service_address, items ? items.part : null);
     var lines = [];
     if (items && (items.part != null || items.labor != null)) {
       if (items.part != null) lines.push({ label: 'Part', amount: items.part, note: 'Tax and shipping included', total: false });
@@ -6616,9 +6616,9 @@
    * the breakdown block carries diag=.., the estimate view shows
    * "Estimate: Free" plus a "Diagnostics (tech bench fee)" line
    * instead of an "Estimate $X" row. Same block format and same
-   * arithmetic as portal.js (keep in sync): tax and total always
-   * follow the stored estimate amount through atrTaxEstimate,
-   * never the components. */
+   * arithmetic as portal.js (keep in sync): tax follows the stored estimate amount minus the
+   * known part component through atrTaxEstimate (V176_114); the
+   * total still follows the stored estimate amount. */
   function v176_93ParseItems(note) {
     var m = String(note || '').match(/\[\[ATRG-ITEMS(?:\s+part=([\d.]+))?(?:\s+labor=([\d.]+))?(?:\s+diag=([\d.]+))?\s*\]\]/);
     if (!m) return null;
@@ -6632,7 +6632,7 @@
     var amount = Number(e.estimate_amount);
     if (!(amount > 0)) return null;
     var items = v176_93ParseItems(e.estimate_note);
-    var tax = atrTaxEstimate(amount, fee, e.service_address);
+    var tax = atrTaxEstimate(amount, fee, e.service_address, items ? items.part : null);
     var lines = [];
     var partVal = items ? items.part : null;
     var laborVal = items ? items.labor : null;
@@ -7436,7 +7436,7 @@
    * is no ZIP (single-county cities only - a city that spans counties
    * never matches), else the business home county Greene at 6.75%,
    * labelled as the fallback. Tax base: every non-deposit charge line
-   * except a tax line itself and except a tip line (tips are never taxed) - parts + labor + dispatch/visit +
+   * except a tax line itself, except a tip line (tips are never taxed), and except a part line (parts are never taxed - V176_114_NO_TAX_ON_PARTS_2026_12_08) - labor + dispatch/visit +
    * diagnostics + one-off - AFTER discounts (a discount row is
    * negative and lowers the base). Deposits already paid lower the
    * balance due but never the tax. The tax itself is ONE
@@ -7479,7 +7479,8 @@
   function atrTaxBaseOf(rows) {
     var base = 0;
     (rows || []).forEach(function (ch) {
-      if (ch.kind === 'deposit_credit' || ch.kind === 'tax' || ch.kind === 'fee' || ch.kind === 'tip') return; /* V176_81_NO_TAX_ON_TIPS_2026_12_01 (Austin, Dec 1, 2026): "We don't add tax to tips" — a tip never enters the tax base, so the computed tax never taxes a tip. */
+      if (ch.kind === 'deposit_credit' || ch.kind === 'tax' || ch.kind === 'fee' || ch.kind === 'tip') return;
+      if (ch.kind === 'part') return; /* V176_114_NO_TAX_ON_PARTS_2026_12_08 (Austin, Dec 8, 2026): parts are never taxed - a part line never enters the tax base. */ /* V176_81_NO_TAX_ON_TIPS_2026_12_01 (Austin, Dec 1, 2026): "We don't add tax to tips" — a tip never enters the tax base, so the computed tax never taxes a tip. */
       base += Number(ch.qty || 0) * Number(ch.unit_price || 0);
     });
     return Math.round(base * 100) / 100;
@@ -7535,14 +7536,18 @@
     var info = atrTaxCompute(rows, address);
     return { amount: info ? info.amount : 0, hasSynced: false, info: info };
   }
-  function atrTaxEstimate(amount, fee, address) {
+  /* V176_114_NO_TAX_ON_PARTS_2026_12_08: the known part component of an estimate, from its [[ATRG-ITEMS]] block when it carries one; null when no split is stored, because the part share is then unknowable and the estimate tax base stays as before. */
+  function v176_114KnownPart(e) { try { var it = v176_93ParseItems(e && e.estimate_note); return it ? it.part : null; } catch (err) { return null; } }
+  /* V176_114_NO_TAX_ON_PARTS_2026_12_08: the estimate tax base is the stored amount plus the visit fee, minus the known part component (partAmt). The total still follows the stored amount: total = amount + fee + tax. Rates and county logic are untouched. */
+  function atrTaxEstimate(amount, fee, address, partAmt) {
     if (!(Number(amount) > 0)) return null;
-    var base = Number(amount) + Number(fee || 0);
+    var partKnown = (partAmt != null && isFinite(Number(partAmt)) && Number(partAmt) >= 0) ? Number(partAmt) : 0;
+    var base = Math.max(0, Number(amount) + Number(fee || 0) - partKnown);
     var found = atrTaxCountyForAddress(address);
     var rate = atrTaxRateForCounty(found.county);
     if (rate == null) return null;
     var tax = Math.round(base * rate) / 100;
-    return { county: found.county, rate: rate, amount: tax, base: Math.round(base * 100) / 100, total: Math.round((base + tax) * 100) / 100, fallback: found.source === 'fallback' };
+    return { county: found.county, rate: rate, amount: tax, base: Math.round(base * 100) / 100, total: Math.round((Number(amount) + Number(fee || 0) + tax) * 100) / 100, fallback: found.source === 'fallback' };
   }
 
   /* V176_7_CARD_FEE_2026_11_19 (Austin, Nov 19, 2026): the card
