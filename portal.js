@@ -6756,14 +6756,33 @@ function loadTicketThread(client, ticketId) {
    * Quantity greater than 1: the flag applies to the WHOLE line (all units), and the credit is the whole line total. */
   var PART_PAID_MARK_RE = /^(.*) \[part paid\]$/;
   var PART_PAID_CREDIT_PREFIX = 'Part paid — ';
+  /* V176_115_PAID_VIA_SUPPLIER_2026_12_09 (Austin, Dec 8, 2026, voice call): every attached part records where it came from, is marked paid via that supplier, and the guest sees the supplier name — transparency, so the guest sees ATRG actually bought the part. The supplier rides the same no-schema-change description-marker pattern as the paid flag: "Name [supplier: Amazon] [part paid]". The supplier marker sits BEFORE the paid flag so the existing paid-flag regex keeps matching, and partPaidName() below strips both markers, so every existing reader keeps showing the clean name and the charge-line matcher keeps working. The marker NEVER carries a payment method beyond the supplier name — how the part was funded lives in the deposit/credit rows and the repair-log note, never in this marker. */
+  var V176_115_SUPPLIERS = ['Amazon', 'eBay', 'MobileSentrix'];
+  function v176_115CleanSupplier(s) {
+    var v = String(s == null ? '' : s).replace(/[\[\]\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return v;
+  }
+  function v176_115SupplierOf(c) {
+    if (!c) return null;
+    var m = String(c.description || '').match(/\[supplier: ([^\]]+)\]/);
+    return m ? m[1] : null;
+  }
+  function v176_115SupplierMark(supplier) {
+    return ' [supplier: ' + v176_115CleanSupplier(supplier) + ']';
+  }
   function partPaidFlag(c) {
     if (!c || c.kind !== 'part') return false;
     return PART_PAID_MARK_RE.test(String(c.description || ''));
   }
   function partPaidName(c) {
     if (!c) return '';
-    var m = String(c.description || '').match(PART_PAID_MARK_RE);
-    return m ? m[1] : String(c.description || '');
+    var s = String(c.description || '');
+    var m = s.match(PART_PAID_MARK_RE);
+    if (m) s = m[1];
+    /* V176_115_PAID_VIA_SUPPLIER_2026_12_09: strip the supplier marker too, so the clean name never prints a marker — with or without the paid flag. */
+    var sm = s.match(/^(.*) \[supplier: [^\]]+\]$/);
+    if (sm) s = sm[1];
+    return s;
   }
   function partPaidLineTotal(c) {
     return Math.round(Number(c.qty || 0) * Number(c.unit_price || 0) * 100) / 100;
@@ -7068,18 +7087,19 @@ function loadTicketThread(client, ticketId) {
             '<div class="p2-line-amt"><s class="p2-waived-face">' + fmtMoney(face) + '</s> ' + fmtMoney(0) + '</div>' +
             '<button class="p2-x" type="button" data-charge-del="' + esc(c.id) + '" aria-label="Remove charge">&times;</button></div>';
         }
-        /* V176_29_PART_PAID_2026_11_23: the Paid marker + Mark part paid button, part lines only. The description shown is the clean name (the " [part paid]" flag marker never prints). */
+        /* V176_29_PART_PAID_2026_11_23: the Paid marker + Paid via supplier button, part lines only. The description shown is the clean name (the " [part paid]" and " [supplier: ...]" markers never print). V176_115_PAID_VIA_SUPPLIER_2026_12_09: the supplier rides beside the Paid mark so staff can see at a glance where the part came from. */
         var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? '<span class="p2-paid-mark">Paid</span>' : '';
+        var v176SupplierMark = (c.kind === 'part' && v176_115SupplierOf(c)) ? ' <span class="portal-muted portal-small">via ' + esc(v176_115SupplierOf(c)) + '</span>' : '';
         var v176PaidBtn = '';
         if (c.kind === 'part' && amt > 0 && canMoveMoney()) {
-          v176PaidBtn = '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-paid="' + esc(c.id) + '">' + (partPaidFlag(c) ? 'Mark unpaid' : 'Mark part paid') + '</button>';
+          v176PaidBtn = '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-paid="' + esc(c.id) + '">' + (partPaidFlag(c) ? 'Mark unpaid' : 'Paid via supplier') + '</button>';
         }
         /* V176_79_REFUND_BUTTONS_2026_11_30: Refund on visit/dispatch (diagnostics), visit-fee, and labor rows only — never on fee, tax, tip, part, discount, deposit, or refund rows. */
         var v176RefundBtn = '';
         if ((c.kind === 'visit' || c.kind === 'dispatch' || c.kind === 'labor') && amt > 0 && canMoveMoney()) {
           v176RefundBtn = '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-refund-charge="' + esc(c.id) + '">Refund</button>';
         }
-        return '<div class="p2-line"><div class="p2-line-main"><span class="p2-kind">' + esc(kindLabel) + '</span> ' + esc(c.kind === 'part' ? partPaidName(c) : c.description) + v176PaidMark +
+        return '<div class="p2-line"><div class="p2-line-main"><span class="p2-kind">' + esc(kindLabel) + '</span> ' + esc(c.kind === 'part' ? partPaidName(c) : c.description) + v176PaidMark + v176SupplierMark +
           '<span class="portal-muted portal-small"> &times;' + esc(c.qty) + ' @ ' + fmtMoney(c.unit_price) +
           (c.unit_cost != null ? ' (our cost ' + fmtMoney(c.unit_cost) + ')' : '') + '</span></div>' +
           '<div class="p2-line-amt">' + sign + fmtMoney(Math.abs(amt)) + '</div>' + v176PaidBtn + v176RefundBtn +
@@ -7136,12 +7156,12 @@ function loadTicketThread(client, ticketId) {
         });
       });
     });
-    /* V176_29_PART_PAID_2026_11_23: wire the Mark part paid buttons rendered above. */
+    /* V176_29_PART_PAID_2026_11_23: wire the Paid via supplier buttons rendered above. */
     box.querySelectorAll('[data-part-paid]').forEach(function (btn) {
       var line = null;
       (rows || []).forEach(function (c) { if (c.id === btn.getAttribute('data-part-paid')) line = c; });
       if (!line) return;
-      v176_29WirePartPaidButton(btn, t, line.id, Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0)), partPaidFlag(line));
+      v176_29WirePartPaidButton(btn, t, line.id, Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0)), partPaidFlag(line), v176_115SupplierOf(line));
     });
     /* V176_79_REFUND_BUTTONS_2026_11_30: wire the Refund buttons rendered above. First tap arms an inline amount input with Record refund / Cancel; Record validates against the ticket-level cap (total refunds never exceed total deposits) and writes one refund row plus one repair-log note. Record-only: no Square call, no email, no guest-visible message. */
     box.querySelectorAll('[data-refund-charge]').forEach(function (btn) {
@@ -7265,23 +7285,107 @@ function loadTicketThread(client, ticketId) {
     });
   }
 
+  /* V176_115_PAID_VIA_SUPPLIER_2026_12_09 (Austin, Dec 8, 2026, voice call): the supplier-aware variant of the v176.29 mark-paid write. SAME proven money mechanics — the plan, the deposit-pool coverage check, the covering credit, and the flag-first ordering with rollback are v176_29PartPaidPlan / v176_29PartPaidPool / partPaidCreditFor verbatim; nothing new is invented here. What is new: the supplier is required (no supplier chosen = no write, no partial state), the flag write stamps the supplier marker ahead of the paid flag, and a best-effort repair-log note records which way it went — covered by the guest's deposit on file, or the part amount deducted from the amount owed. The note never fails the mark: if it cannot be written, the mark stands. The credit row keeps the exact v176.29 description ("Part paid — <clean name>") so credit matching and idempotency are unchanged, and kind 'deposit_credit' stays out of the tax base (V176_114). Pressing on an already-flagged line writes nothing (already_paid) — the unmark path stays with the v176.29 toggle. Fires no email and no text. Returns a promise of { ok, action, ... }. */
+  function v176_115PaidViaSupplierApply(client, ticketId, chargeId, supplier) {
+    function readRows() {
+      return client.from('ticket_charges').select('*').eq('ticket_id', ticketId).order('created_at', { ascending: true }).then(function (res) {
+        if (res.error) throw res.error;
+        return res.data || [];
+      });
+    }
+    var cleanSupplier = v176_115CleanSupplier(supplier);
+    if (!cleanSupplier) return Promise.resolve({ ok: false, error: 'supplier_required' });
+    return readRows().then(function (rows) {
+      var plan = v176_29PartPaidPlan(rows, chargeId);
+      if (!plan.ok) return plan;
+      if (plan.action === 'unmark') return { ok: true, action: 'already_paid', total: plan.total, supplier: v176_115SupplierOf(plan.line) };
+      var originalDesc = String(plan.line.description || '');
+      var flaggedDesc = partPaidName(plan.line) + v176_115SupplierMark(cleanSupplier) + ' [part paid]';
+      return client.from('ticket_charges').update({ description: flaggedDesc }).eq('id', plan.line.id).then(function (r) {
+        if (r.error) throw r.error;
+        if (!plan.needsCredit) return { ok: true, action: 'mark', addedCredit: false, total: plan.total, supplier: cleanSupplier, coveredByDeposit: true };
+        return client.from('ticket_charges').insert({ ticket_id: ticketId, kind: 'deposit_credit', description: PART_PAID_CREDIT_PREFIX + partPaidName(plan.line), qty: 1, unit_price: plan.total }).then(function (ins) {
+          if (ins.error) {
+            return client.from('ticket_charges').update({ description: originalDesc }).eq('id', plan.line.id).then(function () { throw ins.error; }, function () { throw ins.error; });
+          }
+          return { ok: true, action: 'mark', addedCredit: true, total: plan.total, supplier: cleanSupplier, coveredByDeposit: false };
+        });
+      }).then(function (out) {
+        if (out.action !== 'mark') return out;
+        var note = 'Part paid via ' + out.supplier + ': ' + partPaidName(plan.line) + ' — ' + (out.coveredByDeposit ? 'covered by the deposit on file; no balance change.' : fmtMoney(out.total) + ' deducted from the amount owed.');
+        return client.from('ticket_notes').insert({ ticket_id: ticketId, author: (state.profile && state.profile.name) || null, note: note }).then(function () { return out; }).catch(function () { return out; });
+      });
+    }).catch(function (e) {
+      return { ok: false, error: String((e && e.message) || e || 'failed') };
+    });
+  }
+
   /* V176_29_PART_PAID_2026_11_23: one inline confirm naming the amount, shared by the charge-line button and the Parts-entry button. First tap arms ("Confirm — mark paid $76.55?"); second tap runs the toggle and reloads charges + parts. No email, no text. */
-  function v176_29WirePartPaidButton(btn, t, chargeId, amount, isPaid) {
+  /* V176_115_PAID_VIA_SUPPLIER_2026_12_09: the mark path now asks where the part came from first — Amazon, eBay, MobileSentrix, or Other with free text — in an inline arm following the Refund-button pattern (no pop-up dialogs). No supplier chosen = no write. The unmark path (isPaid) keeps the exact v176.29 two-tap confirm and toggle. defaultSupplier preselects the picker: the linked part order's supplier, or the marker already on the line. */
+  function v176_29WirePartPaidButton(btn, t, chargeId, amount, isPaid, defaultSupplier) {
     btn.addEventListener('click', function () {
       if (!canMoveMoney()) return;
-      if (btn.getAttribute('data-confirm') !== '1') {
-        btn.setAttribute('data-confirm', '1');
-        btn.textContent = (isPaid ? 'Confirm — mark unpaid ' : 'Confirm — mark paid ') + fmtMoney(amount) + '?';
+      if (isPaid) {
+        if (btn.getAttribute('data-confirm') !== '1') {
+          btn.setAttribute('data-confirm', '1');
+          btn.textContent = 'Confirm — mark unpaid ' + fmtMoney(amount) + '?';
+          return;
+        }
+        btn.removeAttribute('data-confirm');
+        btn.disabled = true;
+        btn.textContent = 'Saving…';
+        withClient(function (client) {
+          v176_29PartPaidApply(client, t.id, chargeId).then(function () {
+            loadCharges(client, t); loadParts(client, t);
+          }).catch(function () { loadCharges(client, t); loadParts(client, t); });
+        });
         return;
       }
-      btn.removeAttribute('data-confirm');
-      btn.disabled = true;
-      btn.textContent = 'Saving…';
-      withClient(function (client) {
-        v176_29PartPaidApply(client, t.id, chargeId).then(function () {
-          loadCharges(client, t); loadParts(client, t);
-        }).catch(function () { loadCharges(client, t); loadParts(client, t); });
+      var arm = document.createElement('span');
+      arm.className = 'p2-supplier-arm';
+      var defSel = '', defOther = '';
+      (function () {
+        var d = String(defaultSupplier || '').trim();
+        if (!d) return;
+        var i;
+        for (i = 0; i < V176_115_SUPPLIERS.length; i++) {
+          if (V176_115_SUPPLIERS[i].toLowerCase() === d.toLowerCase()) { defSel = V176_115_SUPPLIERS[i]; return; }
+        }
+        defSel = 'Other'; defOther = d;
+      })();
+      arm.innerHTML = '<select aria-label="Supplier" style="padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #2c231a);">' +
+        '<option value="">Supplier</option>' +
+        V176_115_SUPPLIERS.map(function (s) { return '<option value="' + s + '"' + (defSel === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
+        '<option value="Other"' + (defSel === 'Other' ? ' selected' : '') + '>Other</option></select> ' +
+        '<input type="text" placeholder="Supplier name" maxlength="80" aria-label="Supplier name" value="' + esc(defOther) + '"' + (defSel === 'Other' ? '' : ' hidden') + ' style="width:8rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #2c231a);"> ' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button">Confirm — paid ' + fmtMoney(amount) + ' via supplier?</button> ' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button">Cancel</button>' +
+        '<span class="portal-error portal-small" hidden></span>';
+      var sel = arm.querySelector('select');
+      var other = arm.querySelector('input');
+      var confirmBtn = arm.querySelectorAll('button')[0];
+      var cancelBtn = arm.querySelectorAll('button')[1];
+      var errEl = arm.querySelector('.portal-error');
+      sel.addEventListener('change', function () {
+        var isOther = sel.value === 'Other';
+        other.hidden = !isOther;
+        if (isOther) { other.focus(); }
       });
+      cancelBtn.addEventListener('click', function () { withClient(function (client) { loadCharges(client, t); loadParts(client, t); }); });
+      confirmBtn.addEventListener('click', function () {
+        var supplier = sel.value === 'Other' ? v176_115CleanSupplier(other.value) : sel.value;
+        if (!supplier) { errEl.hidden = false; errEl.textContent = 'Choose where this part came from.'; return; }
+        confirmBtn.disabled = true; cancelBtn.disabled = true;
+        withClient(function (client) {
+          if (!client) { errEl.hidden = false; errEl.textContent = "Couldn't reach the database — try again."; confirmBtn.disabled = false; cancelBtn.disabled = false; return; }
+          v176_115PaidViaSupplierApply(client, t.id, chargeId, supplier).then(function (r) {
+            if (!r.ok) { errEl.hidden = false; errEl.textContent = "Couldn't mark it paid — try again."; confirmBtn.disabled = false; cancelBtn.disabled = false; return; }
+            loadCharges(client, t); loadParts(client, t);
+          }).catch(function () { errEl.hidden = false; errEl.textContent = "Couldn't mark it paid — try again."; confirmBtn.disabled = false; cancelBtn.disabled = false; });
+        });
+      });
+      btn.replaceWith(arm);
+      sel.focus();
     });
   }
 
@@ -7412,10 +7516,10 @@ function loadTicketThread(client, ticketId) {
   function v176_29PartPaidBtnHtml(t, p) {
     if (!canMoveMoney()) return '';
     var line = v176_29ChargeLineForPart(t._charges || [], p);
-    if (!line) return '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" disabled title="Add this part\u2019s guest price to Charges first \u2014 there is no charge line to mark paid.">Mark part paid</button>';
+    if (!line) return '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" disabled title="Add this part\u2019s guest price to Charges first \u2014 there is no charge line to mark paid via supplier.">Paid via supplier</button>';
     var total = Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0));
     if (!(total > 0)) return '';
-    return '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-paid-order="' + esc(p.id) + '" data-part-paid-charge="' + esc(line.id) + '">' + (partPaidFlag(line) ? 'Mark unpaid' : 'Mark part paid') + '</button>';
+    return '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-paid-order="' + esc(p.id) + '" data-part-paid-charge="' + esc(line.id) + '">' + (partPaidFlag(line) ? 'Mark unpaid' : 'Paid via supplier') + '</button>';
   }
 
   /* V176_30_PARTS_BADGE_2026_11_23 (Austin, Nov 22-23, 2026 — default
@@ -7506,13 +7610,15 @@ function loadTicketThread(client, ticketId) {
         });
       });
     });
-    /* V176_29_PART_PAID_2026_11_23: wire the Parts-entry paid buttons (disabled ones — no charge line — are skipped). */
+    /* V176_29_PART_PAID_2026_11_23: wire the Parts-entry paid buttons (disabled ones — no charge line — are skipped). V176_115_PAID_VIA_SUPPLIER_2026_12_09: the picker defaults to the part order's own supplier when it has one. */
     box.querySelectorAll('[data-part-paid-order]').forEach(function (btn) {
       if (btn.disabled) return;
       var line = null;
       (t._charges || []).forEach(function (c) { if (c.id === btn.getAttribute('data-part-paid-charge')) line = c; });
       if (!line) return;
-      v176_29WirePartPaidButton(btn, t, line.id, Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0)), partPaidFlag(line));
+      var porder = null;
+      (rows || []).forEach(function (r) { if (r.id === btn.getAttribute('data-part-paid-order')) porder = r; });
+      v176_29WirePartPaidButton(btn, t, line.id, Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0)), partPaidFlag(line), (porder && porder.supplier) || v176_115SupplierOf(line));
     });
     box.querySelectorAll('[data-part-del]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -9739,8 +9845,9 @@ function loadTicketThread(client, ticketId) {
     var lines = rows.map(function (c) {
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
       var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[c.kind] || '';
-      /* V176_29_PART_PAID_2026_11_23: a paid part line prints its clean name with a "— paid" marker; the flag marker itself never prints. The credit line below it prints as its own deposit row. */
-      var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? ' — paid' : '';
+      /* V176_29_PART_PAID_2026_11_23: a paid part line prints its clean name with a "— paid" marker; the flag marker itself never prints. The credit line below it prints as its own deposit row. V176_115_PAID_VIA_SUPPLIER_2026_12_09: when the part was paid via a supplier, the receipt names the supplier — the guest sees where the part came from. */
+      var v176Sup = (c.kind === 'part') ? v176_115SupplierOf(c) : null;
+      var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? (v176Sup ? ' — paid via ' + v176Sup : ' — paid') : '';
       var v176DispName = (c.kind === 'part') ? partPaidName(c) : c.description;
       /* V176_79_REFUND_BUTTONS_2026_11_30: a refund row prints its own description, which already starts "Refund — ", so the kind label is not doubled. */
       var label = c.kind === 'deposit_credit' ? esc(c.description) + ' (deposit)' : (c.kind === 'refund' ? esc(v176DispName) : (kindLabel ? esc(kindLabel) + ' — ' + esc(v176DispName) : esc(v176DispName)));
@@ -10706,8 +10813,9 @@ function loadTicketThread(client, ticketId) {
   function ticketDocChargeLines(rows) {
     var lines = rows.map(function (c) {
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
-      /* V176_29_PART_PAID_2026_11_23: same paid-marker rule as the receipt composer — clean name + "— paid", flag marker never prints. */
-      var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? ' — paid' : '';
+      /* V176_29_PART_PAID_2026_11_23: same paid-marker rule as the receipt composer — clean name + "— paid", flag marker never prints. V176_115_PAID_VIA_SUPPLIER_2026_12_09: "— paid via <supplier>" when the supplier is recorded. */
+      var v176Sup2 = (c.kind === 'part') ? v176_115SupplierOf(c) : null;
+      var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? (v176Sup2 ? ' — paid via ' + v176Sup2 : ' — paid') : '';
       var label = c.kind === 'deposit_credit' ? esc(c.description) + ' (deposit)' : (c.kind === 'tax' ? 'Sales tax &mdash; ' + esc(c.description) : (c.kind === 'fee' ? 'Card processing fee &mdash; ' + esc(c.description) : esc((c.kind === 'part') ? partPaidName(c) : c.description)));
       var sign = (c.kind === 'deposit_credit' || c.kind === 'discount' || c.kind === 'refund') ? '&minus;' : '';
       var face = waivedFace(c);

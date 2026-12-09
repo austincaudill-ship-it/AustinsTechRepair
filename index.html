@@ -7476,6 +7476,26 @@
     var r = ATR_TAX_RATES[county];
     return (typeof r === 'number') ? r : null;
   }
+  /* V176_115_PAID_VIA_SUPPLIER_2026_12_09 (Austin, Dec 8, 2026, voice call): guest-side twins of the portal.js description-marker readers. The supplier rides the charge-row description as "Name [supplier: Amazon] [part paid]" (same no-schema-change pattern as the paid flag), because the guest view reads through the customer_ticket_charges view, which carries description only. These readers strip both markers so the guest never sees marker text, and surface the supplier name so the guest sees ATRG actually bought the part. Kept in sync with portal.js partPaidName / v176_115SupplierOf. */
+  var V176_115_PART_PAID_MARK_RE = /^(.*) \[part paid\]$/;
+  function v176_115PartPaidFlag(c) {
+    if (!c || c.kind !== 'part') return false;
+    return V176_115_PART_PAID_MARK_RE.test(String(c.description || ''));
+  }
+  function v176_115SupplierOf(c) {
+    if (!c) return null;
+    var m = String(c.description || '').match(/\[supplier: ([^\]]+)\]/);
+    return m ? m[1] : null;
+  }
+  function v176_115CleanPartName(c) {
+    if (!c) return '';
+    var s = String(c.description || '');
+    var m = s.match(V176_115_PART_PAID_MARK_RE);
+    if (m) s = m[1];
+    var sm = s.match(/^(.*) \[supplier: [^\]]+\]$/);
+    if (sm) s = sm[1];
+    return s;
+  }
   function atrTaxBaseOf(rows) {
     var base = 0;
     (rows || []).forEach(function (ch) {
@@ -7637,8 +7657,12 @@
           var isDiscount = c.kind === 'discount';
           var isRefund = c.kind === 'refund';
           if (isDeposit) deposits += amt; else if (isRefund) refunds += -amt; else if (c.kind !== 'tax') rowsSubtotal += amt;
+          /* V176_115_PAID_VIA_SUPPLIER_2026_12_09: a part line shows its clean name (markers never print) plus where it came from and that it is paid — the guest sees ATRG actually bought the part. */
+          var v176DispName = (c.kind === 'part') ? v176_115CleanPartName(c) : (c.description || '');
+          var v176Sup = (c.kind === 'part') ? v176_115SupplierOf(c) : null;
+          var v176PaidSuffix = (c.kind === 'part' && v176_115PartPaidFlag(c)) ? (v176Sup ? ' \u00b7 Paid via ' + v176Sup : ' \u00b7 Paid') : (v176Sup ? ' \u00b7 Supplier: ' + v176Sup : '');
           return '<div class="acct-line"><div class="acct-line-main"><strong>' + escX(CHARGE_KIND_COPY[c.kind] || 'Charge') + '</strong>' +
-            '<span class="acct-line-meta">' + escX(c.description || '') + ' \u00b7 ' + escX(qty) + ' \u00d7 ' + ((isDiscount || isRefund ? '\u2212' : '') + fmtMoneyX(Math.abs(price))) + '</span></div>' +
+            '<span class="acct-line-meta">' + escX(v176DispName) + escX(v176PaidSuffix) + ' \u00b7 ' + escX(qty) + ' \u00d7 ' + ((isDiscount || isRefund ? '\u2212' : '') + fmtMoneyX(Math.abs(price))) + '</span></div>' +
             '<div class="acct-line-amt">' + ((isDeposit || isDiscount || isRefund) ? '\u2212' : '') + fmtMoneyX(Math.abs(amt)) + '</div></div>';
         }).join('');
         if (!taxView.hasSynced && taxView.amount > 0 && taxView.info) {
