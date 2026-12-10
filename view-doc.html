@@ -272,6 +272,10 @@
   function vdOpenGate() {
     vdGateOpened = true;
     if (vdGateNote) vdGateNote.hidden = true;
+    /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): the gate opening IS the read proof — the guest reached the bottom of the document. Tell the parent page (the Hub overlay) so its own sign controls unlock; a standalone viewer has no parent listening. Receipt/part_order copies are never signed, so they post nothing. Signed documents never reach here — setSignedState bypasses the gate. */
+    if (sigDocType !== 'receipt' && sigDocType !== 'part_order') {
+      try { window.parent.postMessage({ type: 'atr-doc-read', doc: sigDocType, ticket: ticketId || null }, window.location.origin); } catch (e) {}
+    }
     /* V176_106_LIVE_SESSION_GUARD_2026_12_05: the gate offers I Agree only on a live session — the saved note alone used to open the gate onto a form that could not save. */
     vdLiveSession().then(function (liveUser) {
       if (!liveUser || !liveUser.email) {

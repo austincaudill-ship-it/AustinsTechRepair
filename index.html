@@ -4560,7 +4560,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-113"></script>
+  <script src="script.js?v=176-117"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -5393,6 +5393,133 @@
   var acctCardWired = false, acctCardPayload = '', acctCardName = '', acctCardTierLine = '', acctCardSince = '';
   var glanceWired = false; /* QR_FIX_PASS_2_2026_11_05: one-shot wiring guard, same pattern as acctCardWired */
   var acctCardPoints = null, acctCardCustSince = '';
+
+  /* V176_116_WALLET_CARD_2026_12_10 (Austin, Dec 10, 2026 — photo of the
+     iOS "Add 1 Pass to Wallet" prompt + his words): the ATR One member
+     wallet card for Apple Wallet and Google Wallet. The card shows the
+     guest's membership and services, plus a QR code for their account.
+     SIGNING ROUTE (settled Dec 10, 2026): Austin HAS the pass-maker app,
+     so the app signs — not an Apple Developer certificate. This build is
+     site-side only: it renders the card preview (fields + QR) and emits
+     the copy-ready card payload (v176_116WalletPayload) that Austin
+     feeds into his app; the app signs, and its output is the install
+     link the guest gets (Oct 15, 2026 direction: ATRG sends the link).
+     This code emits NO .pkpass bytes, NO Google Wallet JWT, and NO
+     install link, and nothing in the UI may claim a pass was added to
+     a wallet. Automated install-link sending is HELD until the app's
+     signed output exists. The QR encodes exactly the account page URL —
+     NOT the ATR-<account_number> staff-scan payload and NOT the portal
+     scan link; those stay untouched on the account card. */
+  /* Device counts from the site's own published plan copy (Individual
+     covers 1, Family 5, Business 10, Business Pro 25) — no new data
+     source; the my_membership RPC returns tier/status/started_on only. */
+  var TIER_DEVICES = { single: 1, family: 5, business: 10, business_plus: 10, business_pro: 25 };
+  /* Set true only when the membership answer lands (paid, free, or
+     lookup-unavailable). The loading state keeps the wallet block hidden. */
+  var mmWalletReady = false;
+  function v176_116WalletAccountUrl() { return 'https://austinstechrepairgroup.com/#account'; }
+  function v176_116WalletPlatform() {
+    try {
+      var ua = navigator.userAgent || '';
+      if (/iphone|ipad|ipod/i.test(ua)) return 'apple';
+      if (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return 'apple'; /* iPadOS desktop mode */
+      if (/android/i.test(ua)) return 'google';
+    } catch (e) {}
+    return 'other';
+  }
+  function v176_116WalletServicesLine(paid, tier) {
+    if (paid) {
+      var n = TIER_DEVICES[tier];
+      var rate = TIER_POINTS_RATE[tier] || 1;
+      var parts = [];
+      if (n) parts.push('Covers ' + n + (n === 1 ? ' device' : ' devices'));
+      parts.push('Earns ' + rate + ' points per $1');
+      parts.push('No visit fee on covered devices');
+      return parts.join(' · ');
+    }
+    return atrFreeRateLine();
+  }
+  function v176_116WalletPayload(o) {
+    /* HANDOFF FORMAT — the exact text Austin feeds into his pass-maker
+       app. Field order is fixed; nothing beyond these lines is emitted.
+       No account number, no tokens, no scan link: the QR encodes exactly
+       the account link on the last line. A line is omitted when its value
+       is unknown — never invented. */
+    var lines = ['Austin\'s Tech Repair Group — ATR One wallet card',
+      'Name: ' + (o.name || 'Account holder'),
+      'Membership: ' + (o.tierLine || 'ATR One')];
+    if (o.servicesLine) lines.push('Services: ' + o.servicesLine);
+    if (o.points != null) lines.push('Points: ' + o.points + ' points');
+    if (o.sinceLine) lines.push(o.sinceLine);
+    lines.push('Account link (QR): ' + v176_116WalletAccountUrl());
+    return lines.join('\n');
+  }
+  var mmWalletWired = false;
+  function paintWalletCard() {
+    var box = $('mm-wallet-card');
+    if (!box) return;
+    if (!currentCust || !mmWalletReady || mmPlan === undefined) { box.hidden = true; return; }
+    var paid = !!(mmPlan && mmPlan.tier);
+    var name = acctCardName || (currentCust && currentCust.name) || 'Account holder';
+    var tierLine = paid ? ('ATR One Plus ' + mmPlan.name + ' · Active') : 'ATR One Free · Active';
+    var sinceLine = acctCardSince || (acctCardCustSince ? 'Member since ' + acctCardCustSince : '');
+    var servicesLine = v176_116WalletServicesLine(paid, paid ? mmPlan.tier : null);
+    var points = (acctCardPoints != null) ? acctCardPoints : null;
+    var nameEl = $('mm-wallet-name'), tierEl = $('mm-wallet-tier'), sinceEl = $('mm-wallet-since'),
+        svcEl = $('mm-wallet-services'), ptsEl = $('mm-wallet-points');
+    if (!nameEl || !tierEl || !sinceEl || !svcEl || !ptsEl) { box.hidden = true; return; }
+    nameEl.textContent = name;
+    tierEl.textContent = tierLine;
+    sinceEl.textContent = sinceLine;
+    svcEl.textContent = servicesLine;
+    ptsEl.textContent = (points != null) ? (points + ' points') : '';
+    drawQrInto($('mm-wallet-qr'), v176_116WalletAccountUrl(), 66);
+    var platform = v176_116WalletPlatform();
+    var note = $('mm-wallet-note');
+    if (note) note.textContent = platform === 'apple' ? 'When your pass is ready, it will open in Apple Wallet on your iPhone.' : platform === 'google' ? 'When your pass is ready, it will open in Google Wallet on your Android phone.' : 'When your pass is ready, it will open in Apple Wallet on iPhone or Google Wallet on Android.';
+    var addBtn = $('mm-wallet-add');
+    if (addBtn) addBtn.textContent = platform === 'apple' ? 'Add to Apple Wallet' : platform === 'google' ? 'Add to Google Wallet' : 'Add to Wallet';
+    var payload = v176_116WalletPayload({ name: name, tierLine: tierLine, servicesLine: servicesLine, points: points, sinceLine: sinceLine });
+    var pre = $('mm-wallet-payload');
+    if (pre) pre.textContent = payload;
+    var pendInit = $('mm-wallet-pending');
+    if (pendInit) { pendInit.hidden = true; /* fresh state on every paint; the Add tap reveals it. */ pendInit.textContent = 'This is a preview of your wallet card. We will send you the install link once your pass is ready — nothing has been added to your wallet yet.'; }
+    box.hidden = false;
+    if (!mmWalletWired) {
+      mmWalletWired = true;
+      if (addBtn) addBtn.addEventListener('click', function () {
+        var p = $('mm-wallet-pending'); if (p) p.hidden = false;
+      });
+      var copyBtn = $('mm-wallet-copy');
+      if (copyBtn) copyBtn.addEventListener('click', function () {
+        var preEl = $('mm-wallet-payload');
+        var text = (preEl && preEl.textContent) || payload;
+        v176_116CopyText(text, function (ok) {
+          copyBtn.textContent = ok ? 'Copied' : 'Copy card details';
+          if (ok) setTimeout(function () { copyBtn.textContent = 'Copy card details'; }, 2000);
+        });
+      });
+    }
+  }
+  function v176_116CopyText(text, cb) {
+    /* Clipboard API when present, textarea fallback otherwise; never throws. */
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { cb(true); }, function () { cb(v176_116CopyFallback(text)); });
+        return;
+      }
+    } catch (e) {}
+    cb(v176_116CopyFallback(text));
+  }
+  function v176_116CopyFallback(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); return !!ok;
+    } catch (e) { return false; }
+  }
   /* ACCOUNT_FIX_PASS_3_2026_11_06: the CARD_NOTE_DEFAULT / CARD_NOTE_FREE
      strings are retired with the card note element they fed (owner,
      Nov 6, 2026 — the instruction text under the card is removed). */
@@ -5513,6 +5640,7 @@
       tierEl.textContent = '';
       sinceEl.textContent = '';
       acctCardTierLine = '';
+      mmWalletReady = false; /* V176_116: still loading — wallet block stays hidden. */
       return;
     }
     if (membership && membership.status === 'active') {
@@ -5524,6 +5652,7 @@
       sinceEl.textContent = since ? 'Member since ' + since : '';
       acctCardSince = sinceEl.textContent;
       acctCardTierLine = 'ATR One Plus ' + tierName + ' · Active';
+      mmWalletReady = true; /* V176_116: answer landed — wallet block may paint. */
       mmPlan = { tier: membership.tier, name: tierName };
       window.mmPlan = mmPlan; /* V55: mirror for the header greeting */
       paintManageMembership();
@@ -5545,6 +5674,7 @@
       sinceEl.textContent = '';
       acctCardSince = '';
       acctCardTierLine = 'ATR One';
+      mmWalletReady = true; /* V176_116: answer landed (lookup unavailable) — wallet block stays hidden via the mmPlan check. */
       mmPlan = undefined;
       window.mmPlan = mmPlan; /* V55: mirror for the header greeting */
       paintManageMembership();
@@ -5566,6 +5696,7 @@
     sinceEl.textContent = acctCardCustSince ? 'Member since ' + acctCardCustSince : '';
     acctCardSince = sinceEl.textContent;
     acctCardTierLine = 'ATR One Free · Active';
+    mmWalletReady = true; /* V176_116: answer landed — wallet block may paint. */
     mmPlan = null;
     window.mmPlan = mmPlan; /* V55: mirror for the header greeting */
     paintManageMembership();
@@ -5626,6 +5757,7 @@
     });
     wireManageMembership();
     paintMyDevicesCoverage(); /* MY_DEVICES_2026_11_06: coverage repaints ride the same membership answer */
+    paintWalletCard(); /* V176_116_WALLET_CARD_2026_12_10: wallet preview + Add to Wallet step, same membership answer. */
   }
   function paintEarnRate() {
     var el = $('pts-earn-rate');
@@ -8115,6 +8247,31 @@
     try { if (typeof window.atrDocSigningRefresh === 'function') window.atrDocSigningRefresh(); } catch (err) {}
     try { if (window.atrLoadTicketDocuments && window.__atrOpenTicket) window.atrLoadTicketDocuments(window.__atrOpenTicket); } catch (err) {}
   });
+  /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): scroll-to-accept — a guest sign control unlocks only after the guest has scrolled the document to the bottom in the viewer. The viewer posts 'atr-doc-read' when its scroll gate opens; this store remembers it for the tab session (sessionStorage, fail-soft to memory). Standard documents (agreement/terms/warranty/media) share one fixed text, so one flag per kind covers every ticket; filed copies (estimate/invoice) differ per ticket, so their flag is per ticket + kind. No database field: the signature row stays the only attestation. */
+  /* V176_117_READ_GATE_START */
+  window.__atrDocsRead = (function () {
+    var STD = { agreement: 1, terms: 1, warranty: 1, media: 1 };
+    var mem = {};
+    function key(doc, ticket) { return STD[doc] ? ('std|' + doc) : ('file|' + (ticket || 'standing') + '|' + doc); }
+    function load() { try { var raw = sessionStorage.getItem('atr-docs-read-v1'); if (raw) { var parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object') mem = parsed; } } catch (e) { /* keep memory as-is */ } }
+    function save() { try { sessionStorage.setItem('atr-docs-read-v1', JSON.stringify(mem)); } catch (e) { /* memory still holds it */ } }
+    load();
+    return {
+      key: key,
+      has: function (doc, ticket) { return !!mem[key(doc, ticket)]; },
+      mark: function (doc, ticket) { mem[key(doc, ticket)] = 1; save(); },
+      _mem: mem
+    };
+  })();
+  window.addEventListener('message', function (e) {
+    if (!e || !e.data || e.data.type !== 'atr-doc-read') return;
+    if (e.origin !== window.location.origin) return;
+    var doc = String((e.data && e.data.doc) || '');
+    if (!doc) return;
+    window.__atrDocsRead.mark(doc, (e.data && e.data.ticket) || null);
+    if (typeof window.atrDocReadRefresh === 'function') { try { window.atrDocReadRefresh(); } catch (err) {} }
+  });
+  /* V176_117_READ_GATE_END */
   /* V173_PRINT_BUTTON_2026_11_18: the viewer answers atr-doc-print-request with the document it is
      showing — print it from the top-level page (see atrPrintOverlayDoc). Same-origin only. */
   window.addEventListener('message', function (e) {
@@ -11649,6 +11806,28 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
           <div class="acct-membership">
             <p class="acct-muted" style="text-align:left;padding:0;">Your plan: <strong id="mm-plan-line">ATR One Free</strong></p>
             <p class="acct-muted" style="text-align:left;padding:0;" id="mm-rate-line">You earn 1 point for every $1 of a completed repair.</p>
+            <!-- V176_116_WALLET_CARD_2026_12_10 (Austin, Dec 10, 2026): wallet card preview + Add to Wallet step. Painted only for a signed-in guest with a resolved membership answer. The signed pass is built in Austin's pass-maker app — no .pkpass, JWT, or install link is emitted here. -->
+            <div id="mm-wallet-card" hidden>
+              <h4 class="acct-detail-h"><i class="fas fa-wallet"></i> Your wallet card</h4>
+              <div class="acct-cardbox" id="mm-wallet-preview">
+                <div class="acct-cardbox-top">
+                  <div class="acct-cardbox-id">
+                    <div class="acct-cardbox-name" id="mm-wallet-name"></div>
+                    <div class="acct-cardbox-tier" id="mm-wallet-tier"></div>
+                    <div class="acct-cardbox-since" id="mm-wallet-since"></div>
+                    <div class="acct-cardbox-tier" id="mm-wallet-services"></div>
+                    <div class="acct-cardbox-since" id="mm-wallet-points"></div>
+                  </div>
+                  <div class="acct-cardbox-qr" id="mm-wallet-qr" role="img" aria-label="QR code for your account"></div>
+                </div>
+              </div>
+              <p class="acct-muted" id="mm-wallet-note" style="text-align:left;padding:0;"></p>
+              <button class="btn btn-primary btn-sm" type="button" id="mm-wallet-add">Add to Wallet</button>
+              <p class="acct-muted" id="mm-wallet-pending" hidden style="text-align:left;padding:0;">This is a preview of your wallet card. We will send you the install link once your pass is ready — nothing has been added to your wallet yet.</p>
+              <p class="acct-muted" style="text-align:left;padding:0;">Wallet card details — the exact details your pass will carry:</p>
+              <pre id="mm-wallet-payload" style="text-align:left;white-space:pre-wrap;word-break:break-word;"></pre>
+              <button class="btn btn-outline btn-sm" type="button" id="mm-wallet-copy">Copy card details</button>
+            </div>
             <h4 class="acct-detail-h"><i class="fas fa-arrow-up"></i> Upgrade or switch to ATR One Plus</h4>
             <p class="acct-muted" style="text-align:left;padding:0;">Paid plans are billed monthly through Square. Switching plans starts the new plan at checkout &mdash; if you are switching mid-month, text us at (937) 280-6243 and we will make sure you are not double-billed.</p>
             <div class="mm-tier-list">
@@ -12290,6 +12469,9 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     if (!ghubLatestSig(ghubSigs, 'agreement')) types.push('agreement');
     if (!ghubLatestSig(ghubSigs, 'warranty')) types.push('warranty');
     if (!types.length) { renderDocs(); return; }
+    /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): second lock — the button is disabled until each document is read, and this guard stops a sign attempt while locked from writing anything. */
+    var v117unread = types.filter(function (t) { return !(window.__atrDocsRead && window.__atrDocsRead.has && window.__atrDocsRead.has(t, null)); });
+    if (v117unread.length) { if (msg) msg.textContent = 'Please read each document first — open View and scroll to the bottom.'; if (go) go.disabled = false; return; }
     var rows = types.map(function (t) { return { ticket_id: anchor ? anchor.id : null, customer_id: cust ? cust.id : null, document_type: t, document_path: null, signer_name: name, signer_email: user.email }; });
     sb.from('document_signatures').insert(rows).then(function (res) {
       if (res.error) throw res.error;
@@ -12303,12 +12485,38 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
     var anchor = ghubAnchorTicket();
     /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the Media Release signs with no anchor ticket too — a null ticket_id stores it as a standing signature. */
     if (!sb || !user || !cust) return;
+    /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): second lock — the one-tap Sign stays locked until the Media Release has been read to the bottom in the viewer. */
+    if (!window.__atrDocsRead || !window.__atrDocsRead.has || !window.__atrDocsRead.has('media', null)) { btn.textContent = 'Read it first — open View and scroll to the bottom.'; btn.disabled = true; return; }
     var old = btn.textContent; btn.textContent = 'Signing…'; btn.disabled = true;
     sb.from('document_signatures').insert([{ ticket_id: anchor ? anchor.id : null, customer_id: cust.id, document_type: 'media', document_path: null, signer_name: cust.name || '', signer_email: user.email }]).then(function (res) {
       if (res.error) throw res.error;
       renderDocs();
     }).catch(function () { btn.textContent = 'That did not save — try again.'; btn.disabled = false; });
   }
+  /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): the sign block unlocks only when every document it would sign has been read to the bottom in the viewer. Fail-closed: a missing read store reads as unread. */
+  function v176_117BlockReady(needA, needW) {
+    if (!window.__atrDocsRead || !window.__atrDocsRead.has) return false;
+    if (needA && !window.__atrDocsRead.has('agreement', null)) return false;
+    if (needW && !window.__atrDocsRead.has('warranty', null)) return false;
+    return true;
+  }
+  /* V176_117_SCROLL_TO_ACCEPT_2026_12_10: the viewer posts 'atr-doc-read' while the overlay covers this panel — unlock the sign controls live so the guest never has to reload or reopen Documents. A later renderDocs repaint renders the same states from the same flags. */
+  window.atrDocReadRefresh = function () {
+    try {
+      var go = document.getElementById('ghub-sign-go');
+      if (go) {
+        var ready = v176_117BlockReady(!ghubLatestSig(ghubSigs, 'agreement'), !ghubLatestSig(ghubSigs, 'warranty'));
+        go.disabled = !ready;
+        var hint = document.getElementById('ghub-sign-read-hint');
+        if (hint) hint.hidden = ready;
+      }
+      var mediaRead = !!(window.__atrDocsRead && window.__atrDocsRead.has && window.__atrDocsRead.has('media', null));
+      var mediaBtns = document.querySelectorAll('[data-ghub-doc="sign-media"]');
+      for (var i = 0; i < mediaBtns.length; i++) mediaBtns[i].disabled = !mediaRead;
+      var notes = document.querySelectorAll('.ghub-read-note[data-type="media"]');
+      for (var j = 0; j < notes.length; j++) notes[j].hidden = mediaRead;
+    } catch (e) { /* fail-soft: the next renderDocs repaint still enforces the lock */ }
+  };
   function renderDocs() {
     var box = $('ghub-docs-list'); if (!box) return;
     if (!box.__ghubWired) {
@@ -12333,6 +12541,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
       v176_109PaintAuthStatus(); /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: refresh the request-form authorization status line whenever Documents data refreshes. */
       var anchor = ghubAnchorTicket();
       var html = head;
+      var v117MediaRead = !!(window.__atrDocsRead && window.__atrDocsRead.has && window.__atrDocsRead.has('media', null)); /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 */
       /* V176_61_DOC_GATE_2026_11_28 (rebuilt from V176_56, Austin, Nov 27, 2026): the guest must sign the three documents before work continues — the documents are already here (they load automatically when the guest accepts the estimate; no staff send step). If the guest will not sign after being told, ATRG does not touch the device. */
       if (anchor && anchor.status !== 'Completed' && anchor.status !== 'Paid & Closed' && anchor.status !== 'Unrepairable' && anchor.status !== 'Cancelled') {
         var missingDocs = [];
@@ -12363,7 +12572,9 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         html += '<div class="ghub-docbtns">';
         html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="view" data-type="' + s.type + '">View</button>';
         html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="download" data-type="' + s.type + '">Download</button>';
-        if (s.type === 'media' && user) html += '<button class="btn btn-primary btn-sm" type="button" data-ghub-doc="sign-media" data-type="media">Sign</button>';
+        /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): the Media Release Sign button starts locked until the document has been read to the bottom in the viewer. */
+        if (s.type === 'media' && user) html += '<button class="btn btn-primary btn-sm" type="button" data-ghub-doc="sign-media" data-type="media"' + (v117MediaRead ? '' : ' disabled') + '>Sign</button>';
+        if (s.type === 'media' && user && !v117MediaRead) html += '<p class="ghub-muted ghub-read-note" data-type="media">Read the Media Release first — open View and scroll to the bottom.</p>';
         html += '</div></div>';
       });
       var needA = !ghubLatestSig(ghubSigs, 'agreement'), needW = !ghubLatestSig(ghubSigs, 'warranty'), needM = !ghubLatestSig(ghubSigs, 'media');
@@ -12371,12 +12582,15 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#3A2F24)}
         html += '<p class="ghub-muted">No service estimates on your account yet — the documents above are yours to read any time.</p>';
       }
       if (user && (needA || needW)) {
+        /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): Sign both documents starts locked until every unsigned document in this block has been read to the bottom in the viewer. */
+        var v117BlockReady = v176_117BlockReady(needA, needW);
         html += '<div class="ghub-signblock" id="ghub-signblock"><h4>Sign your documents</h4>' +
             '<p class="ghub-muted">One signature covers both the Repair Authorization and Service Agreement and the 1-Year Limited Warranty.</p>' +
+            '<p class="ghub-muted" id="ghub-sign-read-hint"' + (v117BlockReady ? ' hidden' : '') + '>Please read each document first — open View and scroll to the bottom.</p>' +
             '<label class="atr-check"><input type="checkbox" id="ghub-sign-agree"> <span>I agree to the Repair Authorization and Service Agreement and the 1-Year Limited Warranty.</span></label>' +
             '<label class="acct-field"><span>Print your full name</span><input type="text" id="ghub-sign-name" autocomplete="name" placeholder="Type your full name" value="' + esc(cust && cust.name ? cust.name : '') + '"></label>' +
             '<p class="ghub-muted">Date: ' + esc(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '</p>' +
-            '<p><button class="btn btn-primary btn-sm" type="button" id="ghub-sign-go">Sign both documents</button> <span class="ghub-muted" id="ghub-sign-msg"></span></p></div>';
+            '<p><button class="btn btn-primary btn-sm" type="button" id="ghub-sign-go"' + (v117BlockReady ? '' : ' disabled') + '>Sign both documents</button> <span class="ghub-muted" id="ghub-sign-msg"></span></p></div>';
       } else if (user && !needM) {
         /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): a returning guest is told plainly their documents are already on file — no sign demand when every document is signed. The demand block above only ever lists documents with no signature on file. */
         html += '<p class="ghub-muted">Your documents are already on file — you do not need to sign again.</p>';

@@ -7905,6 +7905,7 @@ document.addEventListener('click', function (e) {
       '</div>' +
       '<button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-pad-clear">Clear signature</button>' +
       '<p class="atr-signmodal-note">Your typed name shows as your signature — drawing is optional.</p>' +
+      '<p class="atr-signmodal-note" id="atr-signdoc-read-hint">Please read the document first — use Preview, scroll to the bottom, then sign here.</p>' +
       '<p class="atr-signmodal-err" id="atr-signdoc-err" hidden></p>' +
       '<div class="atr-signmodal-btns">' +
       '<button type="button" class="acct-signdoc-btn" id="atr-signdoc-go">Sign</button>' +
@@ -7914,6 +7915,10 @@ document.addEventListener('click', function (e) {
     var input = overlay.querySelector('#atr-signdoc-name');
     var errEl = overlay.querySelector('#atr-signdoc-err');
     var goBtn = overlay.querySelector('#atr-signdoc-go');
+    /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): this dialog shows no document text, so its Sign control starts locked until the document has been read to the bottom in the viewer (the viewer posts 'atr-doc-read' when its scroll gate opens). Fail-closed: a missing read store reads as unread. The typed-name signature and the pad are untouched — only the final Sign is gated. */
+    var v117ReadHint = overlay.querySelector('#atr-signdoc-read-hint');
+    var v117DocRead = !!(window.__atrDocsRead && window.__atrDocsRead.has && window.__atrDocsRead.has(type, ticketId));
+    if (!v117DocRead) { goBtn.disabled = true; } else if (v117ReadHint) { v117ReadHint.hidden = true; }
     input.value = (s && s.name) || '';
     input.focus();
     /* V169_SIGN_PAD_2026_11_18: the same finger pad as the viewer — the drawing is
@@ -7937,6 +7942,12 @@ document.addEventListener('click', function (e) {
     overlay.querySelector('#atr-signdoc-cancel').addEventListener('click', close);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
     goBtn.addEventListener('click', function () {
+      /* V176_117_SCROLL_TO_ACCEPT_2026_12_10: second lock — a sign attempt while locked writes nothing. */
+      if (!window.__atrDocsRead || !window.__atrDocsRead.has || !window.__atrDocsRead.has(type, ticketId)) {
+        errEl.textContent = 'Please read the document first — use Preview, scroll to the bottom, then sign here.';
+        errEl.hidden = false;
+        return;
+      }
       var name = (input.value || '').trim();
       if (!name) {
         errEl.textContent = 'Please type your full name first.';
