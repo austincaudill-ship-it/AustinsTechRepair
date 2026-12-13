@@ -5604,7 +5604,7 @@ function loadTicketThread(client, ticketId) {
           '<div id="p4-docs"><p class="portal-muted">Loading documents&hellip;</p></div>' +
           '<div class="p2-actions">' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-attach-btn"><i class="fas fa-paperclip"></i> Attach document</button>' +
-          '<select id="p4-attach-type" aria-label="Attach as document type" style="padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #2c231a);"><option value="receipt">Receipt</option><option value="part_order">Part order</option><option value="repair_authorization">Signed authorization</option><option value="other">Other</option></select>' +
+          '<select id="p4-attach-type" aria-label="Attach as document type" style="padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"><option value="receipt">Receipt</option><option value="part_order">Part order</option><option value="repair_authorization">Signed authorization</option><option value="other">Other</option></select>' +
           '<input type="file" id="p4-attach-file" accept="image/*,application/pdf" hidden />' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-existing-btn"><i class="fas fa-link"></i> Attach an existing document</button></div>' +
           '<div class="p2-form" id="p4-existing-picker" hidden>' +
@@ -6436,11 +6436,11 @@ function loadTicketThread(client, ticketId) {
     var s = '<ul style="list-style:none;margin:12px 0;padding:0;background:#ffffff;border:1px solid #E8D9C8;border-radius:10px;overflow:hidden">';
     built.lines.forEach(function (ln, i) {
       var row = ln.total
-        ? 'background:#FDEEE2;border-top:2px solid #B4551F;font-weight:700;'
+        ? 'background:#FDEEE2;border-top:2px solid #E05A38;font-weight:700;'
         : 'background:#ffffff;' + (i ? 'border-top:1px solid #F0E4D4;' : '');
       s += '<li style="display:flex;justify-content:space-between;gap:16px;padding:10px 14px;' + row + '">';
-      s += '<span style="color:#2B2118">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
-      s += '<span style="color:' + (ln.total ? '#B4551F' : '#2B2118') + ';white-space:nowrap">$' + Number(ln.amount).toFixed(2) + '</span></li>';
+      s += '<span style="color:#0E3547">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
+      s += '<span style="color:' + (ln.total ? '#E05A38' : '#0E3547') + ';white-space:nowrap">$' + Number(ln.amount).toFixed(2) + '</span></li>';
     });
     s += '</ul>';
     if (built.mismatch) s += '<p style="margin:8px 0 0;font-size:13px;color:#8A5A2B">' + esc(built.mismatch) + '</p>';
@@ -6529,11 +6529,11 @@ function loadTicketThread(client, ticketId) {
     var s = '<ul style="list-style:none;margin:12px 0;padding:0;background:#ffffff;border:1px solid #E8D9C8;border-radius:10px;overflow:hidden">';
     built.lines.forEach(function (ln, i) {
       var row = ln.total
-        ? 'background:#FDEEE2;border-top:2px solid #B4551F;font-weight:700;'
+        ? 'background:#FDEEE2;border-top:2px solid #E05A38;font-weight:700;'
         : 'background:#ffffff;' + (i ? 'border-top:1px solid #F0E4D4;' : '');
       s += '<li style="display:flex;justify-content:space-between;gap:16px;padding:10px 14px;' + row + '">';
-      s += '<span style="color:#2B2118">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
-      s += '<span style="color:' + (ln.total ? '#B4551F' : '#2B2118') + ';white-space:nowrap">' + (ln.free ? 'Free' : '$' + Number(ln.amount).toFixed(2)) + '</span></li>';
+      s += '<span style="color:#0E3547">' + esc(ln.label) + (ln.note ? ' <span style="display:block;font-size:12px;color:#8A7A6B">' + esc(ln.note) + '</span>' : '') + '</span>';
+      s += '<span style="color:' + (ln.total ? '#E05A38' : '#0E3547') + ';white-space:nowrap">' + (ln.free ? 'Free' : '$' + Number(ln.amount).toFixed(2)) + '</span></li>';
     });
     s += '</ul>';
     if (built.mismatch) s += '<p style="margin:8px 0 0;font-size:13px;color:#8A5A2B">' + esc(built.mismatch) + '</p>';
@@ -7184,7 +7184,7 @@ function loadTicketThread(client, ticketId) {
         var amt = Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0));
         var arm = document.createElement('span');
         arm.className = 'p2-refund-arm';
-        arm.innerHTML = '<input type="number" inputmode="decimal" min="0.01" step="0.01" value="' + amt.toFixed(2) + '" aria-label="Refund amount" style="width:6.5rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #2c231a);"> ' +
+        arm.innerHTML = '<input type="number" inputmode="decimal" min="0.01" step="0.01" value="' + amt.toFixed(2) + '" aria-label="Refund amount" style="width:6.5rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"> ' +
           '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button">Record refund</button> ' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button">Cancel</button>' +
           '<span class="portal-error portal-small" hidden></span>';
@@ -7365,11 +7365,11 @@ function loadTicketThread(client, ticketId) {
         }
         defSel = 'Other'; defOther = d;
       })();
-      arm.innerHTML = '<select aria-label="Supplier" style="padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #2c231a);">' +
+      arm.innerHTML = '<select aria-label="Supplier" style="padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);">' +
         '<option value="">Supplier</option>' +
         V176_115_SUPPLIERS.map(function (s) { return '<option value="' + s + '"' + (defSel === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
         '<option value="Other"' + (defSel === 'Other' ? ' selected' : '') + '>Other</option></select> ' +
-        '<input type="text" placeholder="Supplier name" maxlength="80" aria-label="Supplier name" value="' + esc(defOther) + '"' + (defSel === 'Other' ? '' : ' hidden') + ' style="width:8rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #2c231a);"> ' +
+        '<input type="text" placeholder="Supplier name" maxlength="80" aria-label="Supplier name" value="' + esc(defOther) + '"' + (defSel === 'Other' ? '' : ' hidden') + ' style="width:8rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"> ' +
         '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button">Confirm — paid ' + fmtMoney(amount) + ' via supplier?</button> ' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button">Cancel</button>' +
         '<span class="portal-error portal-small" hidden></span>';
@@ -8276,14 +8276,14 @@ function loadTicketThread(client, ticketId) {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = document.createElement('div');
     wrap.id = 'doc-preview-modal';
-    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#2C231A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+    wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#12303A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<div class="p2-actions" style="margin:0 0 0.75rem;">' +
       '<span class="p2-kind" style="margin-right:auto;">Document</span>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open" disabled>Open in new tab</button> ' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="doc-preview-close">Close</button></div>' +
       '<div id="doc-preview-loading" class="portal-muted" style="flex:1;display:flex;align-items:center;justify-content:center;">Loading&hellip;</div>' +
-      '<iframe id="doc-preview-frame" title="Document preview" sandbox="" style="flex:1;width:100%;border:1px solid var(--line,#E6D9C0);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
+      '<iframe id="doc-preview-frame" title="Document preview" sandbox="" style="flex:1;width:100%;border:1px solid var(--line,#C9E6DF);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
       '</div>';
     document.body.appendChild(wrap);
     function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
@@ -8348,14 +8348,14 @@ function loadTicketThread(client, ticketId) {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = document.createElement('div');
     wrap.id = 'doc-preview-modal';
-    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#2C231A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+    wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#12303A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<div class="p2-actions" style="margin:0 0 0.75rem;">' +
       '<span class="p2-kind" style="margin-right:auto;">Document</span>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open">Open in new tab</button> ' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="doc-preview-close">Close</button></div>' +
       '<div id="doc-preview-loading" class="portal-muted" style="flex:1;display:flex;align-items:center;justify-content:center;">Loading&hellip;</div>' +
-      '<iframe id="doc-preview-frame" title="Document preview" sandbox="allow-scripts allow-same-origin" src="' + esc(url) + '" style="flex:1;width:100%;border:1px solid var(--line,#E6D9C0);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
+      '<iframe id="doc-preview-frame" title="Document preview" sandbox="allow-scripts allow-same-origin" src="' + esc(url) + '" style="flex:1;width:100%;border:1px solid var(--line,#C9E6DF);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
       '</div>';
     document.body.appendChild(wrap);
     function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
@@ -8559,18 +8559,18 @@ function loadTicketThread(client, ticketId) {
     return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>Repair Authorization \u2014 Austin\u2019s Tech Repair Group</title></head>' +
-      '<body style="margin:0;background:#F3EDE0;color:#2C231A;font-family:Georgia,\'Times New Roman\',serif;">' +
-      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFDF8;">' +
+      '<body style="margin:0;background:#F3EDE0;color:#12303A;font-family:Georgia,\'Times New Roman\',serif;">' +
+      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFFFF;">' +
       '<div style="text-align:center;border-bottom:3px solid #C96A1E;padding-bottom:1rem;margin-bottom:1.25rem;">' +
       '<div style="font-size:1.55rem;font-weight:bold;letter-spacing:0.02em;">Austin\u2019s Tech Repair Group</div>' +
       '<div style="margin-top:0.3rem;font-size:0.95rem;">(937) 280-6243</div></div>' +
       '<h1 style="font-size:1.3rem;margin:0 0 1rem;">Repair Authorization</h1>' +
       (lines ? '<table style="border-collapse:collapse;margin-bottom:1.25rem;font-size:0.98rem;"><tbody>' + lines + '</tbody></table>' : '') +
-      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#FFFDF8;">' + esc(AUTH_TERMS_TEXT) + '</div>' +
+      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(AUTH_TERMS_TEXT) + '</div>' +
       '<h2 style="font-size:1.1rem;margin:1.75rem 0 0.5rem;">Signature</h2>' +
-      '<div style="border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#fff;">' +
+      '<div style="border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#fff;">' +
       '<img alt="Guest signature" src="' + signatureDataUrl + '" style="display:block;max-width:100%;width:420px;height:auto;">' +
-      '<div style="border-top:2px solid #2C231A;margin-top:0.4rem;padding-top:0.5rem;font-size:0.95rem;">Signed by: ' + esc(signerName || '') + '</div>' +
+      '<div style="border-top:2px solid #12303A;margin-top:0.4rem;padding-top:0.5rem;font-size:0.95rem;">Signed by: ' + esc(signerName || '') + '</div>' +
       '<div style="font-size:0.95rem;margin-top:0.25rem;">Date: ' + esc(fmtDateTime(signedAtIso)) + '</div>' +
       '</div>' +
       '<p style="font-size:0.8rem;color:#6B5B43;margin-top:1.5rem;">Signed electronically and filed on the guest\u2019s repair ticket by Austin\u2019s Tech Repair Group.</p>' +
@@ -8634,11 +8634,11 @@ function loadTicketThread(client, ticketId) {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = document.createElement('div');
     wrap.id = 'p4-sign-modal';
-    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    wrap.innerHTML = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+    wrap.innerHTML = '<div style="background:#FFFFFF;color:#12303A;border-radius:14px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<h3 style="margin:0 0 0.5rem;">' + esc(sigTitle) + '</h3>' +
       '<p class="portal-muted portal-small" style="margin:0 0 0.75rem;">' + esc(sigIntro) + '</p>' +
-      '<div style="max-height:36vh;overflow:auto;border:1px solid #E6D9C0;border-radius:8px;padding:0.75rem;background:#FFFDF8;white-space:pre-wrap;font-size:0.85rem;line-height:1.45;">' + esc(sigDocText) + '</div>' +
+      '<div style="max-height:36vh;overflow:auto;border:1px solid #C9E6DF;border-radius:8px;padding:0.75rem;background:#FFFFFF;white-space:pre-wrap;font-size:0.85rem;line-height:1.45;">' + esc(sigDocText) + '</div>' +
       '<div class="portal-field" style="margin-top:0.75rem;"><label for="p4-sign-name">Printed name</label><input type="text" id="p4-sign-name" maxlength="120" value="' + esc(initialName || '') + '" /></div>' +
       '<div class="portal-field"><label for="p4-pad">Signature</label>' +
       '<canvas id="p4-pad" width="560" height="200" style="width:100%;height:auto;display:block;background:#fff;border:2px solid #d8cbb6;border-radius:8px;touch-action:none;"></canvas></div>' +
@@ -8662,7 +8662,7 @@ function loadTicketThread(client, ticketId) {
 
     var canvas = wrap.querySelector('#p4-pad');
     var ctx = canvas.getContext('2d');
-    ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2C231A';
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#12303A';
     var drawing = false, hasDrawn = false, last = null;
     function pos(e) {
       var r = canvas.getBoundingClientRect();
@@ -8763,18 +8763,18 @@ function loadTicketThread(client, ticketId) {
     return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>Media Release \u2014 Austin\u2019s Tech Repair Group</title></head>' +
-      '<body style="margin:0;background:#F3EDE0;color:#2C231A;font-family:Georgia,\'Times New Roman\',serif;">' +
-      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFDF8;">' +
+      '<body style="margin:0;background:#F3EDE0;color:#12303A;font-family:Georgia,\'Times New Roman\',serif;">' +
+      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFFFF;">' +
       '<div style="text-align:center;border-bottom:3px solid #C96A1E;padding-bottom:1rem;margin-bottom:1.25rem;">' +
       '<div style="font-size:1.55rem;font-weight:bold;letter-spacing:0.02em;">Austin\u2019s Tech Repair Group</div>' +
       '<div style="margin-top:0.3rem;font-size:0.95rem;">(937) 280-6243</div></div>' +
       '<h1 style="font-size:1.3rem;margin:0 0 1rem;">Media Release</h1>' +
       (lines ? '<table style="border-collapse:collapse;margin-bottom:1.25rem;font-size:0.98rem;"><tbody>' + lines + '</tbody></table>' : '') +
-      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#FFFDF8;">' + esc(MEDIA_RELEASE_TEXT) + '</div>' +
+      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(MEDIA_RELEASE_TEXT) + '</div>' +
       '<h2 style="font-size:1.1rem;margin:1.75rem 0 0.5rem;">Signature</h2>' +
-      '<div style="border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#fff;">' +
+      '<div style="border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#fff;">' +
       '<img alt="Guest signature" src="' + signatureDataUrl + '" style="display:block;max-width:100%;width:420px;height:auto;">' +
-      '<div style="border-top:2px solid #2C231A;margin-top:0.4rem;padding-top:0.5rem;font-size:0.95rem;">Signed by: ' + esc(signerName || '') + '</div>' +
+      '<div style="border-top:2px solid #12303A;margin-top:0.4rem;padding-top:0.5rem;font-size:0.95rem;">Signed by: ' + esc(signerName || '') + '</div>' +
       '<div style="font-size:0.95rem;margin-top:0.25rem;">Date: ' + esc(fmtDateTime(signedAtIso)) + '</div>' +
       '</div>' +
       '<p style="font-size:0.8rem;color:#6B5B43;margin-top:1.5rem;">Signed electronically and filed on the guest\u2019s repair ticket by Austin\u2019s Tech Repair Group.</p>' +
@@ -8858,18 +8858,18 @@ function loadTicketThread(client, ticketId) {
     return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>' + esc(docTitle) + ' \u2014 Austin\u2019s Tech Repair Group</title></head>' +
-      '<body style="margin:0;background:#F3EDE0;color:#2C231A;font-family:Georgia,\'Times New Roman\',serif;">' +
-      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFDF8;">' +
+      '<body style="margin:0;background:#F3EDE0;color:#12303A;font-family:Georgia,\'Times New Roman\',serif;">' +
+      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFFFF;">' +
       '<div style="text-align:center;border-bottom:3px solid #C96A1E;padding-bottom:1rem;margin-bottom:1.25rem;">' +
       '<div style="font-size:1.55rem;font-weight:bold;letter-spacing:0.02em;">Austin\u2019s Tech Repair Group</div>' +
       '<div style="margin-top:0.3rem;font-size:0.95rem;">(937) 280-6243</div></div>' +
       '<h1 style="font-size:1.3rem;margin:0 0 1rem;">' + esc(docTitle) + '</h1>' +
       (lines ? '<table style="border-collapse:collapse;margin-bottom:1.25rem;font-size:0.98rem;"><tbody>' + lines + '</tbody></table>' : '') +
-      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#FFFDF8;">' + esc(bodyText) + '</div>' +
+      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(bodyText) + '</div>' +
       '<h2 style="font-size:1.1rem;margin:1.75rem 0 0.5rem;">Signature</h2>' +
-      '<div style="border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#fff;">' +
+      '<div style="border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#fff;">' +
       '<img alt="Guest signature" src="' + signatureDataUrl + '" style="display:block;max-width:100%;width:420px;height:auto;">' +
-      '<div style="border-top:2px solid #2C231A;margin-top:0.4rem;padding-top:0.5rem;font-size:0.95rem;">Signed by: ' + esc(signerName || '') + '</div>' +
+      '<div style="border-top:2px solid #12303A;margin-top:0.4rem;padding-top:0.5rem;font-size:0.95rem;">Signed by: ' + esc(signerName || '') + '</div>' +
       '<div style="font-size:0.95rem;margin-top:0.25rem;">Date: ' + esc(fmtDateTime(signedAtIso)) + '</div>' +
       '</div>' +
       '<p style="font-size:0.8rem;color:#6B5B43;margin-top:1.5rem;">Signed electronically and filed on the guest\u2019s repair ticket by Austin\u2019s Tech Repair Group.</p>' +
@@ -8959,19 +8959,19 @@ function loadTicketThread(client, ticketId) {
     return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>' + esc(title) + ' \u2014 Austin\u2019s Tech Repair Group</title></head>' +
-      '<body style="margin:0;background:#F3EDE0;color:#2C231A;font-family:Georgia,\'Times New Roman\',serif;">' +
-      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFDF8;">' +
+      '<body style="margin:0;background:#F3EDE0;color:#12303A;font-family:Georgia,\'Times New Roman\',serif;">' +
+      '<div style="max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;background:#FFFFFF;">' +
       '<div style="text-align:center;border-bottom:3px solid #C96A1E;padding-bottom:1rem;margin-bottom:1.25rem;">' +
       '<div style="font-size:1.55rem;font-weight:bold;letter-spacing:0.02em;">Austin\u2019s Tech Repair Group</div>' +
       '<div style="margin-top:0.3rem;font-size:0.95rem;">(937) 280-6243</div></div>' +
       '<h1 style="font-size:1.3rem;margin:0 0 1rem;">' + esc(title) + '</h1>' +
       (lines ? '<table style="border-collapse:collapse;margin-bottom:1.25rem;font-size:0.98rem;"><tbody>' + lines + '</tbody></table>' : '') +
-      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#FFFDF8;">' + esc(bodyText) + '</div>' +
+      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(bodyText) + '</div>' +
       '<h2 style="font-size:1.1rem;margin:1.75rem 0 0.5rem;">Signature</h2>' +
-      '<div style="border:1px solid #E6D9C0;border-radius:8px;padding:1rem;background:#fff;">' +
-      '<div style="border-bottom:2px solid #2C231A;height:3.2rem;"></div>' +
+      '<div style="border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#fff;">' +
+      '<div style="border-bottom:2px solid #12303A;height:3.2rem;"></div>' +
       '<div style="font-size:0.95rem;margin-top:0.4rem;">Signed by:</div>' +
-      '<div style="border-bottom:2px solid #2C231A;height:2.2rem;margin-top:1rem;"></div>' +
+      '<div style="border-bottom:2px solid #12303A;height:2.2rem;margin-top:1rem;"></div>' +
       '<div style="font-size:0.95rem;margin-top:0.4rem;">Date:</div>' +
       '</div>' +
       '<p style="font-size:0.8rem;color:#6B5B43;margin-top:1.5rem;">Attached to this ticket at check-in \u2014 awaiting the guest\u2019s signature.</p>' +
@@ -9014,8 +9014,8 @@ function loadTicketThread(client, ticketId) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
       var wrap = document.createElement('div');
       wrap.id = 'p4-doc-pick-modal';
-      wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-      wrap.innerHTML = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+      wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+      wrap.innerHTML = '<div style="background:#FFFFFF;color:#12303A;border-radius:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
         '<h3 style="margin:0 0 0.5rem;">' + esc(mode === 'send' ? 'Send to guest to sign' : doc.signer.pickTitle) + '</h3>' +
         '<p class="portal-muted portal-small" style="margin:0 0 0.75rem;">' + esc(mode === 'send' ? 'Pick the ticket. The guest gets an email with the document to sign in their own account — under "Sign your documents here". Nothing is signed here.' : doc.signer.pickBlurb + ' In person only: the guest signs on this screen, with you, right now. If the guest is not with you, use Send to guest to sign instead — never sign for a guest.') + '</p>' +
         '<div class="portal-field"><label for="p4-doc-pick-select">Ticket</label><select id="p4-doc-pick-select"><option value="">Loading tickets&hellip;</option></select></div>' +
@@ -9229,10 +9229,10 @@ function loadTicketThread(client, ticketId) {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = document.createElement('div');
     wrap.id = 'p4-text-modal';
-    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    wrap.innerHTML = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+    wrap.innerHTML = '<div style="background:#FFFFFF;color:#12303A;border-radius:14px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<h3 style="margin:0 0 0.75rem;">' + esc(title) + '</h3>' +
-      '<div style="max-height:62vh;overflow:auto;border:1px solid #E6D9C0;border-radius:8px;padding:0.75rem;background:#FFFDF8;white-space:pre-wrap;font-size:0.88rem;line-height:1.5;">' + esc(text) + '</div>' +
+      '<div style="max-height:62vh;overflow:auto;border:1px solid #C9E6DF;border-radius:8px;padding:0.75rem;background:#FFFFFF;white-space:pre-wrap;font-size:0.88rem;line-height:1.5;">' + esc(text) + '</div>' +
       '<div class="p2-actions" style="margin-top:0.75rem;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p4-text-close">Close</button></div></div>';
     document.body.appendChild(wrap);
     function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
@@ -9576,8 +9576,8 @@ function loadTicketThread(client, ticketId) {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = document.createElement('div');
     wrap.id = 'p2-track-popup';
-    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    var card = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:430px;width:100%;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+    var card = '<div style="background:#FFFFFF;color:#12303A;border-radius:14px;max-width:430px;width:100%;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<h3 style="margin:0 0 0.5rem;">Part tracking</h3>';
     if (part) {
       card += '<p class="portal-muted portal-small" style="margin:0 0 0.75rem;">This ticket is now Parts Ordered. Add the shipping details for <strong>' + esc(part.description) + '</strong> and the guest can follow the package. No tracking yet? Tap N.A. and add it later from the part&rsquo;s Tracking button.</p>' +
@@ -16678,7 +16678,7 @@ function loadTicketThread(client, ticketId) {
 
   function finDonut(revenue, partsCost, gross) {
     var C = 2 * Math.PI * 80;
-    var ORANGE = '#D9540D', INK = '#2C231A', CREAM = '#EFE3CC';
+    var ORANGE = '#F2603C', INK = '#12303A', CREAM = '#EFE3CC';
     var slices = '';
     if (revenue > 0 && gross >= 0) {
       var pf = Math.min(1, partsCost / revenue);
@@ -16774,8 +16774,8 @@ function loadTicketThread(client, ticketId) {
     html += finTaxHtml();
     html += '<div class="fin-chart-wrap">' + finDonut(t.revenue, t.partsCost, t.gross) +
       '<div class="fin-legend">' +
-      '<p><span class="fin-dot" style="background:#D9540D"></span>Gross profit &mdash; <strong>' + esc(fmtMoney(t.gross)) + '</strong>' + (t.revenue > 0 ? ' (' + Math.round(t.gross / t.revenue * 100) + '%)' : '') + '</p>' +
-      '<p><span class="fin-dot" style="background:#2C231A"></span>Parts cost &mdash; <strong>' + esc(fmtMoney(t.partsCost)) + '</strong>' + (t.revenue > 0 ? ' (' + Math.round(t.partsCost / t.revenue * 100) + '%)' : '') + '</p>' +
+      '<p><span class="fin-dot" style="background:#F2603C"></span>Gross profit &mdash; <strong>' + esc(fmtMoney(t.gross)) + '</strong>' + (t.revenue > 0 ? ' (' + Math.round(t.gross / t.revenue * 100) + '%)' : '') + '</p>' +
+      '<p><span class="fin-dot" style="background:#12303A"></span>Parts cost &mdash; <strong>' + esc(fmtMoney(t.partsCost)) + '</strong>' + (t.revenue > 0 ? ' (' + Math.round(t.partsCost / t.revenue * 100) + '%)' : '') + '</p>' +
       (t.gross < 0 ? '<p class="portal-error">Parts cost more than revenue in this period.</p>' : '') +
       '<p class="portal-muted portal-small">Collected so far: ' + esc(fmtMoney(t.collected)) + ' of ' + esc(fmtMoney(t.revenue)) + ' billed.</p>' +
       '</div></div>';
@@ -16966,7 +16966,7 @@ function loadTicketThread(client, ticketId) {
    * from the same rows as the list on every loadShopExpenses() call,
    * so adding or removing an expense repaints it at once with no
    * separate refresh step and no second entry. */
-  var SHOP_EXP_PALETTE = ['#D9540D', '#2C231A', '#1050A0', '#0B5A4D', '#7D6C5B', '#B4551F'];
+  var SHOP_EXP_PALETTE = ['#F2603C', '#12303A', '#1050A0', '#0B5A4D', '#52757A', '#E05A38'];
   function shopExpCategory(r) {
     var c = r ? String(r.category || '').trim() : '';
     return c || 'Uncategorized';
@@ -26427,16 +26427,16 @@ function loadTicketThread(client, ticketId) {
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var wrap = document.createElement('div');
     wrap.id = 'ci-terms-modal';
-    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
     /* PORTAL_MEDIA_RELEASE_2026_10_30: the Media Release sits in
      * BLANK_DOCS for the Documents tab, but it is NOT a check-in
      * agreement — filter it out so this popup keeps showing exactly
      * the preloaded documents. */
     var docs = BLANK_DOCS.filter(function (d) { return !d.mediaRelease; }).map(function (d) {
       return '<h4 style="margin:1rem 0 0.4rem;">' + esc(d.title) + '</h4>' +
-        '<div style="border:1px solid #E6D9C0;border-radius:8px;padding:0.75rem;background:#FFFDF8;white-space:pre-wrap;font-size:0.85rem;line-height:1.45;">' + esc(d.text) + '</div>';
+        '<div style="border:1px solid #C9E6DF;border-radius:8px;padding:0.75rem;background:#FFFFFF;white-space:pre-wrap;font-size:0.85rem;line-height:1.45;">' + esc(d.text) + '</div>';
     }).join('');
-    wrap.innerHTML = '<div style="background:#FFFFFF;color:#2C231A;border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+    wrap.innerHTML = '<div style="background:#FFFFFF;color:#12303A;border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<h3 style="margin:0 0 0.5rem;">Agreements &mdash; full text</h3>' +
       '<p class="portal-muted portal-small" style="margin:0;">The Repair Authorization and Service Agreement and the 1-Year Limited Warranty \u2014 the same texts as the Service Documents tab, exactly as published.</p>' +
       docs +
@@ -27412,7 +27412,7 @@ function loadTicketThread(client, ticketId) {
   function setTheme(theme) {
     root.setAttribute('data-theme', theme);
     /* V176_63_THEME_TOGGLE_ANIMATION_2026_11_28: the toggle carries BOTH icons (tt-moon / tt-sun); portal.css shows the one for the active theme from data-theme with a rotate/scale/fade morph. No glyph swap here anymore. V176_11 convention kept: moon in dark, sun in light. */
-    var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', theme === 'dark' ? '#221B14' : '#FFFDF8'); /* V176_11_EDGE_TO_EDGE_2026_11_20: the meta theme-color follows the active theme so the Android status / nav bars match the app surface instead of the old navy. */
+    var mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute('content', theme === 'dark' ? '#0B2F3D' : '#FFFFFF'); /* V176_11_EDGE_TO_EDGE_2026_11_20: the meta theme-color follows the active theme so the Android status / nav bars match the app surface instead of the old navy. */
   }
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   function systemTheme() { return mq && mq.matches ? 'dark' : 'light'; }

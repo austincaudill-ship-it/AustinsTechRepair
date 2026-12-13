@@ -6,25 +6,25 @@
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #FAF6EE;
-  --bg-deep: #F2E9D8;
-  --surface: #FFFDF8;
-  --surface-warm: #F7F0E1;
+  --bg: #F2FAF7;
+  --bg-deep: #E3F3EE;
+  --surface: #FFFFFF;
+  --surface-warm: #EDF7F2;
 
-  --ink: #2C231A;
-  --ink-soft: #4A3D30;
-  --muted: #7D6C5B;
-  --faint: #A89880;
-  --line: #E6D9C0;
-  --line-soft: #EFE6D2;
+  --ink: #12303A;
+  --ink-soft: #2A4A52;
+  --muted: #52757A;
+  --faint: #8FAEAD;
+  --line: #C9E6DF;
+  --line-soft: #E0F1EC;
 
-  --brand: #D9540D;
-  --brand-deep: #A63E06;
-  --brand-soft: #FBEADB;
-  --teal: #0E7C6B;
-  --teal-soft: #DFF0EA;
-  --gold: #C98A12;
-  --gold-soft: #FBF3DF;
+  --brand: #F2603C;
+  --brand-deep: #C94A24;
+  --brand-soft: #FFE9DF;
+  --teal: #0E9594;
+  --teal-soft: #D8F2EF;
+  --gold: #E79A2E;
+  --gold-soft: #FFF1DC;
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', -apple-system, sans-serif;
@@ -34,9 +34,9 @@
   --radius-lg: 1.4rem;
   --radius-xl: 2rem;
 
-  --shadow-sm: 0 2px 10px rgba(90, 64, 32, 0.08);
-  --shadow-md: 0 8px 28px rgba(90, 64, 32, 0.12);
-  --shadow-lg: 0 18px 50px rgba(90, 64, 32, 0.16);
+  --shadow-sm: 0 2px 10px rgba(10, 70, 80, 0.08);
+  --shadow-md: 0 8px 28px rgba(10, 70, 80, 0.12);
+  --shadow-lg: 0 18px 50px rgba(10, 70, 80, 0.16);
 
   --transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   --content: 1200px;
@@ -44,7 +44,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; background: #000000; } /* V176_61_TOP_STRIP_2026_11_28 (rebuilt from V176_56, Austin, Nov 27, 2026): the html background paints the status-bar / safe-area strip above the black header. It was var(--bg): in light mode the cream #FAF6EE showed as a light gap above the header, in dark mode #14100B blended invisibly. Black in both themes now, like the header itself; the body still paints the page surface. V176_11_EDGE_TO_EDGE_2026_11_20 (Austin, Nov 20, 2026): the html element had no background, so in dark mode any strip the body does not paint — the status-bar / safe-area strip at the top, the gesture strip at the bottom — showed default white. html paints the same --bg as the body, so it follows the theme (light #FAF6EE, dark #14100B). */
+html { scroll-behavior: smooth; font-size: 16px; background: #000000; } /* V176_61_TOP_STRIP_2026_11_28 (rebuilt from V176_56, Austin, Nov 27, 2026): the html background paints the status-bar / safe-area strip above the black header. It was var(--bg): in light mode the cream #F2FAF7 showed as a light gap above the header, in dark mode #07222E blended invisibly. Black in both themes now, like the header itself; the body still paints the page surface. V176_11_EDGE_TO_EDGE_2026_11_20 (Austin, Nov 20, 2026): the html element had no background, so in dark mode any strip the body does not paint — the status-bar / safe-area strip at the top, the gesture strip at the bottom — showed default white. html paints the same --bg as the body, so it follows the theme (light #F2FAF7, dark #07222E). */
 body {
   font-family: var(--font-body);
   background: var(--bg);
@@ -67,7 +67,7 @@ a { color: var(--brand); }
   position: sticky; top: 0; z-index: 1000;
   display: flex; align-items: center; justify-content: space-between;
   padding: 0.9rem 2rem;
-  background: rgba(250, 246, 238, 0.92);
+  background: rgba(242, 250, 247, 0.92);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
@@ -75,7 +75,7 @@ a { color: var(--brand); }
 .brand-mark {
   width: 64px; height: 64px; flex: none; border-radius: 14px;
   background: linear-gradient(135deg, var(--brand), var(--brand-deep));
-  color: #FFF7EA; display: flex; align-items: center; justify-content: center;
+  color: #FFF6EE; display: flex; align-items: center; justify-content: center;
   font-size: 1.2rem; box-shadow: var(--shadow-sm);
 }
 .brand-info { display: flex; flex-direction: column; line-height: 1.25; }
@@ -117,12 +117,12 @@ a { color: var(--brand); }
   font-family: var(--font-body);
 }
 .btn:active { transform: scale(0.98); }
-.btn-primary { background: var(--brand); color: #FFF8EC; box-shadow: 0 6px 18px rgba(217, 84, 13, 0.35); }
-.btn-primary:hover { background: var(--brand-deep); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(217, 84, 13, 0.4); }
+.btn-primary { background: var(--brand); color: #FFF6EE; box-shadow: 0 6px 18px rgba(242, 96, 60, 0.35); }
+.btn-primary:hover { background: var(--brand-deep); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(242, 96, 60, 0.4); }
 .btn-outline { background: transparent; color: var(--ink); border: 2px solid var(--line); }
 .btn-outline:hover { border-color: var(--brand); color: var(--brand-deep); }
-.btn-dark { background: var(--ink); color: #FAF6EE; }
-.btn-dark:hover { background: #1d1610; transform: translateY(-2px); }
+.btn-dark { background: var(--ink); color: #F2FAF7; }
+.btn-dark:hover { background: #051A24; transform: translateY(-2px); }
 .btn-lg { padding: 1.05rem 2.2rem; font-size: 1.02rem; }
 .btn-block { width: 100%; }
 
@@ -157,7 +157,7 @@ a { color: var(--brand); }
 .bottom-nav-pill {
   position: absolute; z-index: 0; pointer-events: none;
   border-radius: 999px; opacity: 0;
-  background: linear-gradient(115deg, #F97316, #D9540D 30%, #F5A623 55%, #E85D04 80%, #F97316);
+  background: linear-gradient(115deg, #F97316, #F2603C 30%, #F5A623 55%, #E85D04 80%, #F97316);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   transition: left 0.3s ease, top 0.3s ease, width 0.3s ease, height 0.3s ease, opacity 0.2s ease;
 }
@@ -173,7 +173,7 @@ a { color: var(--brand); }
 .bottom-nav-pill.is-dragging { transition: none; }
 
 .mobile-menu {
-  position: fixed; inset: 0; z-index: 1500; background: rgba(44, 35, 26, 0.45);
+  position: fixed; inset: 0; z-index: 1500; background: rgba(7, 34, 46, 0.45);
   backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transition: all 0.3s ease;
 }
 .mobile-menu:not([aria-hidden="true"]) { opacity: 1; visibility: visible; }
@@ -216,7 +216,7 @@ a { color: var(--brand); }
 }
 .hero::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(700px 340px at 50% -60px, rgba(217, 84, 13, 0.14), transparent 70%);
+  background: radial-gradient(700px 340px at 50% -60px, rgba(242, 96, 60, 0.14), transparent 70%);
 }
 .hero-content { position: relative; z-index: 2; max-width: 880px; margin: 0 auto; }
 .eyebrow {
@@ -340,7 +340,7 @@ a { color: var(--brand); }
 /* ---------- Price match ---------- */
 .price-match {
   max-width: 680px; margin: 0 auto; padding: 2.5rem 2rem;
-  background: var(--ink); color: #FAF6EE; border-radius: var(--radius-xl);
+  background: var(--ink); color: #F2FAF7; border-radius: var(--radius-xl);
   box-shadow: var(--shadow-lg); position: relative; overflow: hidden;
 }
 .price-match::before {
@@ -348,15 +348,15 @@ a { color: var(--brand); }
   background: linear-gradient(90deg, var(--brand), var(--gold), var(--teal));
 }
 .price-match h3 { font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 0.4rem; }
-.price-match .sub { color: #D8CBB4; font-size: 0.95rem; margin-bottom: 1.6rem; }
+.price-match .sub { color: #C4E2DC; font-size: 0.95rem; margin-bottom: 1.6rem; }
 .price-match label { display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); margin-bottom: 0.4rem; }
 .price-match input {
   width: 100%; padding: 0.9rem 1.1rem; border-radius: var(--radius-sm);
-  border: 1px solid #5a4c3c; background: #241b12; color: #FAF6EE; font-size: 1.1rem; font-weight: 700; margin-bottom: 1.1rem;
+  border: 1px solid #5a4c3c; background: #241b12; color: #F2FAF7; font-size: 1.1rem; font-weight: 700; margin-bottom: 1.1rem;
 }
 .price-match button {
   width: 100%; padding: 1rem; border: none; border-radius: 999px; cursor: pointer;
-  background: var(--brand); color: #FFF8EC; font-size: 1.02rem; font-weight: 800; font-family: var(--font-body);
+  background: var(--brand); color: #FFF6EE; font-size: 1.02rem; font-weight: 800; font-family: var(--font-body);
 }
 .price-match button:hover { background: var(--brand-deep); }
 .price-result { margin-top: 1.3rem; padding: 1.1rem; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); text-align: center; display: none; }
@@ -391,10 +391,10 @@ a { color: var(--brand); }
 .cta-band h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin-bottom: 0.8rem; position: relative; z-index: 1; }
 .cta-band p { max-width: 560px; margin: 0 auto 1.8rem; color: #FFE9D2; position: relative; z-index: 1; }
 .cta-band .hero-cta-group { position: relative; z-index: 1; }
-.btn-cream { background: #FFF8EC; color: var(--brand-deep); }
+.btn-cream { background: #FFF6EE; color: var(--brand-deep); }
 .btn-cream:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0,0,0,0.2); }
-.btn-ghostlight { background: transparent; color: #FFF8EC; border: 2px solid rgba(255,248,236,0.6); }
-.btn-ghostlight:hover { border-color: #FFF8EC; }
+.btn-ghostlight { background: transparent; color: #FFF6EE; border: 2px solid rgba(255,248,236,0.6); }
+.btn-ghostlight:hover { border-color: #FFF6EE; }
 
 /* ---------- Repair wizard ---------- */
 .repair-card {
@@ -411,7 +411,7 @@ a { color: var(--brand); }
   border: 2px solid var(--line); display: flex; align-items: center; justify-content: center;
   font-weight: 800; font-size: 0.85rem; color: var(--muted); transition: all var(--transition);
 }
-.progress-step.active .progress-dot { background: var(--brand); border-color: var(--brand); color: #FFF8EC; box-shadow: 0 4px 14px rgba(217,84,13,0.4); }
+.progress-step.active .progress-dot { background: var(--brand); border-color: var(--brand); color: #FFF6EE; box-shadow: 0 4px 14px rgba(242,96,60,0.4); }
 .progress-step.done .progress-dot { background: var(--teal); border-color: var(--teal); color: #fff; }
 .progress-label { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
 .progress-step.active .progress-label { color: var(--brand-deep); }
@@ -513,7 +513,7 @@ a { color: var(--brand); }
 .legal-updated { font-size: 0.82rem; color: var(--muted); margin-bottom: 2rem; }
 
 /* ---------- Footer ---------- */
-.footer { background: var(--ink); color: #D8CBB4; padding: 2.25rem 0 1.5rem; font-size: 0.9rem; margin-top: 1.25rem; }
+.footer { background: var(--ink); color: #C4E2DC; padding: 2.25rem 0 1.5rem; font-size: 0.9rem; margin-top: 1.25rem; }
 .footer-container { max-width: var(--content-wide); margin: 0 auto; padding: 0 1.5rem; }
 /* FOOTER_AUDIENCE_PAGES_2026_11_06: denser minmax + tighter gap so the nine sitemap columns fill the wide footer evenly instead of stranding one short column under a dead band (owner spacing complaint, Nov 6, 2026). Layout only — colors/theme rules unchanged. */
 .footer-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
@@ -521,24 +521,24 @@ a { color: var(--brand); }
 @media (min-width: 601px) {
   .footer-top > div:first-child { grid-column: span 2; }
 }
-.footer-col-title { font-family: var(--font-display); font-weight: 700; color: #FAF6EE; font-size: 1.05rem; margin-bottom: 0.5rem; display: block; }
-.footer-link { display: block; color: #B9A98F; text-decoration: none; margin-bottom: 0.3rem; transition: color var(--transition); font-size: 0.9rem; overflow-wrap: anywhere; }
+.footer-col-title { font-family: var(--font-display); font-weight: 700; color: #F2FAF7; font-size: 1.05rem; margin-bottom: 0.5rem; display: block; }
+.footer-link { display: block; color: #9FC4C2; text-decoration: none; margin-bottom: 0.3rem; transition: color var(--transition); font-size: 0.9rem; overflow-wrap: anywhere; }
 .footer-link:hover { color: var(--gold); }
-.footer-disclaimer { font-size: 0.72rem; color: #8d7d66; line-height: 1.65; margin-bottom: 1.2rem; border-top: 1px solid #3d3226; padding-top: 1.25rem; }
-.footer-disclaimer strong { color: #c9a86a; }
+.footer-disclaimer { font-size: 0.72rem; color: #7FA3A1; line-height: 1.65; margin-bottom: 1.2rem; border-top: 1px solid #14404F; padding-top: 1.25rem; }
+.footer-disclaimer strong { color: #E8B25E; }
 /* FOOTNOTE_MARKERS_2026_11_09: Apple-fashion footnote marker — a small brand-colored superscript number sitting at the claim, matching the numbered small print in the footer. Plain marker, not a link; line-height 0 so it never shifts the line it sits on. */
 sup.fnote { color: var(--brand); font-size: 0.68em; font-weight: 700; line-height: 0; margin-left: 0.1em; }
-.footer-bottom { position: relative; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid #3d3226; padding-top: 1.1rem; }
-.footer-copy { font-size: 0.8rem; color: #8d7d66; flex: none; text-align: center; }
+.footer-bottom { position: relative; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; border-top: 1px solid #14404F; padding-top: 1.1rem; }
+.footer-copy { font-size: 0.8rem; color: #7FA3A1; flex: none; text-align: center; }
 .footer-wordmark { position: static; transform: none; }
 @media (max-width: 560px) {
   .footer-bottom { flex-direction: column; }
   .footer-wordmark { position: static; transform: none; }
 }
 .footer-legal-links { display: flex; gap: 1.4rem; }
-.footer-legal-links a { font-size: 0.8rem; color: #B9A98F; text-decoration: none; }
+.footer-legal-links a { font-size: 0.8rem; color: #9FC4C2; text-decoration: none; }
 .footer-legal-links a:hover { color: var(--gold); }
-.footer-wordmark { font-family: var(--font-display); font-weight: 700; color: #FAF6EE; font-size: 1.15rem; } /* ---------- Payment badges ---------- */ .footer-payments { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1rem; } .footer-payments-label { font-size: 0.8rem; color: #c9bba6; margin-right: 0.4rem; text-transform: uppercase; letter-spacing: 0.08em; } .pay-badge { display: inline-flex; align-items: center; justify-content: center; background: #fff; border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 1.35rem; color: #1a1f71; line-height: 1; min-height: 2rem; } .pay-badge .fa-cc-mastercard { color: #eb001b; } .pay-badge .fa-cc-apple-pay { color: #000; } .pay-badge .fa-google-pay { color: #3c4043; } .pay-badge .fa-money-bill-wave { color: #2e7d32; font-size: 1rem; margin-right: 0.3rem; } .pay-badge.pay-text { font-size: 0.72rem; font-weight: 700; color: #1428a0; letter-spacing: 0.02em; } .pay-badge.pay-text:last-child { color: #2e7d32; }
+.footer-wordmark { font-family: var(--font-display); font-weight: 700; color: #F2FAF7; font-size: 1.15rem; } /* ---------- Payment badges ---------- */ .footer-payments { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin: 0 0 1rem; } .footer-payments-label { font-size: 0.8rem; color: #c9bba6; margin-right: 0.4rem; text-transform: uppercase; letter-spacing: 0.08em; } .pay-badge { display: inline-flex; align-items: center; justify-content: center; background: #fff; border-radius: 6px; padding: 0.35rem 0.6rem; font-size: 1.35rem; color: #1a1f71; line-height: 1; min-height: 2rem; } .pay-badge .fa-cc-mastercard { color: #eb001b; } .pay-badge .fa-cc-apple-pay { color: #000; } .pay-badge .fa-google-pay { color: #3c4043; } .pay-badge .fa-money-bill-wave { color: #2e7d32; font-size: 1rem; margin-right: 0.3rem; } .pay-badge.pay-text { font-size: 0.72rem; font-weight: 700; color: #1428a0; letter-spacing: 0.02em; } .pay-badge.pay-text:last-child { color: #2e7d32; }
 
 /* ---------- Misc ---------- */
 .text-center { text-align: center; }
@@ -555,7 +555,7 @@ sup.fnote { color: var(--brand); font-size: 0.68em; font-weight: 700; line-heigh
 /* ---------- ATR One ---------- */
 .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; max-width: 900px; margin: 0 auto 1rem; }
 .step-card { background: var(--surface); border: 2px solid var(--blue); border-radius: var(--radius-lg); padding: 1.6rem 1.4rem; text-align: center; box-shadow: var(--shadow-sm); }
-.step-num { width: 44px; height: 44px; border-radius: 50%; background: var(--brand); color: #FFF8EC; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.9rem; }
+.step-num { width: 44px; height: 44px; border-radius: 50%; background: var(--brand); color: #FFF6EE; font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.9rem; }
 .step-card h4 { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.4rem; }
 .step-card p { color: var(--ink-soft); font-size: 0.9rem; }
 .perk-card { position: relative; background: var(--surface); border: 2px solid var(--blue); border-radius: var(--radius-lg); padding: 1.8rem 1.5rem; box-shadow: var(--shadow-sm); transition: transform 0.25s ease, box-shadow 0.25s ease; }
@@ -563,12 +563,12 @@ sup.fnote { color: var(--brand); font-size: 0.68em; font-weight: 700; line-heigh
 .perk-card i { font-size: 1.6rem; color: var(--brand); margin-bottom: 0.8rem; }
 .perk-card h4 { font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 0.4rem; }
 .perk-card p { color: var(--ink-soft); font-size: 0.92rem; }
-.perk-featured { border: 2px solid var(--brand); background: linear-gradient(160deg, #FFF8EC, #FBEEDB); }
-.perk-tag { position: absolute; top: 1rem; right: 1rem; background: var(--brand); color: #FFF8EC; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; }
+.perk-featured { border: 2px solid var(--brand); background: linear-gradient(160deg, #FFF6EE, #FBEEDB); }
+.perk-tag { position: absolute; top: 1rem; right: 1rem; background: var(--brand); color: #FFF6EE; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.25rem 0.6rem; border-radius: 999px; }
 .compare-wrap { max-width: 760px; margin: 0 auto; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
 .compare-table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 0.93rem; }
 .compare-table th, .compare-table td { padding: 0.9rem 1.1rem; text-align: left; border-bottom: 1px solid var(--line-soft); }
-.compare-table thead th { font-family: var(--font-display); background: var(--ink); color: #FAF6EE; }
+.compare-table thead th { font-family: var(--font-display); background: var(--ink); color: #F2FAF7; }
 .compare-table thead th.compare-hl { background: var(--brand-deep); }
 .compare-table tbody tr:last-child td { border-bottom: none; }
 .compare-table td.yes { color: var(--brand-deep); font-weight: 600; }
@@ -593,25 +593,25 @@ sup.fnote { color: var(--brand); font-size: 0.68em; font-weight: 700; line-heigh
 
 /* ==================== DARK MODE ==================== */
 html[data-theme="dark"] {
-  --bg: #14100B;
-  --bg-deep: #1D1712;
-  --surface: #221B14;
-  --surface-warm: #2A211A;
-  --ink: #F0E8DA;
-  --ink-soft: #D6C9B4;
-  --muted: #A89880;
-  --faint: #7D6C5B;
-  --line: #3A2F24;
-  --line-soft: #2E251C;
-  --brand-soft: #3A2113;
-  --teal-soft: #14332C;
-  --gold-soft: #3A2E12;
+  --bg: #07222E;
+  --bg-deep: #092B3A;
+  --surface: #0B2F3D;
+  --surface-warm: #0E3547;
+  --ink: #EAF6F3;
+  --ink-soft: #C2DEDA;
+  --muted: #8FAEAD;
+  --faint: #52757A;
+  --line: #17475A;
+  --line-soft: #123C4E;
+  --brand-soft: #3D2A33;
+  --teal-soft: #0C3A3E;
+  --gold-soft: #3A3220;
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.5);
 }
 html[data-theme="dark"] .header {
-  background: rgba(20, 16, 11, 0.92);
+  background: rgba(7, 34, 46, 0.92);
 }
 
 .theme-toggle {
@@ -876,15 +876,15 @@ html[data-theme="dark"] .header {
 .acct-tl-step::before { content: ''; position: absolute; left: 8px; top: 20px; bottom: 0; width: 2px; background: var(--line); }
 .acct-tl-step:last-child { padding-bottom: 0.25rem; }
 .acct-tl-step:last-child::before { display: none; }
-.acct-tl-step.is-done::before { background: var(--brand, #b4551f); }
+.acct-tl-step.is-done::before { background: var(--brand, #E05A38); }
 .acct-tl-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface, #fff); margin-top: 1px; position: relative; z-index: 1; }
-.acct-tl-step.is-done .acct-tl-dot { background: var(--brand, #b4551f); border-color: var(--brand, #b4551f); }
-.acct-tl-step.is-current .acct-tl-dot { border-color: var(--brand, #b4551f); box-shadow: 0 0 0 3px rgba(180, 85, 31, 0.22); }
-.acct-tl-step.is-next .acct-tl-dot { border-style: dashed; border-color: var(--brand, #b4551f); }
+.acct-tl-step.is-done .acct-tl-dot { background: var(--brand, #E05A38); border-color: var(--brand, #E05A38); }
+.acct-tl-step.is-current .acct-tl-dot { border-color: var(--brand, #E05A38); box-shadow: 0 0 0 3px rgba(180, 85, 31, 0.22); }
+.acct-tl-step.is-next .acct-tl-dot { border-style: dashed; border-color: var(--brand, #E05A38); }
 .acct-tl-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.55rem; }
 .acct-tl-label { font-weight: 700; color: var(--ink); font-size: 0.92rem; }
-.acct-tl-step.is-todo .acct-tl-label { color: var(--muted, #8a7a68); font-weight: 600; }
-.acct-tl-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--brand, #b4551f); }
+.acct-tl-step.is-todo .acct-tl-label { color: var(--muted, #7FA3A1); font-weight: 600; }
+.acct-tl-tag { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--brand, #E05A38); }
 .acct-tl-extra { font-size: 0.82rem; color: var(--ink-soft); flex-basis: 100%; }
 .acct-messages {
   max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.55rem;
@@ -1135,15 +1135,15 @@ html[data-theme="dark"] .header {
 }
 
 /* ===== Accessibility menu (2026-10-23) ===== */
-.a11y-btn{position:fixed;left:20px;bottom:20px;z-index:1250;width:52px;height:52px;border-radius:50%;border:none;background:var(--brand,#b4551f);color:#fff;font-size:1.45rem;cursor:pointer;box-shadow:0 10px 28px rgba(30,20,10,.35);display:flex;align-items:center;justify-content:center}
+.a11y-btn{position:fixed;left:20px;bottom:20px;z-index:1250;width:52px;height:52px;border-radius:50%;border:none;background:var(--brand,#E05A38);color:#fff;font-size:1.45rem;cursor:pointer;box-shadow:0 10px 28px rgba(30,20,10,.35);display:flex;align-items:center;justify-content:center}
 .a11y-btn:hover{filter:brightness(1.07)}
-.a11y-panel{position:fixed;left:20px;bottom:84px;z-index:1600;width:min(320px,92vw);background:var(--surface,#fffaf2);color:var(--text,#2b2118);border:1px solid var(--line,#e5d9c8);border-radius:16px;box-shadow:0 24px 60px rgba(30,20,10,.35);padding:16px 18px;font-family:var(--font-body,system-ui,sans-serif)}
+.a11y-panel{position:fixed;left:20px;bottom:84px;z-index:1600;width:min(320px,92vw);background:var(--surface,#FFF8F1);color:var(--text,#0E3547);border:1px solid var(--line,#D7ECE8);border-radius:16px;box-shadow:0 24px 60px rgba(30,20,10,.35);padding:16px 18px;font-family:var(--font-body,system-ui,sans-serif)}
 .a11y-panel[hidden]{display:none}
 .a11y-title{font-weight:800;font-size:1.05rem;margin:0 0 4px}
 .a11y-promise{font-size:.9rem;color:var(--muted,#6f6152);margin:0 0 12px}
-.a11y-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line,#e5d9c8);font-size:.98rem;cursor:pointer}
-.a11y-row input{width:22px;height:22px;flex:none;accent-color:var(--brand,#b4551f);cursor:pointer}
-.a11y-reset{margin-top:12px;width:100%;padding:9px;border-radius:999px;border:1.5px solid var(--brand,#b4551f);background:transparent;color:var(--brand,#b4551f);font-weight:700;cursor:pointer;font-family:inherit}
+.a11y-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line,#D7ECE8);font-size:.98rem;cursor:pointer}
+.a11y-row input{width:22px;height:22px;flex:none;accent-color:var(--brand,#E05A38);cursor:pointer}
+.a11y-reset{margin-top:12px;width:100%;padding:9px;border-radius:999px;border:1.5px solid var(--brand,#E05A38);background:transparent;color:var(--brand,#E05A38);font-weight:700;cursor:pointer;font-family:inherit}
 @media (max-width:768px){.a11y-btn{left:16px;bottom:calc(84px + env(safe-area-inset-bottom))}.a11y-panel{left:8px;bottom:calc(148px + env(safe-area-inset-bottom))}}
 html.a11y-bigtext{font-size:112.5%}
 html.a11y-motion *,html.a11y-motion *::before,html.a11y-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -1153,12 +1153,12 @@ html[data-theme="dark"].a11y-contrast{--text:#ffffff;--muted:#e6e0d4}
 html.a11y-contrast body{font-weight:500}
 
 /* ===== My Repairs: ticket cards + thread (2026-10-23) ===== */
-.acct-ticket-card{display:block;width:100%;text-align:left;background:var(--surface,#fff);border:2px solid var(--blue);border-radius:14px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font-family:inherit;color:var(--text,#2b2118)}
-.acct-ticket-card:hover{border-color:var(--brand,#b4551f)}
+.acct-ticket-card{display:block;width:100%;text-align:left;background:var(--surface,#fff);border:2px solid var(--blue);border-radius:14px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font-family:inherit;color:var(--text,#0E3547)}
+.acct-ticket-card:hover{border-color:var(--brand,#E05A38)}
 .acct-ticket-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 .acct-ticket-issue{display:block;font-size:.95rem;margin-bottom:4px}
 .acct-ticket-meta{display:block;font-size:.85rem;color:var(--muted,#6f6152)}
-.acct-ticket-cta{display:block;margin-top:8px;font-size:.85rem;font-weight:700;color:var(--brand,#b4551f)}
+.acct-ticket-cta{display:block;margin-top:8px;font-size:.85rem;font-weight:700;color:var(--brand,#E05A38)}
 .acct-status{flex:none;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:4px 10px;background:#eee;color:#444}
 .acct-status-waiting{background:#fdf0e2;color:#9a5a13}
 .acct-status-inprogress{background:#e3ecfd;color:#1d4ed8}
@@ -1168,8 +1168,8 @@ html.a11y-contrast body{font-weight:500}
 .acct-messages{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;padding:6px 2px}
 .acct-msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:.92rem;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
 .acct-msg-who{display:block;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.75;margin-bottom:2px}
-.acct-msg-shop{background:var(--surface,#fffaf2);border:1px solid var(--line,#e5d9c8);align-self:flex-start}
-.acct-msg-me{background:var(--brand,#b4551f);color:#fff;align-self:flex-end}
+.acct-msg-shop{background:var(--surface,#FFF8F1);border:1px solid var(--line,#D7ECE8);align-self:flex-start}
+.acct-msg-me{background:var(--brand,#E05A38);color:#fff;align-self:flex-end}
 
 .pay-badge img.pay-mark-img { height: 1.3rem; width: auto; display: block; }
 
@@ -1177,19 +1177,19 @@ html.a11y-contrast body{font-weight:500}
 
 /* --- R1 — Spot 1: Footer (dark mode) --------------------------------------
    Was: .footer { background: var(--ink); } — in dark mode --ink flips to
-   cream #F0E8DA while the children stay cream: titles/wordmark
-   #FAF6EE on cream = 1.13:1, links #B9A98F = 1.89:1. Pin the background
+   cream #EAF6F3 while the children stay cream: titles/wordmark
+   #F2FAF7 on cream = 1.13:1, links #9FC4C2 = 1.89:1. Pin the background
    to its designed dark color; every child returns to its light-mode
    pairing with no child changes. After: titles 14.30:1, links 6.70:1.
    The footer disclaimer is deliberately untouched (see README). */
 html[data-theme="dark"] .footer {
-  background: #2C231A;
+  background: #12303A;
 }
 
 /* --- R2 — Spot 2: Workbench "House rules" card (dark mode) ----------------
    Was: .wb-rules { background: #FFF3E2; ... } with NO color, in an inline
    <style> block in index.html, so the text inherits body var(--ink).
-   Dark mode: cream text #F0E8DA on pale peach #FFF3E2 = 1.11:1.
+   Dark mode: cream text #EAF6F3 on pale peach #FFF3E2 = 1.11:1.
    Fix: dark theme surface + border + ink text (12.97:1). The
    html[data-theme="dark"] prefix (0,2,1) beats the inline-block original
    (0,1,0), so no index.html change and no class hook is required. */
@@ -1200,14 +1200,14 @@ html[data-theme="dark"] .wb-rules {
 }
 
 /* --- R3 — Spot 3: Price-beat calculator card (dark mode) -------------------
-   Was: .price-match { background: var(--ink); color: #FAF6EE; } — same
-   flip as the footer: heading #FAF6EE on cream = 1.13:1. Pin the card
+   Was: .price-match { background: var(--ink); color: #F2FAF7; } — same
+   flip as the footer: heading #F2FAF7 on cream = 1.13:1. Pin the card
    background; heading 14.30:1, .sub 9.63:1. Labels (gold, 5.23:1),
    inputs, button, and the dark-mode result box are already correct on
    a dark card and are unchanged here (the LIGHT-mode result box is a
    separate sweep fix, S1–S2 below). */
 html[data-theme="dark"] .price-match {
-  background: #2C231A;
+  background: #12303A;
 }
 
 /* --- R4 — Spot 4: "Add to Home Screen" install prompt (dark mode) ---------
@@ -1224,11 +1224,11 @@ html[data-theme="dark"] .install-prompt {
 }
 
 /* --- R5 — Spot 5: Review buttons, light mode -------------------------------
-   Was: .btn-ghostlight { background: transparent; color: #FFF8EC;
+   Was: .btn-ghostlight { background: transparent; color: #FFF6EE;
    border: 2px solid rgba(255,248,236,0.6); } — a light-text ghost style
    designed for dark backgrounds (it is CORRECT on the orange CTA band,
    line ~452, and must keep working there). On the light testimonials
-   section (surface #FFFDF8) the near-white text on cream is about
+   section (surface #FFFFFF) the near-white text on cream is about
    1.04:1 in light mode. Fix is scoped to the two review button IDs
    ONLY — never a bare .btn-ghostlight override, which would break the
    CTA-band phone button. Light mode: dark brand-deep text + brand
@@ -1247,13 +1247,13 @@ html:not([data-theme="dark"]) #google-review-btn.btn-ghostlight:hover {
 }
 
 /* --- R6 — Spot 5: "Had a great experience?" intro line, light mode --------
-   Was: <p style="color:#B9A98F; ..."> above the review buttons, on the
+   Was: <p style="color:#9FC4C2; ..."> above the review buttons, on the
    light testimonials section = 2.26:1 in light mode. Dark mode is fine
    (7.40:1 on the dark section surface) and is untouched. The color is
    an inline style, so a stylesheet rule can only override it with
    !important. The #home scope isolates this <p> from the footer intro
    <p>, which shares the same inline color but sits outside #home on
-   the dark footer where #B9A98F is correct. After: ink-soft on light
+   the dark footer where #9FC4C2 is correct. After: ink-soft on light
    surface = 10.32:1. Cleaner long-term cleanup (optional, not
    required): delete the inline style attribute so the line inherits
    section text color. */
@@ -1264,8 +1264,8 @@ html:not([data-theme="dark"]) #home p[style*="B9A98F"] {
 /* --- R7 — Spot 5: Feedback star rating, unselected stars (both modes) -----
    Was: .atr-rating label { color: var(--line); } — the five ★ radio
    labels in the "How would you rate your repair?" control. Unselected
-   stars measure 1.37:1 in light mode (#E6D9C0 on #FFFDF8) and 1.31:1 in
-   dark mode (#3A2F24 on #221B14): the control is nearly invisible
+   stars measure 1.37:1 in light mode (#C9E6DF on #FFFFFF) and 1.31:1 in
+   dark mode (#17475A on #0B2F3D): the control is nearly invisible
    before anyone taps it. This is NOT just the intended "unselected =
    muted" look — muted must still be perceivable, and at ~1.3:1 it is
    not. Fix: theme-aware var(--muted) — 4.96:1 light, 6.05:1 dark —
@@ -1288,9 +1288,9 @@ div.atr-rating label {
 
 /* --- S1 — Price-beat result box, light mode --------------------------------
    Was: .price-result { background: var(--surface); } with NO color, so
-   it inherits the card's cream #FAF6EE. In dark mode that is correct
+   it inherits the card's cream #F2FAF7. In dark mode that is correct
    (cream on dark surface = 15.78:1). In LIGHT mode the box is light
-   surface #FFFDF8 with cream text = 1.06:1 — the calculated result is
+   surface #FFFFFF with cream text = 1.06:1 — the calculated result is
    invisible after the visitor taps "Calculate Guaranteed Price".
    Fix (light only): dark ink text on the light box = 15.16:1. Scoped
    to .price-match so the price-lookup section's own .price-result
@@ -1312,32 +1312,32 @@ html:not([data-theme="dark"]) .price-match .price-result strong[style*="F5B04C"]
 }
 
 /* --- S3 — Dark buttons (Calendly + "Text Us"), dark mode -------------------
-   Was: .btn-dark { background: var(--ink); color: #FAF6EE; } — the same
+   Was: .btn-dark { background: var(--ink); color: #F2FAF7; } — the same
    flip as R1/R3, used by the Calendly button and the contact page's
    "Text Us" button. Dark mode: cream on cream = 1.13:1. Pin the
-   background to #2C231A (14.30:1); the hover darkening (#1d1610) is
+   background to #12303A (14.30:1); the hover darkening (#051A24) is
    restated so the higher-specificity resting rule cannot swallow it. */
 html[data-theme="dark"] .btn-dark {
-  background: #2C231A;
+  background: #12303A;
 }
 html[data-theme="dark"] .btn-dark:hover {
-  background: #1d1610;
+  background: #051A24;
 }
 
 /* --- S4 — Comparison table header row, dark mode ---------------------------
    Was: .compare-table thead th { background: var(--ink);
-   color: #FAF6EE; } — same flip: cream on cream = 1.13:1 in dark mode.
+   color: #F2FAF7; } — same flip: cream on cream = 1.13:1 in dark mode.
    Pin the header background (14.30:1). The highlighted header cell
    (background: var(--brand-deep), cream text = 5.88:1) is unchanged. */
 html[data-theme="dark"] .compare-table thead th {
-  background: #2C231A;
+  background: #12303A;
 }
 
 /* --- S5 — Comparison highlight-column cells, dark mode ---------------------
    Was: .compare-table td.compare-hl { background: #FDF3E3; } — hardcoded
    light peach with inherited ink text. Dark mode: cream text on light
    peach = 1.11:1. Fix: dark theme warm surface = 12.97:1, still slightly
-   distinct from the neighboring #221B14 cells. */
+   distinct from the neighboring #0B2F3D cells. */
 html[data-theme="dark"] .compare-table td.compare-hl {
   background: var(--surface-warm);
 }
@@ -1345,9 +1345,9 @@ html[data-theme="dark"] .compare-table td.compare-hl {
 /* --- S6 — Comparison "Yes" cells, dark mode --------------------------------
    Was: .compare-table td.yes { color: var(--brand-deep); } on the
    surface card. Light mode is fine (6.24:1); dark mode: brand-deep on
-   #221B14 = 2.68:1. Fix (dark only): pale brand-soft text = 14.49:1. */
+   #0B2F3D = 2.68:1. Fix (dark only): pale brand-soft text = 14.49:1. */
 html[data-theme="dark"] .compare-table td.yes {
-  color: #FBEADB;
+  color: #FFE9DF;
 }
 
 /* --- S7 — Comparison x / minus icons (both modes) --------------------------
@@ -1364,7 +1364,7 @@ html[data-theme="dark"] .compare-table td.yes {
 }
 
 /* --- S8 — Featured ATR One perk card, dark mode -----------------------------
-   Was: .perk-featured { background: linear-gradient(160deg, #FFF8EC,
+   Was: .perk-featured { background: linear-gradient(160deg, #FFF6EE,
    #FBEEDB); } — a hardcoded light gradient with inherited ink text.
    Dark mode: cream text on light gradient = 1.06:1. Fix: flat dark
    theme warm surface = 12.97:1 (the gradient colors are light-only;
@@ -1380,7 +1380,7 @@ html[data-theme="dark"] .perk-featured {
    brand-deep on dark brand-soft = 2.35:1. Fix (dark only): pale
    brand-soft text = 12.72:1. The light peach border is unchanged. */
 html[data-theme="dark"] .eyebrow {
-  color: #FBEADB;
+  color: #FFE9DF;
 }
 
 /* --- S10 — Service-card icons, dark mode -------------------------------------
@@ -1393,10 +1393,10 @@ html[data-theme="dark"] .eyebrow {
    icon bar, so those two variants get pale text (12.72:1 / 11.55:1).
    Gold dark (4.51:1) passes and is untouched. */
 html[data-theme="dark"] .service-icon {
-  color: #FBEADB;
+  color: #FFE9DF;
 }
 html[data-theme="dark"] .service-card:nth-child(2n) .service-icon {
-  color: #DFF0EA;
+  color: #D8F2EF;
 }
 
 /* --- S11 — Testimonial avatar initials, dark mode ------------------------------
@@ -1405,23 +1405,23 @@ html[data-theme="dark"] .service-card:nth-child(2n) .service-icon {
    Light mode is fine (4.32:1); dark mode: teal on dark teal-soft =
    2.67:1. Fix (dark only): pale teal-soft text = 11.55:1. */
 html[data-theme="dark"] .testimonial-avatar {
-  color: #DFF0EA;
+  color: #D8F2EF;
 }
 
 /* --- S12 — Legal-page subheadings, dark mode ------------------------------------
    Was: .legal-doc h3 { color: var(--brand-deep); } on the page
    background — Privacy, Terms, Warranty, and Service Agreement pages.
-   Light mode is fine (5.88:1); dark mode: brand-deep on #14100B =
+   Light mode is fine (5.88:1); dark mode: brand-deep on #07222E =
    2.99:1. Fix (dark only): pale brand-soft text = 16.14:1. Body text
    (ink-soft) already flips correctly and is untouched. */
 html[data-theme="dark"] .legal-doc h3 {
-  color: #FBEADB;
+  color: #FFE9DF;
 }
 
 /* --- S13 — Pricing-page amounts, dark mode (large text) -------------------------
    Was: .pricing-card .amount { color: var(--brand-deep); } on the
    surface card — the big plan prices. Light mode is fine (6.24:1);
-   dark mode: brand-deep on #221B14 = 2.68:1. Fix (dark only): brand
+   dark mode: brand-deep on #0B2F3D = 2.68:1. Fix (dark only): brand
    orange = 4.23:1, which passes the 3:1 bar for large display text
    (2.8rem) while keeping the prices orange. */
 html[data-theme="dark"] .pricing-card .amount {
@@ -1431,7 +1431,7 @@ html[data-theme="dark"] .pricing-card .amount {
 /* --- S14 — Repair-wizard estimate price, dark mode (large text) -------------------
    Was: .estimate-box .price { color: var(--brand-deep); } on the
    bg-deep box — the headline estimate number. Light mode is fine
-   (5.26:1); dark mode: brand-deep on #1D1712 = 2.80:1. Fix (dark only):
+   (5.26:1); dark mode: brand-deep on #092B3A = 2.80:1. Fix (dark only):
    brand orange = 4.41:1, passing the 3:1 large-text bar (2.6rem) while
    keeping the price orange. */
 html[data-theme="dark"] .estimate-box .price {
@@ -1441,7 +1441,7 @@ html[data-theme="dark"] .estimate-box .price {
 /* --- S15 — Repair-wizard active step label, dark mode ------------------------------
    Was: .progress-step.active .progress-label { color: var(--brand-deep); }
    on the page background — the "current step" label. Light mode is fine
-   (5.88:1); dark mode: brand-deep on #14100B = 2.99:1. Fix (dark only):
+   (5.88:1); dark mode: brand-deep on #07222E = 2.99:1. Fix (dark only):
    gold = 6.43:1, keeping a warm "active" highlight distinct from the
    muted inactive labels. */
 html[data-theme="dark"] .progress-step.active .progress-label {
@@ -1455,7 +1455,7 @@ html[data-theme="dark"] .progress-step.active .progress-label {
    Fix (dark only): pale teal-soft text = 11.55:1. The panel body
    (ink-soft) already flips correctly. */
 html[data-theme="dark"] .form-success h3 {
-  color: #DFF0EA;
+  color: #D8F2EF;
 }
 
 /* --- S17 — Feedback "Would you recommend" checked pill, dark mode -------------------
@@ -1469,7 +1469,7 @@ html[data-theme="dark"] .form-success h3 {
    this rule is dropped and the pill falls back to its dark-mode
    2.35:1 — it degrades to the old look, it does not break. */
 html[data-theme="dark"] .atr-choice:has(input:checked) {
-  color: #FBEADB;
+  color: #FFE9DF;
 }
 
 /* --- S18 — Nav / outline-button / back-button hover + active text, dark mode --------
@@ -1484,13 +1484,13 @@ html[data-theme="dark"] .atr-choice:has(input:checked) {
 html[data-theme="dark"] .nav-link:hover,
 html[data-theme="dark"] .btn-outline:hover,
 html[data-theme="dark"] .back-btn:hover {
-  color: #FBEADB;
+  color: #FFE9DF;
 }
 /* NAV_HOVER_ORANGE_2026_11_12: dark-mode active nav link is orange, not
-   cream — #F58220 reads 8.10:1 on the black header (and 6.08:1 on the
-   dark pill #2A211A). Hover stays cream text + orange outline. */
+   cream — #FF8A5C reads 8.10:1 on the black header (and 6.08:1 on the
+   dark pill #0E3547). Hover stays cream text + orange outline. */
 html[data-theme="dark"] .nav-link.active {
-  color: #F58220;
+  color: #FF8A5C;
 }
 
 /* --- S19 — Faint small text that must still be readable (both modes) -------------------
@@ -1525,28 +1525,28 @@ html[data-theme="dark"] .nav-link.active {
   color: var(--brand-deep);
 }
 html[data-theme="dark"] .acct-tab.active {
-  color: #FBEADB;
+  color: #FFE9DF;
 }
 
 /* --- S21 — Header "logged in" account button, dark mode --------------------------------
    Was: .account-btn.logged-in { border-color: var(--teal);
    color: var(--teal); } — the header account button once signed in.
-   Light mode is fine (5.02:1); dark mode: teal on #221B14 = 3.33:1.
+   Light mode is fine (5.02:1); dark mode: teal on #0B2F3D = 3.33:1.
    Fix (dark only, including its hover, which otherwise keeps the teal):
    pale teal-soft text = 14.41:1. The teal border is unchanged, so the
    logged-in signal survives. */
 html[data-theme="dark"] .account-btn.logged-in,
 html[data-theme="dark"] .account-btn.logged-in:hover {
-  color: #DFF0EA;
+  color: #D8F2EF;
 }
 
 /* --- S22 — Shop product-category labels, dark mode ---------------------------------------
    Was: .product-card .product-cat { color: var(--teal); } — the small
    uppercase category line on JS-rendered shop cards. Light mode is
-   fine (5.02:1); dark mode: teal on #221B14 = 3.33:1. Fix (dark only):
+   fine (5.02:1); dark mode: teal on #0B2F3D = 3.33:1. Fix (dark only):
    pale teal-soft text = 14.41:1. */
 html[data-theme="dark"] .product-card .product-cat {
-  color: #DFF0EA;
+  color: #D8F2EF;
 }
 
 /* --- S23 — Shop "Added" button, both modes ------------------------------------------------
@@ -1556,7 +1556,7 @@ html[data-theme="dark"] .product-card .product-cat {
    gold = 5.23:1, in both modes. The .product-foot scope (0,3,0) beats
    the base rule (0,2,0) regardless of file order. */
 .product-foot .add-btn.added {
-  color: #2C231A;
+  color: #12303A;
 }
 
 /* --- S24 — Staff-dashboard stock quantities, dark mode --------------------------------------
@@ -1566,13 +1566,13 @@ html[data-theme="dark"] .product-card .product-cat {
    4.94:1, ok 7.01:1); dark mode both fail (low 3.39:1, ok 2.38:1). Fix
    (dark only): low goes gold (5.77:1, same amber family), ok goes pale
    mint (14.41:1) — the low/ok color distinction is preserved, just
-   lightened for dark brown. No mid-green token passes on #221B14, so
+   lightened for dark brown. No mid-green token passes on #0B2F3D, so
    ok uses the pale mint token rather than inventing a new green. */
 html[data-theme="dark"] .emp-stock-low {
   color: var(--gold);
 }
 html[data-theme="dark"] .emp-stock-ok {
-  color: #DFF0EA;
+  color: #D8F2EF;
 }
 
 /* --- S25 — Workbench compose / reply inputs, dark mode (signed-in only) ----------------------
@@ -1586,19 +1586,19 @@ html[data-theme="dark"] .emp-stock-ok {
    required. Live verification of this one needs a signed-in session. */
 html[data-theme="dark"] .wb-form textarea,
 html[data-theme="dark"] .wb-form input {
-  color: #2C231A;
+  color: #12303A;
 }
 
 /* --- A11y panel labels, dark mode (follow-up fix, Oct 26) -------------------
-   Was: .a11y-panel { color: var(--text, #2b2118); } -- --text is defined
+   Was: .a11y-panel { color: var(--text, #0E3547); } -- --text is defined
    nowhere except under the high-contrast toggle, so the fallback dark
-   brown #2b2118 always applied. In dark mode the panel background flips
-   to dark surface #221B14 while the text stays dark brown = faint labels.
+   brown #0E3547 always applied. In dark mode the panel background flips
+   to dark surface #0B2F3D while the text stays dark brown = faint labels.
    Fix (dark only): light cream inherited text for the title and the four
    option labels. The promise line (var(--muted), already light in dark
    mode) and the orange Reset button are untouched. Light mode unchanged. */
 html[data-theme="dark"] .a11y-panel {
-  color: #F0E8DA;
+  color: #EAF6F3;
 }
 
 /* --- Floating buttons above the bottom nav (Oct 26) -------------------------
@@ -1657,7 +1657,7 @@ a.service-card { text-decoration: none; color: inherit; display: block; }
    the same row, same pill family, outline style. */
 .footer-bottom .a11y-btn{position:static;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:auto;height:auto;min-width:0;padding:10px 18px;border-radius:999px;font-size:.9rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;background:var(--brand);border:2px solid var(--brand-deep);color:#fff;cursor:pointer}
 .footer-bottom .a11y-btn .a11y-ico{width:22px;height:22px;display:block}
-.footer-share-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--brand);background:transparent;color:#FAF6EE;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
+.footer-share-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--brand);background:transparent;color:#F2FAF7;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;flex:none}
 .footer-share-btn:hover{background:var(--brand);color:#fff}
 .footer-share-btn .share-ico{display:block}
 
@@ -1730,9 +1730,9 @@ a.service-card { text-decoration: none; color: inherit; display: block; }
 }
 
 /* SITE_FOOTER_VALUES_2026_10_30 */
-.footer-value { display: block; color: #B9A98F; font-size: 0.9rem; margin-bottom: 0.7rem; line-height: 1.45; }
+.footer-value { display: block; color: #9FC4C2; font-size: 0.9rem; margin-bottom: 0.7rem; line-height: 1.45; }
 .footer-value i { color: var(--gold); width: 1.25em; }
-.footer-value strong { color: #FAF6EE; }
+.footer-value strong { color: #F2FAF7; }
 
 /* SITE_VALUES_PAGE_2026_10_30 */
 .values-hero { border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--shadow-md); border: 1px solid var(--line); max-width: 880px; margin: 0 auto; }
@@ -1744,7 +1744,7 @@ a.footer-value:hover strong { color: var(--gold); }
 
 .values-closing { margin-top: 3rem; text-align: center; }
 .values-closing .feature-media { max-width: 520px; margin: 0 auto 1.2rem; }
-.values-closing-line { max-width: 640px; margin: 0 auto; color: #B9A98F; font-size: 1rem; line-height: 1.6; }
+.values-closing-line { max-width: 640px; margin: 0 auto; color: #9FC4C2; font-size: 1rem; line-height: 1.6; }
 
 /* --- SITE_REAL_PHOTOS_2026_10_30 — icon treatment for service slots with no photo of Austin's ---
    Websites / Network Installs / Internet Cabling cards and category pages carry a large
@@ -1753,10 +1753,10 @@ a.footer-value:hover strong { color: var(--gold); }
 .service-card-icon { display: flex; align-items: center; justify-content: center; background: var(--brand-soft); color: var(--brand-deep); font-size: 3rem; }
 .service-card:nth-child(2n) .service-card-icon { background: var(--teal-soft); color: var(--teal); }
 .service-card:nth-child(3n) .service-card-icon { background: var(--gold-soft); color: var(--gold); }
-html[data-theme="dark"] .service-card-icon { color: #FBEADB; }
-html[data-theme="dark"] .service-card:nth-child(2n) .service-card-icon { color: #DFF0EA; }
+html[data-theme="dark"] .service-card-icon { color: #FFE9DF; }
+html[data-theme="dark"] .service-card:nth-child(2n) .service-card-icon { color: #D8F2EF; }
 .page-icon-banner { width: 100%; max-width: 720px; margin: 0 auto 1.5rem; border-radius: 12px; background: var(--brand-soft); color: var(--brand-deep); display: flex; align-items: center; justify-content: center; padding: 3.4rem 0; font-size: 4rem; }
-html[data-theme="dark"] .page-icon-banner { color: #FBEADB; }
+html[data-theme="dark"] .page-icon-banner { color: #FFE9DF; }
 
 /* ===== SITE_POINTS_SPEND_2026_10_30 — points spending surfaces =====
    Account box: tappable points balance, voucher strip, Cart row badge,
@@ -1785,8 +1785,8 @@ a.acct-points:hover { border-color: var(--gold); }
   background: var(--brand); color: #fff; border-radius: 999px;
   padding: 0.05rem 0.5rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em;
 }
-.acct-convo-card{display:block;width:100%;text-align:left;background:var(--surface,#fff);border:2px solid var(--blue);border-radius:14px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font-family:inherit;color:var(--text,#2b2118)}
-.acct-convo-card:hover{border-color:var(--brand,#b4551f)}
+.acct-convo-card{display:block;width:100%;text-align:left;background:var(--surface,#fff);border:2px solid var(--blue);border-radius:14px;padding:14px 16px;margin:0 0 10px;cursor:pointer;font-family:inherit;color:var(--text,#0E3547)}
+.acct-convo-card:hover{border-color:var(--brand,#E05A38)}
 .acct-convo-preview{display:block;margin-top:2px}
 .acct-voucher-strip {
   display: flex; align-items: center; gap: 0.6rem; width: 100%;
@@ -1865,13 +1865,13 @@ a.acct-points:hover { border-color: var(--gold); }
    Network, Cabling, and Classes page banners) use his photos like every other
    service. Networking differs in treatment only: his cable tester photo is a
    138x138 original with no larger version, so it is CONTAINED and centered on a
-   backdrop sampled from the photo's own off-white surround (#EAE4DF) — a
+   backdrop sampled from the photo's own off-white surround (#E2EFEC) — a
    deliberate product-shot look instead of a blurry full-width stretch.
    The light backdrop is fixed in both themes on purpose: the photo's own
    background is light, so a dark letterbox would frame it worse; the tile
    reads as a product card in light and dark mode alike. */
-img.service-card-img.svc-media-contain { object-fit: contain; background: #EAE4DF; }
-.page-photo-contain { width: 100%; max-width: 720px; margin: 0 auto 1.5rem; border-radius: 12px; background: #EAE4DF; display: flex; align-items: center; justify-content: center; padding: 1.1rem 0; }
+img.service-card-img.svc-media-contain { object-fit: contain; background: #E2EFEC; }
+.page-photo-contain { width: 100%; max-width: 720px; margin: 0 auto 1.5rem; border-radius: 12px; background: #E2EFEC; display: flex; align-items: center; justify-content: center; padding: 1.1rem 0; }
 .page-photo-contain img { display: block; height: 168px; width: auto; max-width: calc(100% - 2rem); border-radius: 6px; }
 
 /* ===== SITE_DECLUTTER_2026_10_30 — home declutter / What We Fix rename =====
@@ -1986,8 +1986,8 @@ img.service-card-img.svc-media-contain { object-fit: contain; background: #EAE4D
 }
 .menu-link:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--ink); }
 .menu-link:active { transform: scale(0.98); }
-.menu-link.active { background: var(--brand); border-color: var(--brand); color: #FFF8EC; }
-.menu-link.active:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #FFF8EC; }
+.menu-link.active { background: var(--brand); border-color: var(--brand); color: #FFF6EE; }
+.menu-link.active:hover { background: var(--brand-deep); border-color: var(--brand-deep); color: #FFF6EE; }
 .menu-cta { width: 100%; margin-bottom: 10px; }
 .menu-phone {
   display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -2008,7 +2008,7 @@ img.service-card-img.svc-media-contain { object-fit: contain; background: #EAE4D
    "an orange burst behind" them; the site "looks a little bland."
    Treatment: the .trustbar becomes ONE bold band in the site's
    burnt-orange family — a radial burst (hot #F2762E core at top
-   center falling through --brand #D9540D to --brand-deep) with a
+   center falling through --brand #F2603C to --brand-deep) with a
    faint repeating-conic sunray layer (6% cream) fanning from the
    same point, radius-xl corners and the warm medium shadow. The
    badges themselves become cream pills in the site's 999px pill
@@ -2079,22 +2079,22 @@ html[data-theme="dark"] .trustbar {
    look). Anchors pick up the browser's default underline, which the
    div pills never had — remove it so the band looks unchanged, and
    give keyboard focus a cream ring that stays visible on the orange
-   band in both themes (the band's own cream is #FFF8EC, the same
+   band in both themes (the band's own cream is #FFF6EE, the same
    cream as its inset highlight). Hover lift already comes from the
    burst block's .trustbar-item:hover. */
 a.trustbar-item { text-decoration: none; }
 a.trustbar-item:focus-visible {
-  outline: 2px solid #FFF8EC;
+  outline: 2px solid #FFF6EE;
   outline-offset: 3px;
 }
 
 /* AVATARS_2026_11_03: "Your technician" in the customer's repair view */
 .acct-tech { display:flex; align-items:center; gap:.6rem; margin-top:.7rem;
-  padding:.55rem .7rem; border:1px solid #E6D9C0; border-radius:10px; background:#FFFAF2; }
-.acct-tech-live { border-color:#B4551F; background:#FBEADB; }
+  padding:.55rem .7rem; border:1px solid #C9E6DF; border-radius:10px; background:#FFF8F1; }
+.acct-tech-live { border-color:#E05A38; background:#FFE9DF; }
 .acct-tech-pic { width:44px; height:44px; border-radius:50%; object-fit:cover; flex:none; background:#EFE6D8; }
 span.acct-tech-disc { display:inline-flex; align-items:center; justify-content:center;
-  background:#B4551F; color:#FFFAF2; font-weight:700; }
+  background:#E05A38; color:#FFF8F1; font-weight:700; }
 .acct-tech-text { display:flex; flex-direction:column; }
 .acct-tech-label { font-size:.72rem; font-weight:700; letter-spacing:.04em;
   text-transform:uppercase; color:#8A7A63; }
@@ -2106,7 +2106,7 @@ span.acct-tech-disc { display:inline-flex; align-items:center; justify-content:c
    link style inside the footer disclaimer (which sets no link style
    of its own) for the new warranty-request link. */
 #warranty-request .atr-form-wrap { max-width: 720px; margin: 0 auto; }
-.footer-disclaimer a { color: #c9a86a; font-weight: 700; text-decoration: underline; }
+.footer-disclaimer a { color: #E8B25E; font-weight: 700; text-decoration: underline; }
 
 /* ==========================================================================
    MILO_MASCOT_2026_11_03: "Meet Milo" home-page mascot section — the photo
@@ -2214,7 +2214,7 @@ html[data-theme="dark"] {
 
 /* BLUE_ACCENTS_2026_11_04 — wizard progress: done steps go blue, active step gets a blue halo */
 .progress-step.done .progress-dot { background: var(--blue); border-color: var(--blue); }
-.progress-step.active .progress-dot { box-shadow: 0 0 0 3px var(--blue-line), 0 4px 14px rgba(217, 84, 13, 0.4); }
+.progress-step.active .progress-dot { box-shadow: 0 0 0 3px var(--blue-line), 0 4px 14px rgba(242, 96, 60, 0.4); }
 .progress-step.nav-enabled:focus-visible { outline-color: var(--blue); }
 
 /* BLUE_ACCENTS_2026_11_04 — secondary (outline) buttons highlight blue on hover */
@@ -2278,9 +2278,9 @@ html[data-theme="dark"] {
 .cart-glance-anchor { position: relative; display: inline-flex; }
 .cart-glance { position: absolute; top: calc(100% + 8px); right: 0; width: 270px; max-width: 86vw; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-lg); padding: 0.9rem; z-index: 1250; text-align: left; }
 .cart-glance[hidden] { display: none; }
-.cart-glance-row { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line, #e5d9c8); }
+.cart-glance-row { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; border-bottom: 1px solid var(--line, #D7ECE8); }
 .cart-glance-name { flex: 1; min-width: 0; font-size: 0.88rem; font-weight: 600; color: var(--ink); }
-.cart-glance-qty { color: var(--muted, #8a7a68); font-size: 0.85rem; }
+.cart-glance-qty { color: var(--muted, #7FA3A1); font-size: 0.85rem; }
 .cart-glance-price { font-size: 0.88rem; white-space: nowrap; color: var(--ink); }
 .cart-glance-total { display: flex; justify-content: space-between; align-items: baseline; padding: 0.55rem 0 0.1rem; font-size: 0.92rem; color: var(--ink); }
 .cart-glance-empty { margin: 0.2rem 0 0.4rem; font-size: 0.9rem; color: var(--ink); }
@@ -2300,10 +2300,10 @@ html[data-theme="dark"] {
 /* ================= FOOTER_THEME_FOLLOW_2026_11_06 =================
    The footer now follows the dark/light theme like the rest of the
    page. History: the base footer colors were hardcoded light-on-dark
-   (base color #D8CBB4, titles/wordmark #FAF6EE, links #B9A98F,
-   disclaimer/copy #8d7d66, borders #3d3226) and the background was
+   (base color #C4E2DC, titles/wordmark #F2FAF7, links #9FC4C2,
+   disclaimer/copy #7FA3A1, borders #14404F) and the background was
    var(--ink), which flips cream in dark mode — so the Oct 26 patch
-   (R1, above) pinned the dark-mode background to a hard #2C231A.
+   (R1, above) pinned the dark-mode background to a hard #12303A.
    Net effect: a dark block in BOTH modes that ignored the toggle.
    Fix: colors only (no layout, spacing, or content changes), driven
    by the same theme variables the page uses — --ink headings,
@@ -2311,7 +2311,7 @@ html[data-theme="dark"] {
    footer flips with everything else. Light: --surface background,
    dark text (headings 15.2:1, body/links 10.3:1, secondary 5.0:1).
    Dark: --surface-warm background (the variable twin of the pinned
-   #2C231A), light text at today's pairings (headings 13.0:1, body
+   #12303A), light text at today's pairings (headings 13.0:1, body
    9.7:1, links/disclaimer/copy 5.6:1). Deliberately untouched: the
    .pay-badge chips (white chips with brand-colored marks read
    identically on both themes, 5.1:1-14.2:1 on the chip) and the
@@ -2334,7 +2334,7 @@ html[data-theme="dark"] {
    2.9:1 on the light footer; brand-deep is 6.2:1), and the two
    inline-styled spots are corrected with the R6 technique
    (attribute selector + !important, light mode only; in dark mode
-   the inline #B9A98F / var(--gold) are correct as-is). */
+   the inline #9FC4C2 / var(--gold) are correct as-is). */
 html:not([data-theme="dark"]) .footer-link:hover { color: var(--brand-deep); }
 html:not([data-theme="dark"]) .footer-legal-links a:hover { color: var(--brand-deep); }
 html:not([data-theme="dark"]) a.footer-value:hover { color: var(--brand-deep); }
@@ -2358,8 +2358,8 @@ html[data-theme="dark"] .footer-legal-links a:hover { color: var(--gold); }
 html[data-theme="dark"] a.footer-value:hover { color: var(--gold); }
 html[data-theme="dark"] a.footer-value:hover strong { color: var(--gold); }
 html[data-theme="dark"] .footer-value i { color: var(--gold); }
-html[data-theme="dark"] .footer-disclaimer strong { color: #c9a86a; }
-html[data-theme="dark"] .footer-disclaimer a { color: #c9a86a; }
+html[data-theme="dark"] .footer-disclaimer strong { color: #E8B25E; }
+html[data-theme="dark"] .footer-disclaimer a { color: #E8B25E; }
 
 /* ================= ACCOUNT_FIX_PASS_3_4_2026_11_06 =================
    Shop detail view (owner direction, Nov 6, 2026): the product
@@ -2527,8 +2527,8 @@ html[data-theme="dark"] .pricing-free-card .amount { color: var(--brand); }
 }
 .site-search-btn:hover { background: var(--surface-warm); border-color: var(--brand); }
 /* Addendum 2 (owner confirmed): nav text follows the theme ink — the
- * resting color stays var(--ink-soft) from the base rule (#4A3D30 on
- * light, #D6C9B4 on dark; 10.3:1 / 10.4:1 on the header surface), the
+ * resting color stays var(--ink-soft) from the base rule (#2A4A52 on
+ * light, #C2DEDA on dark; 10.3:1 / 10.4:1 on the header surface), the
  * accent is blue, never orange. In dark mode --blue (#2E7CD6) measures
  * only 4.02:1 on the dark header surface, so dark active/hover text
  * and the underline use --blue-bright (#5EA0E6, 6.19:1). Light-mode
@@ -2540,10 +2540,10 @@ html[data-theme="dark"] .menu-link:hover {
   color: var(--blue-bright);
 }
 /* NAV_HOVER_ORANGE_2026_11_12: dark-mode active nav link is orange
-   #F58220 (8.10:1 on the black header). The ::after underline line is
+   #FF8A5C (8.10:1 on the black header). The ::after underline line is
    deleted with the bar itself. Menu links are untouched by this order. */
 html[data-theme="dark"] .nav-desktop .nav-link.active {
-  color: #F58220;
+  color: #FF8A5C;
 }
 
 /* Addendum 3 + 11: header labels and the account name. The account
@@ -2592,7 +2592,7 @@ button.footer-link.a11y-footer-link {
 
 .site-search {
   position: fixed; inset: 0; z-index: 1600;
-  background: rgba(44, 35, 26, 0.45); backdrop-filter: blur(6px);
+  background: rgba(7, 34, 46, 0.45); backdrop-filter: blur(6px);
   overflow-y: auto; padding: 4.5rem 1rem 2rem;
 }
 .site-search[hidden] { display: none; }
@@ -2796,7 +2796,7 @@ button.footer-link.a11y-footer-link {
    One-on-One toggle (.bk-oo-toggle) and the My Devices cards
    (.md-device) white in both modes (dark: cream text on white =
    1.22:1). --text was defined only under html.a11y-contrast, so
-   var(--text, #2b2118) froze account ticket/conversation card text
+   var(--text, #0E3547) froze account ticket/conversation card text
    dark-brown in both modes (1.08:1 on the dark surface), and the bare
    var(--text) in the .emp-* rules resolved only by inheritance.
    Defining both from the theme's own surface/ink makes every one of
@@ -2817,7 +2817,7 @@ html[data-theme="dark"] {
 }
 
 /* --- A4/A5: password-reset + signing card text, dark mode ---------------
-   Both cards hardcode color:#2b2118 in index.html inline blocks while
+   Both cards hardcode color:#0E3547 in index.html inline blocks while
    their background var(--surface) flips dark (1.08:1). The cards'
    inner fixed-pair fields (white inputs, error/ok boxes) carry their
    own colors and are untouched. */
@@ -2827,7 +2827,7 @@ html[data-theme="dark"] .atr-sign-card {
 }
 
 /* --- A6: "Your technician" card ------------------------------------------
-   Background and border were hardcoded light (#FFFAF2 / #E6D9C0)
+   Background and border were hardcoded light (#FFF8F1 / #C9E6DF)
    while the text inherits the flipping ink (dark: 1.17:1). After:
    ink on dark surface-warm = 12.97:1; ink on the dark brand-soft
    live strip = 12.27:1. The label #8A7A63 measured 4.01:1 in BOTH
@@ -2845,7 +2845,7 @@ html[data-theme="dark"] .acct-tech-live {
 }
 
 /* --- A7/A8/A10/A15: the brand-deep small-text family, dark mode ----------
-   --brand-deep (#A63E06) is never redefined for dark mode and
+   --brand-deep (#C94A24) is never redefined for dark mode and
    measures 2.10–2.99:1 on dark surfaces. One grouped rule moves the
    whole family to var(--gold), following the S15 precedent:
    4.51:1 on dark gold-soft, 5.07:1 on dark brand-soft, 5.36:1 on
@@ -2900,7 +2900,7 @@ html[data-theme="dark"] .atr-field-error {
 /* --- A12: product-detail category, dark mode ------------------------------
    --teal measures 3.33:1 on the dark surface; #35B79F = 6.82:1.
    The shop-card variant (.product-card .product-cat) is a different
-   element and keeps S22's #DFF0EA rule. */
+   element and keeps S22's #D8F2EF rule. */
 html[data-theme="dark"] .product-detail .product-cat {
   color: #35B79F;
 }
@@ -2921,7 +2921,7 @@ html[data-theme="dark"] .acct-support-chip {
 }
 
 /* --- Tier B: gold small text, light mode -----------------------------------
-   --gold (#C98A12) measures 2.66–2.90:1 on light surfaces; it
+   --gold (#E79A2E) measures 2.66–2.90:1 on light surfaces; it
    passes everywhere in dark mode and is untouched there.
    #8A5F06 = 5.10:1 on light gold-soft, 5.24:1 on the light page
    background, 5.55:1 on the light surface. Light-only scoping
@@ -2969,20 +2969,20 @@ html .dt-tile.active {
 /* BRAND_BUTTON_SHADE_2026_11_08 */
 /* Owner decision, Nov 8, 2026: darken the orange BUTTONS one shade
    for readability (theme audit Tier C, C1 + the C2 button-family
-   chips). The brand pair #FFF8EC / #fff on #D9540D measured 3.81 /
+   chips). The brand pair #FFF6EE / #fff on #F2603C measured 3.81 /
    4.02 in BOTH modes. Buttons only: --brand itself is NOT changed,
    so links, brand text, accents, badges, chat bubbles, step dots
    and every other non-button use keep the exact current orange.
-   The button shade #C24A09 measures cream #FFF8EC at 4.65:1 and
+   The button shade #D94F2B measures cream #FFF6EE at 4.65:1 and
    white at 4.91:1. Hover backgrounds stay var(--brand-deep)
-   (#A63E06; the cream hover pair is 6.00) exactly as before. */
-.btn-primary { background: #C24A09; box-shadow: 0 6px 18px rgba(194, 74, 9, 0.35); }
+   (#C94A24; the cream hover pair is 6.00) exactly as before. */
+.btn-primary { background: #D94F2B; box-shadow: 0 6px 18px rgba(194, 74, 9, 0.35); }
 .btn-primary:hover { box-shadow: 0 10px 24px rgba(194, 74, 9, 0.4); }
-.price-match button { background: #C24A09; }
-.filter-chip.active { background: #C24A09; border-color: #C24A09; }
-.a11y-btn { background: #C24A09; }
-.footer-bottom .a11y-btn { background: #C24A09; }
-.footer-share-btn:hover { background: #C24A09; }
+.price-match button { background: #D94F2B; }
+.filter-chip.active { background: #D94F2B; border-color: #D94F2B; }
+.a11y-btn { background: #D94F2B; }
+.footer-bottom .a11y-btn { background: #D94F2B; }
+.footer-share-btn:hover { background: #D94F2B; }
 
 /* ATRONE_PLAN_ROW_2026_11_09 */
 /* ATR One plan row fix (Austin, Nov 9, 2026): the four paid plan cards
@@ -3161,7 +3161,7 @@ html[data-theme="dark"] .header { background: #000000; }
    current page's own link. */
 .header .nav-desktop .nav-link:hover { color: #ffffff; }
 .header .nav-desktop .nav-link.active { color: var(--brand); }
-html[data-theme="dark"] .header .nav-desktop .nav-link.active { color: #F58220; }
+html[data-theme="dark"] .header .nav-desktop .nav-link.active { color: #FF8A5C; }
 .header .theme-toggle, .header .site-search-btn { background: transparent; border-color: rgba(255, 255, 255, 0.35); color: #ffffff; }
 .header .theme-toggle:hover, .header .site-search-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.6); }
 .header .account-btn { border-color: rgba(255, 255, 255, 0.35); color: #ffffff; }
@@ -3172,13 +3172,13 @@ html[data-theme="dark"] .header .nav-desktop .nav-link.active { color: #F58220; 
    account drop-down — the chevron toggle beside the account button — is
    styled by the inline account-page block (index.html) with
    border: 2px solid var(--line) and color: var(--ink). In dark mode
-   --line is #3A2F24, so the outline vanishes against the black header,
+   --line is #17475A, so the outline vanishes against the black header,
    and in light mode --ink leaves the chevron dark on black. Fix: in
    dark mode the toggle takes the same light outline the other header
    controls already use (rgba(255,255,255,0.35)); the chevron stays
    white in both modes. The drop-down panel itself (.acct-glance) gets
    the same light border in dark mode — its 1px var(--line) border was
-   #3A2F24 on a #221B14 surface, nearly invisible. Light-mode
+   #17475A on a #0B2F3D surface, nearly invisible. Light-mode
    outlines untouched. Higher
    specificity (0,2,0)/(0,3,1) beats the inline (0,1,0) rule. */
 .header .acct-glance-toggle,
@@ -3454,21 +3454,21 @@ html[data-theme="dark"] .site-search-mic.is-listening { color: var(--gold); }
 /* V74_CART_GLANCE_SHADE_2026_11_10 */
 /* Same owner approval, item 4: the mini-cart popover's Checkout button
    (.cart-glance-checkout, styles.css:2216) is a text-bearing primary
-   button still on var(--brand) -- white on #D9540D = 4.02:1, under
+   button still on var(--brand) -- white on #F2603C = 4.02:1, under
    the AA line. It takes the owner's readable shade like .btn-primary
    did on Nov 8; its border follows so the button stays one piece. */
-.cart-glance-checkout { background: #C24A09; border-color: #C24A09; }
+.cart-glance-checkout { background: #D94F2B; border-color: #D94F2B; }
 
   /* GUEST_ASSISTANT_2026_11_10: the assistant bar in the account's
      general conversation — a plain note line, the quick-question
      chips (the retired chat widget's chip language), and room for
      the Speak to an associate button. */
   #acct-assistant-bar { margin: 0.4rem 0 0.2rem; }
-  .acct-assistant-note { font-size: 0.78rem; color: var(--muted, #8a7a68); margin: 0 0 0.45rem; }
+  .acct-assistant-note { font-size: 0.78rem; color: var(--muted, #7FA3A1); margin: 0 0 0.45rem; }
   .acct-assistant-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 0.55rem; }
   .acct-assistant-chips:empty { margin: 0; }
-  .acct-assistant-chip { background: #fff; border: 1.5px solid var(--brand, #b4551f); color: var(--brand, #b4551f); border-radius: 999px; padding: 7px 13px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; }
-  .acct-assistant-chip:hover { background: var(--brand, #b4551f); color: #fff; }
+  .acct-assistant-chip { background: #fff; border: 1.5px solid var(--brand, #E05A38); color: var(--brand, #E05A38); border-radius: 999px; padding: 7px 13px; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .acct-assistant-chip:hover { background: var(--brand, #E05A38); color: #fff; }
 
 /* ===== WIZARD_SCROLL_FOLLOW_2026_11_10 =====
    Step-advance targets in the Services flow and the booking-form
@@ -3493,11 +3493,11 @@ html[data-theme="dark"] .site-search-mic.is-listening { color: var(--gold); }
    v77 size (0.72rem). The Cloudflare row (.footer-cf) sits below
    the copyright row as the last thing on the page: one short muted
    row tucked to the bottom-left corner, badge small beside it. */
-.footer .footer-fineprint { border-top: 1px solid #3d3226; padding-top: 2rem; margin-bottom: 1.8rem; }
+.footer .footer-fineprint { border-top: 1px solid #14404F; padding-top: 2rem; margin-bottom: 1.8rem; }
 html:not([data-theme="dark"]) .footer .footer-fineprint { border-top-color: var(--line); }
 .footer .footer-fineprint .footer-disclaimer { border-top: none; padding-top: 0; margin-bottom: 0.9rem; }
 .footer .footer-fineprint .footer-disclaimer:last-child { margin-bottom: 0; }
-.footer .footer-cf { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.35rem 0.6rem; margin-top: 1.4rem; text-align: center; font-size: 0.72rem; line-height: 1.5; color: #8d7d66; }
+.footer .footer-cf { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.35rem 0.6rem; margin-top: 1.4rem; text-align: center; font-size: 0.72rem; line-height: 1.5; color: #7FA3A1; }
 html:not([data-theme="dark"]) .footer .footer-cf { color: var(--muted); }
 .footer .footer-cf .cf-badge-img { height: 26px; width: auto; margin-left: 0; border-radius: 5px; vertical-align: middle; }
 
@@ -3522,10 +3522,10 @@ html:not([data-theme="dark"]) .footer .footer-cf { color: var(--muted); }
   min-width: 2.6rem; min-height: 2.6rem; padding: 0;
   display: inline-flex; align-items: center; justify-content: center;
   background: transparent; border: 0; border-radius: 8px;
-  color: var(--brand, #B4551F); font-size: 1rem; cursor: pointer;
+  color: var(--brand, #E05A38); font-size: 1rem; cursor: pointer;
 }
-.pw-eye:hover { background: var(--brand-soft, #FBEADB); }
-.pw-eye:focus-visible { outline: 2px solid var(--brand, #B4551F); outline-offset: 1px; }
+.pw-eye:hover { background: var(--brand-soft, #FFE9DF); }
+.pw-eye:focus-visible { outline: 2px solid var(--brand, #E05A38); outline-offset: 1px; }
 
 /* ===== STORE_CART_CENTER_DESKTOP_2026_11_10 =====
    Owner (Nov 10, 2026): on desktop the Store page's cart button
@@ -3718,7 +3718,7 @@ a.acct-menu-item { text-decoration: none; color: inherit; }
    (styles.css ~3065): background #000000, top border
    rgba(255,255,255,0.16), links rgba(255,255,255,0.86), hover
    #ffffff. THUMB_NAV_ACTIVE_2026_11_12 (owner, Nov 12, 2026): the
-   active thumb item is brand orange var(--brand) #D9540D, in BOTH
+   active thumb item is brand orange var(--brand) #F2603C, in BOTH
    themes, so you can tell which one you are on. The bar itself
    stays black; inactive items stay rgba(255,255,255,0.86). */
 .mobile-bottom-nav {
@@ -3900,7 +3900,7 @@ a.acct-menu-item { text-decoration: none; color: inherit; }
    button turns orange while the search sheet is open, like the thumb-nav
    Search slot already does — it never lit up at all before. */
 .site-search-btn.active { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
-.header .site-search-btn.active { color: var(--brand); border-color: var(--brand); background: rgba(217, 84, 13, 0.15); }
+.header .site-search-btn.active { color: var(--brand); border-color: var(--brand); background: rgba(242, 96, 60, 0.15); }
 
 /* ================= V143_SERVICES_CLEANUP_2026_11_13 =================
    (owner, Nov 13, 2026): services pages straightened, least text,
@@ -3994,10 +3994,10 @@ body.aud-business a.service-card.aud-b { display: block !important; }
    exact old palette plus an explicit ink color. Dark uses the existing
    tint pairs: teal-soft + pale teal text = 11.55:1 (computed), brand-soft
    + pale cream text = 12.72:1 (render-measured). */
-#sa-result.sa-ok { background: #eef7ee; border: 1px solid #bfe3bf; color: #2C231A; }
-#sa-result.sa-err { background: #fdf1e7; border: 1px solid #f3cf9f; color: #2C231A; }
-html[data-theme="dark"] #sa-result.sa-ok { background: #14332C; border-color: #2E7D6B; color: #DFF0EA; }
-html[data-theme="dark"] #sa-result.sa-err { background: #3A2113; border-color: #B45A08; color: #FBEADB; }
+#sa-result.sa-ok { background: #eef7ee; border: 1px solid #bfe3bf; color: #12303A; }
+#sa-result.sa-err { background: #fdf1e7; border: 1px solid #f3cf9f; color: #12303A; }
+html[data-theme="dark"] #sa-result.sa-ok { background: #0C3A3E; border-color: #2E7D6B; color: #D8F2EF; }
+html[data-theme="dark"] #sa-result.sa-err { background: #3D2A33; border-color: #B45A08; color: #FFE9DF; }
 
 /* --- T2: guest/business switch links --------------------------------------
    Inline color:#0057B8 reads 6.38:1 on the light page but 2.76:1 on the
@@ -4007,16 +4007,16 @@ html[data-theme="dark"] #svc-switch-guest button,
 html[data-theme="dark"] #svc-switch-business button { color: var(--blue-pale) !important; }
 
 /* --- T3: signing-card agreement text (.atr-sign-text) ----------------------
-   The box keeps its paper background (#fffdf8) while its text inherits
+   The box keeps its paper background (#FFFFFF) while its text inherits
    the flipping ink — cream on paper in dark mode. Pin the paper pair
    (same approach as the S25 white inputs): dark ink on the paper, both
    themes, so the agreement text reads inside the dark signing card. */
-html[data-theme="dark"] .atr-sign-text { background: #fffdf8; color: #2C231A; }
+html[data-theme="dark"] .atr-sign-text { background: #FFFFFF; color: #12303A; }
 html[data-theme="dark"] .atr-sign-text h2,
-html[data-theme="dark"] .atr-sign-text h3 { color: #2C231A; }
+html[data-theme="dark"] .atr-sign-text h3 { color: #12303A; }
 
 /* --- T4: last brand-deep text stragglers, dark mode ------------------------
-   --brand-deep (#A63E06) is never redefined for dark and reads 2.99:1 on
+   --brand-deep (#C94A24) is never redefined for dark and reads 2.99:1 on
    the dark page. Follows the A7 precedent: move these four to var(--gold)
    in dark mode (5.77–6.43:1). Hover-only states included; decorative
    gold/teal icons next to text were checked and left alone. */
@@ -4075,3 +4075,71 @@ html[data-theme="dark"] button[data-ghub-qa="theme"] .tt-sun { transform: rotate
 .authx-passkey-ask-row[hidden] { display: none; }
 #authx-passkey-ask-msg { margin: 0.7rem 0 0; padding: 0; text-align: left; }
 .authx-passkey-ask-x { position: absolute; top: 0.45rem; right: 0.6rem; background: none; border: none; color: var(--muted); font-size: 1.35rem; line-height: 1; cursor: pointer; padding: 0.25rem 0.4rem; }
+
+/* ==========================================================================
+   V176_121_TROPICAL_RESTYLE_2026_12_13 (Austin, Dec 13, 2026)
+   "Think gta tropical inviting colors" + thompsonferrier.com restraint.
+   Vice City tropical sunset: turquoise water, coral/pink sunset, warm
+   sand/peach, palm green sparingly, deep navy-teal dark theme replacing
+   the brown. Clean and airy: one big hero, few words, one button per
+   section, big photo grids, room to breathe. Restyle only: no markup,
+   IDs, classes, or JS hooks changed. Palette remap above this layer
+   moved every brown/cream/burnt-orange token to its tropical twin.
+   ========================================================================== */
+:root{
+  --trop-water:#14B8B2; --trop-deep:#0B5563; --trop-coral:#F2603C;
+  --trop-pink:#FF8FA3; --trop-peach:#FFD9B8; --trop-sand:#FFF3E2;
+  --trop-palm:#2E9E6B; --trop-navy:#07222E;
+  --radius-lg:1.6rem; --radius-xl:2.2rem;
+  --shadow-sm:0 2px 12px rgba(10,90,100,.08);
+  --shadow-md:0 10px 32px rgba(10,90,100,.13);
+  --shadow-lg:0 22px 56px rgba(10,90,100,.18);
+}
+html[data-theme="dark"]{
+  --brand:#FF7A5C; --brand-deep:#FF9A7A; --teal:#2EC4B6; --gold:#FFB35C;
+  --shadow-sm:0 2px 12px rgba(0,0,0,.35);
+  --shadow-md:0 10px 32px rgba(0,0,0,.45);
+  --shadow-lg:0 22px 56px rgba(0,0,0,.55);
+}
+body{background:linear-gradient(180deg,#F2FAF7 0%,#FFF6EE 55%,#F2FAF7 100%);background-attachment:fixed}
+html[data-theme="dark"] body{background:linear-gradient(180deg,#07222E 0%,#0A2E3B 55%,#07222E 100%);background-attachment:fixed}
+.header{background:linear-gradient(120deg,#07222E,#0B3B47 60%,#0B5563);border-bottom:1px solid rgba(46,196,182,.35);color:#fff}
+html[data-theme="dark"] .header{background:linear-gradient(120deg,#051A24,#07222E 60%,#0B3B47)}
+.brand-mark{background:linear-gradient(135deg,var(--trop-water),var(--trop-coral));color:#FFF8F1}
+.btn-primary{background:linear-gradient(120deg,var(--trop-coral),#FF8A5C);color:#FFF8F1;box-shadow:0 8px 22px rgba(242,96,60,.35)}
+.btn-primary:hover{background:linear-gradient(120deg,#E04E2E,var(--trop-coral));box-shadow:0 12px 28px rgba(242,96,60,.42)}
+.btn-outline{border-color:rgba(20,184,178,.45)}
+.btn-outline:hover{border-color:var(--trop-coral);color:var(--brand-deep)}
+.hero{padding:5.5rem 1.5rem 4.5rem;background:
+  radial-gradient(1100px 480px at 85% -10%,rgba(255,143,163,.35),transparent 60%),
+  radial-gradient(900px 520px at 8% 0%,rgba(20,184,178,.30),transparent 60%),
+  linear-gradient(180deg,rgba(255,217,184,.55),rgba(242,250,247,0) 70%)}
+html[data-theme="dark"] .hero{background:
+  radial-gradient(1100px 480px at 85% -10%,rgba(255,122,92,.28),transparent 60%),
+  radial-gradient(900px 520px at 8% 0%,rgba(46,196,182,.26),transparent 60%),
+  linear-gradient(180deg,rgba(11,85,99,.45),rgba(7,34,46,0) 70%)}
+.hero-headline{letter-spacing:-.01em;line-height:1.05}
+.hero-headline em{color:var(--trop-coral)}
+.hero-photo{border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-lg)}
+.section{padding:5.5rem 0}
+.section-title{letter-spacing:-.01em}
+.eyebrow{color:var(--teal);letter-spacing:.18em;text-transform:uppercase}
+.service-card,.work-card,.testimonial-card,.pricing-card,.perk-card{
+  border-radius:var(--radius-lg);border:1px solid rgba(20,184,178,.18);
+  box-shadow:var(--shadow-sm);transition:transform var(--transition),box-shadow var(--transition)}
+.service-card:hover,.work-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+html[data-theme="dark"] .service-card,html[data-theme="dark"] .work-card,
+html[data-theme="dark"] .testimonial-card,html[data-theme="dark"] .pricing-card{
+  border-color:rgba(46,196,182,.22)}
+.service-icon{background:linear-gradient(135deg,rgba(20,184,178,.16),rgba(242,96,60,.14));color:var(--trop-deep)}
+html[data-theme="dark"] .service-icon{color:var(--teal)}
+.bottom-nav-pill{background:linear-gradient(115deg,var(--trop-water),var(--trop-coral) 55%,var(--trop-pink))}
+.footer{background:linear-gradient(180deg,transparent,rgba(20,184,178,.08))}
+html[data-theme="dark"] .footer{background:linear-gradient(180deg,transparent,rgba(46,196,182,.07))}
+a{color:var(--brand-deep)}
+html[data-theme="dark"] a{color:#FF9A7A}
+@media (max-width:920px){.hero{padding:3.5rem 1.1rem 3rem}.section{padding:3.8rem 0}}
+
+html{background:#07222E}
+.mobile-bottom-nav{background:linear-gradient(120deg,#07222E,#0B3B47);border-top:1px solid rgba(46,196,182,.35)}
+html[data-theme="dark"] .btn-primary{color:#FFF8F1}

@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-110" />
+  <link rel="stylesheet" href="portal.css?v=176-121" />
   <!-- PORTAL_APP_2026_11_09 (Austin, Nov 9, 2026): the Associate Hub
        is its own installable app. portal-manifest.json is a
        DECLARATION only — the installed app is this very page
@@ -28,7 +28,7 @@
        forked or duplicated. theme-color matches the portal top bar's
        surface color in portal.css. -->
   <link rel="manifest" href="portal-manifest.json" />
-  <meta name="theme-color" content="#FFFDF8" />
+  <meta name="theme-color" content="#FFFFFF" />
   <!-- V176_62_THEME_AUDIT_2026_11_28: head theme bootstrap, mirroring the
        public site's (index.html line 57). The portal had none: portal.js
        loads at the end of the body, so a saved dark theme painted the
@@ -44,9 +44,9 @@
        MFA build touches portal.html + portal.js only. */
     .portal-mfa-code-input { font-size: 1.35rem; letter-spacing: 0.35em; text-align: center; font-weight: 700; }
     .portal-mfa-qr { text-align: center; margin: 1rem 0; }
-    .portal-mfa-qr img { width: 220px; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line, #E6D9C0); border-radius: 0.9rem; padding: 0.6rem; }
-    .portal-mfa-secret { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.05rem; letter-spacing: 0.12em; text-align: center; word-break: break-all; background: var(--surface, #FFFDF8); border: 1px dashed var(--brand, #D9540D); border-radius: 0.7rem; padding: 0.6rem 0.8rem; user-select: all; }
-    .portal-mfa-banner { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; align-items: center; justify-content: space-between; background: var(--surface, #FFFDF8); border: 1px solid var(--brand, #D9540D); border-radius: 1rem; padding: 1rem 1.2rem; margin: 0 0 1rem; }
+    .portal-mfa-qr img { width: 220px; max-width: 100%; height: auto; background: #fff; border: 1px solid var(--line, #C9E6DF); border-radius: 0.9rem; padding: 0.6rem; }
+    .portal-mfa-secret { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.05rem; letter-spacing: 0.12em; text-align: center; word-break: break-all; background: var(--surface, #FFFFFF); border: 1px dashed var(--brand, #F2603C); border-radius: 0.7rem; padding: 0.6rem 0.8rem; user-select: all; }
+    .portal-mfa-banner { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; align-items: center; justify-content: space-between; background: var(--surface, #FFFFFF); border: 1px solid var(--brand, #F2603C); border-radius: 1rem; padding: 1rem 1.2rem; margin: 0 0 1rem; }
     .portal-mfa-banner-text { margin: 0; flex: 1 1 320px; }
     .portal-mfa-banner-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
     /* PORTAL_MFA_ENROLL_FIX_2026_11_02: the enroll section (via
@@ -59,7 +59,7 @@
     #portal-mfa-enroll-view[hidden], #portal-mfa-banner[hidden] { display: none !important; }
     /* v154 ticket form styles: date + window picker buttons, service-address map, grouped document menus, mileage box. */
     .v154-win-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .v154-win-btn.on { background: var(--brand, #D9540D) !important; border-color: var(--brand, #D9540D) !important; color: #fff !important; }
+    .v154-win-btn.on { background: var(--brand, #F2603C) !important; border-color: var(--brand, #F2603C) !important; color: #fff !important; }
     .v154-map { margin-top: 0.5rem; }
     .v154-map iframe { width: 100%; height: 220px; border: 2px solid var(--line, #d8cbb6); border-radius: 12px; background: #eef2f5; }
     .p2-doc-menu { position: relative; display: inline-block; }
@@ -69,7 +69,7 @@
     .p2-doc-menu-list .portal-muted { display: block; padding: 0.2rem 0.4rem; }
     .v154-mileage { border: 2px solid var(--line, #d8cbb6); border-radius: 12px; padding: 0.7rem 0.8rem; margin-top: 0.7rem; }
     .v154-mileage .p2-form-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
-    .v154-mileage input[type="number"] { max-width: 140px; padding: 0.4rem; border: 2px solid var(--line, #d8cbb6); border-radius: 8px; background: var(--bg, #fff); color: var(--ink, #2c231a); }
+    .v154-mileage input[type="number"] { max-width: 140px; padding: 0.4rem; border: 2px solid var(--line, #d8cbb6); border-radius: 8px; background: var(--bg, #fff); color: var(--ink, #12303A); }
   </style>
 </head>
 <body class="portal-body">
@@ -1546,36 +1546,36 @@
         </div>
         <p class="portal-muted portal-small">Blank onboarding forms and company documents &mdash; here any time, no associate needed. View or print a blank copy, or attach one to a hire to complete and file it. Filed copies live under Documents on the associate&rsquo;s card in Associate Onboarding.</p>
         <p class="portal-muted portal-small" id="portal-td-current" hidden></p>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">Form I-9 &mdash; Employment Eligibility Verification</span><br /><span class="portal-muted portal-small">The actual USCIS form (expires 05/31/2027) &mdash; the associate completes Section 1; the employer completes Section 2.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="i9"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="i9"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="i9"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">Form W-4 &mdash; Employee&rsquo;s Withholding Certificate</span><br /><span class="portal-muted portal-small">The actual IRS form (2026) &mdash; federal tax withholding.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="w4"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="w4"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="w4"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">Ohio IT 4 &mdash; Employee&rsquo;s Withholding Exemption Certificate</span><br /><span class="portal-muted portal-small">The actual Ohio Department of Taxation form (Rev. 01/24) &mdash; Ohio tax withholding.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="ohio_it4"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="ohio_it4"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="ohio_it4"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">Direct Deposit Authorization</span><br /><span class="portal-muted portal-small">Pay deposited into the associate&rsquo;s own bank account &mdash; the Wright-Patt Credit Union direct deposit form will replace this ATRG form once the business account is open.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="direct_deposit"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="direct_deposit"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="direct_deposit"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">Non-Compete Agreement</span><br /><span class="portal-muted portal-small">ATRG agreement &mdash; competing repair work and guest solicitation.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="non_compete"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="non_compete"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="non_compete"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">Non-Disclosure Agreement</span><br /><span class="portal-muted portal-small">ATRG agreement &mdash; guest information, pricing, and internal know-how.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="nda"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="nda"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="nda"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">Austin&rsquo;s Tech Repair Group &mdash; Associate Handbook</span><br /><span class="portal-muted portal-small">How ATRG works &mdash; ending with a signed acknowledgment page.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="handbook"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="handbook"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="handbook"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
         <!-- PORTAL_ATRONE_EMPDOC_2026_11_02: ATR One Employee Membership Agreement row — same View / Print / Attach to a hire mechanics as every sibling row (Austin, Nov 2, 2026: a formal Team Document employees sign, NOT a guide). -->
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #E6D9C0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.55rem 0;border-bottom:1px solid #C9E6DF;">
           <div><span style="font-weight:600;">ATR One Associate Membership Agreement</span><br /><span class="portal-muted portal-small">ATRG agreement &mdash; the free associate ATR One membership: what the associate gets, and the rules they sign to. Associates only &mdash; no sharing, not transferable, not sellable.</span></div>
           <span style="display:inline-flex;gap:0.4rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-view="atr_one_employee"><i class="fas fa-eye"></i> View</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-td-print="atr_one_employee"><i class="fas fa-print"></i> Print</button><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-attach="atr_one_employee"><i class="fas fa-paperclip"></i> Attach to a hire</button></span>
         </div>
@@ -2557,11 +2557,11 @@
        denied camera. Overlay + fixed card follow the drawer pattern
        above; the styles ride in this block, next to the markup. -->
   <style>
-    .portal-scanin-overlay{position:fixed;inset:0;background:rgba(44,35,26,.45);z-index:80}
+    .portal-scanin-overlay{position:fixed;inset:0;background:rgba(7,34,46,.45);z-index:80}
     .portal-scanin-overlay[hidden]{display:none}
     .portal-scanin-modal{position:fixed;inset:0;z-index:81;display:flex;align-items:center;justify-content:center;padding:1rem}
     .portal-scanin-modal[hidden]{display:none}
-    .portal-scanin-card{background:var(--surface,#FFFDF8);border:1px solid var(--line,#E6D9C0);border-radius:14px;box-shadow:var(--shadow-lg,0 18px 50px rgba(90,64,32,.16));width:min(480px,100%);max-height:92dvh;overflow-y:auto;padding:1.1rem 1.25rem 1.25rem}
+    .portal-scanin-card{background:var(--surface,#FFFFFF);border:1px solid var(--line,#C9E6DF);border-radius:14px;box-shadow:var(--shadow-lg,0 18px 50px rgba(10,70,80,.16));width:min(480px,100%);max-height:92dvh;overflow-y:auto;padding:1.1rem 1.25rem 1.25rem}
     .portal-scanin-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.4rem}
   </style>
   <div class="portal-scanin-overlay" id="portal-scanin-overlay" hidden></div>
@@ -2610,7 +2610,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-120"></script>
+  <script src="portal.js?v=176-121"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -2909,8 +2909,8 @@
       if (old && old.parentNode) old.parentNode.removeChild(old);
       var wrap = document.createElement('div');
       wrap.id = id;
-      wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(44,35,26,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-      wrap.innerHTML = '<div style="background:#FAF6EE;color:#2C231A;border-radius:14px;max-width:' + (maxWidth || 600) + 'px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' + innerHtml + '</div>';
+      wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+      wrap.innerHTML = '<div style="background:#F2FAF7;color:#12303A;border-radius:14px;max-width:' + (maxWidth || 600) + 'px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' + innerHtml + '</div>';
       document.body.appendChild(wrap);
       wrap.addEventListener('click', function (e) { if (e.target === wrap) nhCloseModal(id); });
       return wrap;
@@ -2956,7 +2956,7 @@
      * same reason it has its own esc/trim/getClient). */
     function nhWirePad(canvas) {
       var ctx = canvas.getContext('2d');
-      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#2C231A';
+      ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#12303A';
       var state = { hasDrawn: false };
       var drawing = false, last = null;
       function pos(e) {
@@ -3201,7 +3201,7 @@
            * documents keep the signed-URL path, unchanged. */
           var isAttach = String(d.storage_path || '').indexOf('hire/') !== 0;
           if (d.original_filename && !isAttach) meta += ' &middot; ' + esc(d.original_filename);
-          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid #E6D9C0;">' +
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid #C9E6DF;">' +
             '<div><span style="font-weight:600;">' + esc(d.label || NH_DOC_KIND_LABELS[d.kind] || 'Document') + '</span><br />' +
             '<span class="portal-muted portal-small">' + meta + '</span></div>' +
             '<span style="display:inline-flex;gap:0.6rem;align-items:center;">' +
@@ -3390,13 +3390,13 @@
       canvas.height = y + 90;
       var ctx = canvas.getContext('2d');
       ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#2C231A'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#12303A'; ctx.textBaseline = 'top';
       ops.forEach(function (op) {
         var yy = 44 + op.y, i, j;
-        if (op.kind === 'biz') { ctx.font = F.biz; ctx.fillStyle = '#A63E06'; ctx.fillText(op.data, MX, yy); ctx.fillStyle = '#2C231A'; }
+        if (op.kind === 'biz') { ctx.font = F.biz; ctx.fillStyle = '#C94A24'; ctx.fillText(op.data, MX, yy); ctx.fillStyle = '#12303A'; }
         else if (op.kind === 'title') { ctx.font = F.title; ctx.fillText(op.data, MX, yy); }
-        else if (op.kind === 'sub') { ctx.font = F.sub; ctx.fillStyle = '#7D6C5B'; ctx.fillText(op.data, MX, yy); ctx.fillStyle = '#2C231A'; }
-        else if (op.kind === 'rule') { ctx.fillStyle = '#A63E06'; ctx.fillRect(MX, yy + 4, CW, 3); ctx.fillStyle = '#2C231A'; }
+        else if (op.kind === 'sub') { ctx.font = F.sub; ctx.fillStyle = '#52757A'; ctx.fillText(op.data, MX, yy); ctx.fillStyle = '#12303A'; }
+        else if (op.kind === 'rule') { ctx.fillStyle = '#C94A24'; ctx.fillRect(MX, yy + 4, CW, 3); ctx.fillStyle = '#12303A'; }
         else if (op.kind === 'sec') { ctx.font = F.sec; ctx.fillText(op.data, MX, yy); }
         else if (op.kind === 'kv') {
           ctx.font = F.lbl; ctx.fillText(op.data.label, MX, yy);
@@ -4528,7 +4528,7 @@
         return;
       }
       box.innerHTML = rows.map(function (h) {
-        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid #E6D9C0;">' +
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;padding:0.45rem 0;border-bottom:1px solid #C9E6DF;">' +
           '<div><span style="font-weight:600;">' + esc(h.full_name || 'Associate') + '</span>' +
           (h.status ? '<br /><span class="portal-muted portal-small">' + esc(h.status) + '</span>' : '') + '</div>' +
           '<span style="display:inline-flex;gap:0.6rem;align-items:center;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-td-pick="' + esc(h.id) + '">Attach</button>' +
@@ -5410,16 +5410,16 @@
     .portal-guide-tools { display: grid; grid-template-columns: 1fr; gap: 0 1rem; margin-bottom: 0.4rem; }
     @media (min-width: 720px) { .portal-guide-tools { grid-template-columns: 2fr 1fr; } }
     .portal-guide-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
-    .portal-guide-edit { background: none; border: none; color: var(--brand-deep, #A63E06); cursor: pointer; font: inherit; font-size: 0.85rem; padding: 0; }
+    .portal-guide-edit { background: none; border: none; color: var(--brand-deep, #C94A24); cursor: pointer; font: inherit; font-size: 0.85rem; padding: 0; }
     .portal-guide-del { background: none; border: none; color: #b3382e; cursor: pointer; font: inherit; font-size: 0.85rem; padding: 0; }
-    .portal-guide-pdf { background: none; border: none; color: var(--brand-deep, #A63E06); cursor: pointer; font: inherit; font-size: 0.85rem; padding: 0; }
+    .portal-guide-pdf { background: none; border: none; color: var(--brand-deep, #C94A24); cursor: pointer; font: inherit; font-size: 0.85rem; padding: 0; }
     .portal-guide-del.confirming { font-weight: 700; text-decoration: underline; }
-    #portal-guide-form textarea { width: 100%; padding: 0.6rem 0.7rem; border: 2px solid var(--line, #d8cbb6); border-radius: 8px; background: var(--bg, #fff); color: var(--ink, #2c231a); font-size: 0.95rem; font-family: inherit; }
+    #portal-guide-form textarea { width: 100%; padding: 0.6rem 0.7rem; border: 2px solid var(--line, #d8cbb6); border-radius: 8px; background: var(--bg, #fff); color: var(--ink, #12303A); font-size: 0.95rem; font-family: inherit; }
     #portal-guide-form .portal-btn-primary { margin-top: 0.25rem; }
     /* V171_USB_TESTER_GUIDE_2026_11_18: the built-in USB tester guide's expandable detail + diagram. */
     .portal-guide-detail { margin-top: 0.6rem; }
-    .portal-guide-detail summary { cursor: pointer; color: var(--brand-deep, #A63E06); font-weight: 700; font-size: 0.9rem; }
-    .portal-guide-diagram { display: block; width: 100%; max-width: 640px; height: auto; margin: 0.6rem 0; border: 1px solid var(--line, #E6D9C0); border-radius: 8px; }
+    .portal-guide-detail summary { cursor: pointer; color: var(--brand-deep, #C94A24); font-weight: 700; font-size: 0.9rem; }
+    .portal-guide-diagram { display: block; width: 100%; max-width: 640px; height: auto; margin: 0.6rem 0; border: 1px solid var(--line, #C9E6DF); border-radius: 8px; }
     .portal-guide-detail h4 { margin: 0.8rem 0 0.3rem; font-size: 0.95rem; }
     .portal-guide-detail p, .portal-guide-detail li { font-size: 0.9rem; line-height: 1.5; }
   </style>
@@ -6052,12 +6052,12 @@
   </script>
   <style>
     /* ===== Portal Phase 3: requests, celebrations, scan banner, labels, inventory ===== */
-    .portal-field select { width: 100%; box-sizing: border-box; padding: 0.65rem 0.8rem; border: 1px solid var(--line, #E6D9C0); border-radius: 8px; background: var(--bg, #FAF6EE); color: var(--ink, #2C231A); font-family: inherit; font-size: 0.95rem; }
-    .p3-mini-select { padding: 0.3rem 0.4rem; border: 1px solid var(--line, #E6D9C0); border-radius: 8px; background: var(--bg, #FAF6EE); color: var(--ink, #2C231A); font-size: 0.9rem; font-family: inherit; }
-    .p3-qty-btn { width: 1.6rem; height: 1.6rem; border-radius: 999px; border: 1px solid var(--line, #E6D9C0); background: var(--bg, #FAF6EE); color: var(--ink, #2C231A); cursor: pointer; font-weight: 700; line-height: 1; padding: 0; }
+    .portal-field select { width: 100%; box-sizing: border-box; padding: 0.65rem 0.8rem; border: 1px solid var(--line, #C9E6DF); border-radius: 8px; background: var(--bg, #F2FAF7); color: var(--ink, #12303A); font-family: inherit; font-size: 0.95rem; }
+    .p3-mini-select { padding: 0.3rem 0.4rem; border: 1px solid var(--line, #C9E6DF); border-radius: 8px; background: var(--bg, #F2FAF7); color: var(--ink, #12303A); font-size: 0.9rem; font-family: inherit; }
+    .p3-qty-btn { width: 1.6rem; height: 1.6rem; border-radius: 999px; border: 1px solid var(--line, #C9E6DF); background: var(--bg, #F2FAF7); color: var(--ink, #12303A); cursor: pointer; font-weight: 700; line-height: 1; padding: 0; }
     .p3-inv-actions { white-space: nowrap; }
-    .p3-bday-input { padding: 0.25rem 0.4rem; border: 1px solid var(--line, #E6D9C0); border-radius: 8px; background: var(--bg, #FAF6EE); color: var(--ink, #2C231A); font-size: 0.9rem; font-family: inherit; }
-    #portal-request-form textarea { width: 100%; box-sizing: border-box; padding: 0.6rem 0.7rem; border: 1px solid var(--line, #E6D9C0); border-radius: 8px; background: var(--bg, #FAF6EE); color: var(--ink, #2C231A); font-size: 0.95rem; font-family: inherit; }
+    .p3-bday-input { padding: 0.25rem 0.4rem; border: 1px solid var(--line, #C9E6DF); border-radius: 8px; background: var(--bg, #F2FAF7); color: var(--ink, #12303A); font-size: 0.9rem; font-family: inherit; }
+    #portal-request-form textarea { width: 100%; box-sizing: border-box; padding: 0.6rem 0.7rem; border: 1px solid var(--line, #C9E6DF); border-radius: 8px; background: var(--bg, #F2FAF7); color: var(--ink, #12303A); font-size: 0.95rem; font-family: inherit; }
     #portal-request-form .portal-btn-primary, #portal-inv-form .portal-btn-primary { margin-top: 0.25rem; }
     .p3-req-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 0.35rem; }
     .p3-scan-banner { border: 2px solid var(--brand, #E07B2A); margin-bottom: 1rem; }
@@ -6081,7 +6081,7 @@
     .p2-form { display: flex; flex-direction: column; gap: 0.55rem; margin-top: 0.9rem; }
     .p2-form input[type="text"], .p2-form input[type="number"], .p2-form select {
       width: 100%; padding: 0.6rem 0.7rem; border: 2px solid var(--line, #d8cbb6); border-radius: 8px;
-      background: var(--bg, #fff); color: var(--ink, #2c231a); font-size: 0.95rem; font-family: inherit;
+      background: var(--bg, #fff); color: var(--ink, #12303A); font-size: 0.95rem; font-family: inherit;
     }
     .p2-form-row { display: flex; gap: 0.55rem; }
     .p2-form-row > * { flex: 1; min-width: 0; }
@@ -6121,7 +6121,7 @@
       #portal-docs-blanks .p2-blank-actions .portal-btn { flex: 1 1 100%; }
     }
     .p2-kind { display: inline-block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      background: var(--surface-warm, #f7f0e1); border: 1px solid var(--line, #d8cbb6); border-radius: 999px; padding: 0.1rem 0.5rem; margin-right: 0.35rem; }
+      background: var(--surface-warm, #EDF7F2); border: 1px solid var(--line, #d8cbb6); border-radius: 999px; padding: 0.1rem 0.5rem; margin-right: 0.35rem; }
     .p2-line-amt { font-weight: 700; white-space: nowrap; display: block; overflow: hidden; text-overflow: ellipsis; }
     /* V176_29_DRAWER_CLIP_FIX_2026_11_23 (Austin, Nov 23, 2026, photo of Nick's drawer): charge amounts clipped at the drawer's right edge — $34.99 read "$3…", the part and tax amounts were cut off, and the totals ran past the edge. Root cause: .p2-line-amt is a DIRECT flex child of .p2-line, and with no flex:none it shrank below its content and ellipsis-truncated (the Nov 3 DOCROW fix chose ellipsis for the TITLE spans nested inside .p2-line-main — those keep it). A charge amount is never a title: a direct-child amount never shrinks and never truncates; the description side shrinks and wraps instead. The totals rows get a gap and a non-shrinking right value so the value never runs past the edge. Drawer scope only. */
     .p2-line > .p2-line-amt { flex: 0 0 auto; overflow: visible; text-overflow: clip; }
@@ -6139,14 +6139,14 @@
     /* V176_108_CHARGE_DELETE_2026_12_06: the remove-charge button is a real touch target (44px) — it was a ~28px glyph that was easy to miss on iPhone. */
     .p2-x { background: none; border: none; color: #b3382e; font-size: 1.25rem; line-height: 1; cursor: pointer; padding: 0.2rem; flex: none; min-width: 2.75rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
     /* PORTAL_LIVE_TRACKING_2026_11_01: little Live tracking box on a ticket part + Tools tracker result */
-    .p2-live-track { flex: 1 1 100%; margin: 0.35rem 0 0.55rem; padding: 0.55rem 0.7rem; border: 1px solid var(--line, #d8cbb6); border-left: 4px solid var(--brand, #E07B2A); border-radius: 8px; background: var(--surface-warm, #f7f0e1); }
+    .p2-live-track { flex: 1 1 100%; margin: 0.35rem 0 0.55rem; padding: 0.55rem 0.7rem; border: 1px solid var(--line, #d8cbb6); border-left: 4px solid var(--brand, #E07B2A); border-radius: 8px; background: var(--surface-warm, #EDF7F2); }
     .p2-lt-head { display: flex; align-items: center; gap: 0.45rem; }
     .p2-lt-dot { width: 0.55rem; height: 0.55rem; border-radius: 999px; background: #2f9e44; flex: none; }
     .p2-lt-title { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; flex: 1; }
     .p2-lt-status { margin-top: 0.3rem; font-size: 0.95rem; }
-    #p2-track-result { margin-top: 0.6rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line, #d8cbb6); border-left: 4px solid var(--brand, #E07B2A); border-radius: 8px; background: var(--surface-warm, #f7f0e1); }
+    #p2-track-result { margin-top: 0.6rem; padding: 0.6rem 0.7rem; border: 1px solid var(--line, #d8cbb6); border-left: 4px solid var(--brand, #E07B2A); border-radius: 8px; background: var(--surface-warm, #EDF7F2); }
     #p2-track-result ul { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.88rem; }
-    .p2-part-status { padding: 0.4rem; border: 2px solid var(--line, #d8cbb6); border-radius: 8px; background: var(--bg, #fff); color: var(--ink, #2c231a); flex: none; }
+    .p2-part-status { padding: 0.4rem; border: 2px solid var(--line, #d8cbb6); border-radius: 8px; background: var(--bg, #fff); color: var(--ink, #12303A); flex: none; }
     /* PORTAL_PARTS_WRAP_FIX_2026_10_29: part rows wrap so the description keeps readable width on phones */
     .p2-part { flex-wrap: wrap; }
     .p2-part .p2-line-main { flex: 1 1 220px; overflow-wrap: break-word; }
@@ -6256,15 +6256,15 @@
   .p31-tools { display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.7rem; }
   .p31-tools input[type="search"] {
     flex: 1; min-width: 10rem; box-sizing: border-box; padding: 0.55rem 0.75rem;
-    border: 1px solid var(--line, #E6D9C0); border-radius: 8px;
-    background: var(--surface, #FFFDF8); color: var(--ink, #2C231A);
+    border: 1px solid var(--line, #C9E6DF); border-radius: 8px;
+    background: var(--surface, #FFFFFF); color: var(--ink, #12303A);
     font-family: inherit; font-size: 0.92rem;
   }
   .p31-card { margin-bottom: 0.6rem; }
   .p31-src { background: #f3f4f6; color: #4b5563; }
-  .p31-src-manufacturer { background: var(--teal-soft, #DFF0EA); color: #0b5a4d; }
-  .p31-src-ifixit { background: var(--brand-soft, #FBEADB); color: var(--brand-deep, #A63E06); }
-  .p31-src-internal { background: var(--gold-soft, #FBF3DF); color: #7c5a06; }
+  .p31-src-manufacturer { background: var(--teal-soft, #D8F2EF); color: #0b5a4d; }
+  .p31-src-ifixit { background: var(--brand-soft, #FFE9DF); color: var(--brand-deep, #C94A24); }
+  .p31-src-internal { background: var(--gold-soft, #FFF1DC); color: #7c5a06; }
   .p31-more { margin-top: 0.4rem; }
 </style>
 <script>
@@ -6591,7 +6591,7 @@
     return '<article class="portal-card p31-card">' +
       '<div class="portal-card-top"><p class="portal-card-title">' + esc(g.title) + '</p>' +
       '<span class="portal-badge p31-src p31-src-' + esc(g.kind || 'link') + '">' + esc(sourceLabel(g.kind)) + '</span>' +
-      (pinned ? '<span class="portal-badge" style="background:#DFF0EA;color:#0b5a4d;">On this ticket</span>' : '') + '</div>' +
+      (pinned ? '<span class="portal-badge" style="background:#D8F2EF;color:#0b5a4d;">On this ticket</span>' : '') + '</div>' +
       '<p class="portal-card-meta">' +
         (g.device ? esc(g.device) + ' \u00b7 ' : '') + esc(g.category || 'General') +
         (g.tags ? ' \u00b7 ' + esc(g.tags) : '') + '</p>' +
@@ -7388,7 +7388,7 @@ function pbAddHtml(){
   var cur = pbBrandOf();
   var opts = '';
   PB_BRANDS.forEach(function(b){ opts += '<option value="' + esc(b) + '"' + (b === cur ? ' selected' : '') + '>' + esc(b) + '</option>'; });
-  var html = '<div class="pb-add-form" style="border:1px solid var(--line,#e5d9c8); border-radius:12px; padding:0.9rem 1rem; margin-bottom:1rem;">' +
+  var html = '<div class="pb-add-form" style="border:1px solid var(--line,#D7ECE8); border-radius:12px; padding:0.9rem 1rem; margin-bottom:1rem;">' +
     '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Add a new price</h3></div>' +
     '<p style="margin:0.4rem 0;"><label class="portal-small" for="pb-add-brand">Brand</label><br><select id="pb-add-brand" style="width:100%;">' + opts + '</select></p>' +
     '<p style="margin:0.4rem 0;"><label class="portal-small" for="pb-add-newbrand">New brand (only if it is not in the list)</label><br><input type="text" id="pb-add-newbrand" style="width:100%;" placeholder="e.g. OnePlus" /></p>' +
