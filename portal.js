@@ -95,11 +95,12 @@
      * Awaiting Estimate stays out: it is an estimate-only state, never a
      * manual ticket pick. */
   /* V176_31_STATUS_RENAME_2026_11_23 (Austin, Nov 23, 2026: "Use Gemini's list with the renames"): the drawer dropdown, the filter list, the badge/queue maps, the email function and the DB constraint all use the SAME 19 labels, in the approved order. Labels now EQUAL the DB values, so the label<->DB maps are identity maps and the __paid/__qcpass/__qcfail pseudo-choices are gone — QC Passed, QC Failed and Paid & Closed are real statuses. D5 (Awaiting Estimate out of the dropdown) is SUPERSEDED: New Request / Estimate is pickable. Support Requested stays a DB-only value (constraint + filter option for history), hidden from the drawer dropdown. The estimates TABLE keeps its own 'Awaiting Estimate' value (estimate-decide v6 depends on it) — only tickets values rename. */
-  var TICKET_STATUSES = ['New Request / Estimate', 'Scheduled', 'Cancelled', 'En Route', 'In Diagnostics', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'Approved', 'Parts Ordered', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
-  var TICKET_DB_STATUSES = ['New Request / Estimate', 'Scheduled', 'Support Requested', 'Cancelled', 'En Route', 'In Diagnostics', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'Approved', 'Parts Ordered', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
-  var TICKET_STATUS_DB = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
+  /* V176_123_ON_HOLD_2026_12_13 (Austin, Dec 13, 2026): 'On Hold' added after Awaiting Response — a guest ticket can be put On Hold. Staged SQL tickets-status-on-hold.sql widens tickets_status_check; it MUST run in Supabase before/with publish or saving On Hold will fail. On Hold is open (not closed), keeps its queue place. */
+  var TICKET_STATUSES = ['New Request / Estimate', 'Scheduled', 'Cancelled', 'En Route', 'In Diagnostics', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'On Hold', 'Approved', 'Parts Ordered', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
+  var TICKET_DB_STATUSES = ['New Request / Estimate', 'Scheduled', 'Support Requested', 'Cancelled', 'En Route', 'In Diagnostics', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'On Hold', 'Approved', 'Parts Ordered', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
+  var TICKET_STATUS_DB = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'On Hold': 'On Hold', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
   function ticketStatusLabel(db) {
-    var m = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
+    var m = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'On Hold': 'On Hold', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
     return m[db] || db;
   }
   function ticketStatusOptions(currentDb) {
@@ -454,7 +455,7 @@
       reworkwarranty: 'portal-st-rework',
       newrequestestimate: 'portal-st-waiting', scheduled: 'portal-st-waiting',
       enroute: 'portal-st-inprogress', indiagnostics: 'portal-st-inprogress',
-      quotesent: 'portal-st-contacted', awaitingresponse: 'portal-st-contacted',
+      quotesent: 'portal-st-contacted', awaitingresponse: 'portal-st-contacted', onhold: 'portal-st-waiting',
       partsordered: 'portal-st-waitingparts', readyforrepair: 'portal-st-waitingparts',
       inrepair: 'portal-st-inprogress', qualitycheck: 'portal-st-reviewed',
       qcpassed: 'portal-st-ready', qcfailed: 'portal-st-rejected',
@@ -3290,7 +3291,7 @@ function showLogin(errorMsg) {
   /* WARRANTY_PORTAL_2026_11_03: 'Warranty Claim' gets the calm
    * teal queue treatment (portal.css q-rework) — active work, but
    * visually distinct from the yellow In Repair. */
-  var QCLASS = { 'New Request / Estimate': 'q-red', 'Scheduled': 'q-red', 'Support Requested': 'q-red', 'Cancelled': 'q-done', 'En Route': 'q-yellow', 'In Diagnostics': 'q-yellow', 'Unrepairable': 'q-done', 'Quote Sent': 'q-yellow', 'Awaiting Response': 'q-yellow', 'Approved': 'q-lime', 'Parts Ordered': 'q-orange', 'Ready for Repair': 'q-orange', 'In Repair': 'q-yellow', 'Quality Check': 'q-lime', 'QC Passed': 'q-green', 'QC Failed': 'q-red', 'Completed': 'q-done', 'Awaiting Payment': 'q-green', 'Paid & Closed': 'q-done', 'Warranty Claim': 'q-rework' };
+  var QCLASS = { 'New Request / Estimate': 'q-red', 'Scheduled': 'q-red', 'Support Requested': 'q-red', 'Cancelled': 'q-done', 'En Route': 'q-yellow', 'In Diagnostics': 'q-yellow', 'Unrepairable': 'q-done', 'Quote Sent': 'q-yellow', 'Awaiting Response': 'q-yellow', 'On Hold': 'q-orange', 'Approved': 'q-lime', 'Parts Ordered': 'q-orange', 'Ready for Repair': 'q-orange', 'In Repair': 'q-yellow', 'Quality Check': 'q-lime', 'QC Passed': 'q-green', 'QC Failed': 'q-red', 'Completed': 'q-done', 'Awaiting Payment': 'q-green', 'Paid & Closed': 'q-done', 'Warranty Claim': 'q-rework' };
   /* SCAN_TICKET_2026_11_11: the queue search narrows the rows the
    * status filter already fetched — queueAllRows is the current
    * view (whatever loadTickets last loaded) and the search only
@@ -5575,9 +5576,9 @@ function loadTicketThread(client, ticketId) {
           '<span class="portal-muted portal-small" id="portal-ticket-status-msg"></span></div>' +
           /* V174_STATUS_NOTE_2026_11_18 (Austin, Nov 18, 2026): every status change requires a note — the dropdown opens asking for a brief description of the new status; submit, it goes away. No status change without a note.
            * V176: this box IS the repair log for the change - it asks what is happening with the repair and why the status changed. */
-          '<div id="portal-status-note-box" hidden><div class="portal-field"><label for="portal-status-note-input">What is happening with this repair?</label>' +
+          '<div id="portal-status-note-box" hidden><div class="portal-field"><label for="portal-status-note-input" id="portal-status-note-label">What is happening with this repair?</label>' +
           '<input type="text" id="portal-status-note-input" placeholder="e.g. Screen arrived, starting the swap" aria-label="What is happening with this repair?" /></div>' +
-          '<p class="portal-muted portal-small">Why did the status change? This note goes on the repair log.</p>' +
+          '<p class="portal-muted portal-small" id="portal-status-note-help">Why did the status change? This note goes on the repair log.</p>' +
           '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-status-note-submit">Submit</button> ' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-status-note-cancel">Cancel</button> ' +
           '<span class="portal-muted portal-small" id="portal-status-note-msg"></span></div></div>' +
@@ -5955,11 +5956,27 @@ function loadTicketThread(client, ticketId) {
         });
         /* V174_STATUS_NOTE_2026_11_18 (Austin, Nov 18, 2026): picking a status in the dropdown opens the note box - there is no Save button any more (V176_STATUS_REWORK_2026_11_19). The note is required; the save below runs only from Submit. */
         var v174PayLinkPending = false;
-        function v174OpenStatusNote() {
+        function v174OpenStatusNote(nextStatus) {
           var box = $('portal-status-note-box');
           var input = $('portal-status-note-input');
           var nmsg = $('portal-status-note-msg');
           if (!box) return;
+          /* V176_123_ON_HOLD_NOTE_2026_12_13 (Austin, Dec 13, 2026): when we
+             have not heard back from the guest, the ticket goes On Hold and
+             staff must note what is happening with the status. Same required
+             note box, On Hold wording. The note files to ticket_notes (the
+             internal repair log) on Submit below - the guest never sees it. */
+          var noteLabel = $('portal-status-note-label');
+          var noteHelp = $('portal-status-note-help');
+          if (nextStatus === 'On Hold') {
+            if (noteLabel) noteLabel.textContent = 'What is happening with the status?';
+            if (input) { input.placeholder = 'e.g. No word back from the guest since Tuesday \u2014 repair paused, waiting on their go-ahead'; input.setAttribute('aria-label', 'What is happening with the status?'); }
+            if (noteHelp) noteHelp.textContent = 'Required. Say what is happening and what we are waiting on. Internal repair-log note only \u2014 the guest never sees this.';
+          } else {
+            if (noteLabel) noteLabel.textContent = 'What is happening with this repair?';
+            if (input) { input.placeholder = 'e.g. Screen arrived, starting the swap'; input.setAttribute('aria-label', 'What is happening with this repair?'); }
+            if (noteHelp) noteHelp.textContent = 'Why did the status change? This note goes on the repair log.';
+          }
           var wasOpen = !box.hidden;
           box.hidden = false;
           if (nmsg) nmsg.textContent = '';
@@ -6052,14 +6069,14 @@ function loadTicketThread(client, ticketId) {
           var val = v176StatusSel.value;
           if (val === 'Paid & Closed') { v174RunStatusPaid(); return; }
           if (val === 'Awaiting Payment') v174PayLinkPending = true;
-          v174OpenStatusNote();
+          v174OpenStatusNote(val);
         });
         var v174NoteSubmit = $('portal-status-note-submit');
         if (v174NoteSubmit) v174NoteSubmit.addEventListener('click', function () {
           var input = $('portal-status-note-input');
           var nmsg = $('portal-status-note-msg');
           var noteText = input ? trim(input.value) : '';
-          if (!noteText) { if (nmsg) nmsg.textContent = 'Add a brief description first — no status change without a note.'; return; }
+          if (!noteText) { if (nmsg) nmsg.textContent = ($('portal-ticket-status').value === 'On Hold') ? 'Say what is happening with the status first \u2014 no On Hold without a note.' : 'Add a brief description first \u2014 no status change without a note.'; return; }
           /* V176_31_STATUS_RENAME_2026_11_23: the dropdown carries DB values
              directly — no translation before saving. */
           var rawChoice = $('portal-ticket-status').value;

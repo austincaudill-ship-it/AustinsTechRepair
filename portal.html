@@ -718,6 +718,8 @@
               <option value="Unrepairable">Unrepairable</option>
               <option value="Quote Sent">Quote Sent</option>
               <option value="Awaiting Response">Awaiting Response</option>
+              <!-- V176_123_ON_HOLD_2026_12_13 (Austin, Dec 13, 2026): On Hold status, per guest ticket. -->
+              <option value="On Hold">On Hold</option>
               <option value="Approved">Approved</option>
               <option value="Parts Ordered">Parts Ordered</option>
               <option value="Ready for Repair">Ready for Repair</option>
@@ -2049,19 +2051,24 @@
       <div class="portal-panel" id="portal-panel-prices" role="tabpanel" hidden>
         <div class="portal-panel-head"><h2 class="portal-h2">Price Book</h2></div>
         <!-- PRICEBOOK_CLEANUP_2026_11_04: Price Book header cleaned up at Austin's direction (Nov 4, 2026, iPad walkthrough: "This needs cleaned up more"). The old single run-on paragraph is now a short Updated line plus a "How pricing works" rule list, one rule per line, in the panel idiom (subhead + muted small lines). Presentation only — every fact from the old paragraph is preserved; the Google Sheet button, search field, brand filter, results rendering, and all price data are untouched. -->
-        <p class="portal-muted portal-small">Updated Nov 17, 2026</p>
+        <p class="portal-muted portal-small">Updated Dec 13, 2026</p>
         <!-- V152_PRICE_SYNC_2026_11_16: the note below says whether the
              book on screen is the LIVE price_book table (edits here update
              the website too) or the saved copy baked into this page (the
              live list could not be reached). It is filled in by pbLoadLive. -->
         <p class="portal-muted portal-small" id="pb-live-note" hidden></p>
-        <!-- V176_17_LINKS_MOVE_2026_11_22 (Austin, Nov 20, 2026): the Links panel is gone — the four price-source boxes live here, directly above "How pricing works", in Austin's order: Apple, Google, Samsung, ours. Links to each price source, not the price sheet itself. -->
-        <div class="link-grid">
-          <a class="link-card" href="https://support.apple.com/iphone/repair" target="_blank" rel="noopener"><i class="fab fa-apple"></i><strong>Apple&rsquo;s Prices</strong><span>Official repair price anchor</span></a>
-          <a class="link-card" href="https://store.google.com/us/repair-cost-estimator" target="_blank" rel="noopener"><i class="fab fa-google"></i><strong>Google&rsquo;s Prices</strong><span>Official repair price anchor</span></a>
-          <a class="link-card" href="https://www.samsung.com/us/support/cracked-screen-repair/" target="_blank" rel="noopener"><i class="fab fa-android"></i><strong>Samsung&rsquo;s Prices</strong><span>Official repair price anchor</span></a>
-          <a class="link-card" href="https://austinstechrepairgroup.com/#prices" target="_blank" rel="noopener"><i class="fas fa-tags"></i><strong>Our Price Sheet</strong><span>Website price wizard</span></a>
-        </div>
+        <!-- V176_123_PRICEBOOK_FLIPFLOP_2026_12_13 (Austin, Dec 13, 2026): flip-flop — search and book index right at the top of the panel so no scrolling is needed to find a price; the pricing rules below the book; manufacturer pricing links at the way bottom. Block reorder only. -->
+        <!-- PASS9_2026_11_04: the "Open master price list (Google Sheet)" button is REMOVED at Austin's direction (Nov 4, 2026: the price sheet belongs IN the price book, "instead of clicking into another thing"). The book now lives in this panel — brand pages under the search below render the same price data. V152_PRICE_SYNC_2026_11_16: the master source is now the public.price_book table in Supabase, and the website reads the same table, so an edit here updates everywhere. The sheet URL below is kept only as a recovery reference: https://docs.google.com/spreadsheets/d/1EquiqzZUvjoxLiJ-yE446HgiFFsKKHP3a9fVLggRyxo/edit?usp=drivesdk
+             EMBED SLOT: a live sheet embed belongs in this spot, above the search, the day Austin publishes the sheet to the web (in the sheet: File, Share, Publish to web) and hands over the embed URL — an iframe with class "p2-sheet-embed" (styles in portal.css) drops in here with that URL. Until then the panel shows the browsable book, never a possibly-blocked frame. -->
+        <!-- PASS9_2026_11_04: the search is a real search bar now — bigger, pill-rounded, with a search icon (Austin, Nov 4, 2026: the old box "just looks like generic text box"; it needs to be bigger, better looking, with rounded edges). Same input id and behavior, so the filter wiring is unchanged; the brand select stays beside it at the same height. Styles: .p2-price-searchbar in portal.css. -->
+        <div class="p2-form-row p2-price-searchbar"><span class="p2-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="p2-price-search" placeholder="Search device or repair, e.g. iPhone 13 screen" aria-label="Search price book" /></span>
+        <select id="p2-price-brand" aria-label="Filter by brand"><option value="">All brands</option><option>Apple</option><option>Samsung</option><option>Google</option><option>Motorola</option><option>Microsoft</option><option>Sony</option><option>Nintendo</option><option>PlayStation</option><!-- V173_PB_TILE_BRANDS_2026_11_18: the PlayStation tile could never navigate — the brand select had no PlayStation option, so setting sel.value silently cleared it and render() showed the tiles again. Same for Xbox, added below. --><option>Valve</option><option>Xbox</option><option>Fitbit</option><option>Garmin</option><option>Fossil</option><option>Amazfit</option><option>Services</option></select></div>
+        <!-- PRICEBOOK_NAV_EDIT_2026_11_05: navigation rebuilt as Make -> Category -> Model drill-down (brands only on top; device types underneath) and prices are editable in place by Admin-tier staff, with an Add new entry form (edits and additions write straight to public.price_book, the one price source the website reads too; the old public.price_book_edits overlay is retired — see V152_PRICE_SYNC_2026_11_16); script block carries the same marker. -->
+        <!-- PB_TILES_CLEANUP_2026_11_06: top level is now big square brand tiles (Links-card style); category and device levels render as structured nav rows instead of loose pill buttons (the old .p2-book-tab classes had no CSS at all and .portal-btn pills made the "bubbles" the owner reported); the PB seed is re-sorted into true model order, completed (iPhone 16e, Galaxy A16 / A17, Note 10, FE line, Pixel Fold, PS5 Pro, Motorola, Apple Watch SE, Xbox console repair set), stripped of out-of-scope rows (iPhone Duo, Switch / Steam Deck HDMI port, Xbox Speaker / Mic), and every row carries an exact price. Styles: PB_TILES_CLEANUP_2026_11_06 block in portal.css. -->
+        <!-- (the drill-down levels were the bug: pbListBtn stacked .portal-btn pills — border-radius 999px — in loose paragraphs; the tab bar at portal.css .p2-book-tabs was already styled and stays) -->
+        <!-- PASS9_2026_11_04: the book's pages — brand tabs rendered by the price-book script (portal.html, PASS9 block at render()). -->
+        <div id="p2-price-tabs" class="p2-book-tabs" role="tablist" aria-label="Price book sections"></div>
+        <div id="p2-price-results"><p class="portal-muted">Opening the price book&hellip;</p></div>
         <div class="portal-panel-head portal-subhead" style="margin-top:0.5rem;"><h3 class="portal-h3">How pricing works</h3></div>
         <!-- V143_PRICEBOOK_PRICES_2026_11_13 (owner, Nov 13, 2026): "How pricing works" now carries the full settled price list, so anyone logging in sees how prices are built. The old "$50 for standard repairs / $100 for soldering and folding devices / $15 or $35 visit fee" lines were the pre-Nov-12 model and are gone; "folding devices" has no standard time of its own — flag it if one is needed. -->
         <ul class="portal-muted portal-small" style="margin:0 0 4px; padding-left:1.25rem; line-height:2;">
@@ -2074,17 +2081,14 @@
           <li>Member tier discounts apply to the repair price</li>
           <li>Every line carries a standard price &mdash; part cost plus flat labor &mdash; so you can quote straight from the book</li>
         </ul>
-        <!-- PASS9_2026_11_04: the "Open master price list (Google Sheet)" button is REMOVED at Austin's direction (Nov 4, 2026: the price sheet belongs IN the price book, "instead of clicking into another thing"). The book now lives in this panel — brand pages under the search below render the same price data. V152_PRICE_SYNC_2026_11_16: the master source is now the public.price_book table in Supabase, and the website reads the same table, so an edit here updates everywhere. The sheet URL below is kept only as a recovery reference: https://docs.google.com/spreadsheets/d/1EquiqzZUvjoxLiJ-yE446HgiFFsKKHP3a9fVLggRyxo/edit?usp=drivesdk
-             EMBED SLOT: a live sheet embed belongs in this spot, above the search, the day Austin publishes the sheet to the web (in the sheet: File, Share, Publish to web) and hands over the embed URL — an iframe with class "p2-sheet-embed" (styles in portal.css) drops in here with that URL. Until then the panel shows the browsable book, never a possibly-blocked frame. -->
-        <!-- PASS9_2026_11_04: the search is a real search bar now — bigger, pill-rounded, with a search icon (Austin, Nov 4, 2026: the old box "just looks like generic text box"; it needs to be bigger, better looking, with rounded edges). Same input id and behavior, so the filter wiring is unchanged; the brand select stays beside it at the same height. Styles: .p2-price-searchbar in portal.css. -->
-        <div class="p2-form-row p2-price-searchbar"><span class="p2-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="p2-price-search" placeholder="Search device or repair, e.g. iPhone 13 screen" aria-label="Search price book" /></span>
-        <select id="p2-price-brand" aria-label="Filter by brand"><option value="">All brands</option><option>Apple</option><option>Samsung</option><option>Google</option><option>Motorola</option><option>Microsoft</option><option>Sony</option><option>Nintendo</option><option>PlayStation</option><!-- V173_PB_TILE_BRANDS_2026_11_18: the PlayStation tile could never navigate — the brand select had no PlayStation option, so setting sel.value silently cleared it and render() showed the tiles again. Same for Xbox, added below. --><option>Valve</option><option>Xbox</option><option>Fitbit</option><option>Garmin</option><option>Fossil</option><option>Amazfit</option><option>Services</option></select></div>
-        <!-- PRICEBOOK_NAV_EDIT_2026_11_05: navigation rebuilt as Make -> Category -> Model drill-down (brands only on top; device types underneath) and prices are editable in place by Admin-tier staff, with an Add new entry form (edits and additions write straight to public.price_book, the one price source the website reads too; the old public.price_book_edits overlay is retired — see V152_PRICE_SYNC_2026_11_16); script block carries the same marker. -->
-        <!-- PB_TILES_CLEANUP_2026_11_06: top level is now big square brand tiles (Links-card style); category and device levels render as structured nav rows instead of loose pill buttons (the old .p2-book-tab classes had no CSS at all and .portal-btn pills made the "bubbles" the owner reported); the PB seed is re-sorted into true model order, completed (iPhone 16e, Galaxy A16 / A17, Note 10, FE line, Pixel Fold, PS5 Pro, Motorola, Apple Watch SE, Xbox console repair set), stripped of out-of-scope rows (iPhone Duo, Switch / Steam Deck HDMI port, Xbox Speaker / Mic), and every row carries an exact price. Styles: PB_TILES_CLEANUP_2026_11_06 block in portal.css. -->
-        <!-- (the drill-down levels were the bug: pbListBtn stacked .portal-btn pills — border-radius 999px — in loose paragraphs; the tab bar at portal.css .p2-book-tabs was already styled and stays) -->
-        <!-- PASS9_2026_11_04: the book's pages — brand tabs rendered by the price-book script (portal.html, PASS9 block at render()). -->
-        <div id="p2-price-tabs" class="p2-book-tabs" role="tablist" aria-label="Price book sections"></div>
-        <div id="p2-price-results"><p class="portal-muted">Opening the price book&hellip;</p></div>
+        <div class="portal-panel-head portal-subhead" style="margin-top:1rem;"><h3 class="portal-h3">Manufacturer pricing</h3></div>
+        <!-- V176_17_LINKS_MOVE_2026_11_22 (Austin, Nov 20, 2026): the Links panel is gone — the four price-source boxes live here, directly above "How pricing works", in Austin's order: Apple, Google, Samsung, ours. Links to each price source, not the price sheet itself. -->
+        <div class="link-grid">
+          <a class="link-card" href="https://support.apple.com/iphone/repair" target="_blank" rel="noopener"><i class="fab fa-apple"></i><strong>Apple&rsquo;s Prices</strong><span>Official repair price anchor</span></a>
+          <a class="link-card" href="https://store.google.com/us/repair-cost-estimator" target="_blank" rel="noopener"><i class="fab fa-google"></i><strong>Google&rsquo;s Prices</strong><span>Official repair price anchor</span></a>
+          <a class="link-card" href="https://www.samsung.com/us/support/cracked-screen-repair/" target="_blank" rel="noopener"><i class="fab fa-android"></i><strong>Samsung&rsquo;s Prices</strong><span>Official repair price anchor</span></a>
+          <a class="link-card" href="https://austinstechrepairgroup.com/#prices" target="_blank" rel="noopener"><i class="fas fa-tags"></i><strong>Our Price Sheet</strong><span>Website price wizard</span></a>
+        </div>
       </div>
 
       <!-- V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): ATR One's own panel — the four membership signup links, moved out of the shared Square panel below, on their own key (data-tab="atrone"). Nothing here is Square's; the fees table and dashboard links stay in portal-panel-square. -->
@@ -2610,7 +2614,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-121"></script>
+  <script src="portal.js?v=176-123"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
