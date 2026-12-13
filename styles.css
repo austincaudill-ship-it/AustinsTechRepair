@@ -4288,3 +4288,75 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background-size:220% 100%;animation:atrMarbleShimmer 9s ease-in-out infinite alternate}
 @keyframes atrMarbleShimmer{from{background-position:110% 0}to{background-position:-10% 0}}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* ==========================================================================
+   V176_126_DESKTOP_DOCK_NAV_2026_12_13 (Austin, Dec 13, 2026, voice):
+   "What if we put our navigational bar with the logo all the way through
+   the logo to the dark and light mode on the bottom like it is a dock?
+   Like so Mac and Windows users, everybody, it all feels natural. Do
+   that on desktop. Push it live and I will tell you if I like it."
+   Desktop only (>=921px, the existing desktop-nav breakpoint): the whole
+   header bar — logo, nav links, greeting, theme toggle, bag, search,
+   account — becomes one floating liquid-glass dock centered at the
+   bottom of the screen. Mobile (<921px) is untouched: top actions bar +
+   thumb nav exactly as before. Tropical island/marble palette kept.
+   Account quick-glance opens UPWARD from the dock. Body gets bottom
+   room so the dock never covers the footer end. Cookie banner sits
+   above the dock while shown.
+   ========================================================================== */
+@media (min-width:921px){
+  body{padding-bottom:132px}
+  .header{
+    position:fixed;top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));
+    left:50%;transform:translateX(-50%);
+    width:max-content;max-width:calc(100vw - 28px);
+    display:flex;align-items:center;gap:1.1rem;
+    padding:.55rem 1rem;border-radius:28px;
+    background:linear-gradient(120deg,rgba(7,34,46,.92),rgba(11,59,71,.90) 60%,rgba(11,85,99,.88));
+    border:1px solid rgba(46,196,182,.45);
+    box-shadow:0 18px 44px rgba(7,34,46,.38),inset 0 1px 0 rgba(255,255,255,.18);
+    backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
+    z-index:2200;
+  }
+  html[data-theme="dark"] .header{background:linear-gradient(120deg,rgba(5,26,36,.94),rgba(7,34,46,.92) 60%,rgba(11,59,71,.90))}
+  .header-main{display:flex;align-items:center;gap:1.1rem;min-width:0}
+  .header .brand-mark img{width:52px !important;height:52px !important;border-radius:14px}
+  .header .nav-desktop{gap:1.15rem;flex-wrap:nowrap}
+  .header .nav-desktop .nav-link{white-space:nowrap;padding:.45rem .15rem;border-radius:10px}
+  .header-greeting{white-space:nowrap;color:rgba(255,248,241,.85);font-weight:700;font-size:.92rem}
+  .header-actions{display:flex;align-items:center;gap:8px;flex:none}
+  /* quick-glance panel opens upward out of the dock */
+  .header .acct-glance{top:auto;bottom:calc(100% + 12px)}
+  .header .acct-glance-toggle i{transform:rotate(180deg)}
+  .header .acct-glance-toggle[aria-expanded="true"] i{transform:rotate(0deg)}
+  /* cookie banner clears the dock while it is up */
+  .cookie-banner{bottom:104px}
+}
+@media (min-width:921px) and (max-width:1180px){
+  .header{gap:.7rem;padding:.5rem .8rem}
+  .header-main{gap:.7rem}
+  .header .nav-desktop{gap:.75rem}
+  .header .nav-desktop .nav-link{font-size:.92rem}
+  .header-greeting{display:none}
+  .header .brand-mark img{width:44px !important;height:44px !important}
+}
+@media (prefers-reduced-motion:reduce){.header{transition:none}}
+
+/* V176_126_DESKTOP_TOUCH_SLIDER_2026_12_13: touch-first slider + targets.
+   pan-y keeps vertical page scroll native while horizontal swipes reach
+   the pointer handlers; no image drag ghosting mid-swipe. */
+.hero-slides{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.hero-slides img{-webkit-user-drag:none}
+@media (min-width:921px){
+  .hero-slides{cursor:grab}
+  .hero-slides:active{cursor:grabbing}
+  .hero-arrow{min-width:48px;min-height:48px;font-size:1.5rem}
+  .hero-dot{min-height:28px}
+  .header .nav-desktop .nav-link{display:inline-flex;align-items:center;min-height:44px;padding:.55rem .35rem}
+  .header .theme-toggle,.header .cart-bag-btn,.header .site-search-btn,.header .account-btn,.header .acct-glance-toggle{min-width:44px;min-height:44px}
+  .header .brand{display:inline-flex;align-items:center;min-height:52px}
+}
+@media (pointer:coarse){
+  .hero-arrow{min-width:48px;min-height:48px}
+  .hero-dot{min-height:28px}
+}

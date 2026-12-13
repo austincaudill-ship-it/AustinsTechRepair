@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-125" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-126" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -4566,7 +4566,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-125"></script>
+  <script src="script.js?v=176-126"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -13019,12 +13019,13 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
     sb = sb || client(); if (!sb || !btn) return;
     sb.auth.getSession().then(function (s) {
       var u = s && s.data && s.data.session && s.data.session.user;
-      if (!u) { btn.hidden = true; var _bb0 = $('acct-bizhub-btn'); if (_bb0) _bb0.hidden = true; /* V172_BUSINESS_HUB_ROW_2026_11_18 */ return; }
+      if (!u) { btn.hidden = true; var _bb0 = $('acct-bizhub-btn'); if (_bb0) _bb0.hidden = true; var _ab0 = $('emp-dash-link'); if (_ab0) _ab0.hidden = true; /* V176_126_HUB_ROWS_SYNC_2026_12_13: all three hub rows ride this one staff read, fail-closed together */ return; }
       return sb.from('employee_profiles').select('id,role').eq('id', u.id).maybeSingle().then(function (r) {
         var staff = !!(r.data && r.data.id);
         /* V176_12_DROPDOWN_HUBS_2026_11_20 (Austin, Nov 20, 2026): staff see all three hub rows — the Guest Hub row opens the guest face and the Business Hub row the business face (openHubAs, staff-only override); Associate Hub is the real Associate Hub (portal.html). The Guest Hub row is no longer hidden for staff (it was); non-staff still see only their own hub row, and never the Business Hub row. */
         btn.hidden = false; /* V172_BUSINESS_HUB_ROW_2026_11_18 */
         var bizBtn = $('acct-bizhub-btn'); if (bizBtn) bizBtn.hidden = !staff; /* V172_BUSINESS_HUB_ROW_2026_11_18 */
+        var assocBtn = $('emp-dash-link'); if (assocBtn) assocBtn.hidden = !staff || !!r.error; /* V176_126_HUB_ROWS_SYNC_2026_12_13 (Austin, Dec 13, 2026: Guest + Business rows showed, Associate Hub missing): this gate already proved staff for the Business row on its own client, while script.js's separate staff-check client could still answer no-row and keep #emp-dash-link hidden. Sync the Associate row to this same read; error or non-staff hides it, guests never see it. */
         /* V172_BUSINESS_HUB_ROW_2026_11_18: stash the staff role where the hub's preview helpers read it, so the greeting badge can show the staff role at once — the hub's own role read may not have run yet when the account page opens. Only on a clean read: a transient error leaves the cached role alone, same as loadGhubStaffRole. */
         if (!r.error && staff && r.data && r.data.role) { ghubStaffRole = r.data.role; ghubStaffRoleUid = u.id; } else if (!r.error && !staff) { ghubStaffRole = null; ghubStaffRoleUid = u.id; } else if (r.error) { ghubStaffRole = null; ghubStaffRoleUid = u.id; } /* V173_GREETING_BADGE_2026_11_18: never stash an empty role — '' would pin ghubStaffRole to a falsy 'read' value, loadGhubStaffRole would never re-read, and the badge would stay on the audience forever. A staff row with no role leaves the cached role alone so the Hub's own read can still resolve it. V174_BOTH_HUBS_2026_11_18: a failed read (r.error) fails closed to not-staff instead — a stale staff role is what showed Daniel both hubs. */
         /* V170_ROUTING_2026_11_18: the account-page door reads the hub the account
@@ -13037,7 +13038,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         if (!staff) loadAll(), loadPrefs();
       });
     }).catch(function () { /* V174_BOTH_HUBS_2026_11_18: fail closed — a failed gate read hides the staff-only Business Hub row, so a bad read can never show a guest both hubs. The guest's own Hub row is left as it is. */
-      var _bb1 = $('acct-bizhub-btn'); if (_bb1) _bb1.hidden = true;
+      var _bb1 = $('acct-bizhub-btn'); if (_bb1) _bb1.hidden = true; var _ab1 = $('emp-dash-link'); if (_ab1) _ab1.hidden = true; /* V176_126_HUB_ROWS_SYNC_2026_12_13 */
     });
   }
   function openHub(tab) {

@@ -4968,6 +4968,52 @@ if ("serviceWorker" in navigator) {
     if (prevBtn) prevBtn.addEventListener('click', function () { show(current - 1); if (playing) start(); });
     if (nextBtn) nextBtn.addEventListener('click', function () { show(current + 1); if (playing) start(); });
     if (playBtn) playBtn.addEventListener('click', function () { if (playing) pauseTimer(); else playTimer(); });
+    /* V176_126_DESKTOP_TOUCH_SLIDER_2026_12_13 (Austin, Dec 13, 2026:
+       touchscreen MacBook Pro — "make website touch on desktop, slider
+       right on desktop"). Pointer Events cover touch, pen, and mouse
+       drag in one path: swipe/drag left = next slide, right = previous,
+       on desktop and mobile alike. Vertical scrolling is never trapped
+       (touch-action:pan-y in styles.css; a mostly-vertical gesture is
+       ignored here). Buttons/links/controls never start a swipe, and
+       the click that follows a real swipe is swallowed once so a drag
+       ending on a CTA cannot fire it. */
+    var slidesEl = document.querySelector('.hero-slides');
+    if (slidesEl && window.PointerEvent) {
+      var swipe = null, swallowClick = false;
+      slidesEl.addEventListener('pointerdown', function (e) {
+        if (e.button != null && e.button > 0) return;
+        if (e.target.closest && e.target.closest('a,button,input,select,textarea,[data-hero-dot],[data-hero-prev],[data-hero-next],[data-hero-playpause]')) return;
+        swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+      });
+      slidesEl.addEventListener('pointermove', function (e) {
+        if (!swipe || e.pointerId !== swipe.id) return;
+        var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          var active = slides[current];
+          if (active) active.style.transform = 'translateX(' + Math.max(-72, Math.min(72, dx * 0.35)) + 'px)';
+        }
+      });
+      function endSwipe(e, cancelled) {
+        if (!swipe || e.pointerId !== swipe.id) return;
+        var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+        var active = slides[current];
+        if (active) active.style.transform = '';
+        swipe = null;
+        if (cancelled) return;
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          swallowClick = true;
+          show(dx < 0 ? current + 1 : current - 1);
+          if (playing) start();
+          setTimeout(function () { swallowClick = false; }, 350);
+        }
+      }
+      slidesEl.addEventListener('pointerup', function (e) { endSwipe(e, false); });
+      slidesEl.addEventListener('pointercancel', function (e) { endSwipe(e, true); });
+      slidesEl.addEventListener('click', function (e) {
+        if (swallowClick) { e.preventDefault(); e.stopPropagation(); swallowClick = false; }
+      }, true);
+      window.atrHeroSwipe = { show: show, current: function () { return current; } };
+    }
     if (carousel) {
       carousel.addEventListener('mouseenter', function () { if (playing) { elapsed += performance.now() - startTime; cancelAnimationFrame(rafId); } });
       carousel.addEventListener('mouseleave', function () { if (playing) startTime = performance.now(), rafId = requestAnimationFrame(tick); });
