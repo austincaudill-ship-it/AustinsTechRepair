@@ -4143,3 +4143,107 @@ html[data-theme="dark"] a{color:#FF9A7A}
 html{background:#07222E}
 .mobile-bottom-nav{background:linear-gradient(120deg,#07222E,#0B3B47);border-top:1px solid rgba(46,196,182,.35)}
 html[data-theme="dark"] .btn-primary{color:#FFF8F1}
+
+/* ==========================================================================
+   V176_122_DEEPER_NAVY_TAN_2026_12_13 (Austin, Dec 13, 2026, voice):
+   he likes the site going from dark blue to tan, darker overall, not
+   brown, not plain white, clean and inviting. Blue/orange rings were
+   considered and declined ("probably don't do that") — no rings.
+   Also V176_122 store fix: .pd-device/.pd-field display:flex overrode
+   the [hidden] attribute, so the Choose-your-device picker showed on
+   charging cables and other accessories that need no device. Cases
+   and protectors keep the make/model picker; cables pick a connector
+   type and add to bag directly.
+   ========================================================================== */
+:root{--bg:#E7EBD8;--bg-deep:#D8E6DC;--surface:#FFFBF1;--surface-warm:#F6E8D2;--line:#C4D8CC;--line-soft:#DFE3CC}
+body{background:linear-gradient(180deg,#BFE0DA 0%,#E3E7CF 38%,#F0DCBB 72%,#EAD3AC 100%);background-attachment:fixed}
+html[data-theme="dark"] body{background:radial-gradient(1000px 520px at 85% 0%,rgba(255,179,92,.16),transparent 60%),linear-gradient(180deg,#051A24 0%,#07222E 42%,#0C2F38 72%,#17343A 100%);background-attachment:fixed}
+.hero{background:radial-gradient(1100px 480px at 85% -10%,rgba(255,143,163,.38),transparent 60%),radial-gradient(900px 520px at 8% 0%,rgba(20,184,178,.34),transparent 60%),linear-gradient(180deg,rgba(11,85,99,.20),rgba(240,220,187,0) 72%)}
+.footer{background:linear-gradient(180deg,transparent,rgba(11,85,99,.14))}
+.pd-device[hidden],.pd-field[hidden],.pd-error[hidden]{display:none !important}
+
+/* V176_122_FOOTER_CONTACT_QUADRANT_2026_12_13: contact block = big
+   centered left quadrant (spans 2 cols x 2 rows on desktop, extending
+   into Resources' old spot); Resources shifts right. Clean even grid,
+   links tidied. Footnotes/Cloudflare/audience rules untouched. */
+.footer-top{grid-template-columns:repeat(6,1fr);gap:1.4rem 1.6rem;align-items:start}
+.footer-contact{grid-column:span 2;grid-row:span 2;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.6rem 1.4rem;border-radius:var(--radius-lg);background:rgba(20,184,178,.08);border:1px solid rgba(20,184,178,.18)}
+.footer-contact .footer-col-title{font-size:1.25rem;margin-bottom:.6rem}
+.footer-contact p{color:var(--ink-soft) !important;max-width:34ch}
+html[data-theme="dark"] .footer-contact p{color:var(--muted) !important}
+.footer-contact .footer-link{margin:.25rem 0}
+.footer-top>div:last-child{grid-column:span 2}
+.footer-col-title{letter-spacing:.04em;text-transform:uppercase;font-size:.92rem;padding-bottom:.45rem;margin-bottom:.65rem;border-bottom:2px solid rgba(242,96,60,.45)}
+.footer-contact .footer-col-title{text-transform:none;letter-spacing:0;border-bottom:0;padding-bottom:0}
+.footer-link{padding:.16rem 0;margin-bottom:.12rem;line-height:1.45}
+@media (max-width:1024px){
+  .footer-top{grid-template-columns:repeat(3,1fr)}
+  .footer-contact{grid-column:span 3;grid-row:auto}
+  .footer-top>div:last-child{grid-column:span 3}
+}
+@media (max-width:640px){
+  .footer-top{grid-template-columns:repeat(2,1fr);gap:1.2rem 1rem}
+  .footer-contact{grid-column:span 2;padding:1.3rem 1rem}
+  .footer-top>div:last-child{grid-column:span 2}
+}
+
+/* V176_122_HOLIDAY_PHOTO_TEXT_2026_12_13 (Austin, Dec 13, 2026):
+   greeting overlaid on the gift-boxes photo (orange/blue bows).
+   Shown only with the Christmas gift image; the rotation script
+   hides it for other holidays. Buttons above stay untouched. */
+.holiday-photo{position:relative}
+.holiday-photo-text{position:absolute;left:clamp(1rem,4vw,2.6rem);bottom:clamp(1rem,4vw,2.4rem);max-width:min(24ch,62%);margin:0;padding:1rem 1.2rem;border-radius:var(--radius-lg);background:linear-gradient(135deg,rgba(7,34,46,.88),rgba(11,85,99,.78));border:1px solid rgba(46,196,182,.45);box-shadow:0 14px 34px rgba(7,34,46,.35);color:#FFF8F1;font-family:var(--font-display);font-size:clamp(1.35rem,3.4vw,2.3rem);font-weight:700;line-height:1.18;letter-spacing:-.01em;text-align:left;pointer-events:none}
+.holiday-photo-text[hidden]{display:none !important}
+@media (max-width:640px){
+  .holiday-photo-text{left:1rem;right:1rem;bottom:1rem;max-width:none;padding:.85rem 1rem;font-size:clamp(1.2rem,6vw,1.55rem)}
+}
+
+/* ==========================================================================
+   V176_122_ISLAND_HERO_BEACH_FOOTER_2026_12_13 (Austin, Dec 13, 2026, voice):
+   "I just want this website to feel like an island." The slideshow felt
+   cramped: on a small screen the slide text and its picture could not be
+   seen at the same time. Fix: every hero slide's text now sits ON TOP of
+   its picture (readable navy-teal gradient rising from the bottom of the
+   photo, cream text, buttons on the photo), so headline, sub, fine print,
+   buttons, and picture are all visible in one view. Page drifts like an
+   island: turquoise water at the top, warming through shallow water to
+   sand, and the footer sits in the sand at the very bottom behind a
+   shoreline wave, disclaimers included. CSS only: no markup, IDs, links,
+   buttons, carousel wiring, or audience rules changed. No brown, no rings.
+   ========================================================================== */
+/* Island drift: water at the top of the page, beach at the bottom.
+   Scroll attachment so the gradient spans the whole page height. */
+body{background:linear-gradient(180deg,#9ADCD6 0%,#C4EAE0 14%,#E6EFD8 38%,#F3E7CB 66%,#F0DCBB 86%,#EAD3AC 100%);background-attachment:scroll}
+html[data-theme="dark"] body{background:linear-gradient(180deg,#051A24 0%,#07222E 30%,#0C2F38 62%,#14343C 86%,#17343A 100%);background-attachment:scroll}
+.hero{padding:3.2rem 1.5rem 3.4rem}
+.hero-content{max-width:1180px}
+/* Slide = one picture card with its words on it. */
+.hero-slide.is-active{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left;min-height:clamp(540px,74svh,680px);padding:clamp(1.6rem,4.5vw,3.4rem);border-radius:var(--radius-xl);overflow:hidden;isolation:isolate;box-shadow:var(--shadow-lg)}
+.hero-slide.is-active::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(7,34,46,.06) 0%,rgba(7,34,46,.18) 38%,rgba(7,34,46,.74) 62%,rgba(7,34,46,.90) 100%)}
+.hero-slide .hero-photo{position:absolute;inset:0;z-index:-2;margin:0;max-width:none;border:0;border-radius:0;box-shadow:none}
+.hero-slide .hero-photo img{width:100%;height:100%;object-fit:cover}
+.hero-slide .eyebrow{background:rgba(7,34,46,.55);border-color:rgba(255,248,241,.35);color:#FFE9D2;backdrop-filter:blur(4px)}
+.hero-slide .hero-headline{color:#FFF8F1;max-width:16ch;margin-bottom:1rem;text-shadow:0 2px 22px rgba(7,34,46,.45)}
+.hero-slide .hero-headline em{color:#FFB35C}
+.hero-slide .hero-sub{color:rgba(255,248,241,.94);max-width:58ch;margin:0 0 1.4rem;text-shadow:0 1px 14px rgba(7,34,46,.5)}
+.hero-slide .hero-fineprint{color:rgba(255,248,241,.82);max-width:64ch;margin:0 0 1.4rem}
+.hero-slide .hero-cta-group{justify-content:flex-start}
+.hero-slide .btn-outline{color:#FFF8F1;border-color:rgba(255,248,241,.65);background:rgba(7,34,46,.38);backdrop-filter:blur(4px)}
+.hero-slide .btn-outline:hover{color:#FFE9D2;border-color:#FFB35C}
+/* Holiday greeting keeps its place on the gift photo, moved to the top
+   corner so it never fights the slide words along the bottom. */
+.hero-slide .holiday-photo-text{top:clamp(1rem,3vw,2rem);bottom:auto;left:clamp(1rem,3vw,2rem);max-width:min(22ch,58%);font-size:clamp(1.1rem,2.4vw,1.6rem);padding:.8rem 1rem}
+@media (max-width:640px){
+  .hero{padding:2rem .9rem 2.6rem}
+  .hero-slide.is-active{min-height:clamp(540px,76svh,640px);padding:1.4rem 1.25rem 1.6rem;border-radius:1.6rem}
+  .hero-slide .hero-headline{font-size:clamp(2rem,9.5vw,2.6rem);max-width:14ch}
+  .hero-slide .hero-sub{font-size:1rem}
+  .hero-slide .holiday-photo-text{top:1rem;left:1rem;right:auto;max-width:62%;font-size:1.05rem;padding:.65rem .8rem}
+}
+/* Beach footer: shoreline wave, then sand holding columns + disclaimers. */
+.footer{position:relative;margin-top:5rem;border-top:0;padding:3.4rem 0 1.8rem;background:linear-gradient(180deg,#F2DDB4 0%,#EFD9B4 34%,#EAD3AC 100%)}
+.footer::before{content:'';position:absolute;left:0;right:0;top:-59px;height:60px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0,38 C240,8 480,62 720,34 C960,6 1200,58 1440,30 L1440,60 L0,60 Z' fill='%23F2DDB4'/%3E%3C/svg%3E") center/100% 100% no-repeat;filter:drop-shadow(0 -3px 0 rgba(255,251,241,.75))}
+.footer-contact{background:rgba(255,251,241,.55);border-color:rgba(11,85,99,.22)}
+html[data-theme="dark"] .footer{background:linear-gradient(180deg,#17343A 0%,#102A33 45%,#07222E 100%)}
+html[data-theme="dark"] .footer::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0,38 C240,8 480,62 720,34 C960,6 1200,58 1440,30 L1440,60 L0,60 Z' fill='%2317343A'/%3E%3C/svg%3E");filter:drop-shadow(0 -3px 0 rgba(46,196,182,.4))}
+html[data-theme="dark"] .footer-contact{background:rgba(46,196,182,.07);border-color:rgba(46,196,182,.2)}

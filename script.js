@@ -3229,8 +3229,15 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       }
       var deviceWrap = pdEl('pd-device-wrap');
       if (deviceWrap) {
+        /* V176_122_STORE_DEVICE_FIX_2026_12_13 (Austin, Dec 13, 2026):
+           cables and accessories need no device choice — clear any
+           make/model left over from a case so nothing leaks across. */
         deviceWrap.hidden = !p.fit;
-        if (p.fit) pdPopulateBrands();
+        if (p.fit) { pdPopulateBrands(); }
+        else {
+          var bs = pdEl('pd-device-brand'); if (bs) bs.innerHTML = '';
+          var ms = pdEl('pd-device-model'); if (ms) ms.innerHTML = '';
+        }
       }
       pdUpdatePrice();
       var addBtn = pdEl('product-detail-add');
