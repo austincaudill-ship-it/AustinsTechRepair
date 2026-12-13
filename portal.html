@@ -2057,17 +2057,18 @@
              the website too) or the saved copy baked into this page (the
              live list could not be reached). It is filled in by pbLoadLive. -->
         <p class="portal-muted portal-small" id="pb-live-note" hidden></p>
+        <!-- V176_124_PRICEBOOK_SEARCH_ALIASES_2026_12_13 (Austin, Dec 13, 2026): typed PS5 and nothing popped up. Search aliases: PS5/PS4/PS3/PS2/PS1 find PlayStation models incl Slim/Pro, Xbox abbreviations (XSX, XSS, X360, One X/S), plain iPad/iPhone (and i pad / i phone), Neo finds MacBook Neo. -->
+        <!-- V176_124_PRICEBOOK_ADMIN_GATE_2026_12_13 (Austin, Dec 13, 2026): Add new entry / Add a new price is a manager control and was bleeding through to all associates. Fail-closed: manager price controls (Add new entry, Add a new price form, row Edit, editor, save/reset/add handlers) render and run ONLY for Admin tier and above (super_admin, co_super_admin, admin); Technician 1-4 and Guest Service Associate never see them. Order kept: search, one Book index with icons, How pricing works, Manufacturer pricing. -->
+        <!-- V176_124_PRICEBOOK_CLEAN_2026_12_13 (Austin, Dec 13, 2026): Book index was on here twice (tab bar + heading) with the makes listed three times (dropdown, tabs, tiles). Clean panel: search at top, ONE Book index over the make tiles, back buttons for drill-down. Tab bar + All-brands dropdown removed; brand state is a JS variable now. -->
         <!-- V176_123_PRICEBOOK_FLIPFLOP_2026_12_13 (Austin, Dec 13, 2026): flip-flop — search and book index right at the top of the panel so no scrolling is needed to find a price; the pricing rules below the book; manufacturer pricing links at the way bottom. Block reorder only. -->
         <!-- PASS9_2026_11_04: the "Open master price list (Google Sheet)" button is REMOVED at Austin's direction (Nov 4, 2026: the price sheet belongs IN the price book, "instead of clicking into another thing"). The book now lives in this panel — brand pages under the search below render the same price data. V152_PRICE_SYNC_2026_11_16: the master source is now the public.price_book table in Supabase, and the website reads the same table, so an edit here updates everywhere. The sheet URL below is kept only as a recovery reference: https://docs.google.com/spreadsheets/d/1EquiqzZUvjoxLiJ-yE446HgiFFsKKHP3a9fVLggRyxo/edit?usp=drivesdk
              EMBED SLOT: a live sheet embed belongs in this spot, above the search, the day Austin publishes the sheet to the web (in the sheet: File, Share, Publish to web) and hands over the embed URL — an iframe with class "p2-sheet-embed" (styles in portal.css) drops in here with that URL. Until then the panel shows the browsable book, never a possibly-blocked frame. -->
         <!-- PASS9_2026_11_04: the search is a real search bar now — bigger, pill-rounded, with a search icon (Austin, Nov 4, 2026: the old box "just looks like generic text box"; it needs to be bigger, better looking, with rounded edges). Same input id and behavior, so the filter wiring is unchanged; the brand select stays beside it at the same height. Styles: .p2-price-searchbar in portal.css. -->
-        <div class="p2-form-row p2-price-searchbar"><span class="p2-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="p2-price-search" placeholder="Search device or repair, e.g. iPhone 13 screen" aria-label="Search price book" /></span>
-        <select id="p2-price-brand" aria-label="Filter by brand"><option value="">All brands</option><option>Apple</option><option>Samsung</option><option>Google</option><option>Motorola</option><option>Microsoft</option><option>Sony</option><option>Nintendo</option><option>PlayStation</option><!-- V173_PB_TILE_BRANDS_2026_11_18: the PlayStation tile could never navigate — the brand select had no PlayStation option, so setting sel.value silently cleared it and render() showed the tiles again. Same for Xbox, added below. --><option>Valve</option><option>Xbox</option><option>Fitbit</option><option>Garmin</option><option>Fossil</option><option>Amazfit</option><option>Services</option></select></div>
+        <div class="p2-form-row p2-price-searchbar"><span class="p2-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="p2-price-search" placeholder="Search device or repair, e.g. iPhone 13 screen" aria-label="Search price book" /></span></div>
         <!-- PRICEBOOK_NAV_EDIT_2026_11_05: navigation rebuilt as Make -> Category -> Model drill-down (brands only on top; device types underneath) and prices are editable in place by Admin-tier staff, with an Add new entry form (edits and additions write straight to public.price_book, the one price source the website reads too; the old public.price_book_edits overlay is retired — see V152_PRICE_SYNC_2026_11_16); script block carries the same marker. -->
         <!-- PB_TILES_CLEANUP_2026_11_06: top level is now big square brand tiles (Links-card style); category and device levels render as structured nav rows instead of loose pill buttons (the old .p2-book-tab classes had no CSS at all and .portal-btn pills made the "bubbles" the owner reported); the PB seed is re-sorted into true model order, completed (iPhone 16e, Galaxy A16 / A17, Note 10, FE line, Pixel Fold, PS5 Pro, Motorola, Apple Watch SE, Xbox console repair set), stripped of out-of-scope rows (iPhone Duo, Switch / Steam Deck HDMI port, Xbox Speaker / Mic), and every row carries an exact price. Styles: PB_TILES_CLEANUP_2026_11_06 block in portal.css. -->
         <!-- (the drill-down levels were the bug: pbListBtn stacked .portal-btn pills — border-radius 999px — in loose paragraphs; the tab bar at portal.css .p2-book-tabs was already styled and stays) -->
         <!-- PASS9_2026_11_04: the book's pages — brand tabs rendered by the price-book script (portal.html, PASS9 block at render()). -->
-        <div id="p2-price-tabs" class="p2-book-tabs" role="tablist" aria-label="Price book sections"></div>
         <div id="p2-price-results"><p class="portal-muted">Opening the price book&hellip;</p></div>
         <div class="portal-panel-head portal-subhead" style="margin-top:0.5rem;"><h3 class="portal-h3">How pricing works</h3></div>
         <!-- V143_PRICEBOOK_PRICES_2026_11_13 (owner, Nov 13, 2026): "How pricing works" now carries the full settled price list, so anyone logging in sees how prices are built. The old "$50 for standard repairs / $100 for soldering and folding devices / $15 or $35 visit fee" lines were the pre-Nov-12 model and are gone; "folding devices" has no standard time of its own — flag it if one is needed. -->
@@ -6959,11 +6960,11 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
  * and the built-prices table. */
 var PB_BRANDS = [];
 PB.forEach(function(r){ if (PB_BRANDS.indexOf(r.brand) === -1) PB_BRANDS.push(r.brand); });
+var pbBrandState = ''; /* V176_124: selected make (was the All-brands dropdown, removed as a duplicate brand list) */
 var pbLastBrand = null;
-var pbTabsExpanded = false; /* V176_61_PB_COLLAPSE_2026_11_28: collapsed tab bar state — false = show only the selected make, true = show every make tab. Reset on every make change in render(). */
 var pbCat = null;    /* category open on the current make page */
 var pbDevice = null; /* device whose repair rows are showing */
-function pbBrandOf(){ var s = document.getElementById('p2-price-brand'); return s ? s.value : ''; }
+function pbBrandOf(){ return pbBrandState; }
 function pbBrandIdx(brand){ var out = []; PB.forEach(function(r, i){ if (r.brand === brand) out.push(i); }); return out; }
 function pbFindRow(brand, device, repair){
   for (var i = 0; i < PB.length; i++) { if (PB[i].brand === brand && PB[i].device === device && PB[i].repair === repair) return PB[i]; }
@@ -7065,7 +7066,14 @@ function pbDevicesFor(brand, cat){
 var PB_SUPABASE_URL = 'https://lyujxpuicarblpkdzuuc.supabase.co';
 var PB_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dWp4cHVpY2FyYmxwa2R6dXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNjAxMjQsImV4cCI6MjEwNzczNjEyNH0.io4qD7pw878Xx97yoS6xzclO33aa4QYKENpwIyZ06xg';
 var pbClientCache = null;
-var pbIsAdmin = false;
+var pbIsAdmin = false; /* fail-closed until the role lookup proves Admin tier or above */
+var pbRole = null;
+function pbCanManagePrices(){ return pbIsAdmin === true; }
+function pbSetRole(role){
+  pbRole = role ? String(role).trim().toLowerCase() : null;
+  pbIsAdmin = pbRole === 'super_admin' || pbRole === 'co_super_admin' || pbRole === 'admin';
+  if (!pbIsAdmin) { pbAddOpen = false; pbAddError = ''; pbEditIdx = -1; pbEditError = ''; }
+}
 var pbUid = null;
 var pbEditIdx = -1; /* PB index whose inline editor is open; -1 = none */
 var pbEditError = '';
@@ -7093,19 +7101,6 @@ function pbClearEdit(r){
 }
 function pbRegisterBrand(brand){
   if (PB_BRANDS.indexOf(brand) === -1) PB_BRANDS.push(brand);
-  var sel = document.getElementById('p2-price-brand');
-  if (sel) {
-    var found = false;
-    try {
-      var opts = sel.options;
-      if (opts) { for (var j = 0; j < opts.length; j++) { if (opts[j].value === brand) found = true; } }
-      if (!found) {
-        var o = document.createElement('option');
-        o.value = brand; o.textContent = brand;
-        sel.appendChild(o);
-      }
-    } catch (e) { /* the tabs and index still carry the new brand */ }
-  }
 }
 /* ---- V152_PRICE_SYNC_2026_11_16: the live price list ---- */
 /* public.price_book is the one price source now. The baked PB seed above
@@ -7199,27 +7194,29 @@ function pbLoadLive(){
     });
     pbReplaceBook(mapped);
     pbLiveLoaded = true;
-    pbLiveNoteSet('Live price list — edits here update the website too.');
+    pbLiveNoteSet(pbCanManagePrices() ? 'Live price list — edits here update the website too.' : 'Live price list.');
     render();
   });
 }
 function pbInitEdits(){
+  pbSetRole(null); /* manager controls stay hidden until Admin tier is proven */
   var client = pbGetClient();
-  if (!client) { pbLiveNoteSet('Showing the saved price book — the live list is unreachable.'); return; }
+  if (!client) { render(); pbLiveNoteSet('Showing the saved price book — the live list is unreachable.'); return; }
   client.auth.getUser().then(function(res){
     var user = res && res.data ? res.data.user : null;
-    if (!user) { pbLoadLive(); return; }
+    if (!user) { pbSetRole(null); render(); pbLoadLive(); return; }
     pbUid = user.id;
     return client.from('employee_profiles').select('role').eq('id', user.id).maybeSingle()
       .then(function(roleRes){
         var role = roleRes && roleRes.data ? roleRes.data.role : null;
-        pbIsAdmin = role === 'super_admin' || role === 'co_super_admin' || role === 'admin';
+        pbSetRole(role);
         render();
         pbLoadLive();
       });
-  }).catch(function(){ /* the seed book still renders; the live list is best-effort */ pbLoadLive(); });
+  }).catch(function(){ pbSetRole(null); render(); /* the seed book still renders; the live list is best-effort */ pbLoadLive(); });
 }
 function pbSaveEdit(i){
+  if (!pbCanManagePrices()) { pbEditIdx = -1; render(); return; }
   var r = PB[i];
   var input = document.getElementById('pb-edit-input');
   var raw = input ? String(input.value).trim() : '';
@@ -7243,6 +7240,7 @@ function pbSaveEdit(i){
   });
 }
 function pbResetEdit(i){
+  if (!pbCanManagePrices()) { pbEditIdx = -1; render(); return; }
   var r = PB[i];
   var client = pbGetClient();
   if (!client) { pbEditError = 'Not signed in — reload the portal and try again.'; render(); return; }
@@ -7261,8 +7259,7 @@ function pbResetEdit(i){
       if (at > -1) PB.splice(at, 1);
       pbDevice = null; pbCat = null;
       if (!pbBrandIdx(r.brand).length && pbBrandOf() === r.brand) {
-        var sel = document.getElementById('p2-price-brand');
-        if (sel) sel.value = '';
+        pbBrandState = '';
         var bi = PB_BRANDS.indexOf(r.brand);
         if (bi > -1) PB_BRANDS.splice(bi, 1);
       }
@@ -7283,8 +7280,7 @@ function pbResetEdit(i){
 }
 function pbGotoEntry(r){
   pbRegisterBrand(r.brand);
-  var sel = document.getElementById('p2-price-brand');
-  if (sel) sel.value = r.brand;
+  pbBrandState = r.brand;
   pbLastBrand = r.brand;
   pbCat = pbCategoryOf(r.brand, r.device);
   pbDevice = r.device;
@@ -7292,6 +7288,7 @@ function pbGotoEntry(r){
   render();
 }
 function pbAddSave(){
+  if (!pbCanManagePrices()) { pbAddOpen = false; render(); return; }
   var brandSel = document.getElementById('pb-add-brand');
   var newBrandEl = document.getElementById('pb-add-newbrand');
   var devEl = document.getElementById('pb-add-device');
@@ -7337,6 +7334,7 @@ function pbPriceCell(r){
   return '$' + r.price + ' <span class="portal-muted">(all-in $' + r.all_in_price + ')</span>';
 }
 function pbEditorHtml(i){
+  if (!pbCanManagePrices()) return '';
   var r = PB[i];
   var html = '<tr class="pb-edit-row"><td colspan="3">' +
     '<label class="portal-small" for="pb-edit-input">Standard price ($)</label> ' +
@@ -7351,29 +7349,14 @@ function pbEditorHtml(i){
 function pbRowHtml(i){
   var r = PB[i];
   var html = '<tr><td>' + esc(r.device) + '</td><td>' + esc(r.repair) + '</td><td>' + pbPriceCell(r);
-  if (r.edited) html += ' <span class="portal-muted portal-small">&middot; Edited</span>';
-  if (pbIsAdmin) html += ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-edit="' + i + '">Edit</button>';
+  if (r.edited && pbCanManagePrices()) html += ' <span class="portal-muted portal-small">&middot; Edited</span>';
+  if (pbCanManagePrices()) html += ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-edit="' + i + '">Edit</button>';
   html += '</td></tr>';
-  if (pbIsAdmin && pbEditIdx === i) html += pbEditorHtml(i);
+  if (pbCanManagePrices() && pbEditIdx === i) html += pbEditorHtml(i);
   return html;
 }
 function pbTableHtml(idxs){
   return '<div class="portal-table-wrap"><table class="portal-table pb-price-table"><thead><tr><th>Device</th><th>Repair</th><th>Price</th></tr></thead><tbody>' + idxs.map(function(i){ return pbRowHtml(i); }).join('') + '</tbody></table></div>';
-}
-function pbTabsHtml(active){
-  var counts = {};
-  PB.forEach(function(r){ counts[r.brand] = (counts[r.brand] || 0) + 1; });
-  var html = '<button type="button" role="tab" class="p2-book-tab' + (!active ? ' active' : '') + '" data-pb-brand="">Book index</button>';
-  PB_BRANDS.forEach(function(b){ html += '<button type="button" role="tab" class="p2-book-tab' + (active === b ? ' active' : '') + '" data-pb-brand="' + esc(b) + '">' + esc(b) + ' <span class="p2-book-tab-count">' + counts[b] + '</span></button>'; });
-  return html;
-}
-/* V176_61_PB_COLLAPSE_2026_11_28 (Austin, Nov 28, 2026, phone photo): with a make picked, the full tab bar (Book index + every make, ~10 rows tall on a phone) filled the screen and the make's categories sat below the fold, so he had to scroll down past every tab to reach them. When a make is picked the bar now collapses to just the selection plus a Show all makes button — the categories and prices sit right under it, no scrolling. Tapping either collapsed chip expands the full bar again; picking a different make collapses it again. Search already hides the bar and is untouched. */
-function pbTabsCollapsedHtml(active){
-  if (!active) return pbTabsHtml('');
-  var count = 0;
-  PB.forEach(function(r){ if (r.brand === active) count++; });
-  return '<button type="button" role="tab" class="p2-book-tab active" aria-current="true" data-pb-tabs-expand="1">' + esc(active) + ' <span class="p2-book-tab-count">' + count + '</span></button>' +
-    '<button type="button" class="p2-book-tab" data-pb-tabs-expand="1">Show all makes</button>';
 }
 function pbSortRowHtml(brand){
   var cats = pbCatsFor(brand);
@@ -7385,7 +7368,7 @@ function pbSortRowHtml(brand){
   return html + '</div>';
 }
 function pbAddHtml(){
-  if (!pbIsAdmin) return '';
+  if (!pbCanManagePrices()) return '';
   if (!pbAddOpen) {
     return '<p style="text-align:right; margin:0 0 0.6rem;"><button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-add-open="1">+ Add new entry</button></p>';
   }
@@ -7430,18 +7413,49 @@ function pbBackHtml(level, label){
 function pbHeadHtml(text){
   return '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">' + esc(text) + '</h3></div>';
 }
+function pbNormSearch(v){ return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim(); }
+function pbSearchText(r){
+  var base = pbNormSearch(r.brand + ' ' + r.device + ' ' + r.repair);
+  var extra = [];
+  var dev = pbNormSearch(r.device);
+  var m = dev.match(/^playstation ([1-5])\b/);
+  if (m) { extra.push('ps' + m[1]); extra.push('playstation' + m[1]); extra.push('ps ' + m[1]); }
+  if (/^playstation\b/.test(dev)) extra.push('ps');
+  if (/^xbox series x/.test(dev)) extra.push('xsx xbox series x series x');
+  if (/series s\b/.test(dev) && /^xbox/.test(dev)) extra.push('xss xbox series s series s');
+  if (/^xbox one x\b/.test(dev)) extra.push('xbox 1x one x');
+  if (/^xbox one s\b/.test(dev)) extra.push('xbox 1s one s');
+  if (/^xbox one\b/.test(dev)) extra.push('xbox 1');
+  if (/^xbox 360\b/.test(dev)) extra.push('x360 xbox360');
+  if (/^macbook neo\b/.test(dev)) extra.push('neo macbookneo');
+  if (/^macbook\b/.test(dev)) extra.push('mac book mac');
+  if (/^iphone\b/.test(dev)) extra.push('i phone apple phone');
+  if (/^ipad\b/.test(dev)) extra.push('i pad apple tablet');
+  if (/^nintendo switch\b/.test(dev)) extra.push('switch');
+  if (/^galaxy\b/.test(dev)) extra.push('samsung galaxy');
+  if (/^pixel\b/.test(dev)) extra.push('google pixel');
+  return base + ' ' + extra.join(' ');
+}
+function pbSearchMatch(r, q){
+  var nq = pbNormSearch(q);
+  if (!nq) return true;
+  var hay = pbSearchText(r);
+  if (hay.indexOf(nq) > -1) return true;
+  var compactQ = nq.replace(/ /g,''), compactHay = hay.replace(/ /g,'');
+  if (compactHay.indexOf(compactQ) > -1) return true;
+  var toks = nq.split(' ');
+  return toks.every(function(t){ return (' ' + hay + ' ').indexOf(' ' + t + ' ') > -1 || hay.indexOf(t) > -1; });
+}
 function render(){
   var searchEl = document.getElementById('p2-price-search');
   var box = document.getElementById('p2-price-results');
-  var tabs = document.getElementById('p2-price-tabs');
   if (!box) return;
   var q = ((searchEl && searchEl.value) || '').toLowerCase();
   var b = pbBrandOf();
-  if (b !== pbLastBrand) { pbLastBrand = b; pbCat = null; pbDevice = null; pbEditIdx = -1; pbEditError = ''; pbTabsExpanded = false; }
-  if (tabs) tabs.innerHTML = q ? '' : (b && !pbTabsExpanded ? pbTabsCollapsedHtml(b) : pbTabsHtml(b));
+  if (b !== pbLastBrand) { pbLastBrand = b; pbCat = null; pbDevice = null; pbEditIdx = -1; pbEditError = ''; }
   if (q) {
     var idxs = [];
-    PB.forEach(function(r, i){ if ((!b || r.brand === b) && (r.device + ' ' + r.repair).toLowerCase().indexOf(q) > -1) idxs.push(i); });
+    PB.forEach(function(r, i){ if ((!b || r.brand === b) && pbSearchMatch(r, q)) idxs.push(i); });
     idxs = idxs.slice(0, 50);
     if (!idxs.length) { box.innerHTML = '<p class="portal-muted">No price found. Try a shorter search, like iPhone screen.</p>'; return; }
     box.innerHTML = '<p class="portal-muted portal-small">' + idxs.length + ' match' + (idxs.length === 1 ? '' : 'es') + (b ? ' in ' + esc(b) : ' across the book') + ' &mdash; clear the search to go back to the book.</p>' + pbTableHtml(idxs);
@@ -7478,14 +7492,12 @@ function render(){
   box.innerHTML = html3;
 }
 document.addEventListener('click', function(e){
-  var t = e.target && e.target.closest ? e.target.closest('[data-pb-brand],[data-pb-cat],[data-pb-device],[data-pb-back],[data-pb-edit],[data-pb-save],[data-pb-cancel],[data-pb-reset],[data-pb-add-open],[data-pb-add-save],[data-pb-add-cancel],[data-pb-tabs-expand]') : null;
+  var t = e.target && e.target.closest ? e.target.closest('[data-pb-brand],[data-pb-cat],[data-pb-device],[data-pb-back],[data-pb-edit],[data-pb-save],[data-pb-cancel],[data-pb-reset],[data-pb-add-open],[data-pb-add-save],[data-pb-add-cancel]') : null;
   if (!t || t.disabled) return;
-  if (t.getAttribute('data-pb-tabs-expand') !== null) { pbTabsExpanded = true; render(); return; }
   var brand = t.getAttribute('data-pb-brand');
   if (brand !== null) {
-    pbRegisterBrand(brand); /* V173_PB_TILE_BRANDS_2026_11_18: a tile for a brand missing from the select (PlayStation, Xbox) silently cleared sel.value and stayed on the tiles — register the brand first so the set below always lands. */
-    var sel = document.getElementById('p2-price-brand');
-    if (sel) sel.value = brand;
+    pbRegisterBrand(brand);
+    pbBrandState = brand;
     render();
     return;
   }
@@ -7496,12 +7508,15 @@ document.addEventListener('click', function(e){
   var back = t.getAttribute('data-pb-back');
   if (back !== null) {
     pbEditIdx = -1; pbEditError = '';
-    if (back === 'index') { var s2 = document.getElementById('p2-price-brand'); if (s2) s2.value = ''; pbCat = null; pbDevice = null; }
+    if (back === 'index') { pbBrandState = ''; pbCat = null; pbDevice = null; }
     else if (back === 'make') { pbCat = null; pbDevice = null; }
     else { pbDevice = null; }
     render();
     return;
   }
+  var pbManagerAction = t.getAttribute('data-pb-add-open') !== null || t.getAttribute('data-pb-add-save') !== null ||
+    t.getAttribute('data-pb-edit') !== null || t.getAttribute('data-pb-save') !== null || t.getAttribute('data-pb-reset') !== null;
+  if (pbManagerAction && !pbCanManagePrices()) { pbAddOpen = false; pbEditIdx = -1; render(); return; }
   if (t.getAttribute('data-pb-add-open') !== null) { pbAddOpen = true; pbAddError = ''; render(); return; }
   if (t.getAttribute('data-pb-add-cancel') !== null) { pbAddOpen = false; pbAddError = ''; render(); return; }
   if (t.getAttribute('data-pb-add-save') !== null) { pbAddSave(); return; }
@@ -7521,7 +7536,6 @@ document.addEventListener('click', function(e){
 render();
 pbInitEdits();
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='p2-price-search')render();});
-document.addEventListener('change',function(e){if(e.target&&e.target.id==='p2-price-brand')render();});
 /* PORTAL_LIVE_TRACKING_2026_11_01: Tools Live tracking box — any carrier, result renders in place */
 function p2EscT(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function p2TrackRun(){var n=document.getElementById('p2-track-number');var box=document.getElementById('p2-track-result');var v=n?n.value.trim():'';if(!v||!box)return;box.hidden=false;box.innerHTML='<p class="portal-muted portal-small">Checking live status&hellip;</p>';var url='https://lyujxpuicarblpkdzuuc.supabase.co';var anon='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dWp4cHVpY2FyYmxwa2R6dXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNjAxMjQsImV4cCI6MjEwNzczNjEyNH0.io4qD7pw878Xx97yoS6xzclO33aa4QYKENpwIyZ06xg';var client=null;try{client=window.supabase.createClient(url,anon,{auth:{storageKey:'sb-atrg-portal-auth-token',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});}catch(e){}if(!client){box.innerHTML='<p class="portal-error">Live tracking is unavailable right now.</p>';return;}client.auth.getSession().then(function(s){var t=s&&s.data&&s.data.session?s.data.session.access_token:'';return fetch(url+'/functions/v1/track-shipment',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t,'apikey':anon},body:JSON.stringify({tracking_number:v})});}).then(function(r){return r.json();}).then(function(out){if(!out||!out.ok){box.innerHTML='<p class="portal-error">No live status found for that number. Check the number and try again.</p>';return;}if(!out.connected){box.innerHTML='<p class="portal-muted portal-small">Live tracking for ' + p2EscT(out.carrier || 'this carrier') + ' turns on once its developer keys are added. Until then: <a href="https://www.fedex.com/fedextrack/?trknbr='+encodeURIComponent(v)+'" target="_blank" rel="noopener">FedEx</a> &middot; <a href="https://www.ups.com/track?tracknum='+encodeURIComponent(v)+'" target="_blank" rel="noopener">UPS</a> &middot; <a href="https://tools.usps.com/go/TrackConfirmAction?tLabels='+encodeURIComponent(v)+'" target="_blank" rel="noopener">USPS</a></p>';return;}var h='<strong>'+p2EscT(out.status||'')+'</strong>';if(out.detail)h+=' &middot; '+p2EscT(out.detail);var meta=[];if(out.carrier)meta.push(p2EscT(out.carrier));if(out.eta)meta.push('Arriving '+p2EscT(String(out.eta).slice(0,10)));if(out.updated_at)meta.push('Updated '+p2EscT(new Date(out.updated_at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})));if(meta.length)h+='<div class="portal-muted portal-small">'+meta.join(' &middot; ')+'</div>';if(out.events&&out.events.length){h+='<ul>'+out.events.map(function(ev){return '<li>'+p2EscT(ev.text)+(ev.location?' &mdash; '+p2EscT(ev.location):'')+(ev.time?' <span class="portal-muted">('+p2EscT(new Date(ev.time).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+')</span>':'')+'</li>';}).join('')+'</ul>';}box.innerHTML=h;}).catch(function(){box.innerHTML='<p class="portal-error">Couldn&rsquo;t get live status. Try again.</p>';});}

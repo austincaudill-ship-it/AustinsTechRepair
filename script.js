@@ -6360,7 +6360,7 @@ if ("serviceWorker" in navigator) {
       }
       return sb;
     }
-    function show() { link.hidden = false; }
+    function show() { link.hidden = false; clearRechecks(); }
     function hide() { link.hidden = true; }
     hide(); /* fail closed from the first frame */
     /* STAFF_GATE_HARDEN_2026_11_10 (owner report, Nov 10, 2026):
@@ -6380,19 +6380,49 @@ if ("serviceWorker" in navigator) {
        they open their account. A guest's clean answers are never
        retried, and nothing is ever shown on a maybe. */
     var sessionUser = null; /* the user the latest check belongs to */
+    /* V176_124_HUB_ENTRY_REFRESH_2026_12_13 (Austin, Dec 13, 2026:
+       must refresh once or twice to see the Associate Hub entry
+       after sign-in). Root cause: this module owns its OWN Supabase
+       client, created before sign-in. Sign-in happens on the account
+       module's client, so this client's in-memory session can still
+       be empty when the staff check runs — the employee_profiles
+       read then goes out unauthenticated, RLS returns a clean
+       "no row", and that clean answer was treated as final (a real
+       guest), hiding the entry for the whole page life. A refresh
+       rebuilt the client from stored session, so it appeared.
+       Cures, fail-closed throughout: (1) adopt the session handed
+       to us (auth event / enterAccount) via setSession BEFORE the
+       profile read; (2) generation guard so a stale async answer
+       (late null session, older user) can never hide a newer
+       sign-in; (3) bounded re-asks after a sign-in event while the
+       entry is still hidden; (4) storage-event re-ask when another
+       client/tab writes the auth token. */
+    var checkGen = 0;
+    var recheckTimers = [];
+    function clearRechecks() { recheckTimers.forEach(clearTimeout); recheckTimers = []; }
+    function scheduleRechecks(user) {
+      clearRechecks();
+      [900, 2600, 6000].forEach(function (ms) {
+        recheckTimers.push(setTimeout(function () {
+          if (link.hidden && sessionUser && user && sessionUser.id === user.id) { retriedFor = ''; checkFresh(true); }
+        }, ms));
+      });
+    }
     var retryTimer = null;
     var retriedFor = '';    /* user id that already used its one retry */
-    function rpcFallback(client, user, allowRetry) {
+    function rpcFallback(client, user, allowRetry, gen) {
       if (!client || typeof client.rpc !== 'function') { hide(); return; }
       try {
         client.rpc('is_employee').then(function (res) {
+          if (gen !== checkGen) return;
           if (res && !res.error && res.data === true) { show(); return; }
-          if (res && res.error) { transient(user, allowRetry); return; }
+          if (res && res.error) { transient(user, allowRetry, gen); return; }
           hide();
-        }).catch(function () { transient(user, allowRetry); });
-      } catch (e) { transient(user, allowRetry); }
+        }).catch(function () { if (gen === checkGen) transient(user, allowRetry, gen); });
+      } catch (e) { transient(user, allowRetry, gen); }
     }
-    function transient(user, allowRetry) {
+    function transient(user, allowRetry, gen) {
+      if (gen != null && gen !== checkGen) return;
       hide();
       if (!user || !allowRetry) return;
       if (retriedFor === user.id) return;
@@ -6403,19 +6433,36 @@ if ("serviceWorker" in navigator) {
         checkFresh(false);
       }, 2600);
     }
-    function check(user, allowRetry) {
+    function check(user, allowRetry, session) {
+      var gen = ++checkGen;
       if (user && sessionUser && sessionUser.id !== user.id) retriedFor = '';
       sessionUser = user || null;
       var client = getClient();
-      if (!user || !client) { hide(); if (!client) clientRetry(); return; }
-      try {
-        client.from('employee_profiles').select('id').eq('id', user.id).maybeSingle()
-          .then(function (res) {
-            if (res && res.error) { rpcFallback(client, user, allowRetry); return; }
-            if (res && res.data && res.data.id) { show(); } else { hide(); }
-          })
-          .catch(function () { rpcFallback(client, user, allowRetry); });
-      } catch (e) { rpcFallback(client, user, allowRetry); }
+      if (!user || !client) { hide(); clearRechecks(); if (!client) clientRetry(); return; }
+      function runQuery() {
+        if (gen !== checkGen) return;
+        try {
+          client.from('employee_profiles').select('id').eq('id', user.id).maybeSingle()
+            .then(function (res) {
+              if (gen !== checkGen) return; /* stale answer never crosses a newer sign-in/out */
+              if (res && res.error) { rpcFallback(client, user, allowRetry, gen); return; }
+              if (res && res.data && res.data.id) { show(); } else { hide(); }
+            })
+            .catch(function () { if (gen === checkGen) rpcFallback(client, user, allowRetry, gen); });
+        } catch (e) { rpcFallback(client, user, allowRetry, gen); }
+      }
+      /* Adopt the signed-in session into THIS client first, or the
+         profile read goes out unauthenticated and RLS answers a
+         clean no-row for a real associate. */
+      if (session && session.access_token && session.refresh_token &&
+          client.auth && typeof client.auth.setSession === 'function') {
+        try {
+          client.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token })
+            .then(runQuery).catch(runQuery);
+          return;
+        } catch (e) { /* fall through to the plain query */ }
+      }
+      runQuery();
     }
     /* V165_STAFF_RECHECK_2026_11_17 (Austin, Nov 17, 2026): the staff
      * check died silently when supabase-js had not loaded by
@@ -6448,7 +6495,7 @@ if ("serviceWorker" in navigator) {
              belongs to somebody else (or nobody), the check runs
              for THAT user — a sign-out lands on check(null) and
              the button stays hidden. */
-          check(user, allowRetry);
+          check(user, allowRetry, session);
         }).catch(function () {
           hide();
           /* the session read itself failed on a bad connection:
@@ -6462,7 +6509,12 @@ if ("serviceWorker" in navigator) {
         });
       } catch (e) { hide(); }
     }
-    window.atrStaffRecheck = function () { retriedFor = ''; checkFresh(true); };
+    window.atrStaffRecheck = function (session) {
+      retriedFor = '';
+      if (session === false) { checkGen++; sessionUser = null; clearRechecks(); hide(); return; }
+      if (session && session.user) { check(session.user, true, session); scheduleRechecks(session.user); return; }
+      checkFresh(true);
+    };
     var wired = false;
     function wire() {
       if (wired) return;
@@ -6472,8 +6524,15 @@ if ("serviceWorker" in navigator) {
       try {
         if (client.auth && typeof client.auth.onAuthStateChange === 'function') {
           client.auth.onAuthStateChange(function (_event, session) {
+            /* a late INITIAL_SESSION with no session must never hide
+               an entry a real sign-in already showed */
+            if (_event === 'INITIAL_SESSION' && !session && sessionUser) return;
             if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
-            check(session ? session.user : null, true);
+            check(session ? session.user : null, true, session);
+            if (session && session.user) scheduleRechecks(session.user); else clearRechecks();
+          });
+          window.addEventListener('storage', function (e) {
+            if (e && e.key && e.key.indexOf('auth-token') > -1) { retriedFor = ''; checkFresh(true); }
           });
         }
       } catch (e) { hide(); }
