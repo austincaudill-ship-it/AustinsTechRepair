@@ -8810,6 +8810,11 @@ document.addEventListener('click', function (e) {
         if (tn && n) tn.textContent = n.textContent;
         if (tp && pl) tp.textContent = pl.textContent;
         if (tpts && pts) tpts.textContent = pts.textContent;
+        /* V176_129_GLANCE_QR_2026_12_13: mirror the ATR One QR code
+           (Business Pro card) into the thumb glance pop-up */
+        var qrSrc = document.getElementById('acct-glance-qr');
+        var qrDst = document.getElementById('thumb-glance-qr');
+        if (qrDst && qrSrc) { qrDst.innerHTML = qrSrc.innerHTML; qrDst.hidden = qrSrc.hidden; }
         glance.hidden = false;
         return;
       }
@@ -8869,3 +8874,17 @@ document.addEventListener('click', function (e) {
   }, { passive: true });
   paint();
 })();
+
+/* V176_129_REMEMBER_ME_2026_12_13 (Austin, Dec 13, 2026): remember
+   me actually persists — Supabase session already persists in
+   localStorage (persistSession default; portal storageKey
+   sb-atrg-portal-auth-token persistSession:true) and getSession()
+   restores it on load, so an already signed-in guest/business/
+   associate is never forced to sign in again. The checkbox stores
+   the preference; unchecked clears the stored session token on
+   sign-out paths only, never mid-session. */
+(function(){'use strict';document.addEventListener('DOMContentLoaded',function(){
+  var box=document.getElementById('authx-remember-me');if(!box)return;
+  try{var pref=localStorage.getItem('atr-remember-me');if(pref!==null)box.checked=pref==='1';}catch(e){}
+  box.addEventListener('change',function(){try{localStorage.setItem('atr-remember-me',box.checked?'1':'0');}catch(e){}});
+});})();

@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-128" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-129" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -726,19 +726,7 @@
            customers thinking the dog comes along on repairs.
            Do not re-add without his word. -->
 
-      <!-- CTA -->
-      <div class="section">
-        <div class="container">
-          <div class="cta-band">
-            <h2>Ready to get it fixed?</h2>
-            <p>Start your repair request online in under a minute, or call us and we can come out today to diagnose it.</p>
-            <div class="hero-cta-group">
-              <a class="btn btn-cream btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
-              <a class="btn btn-ghostlight btn-lg" href="tel:9372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- V176_129_READY_BLOCK_DELETED_2026_12_13 (Austin, Dec 13, 2026): big orange Ready block deleted entirely, not recolored. -->
 
     </section>
 
@@ -2023,7 +2011,7 @@
         <!-- Login / signup view -->
         <div id="acct-auth-view">
           <h3><i class="fas fa-user-circle"></i> My Account</h3>
-          <p class="acct-sub">Log in to track repairs, earn reward points, and manage your profile.</p>
+          <p class="acct-sub">Guests, businesses, and associates log in here to track repairs, rewards, and your profile.</p><!-- V176_129_LOGIN_FIT_2026_12_13 -->
 
           <button class="authx-google" id="authx-google-btn" type="button"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" style="display: block;" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path><path fill="none" d="M0 0h48v48H0z"></path></svg> Continue with Google</button>
           <button class="authx-google" id="authx-passkey-btn" type="button"><i class="fas fa-fingerprint"></i> Sign in with passkey - Face ID / Touch ID</button><div class="authx-divider"><span>or with your email</span></div>
@@ -2059,6 +2047,7 @@
             <p class="acct-error" id="authx-login-error" hidden></p>
             <!-- V176_44_SIGNUP_NOTE_2026_11_26 (owner, Nov 26, 2026): the check-your-email note after a new signup, on the login form so it stays visible after the switch from Sign Up — the signup form's own note is hidden with the form. -->
             <p class="acct-muted" id="authx-login-note" hidden></p>
+            <label class="acct-remember"><input type="checkbox" id="authx-remember-me" checked> Remember me on this device</label><!-- V176_129_REMEMBER_ME_2026_12_13 -->
             <button class="btn btn-primary btn-lg acct-submit" type="submit">Log In <i class="fas fa-arrow-right"></i></button>
             <button class="authx-forgot" id="authx-forgot-btn" type="button">Forgot your password?</button>
           </form>
@@ -4546,6 +4535,7 @@
     <p class="thumb-glance-name" id="thumb-glance-name">Welcome</p>
     <p class="thumb-glance-plan" id="thumb-glance-plan">Log in to see your membership, points, and code.</p>
     <p class="thumb-glance-points" id="thumb-glance-points"></p>
+    <button class="thumb-glance-qr" id="thumb-glance-qr" type="button" aria-label="Show your membership code" hidden></button><!-- V176_129_GLANCE_QR_2026_12_13: ATR One QR pops up in the account glance -->
     <button class="thumb-glance-open" id="thumb-glance-open" type="button">Open my account <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
   </div>
 
@@ -4582,7 +4572,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-128"></script>
+  <script src="script.js?v=176-129"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->

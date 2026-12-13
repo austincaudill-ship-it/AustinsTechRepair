@@ -4543,3 +4543,261 @@ body::before{inset:-10% 0;will-change:transform;
 .thumb-glance-points:empty{display:none}
 .thumb-glance-open{margin-top:.8rem;min-height:48px;width:100%;border:0;border-radius:999px;background:linear-gradient(135deg,#0e7490,#14b8a6);color:#fff;font:inherit;font-weight:900;cursor:pointer}
 @media (min-width:921px){.thumb-glance{display:none!important}}
+
+/* V176_129_THINNER_DOCK_FOOTER_CLEAR_2026_12_13 (Austin, Dec 13, 2026):
+   bottom dock thinner desktop + mobile so it stops blocking the
+   footer end. Cloudflare badge sits alone at the very bottom of
+   the footer (footnote law) and must stay fully visible above the
+   dock at page end: footer bottom padding reserves dock height
+   plus clearance at both breakpoints. Touch targets stay >=40px. */
+@media (min-width:921px){
+  body{padding-bottom:104px}
+  .header{bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:.85rem;padding:.32rem .8rem;border-radius:22px}
+  .header-main{gap:.85rem}
+  .header .brand{min-height:42px}
+  .header .brand-mark img{width:40px !important;height:40px !important;border-radius:11px}
+  .header .nav-desktop{gap:.9rem}
+  .header .nav-desktop .nav-link{min-height:40px;padding:.35rem .3rem}
+  .header .nav-link.active{padding:.32rem .75rem}
+  .header-actions{gap:6px}
+  .header .theme-toggle,.header .cart-bag-btn,.header .site-search-btn,.header .account-btn,.header .acct-glance-toggle{min-width:40px;min-height:40px}
+  .cookie-banner{bottom:78px}
+  .footer{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+}
+@media (min-width:921px) and (max-width:1180px){
+  .header{gap:.55rem;padding:.3rem .65rem}
+  .header-main{gap:.55rem}
+  .header .brand-mark img{width:36px !important;height:36px !important}
+}
+@media (max-width:920px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .mobile-bottom-nav{padding:5px 0 calc(5px + env(safe-area-inset-bottom,0px))}
+  .bottom-nav-item{gap:2px;padding:2px 0;font-size:.64rem;min-height:44px;justify-content:center}
+  .bottom-nav-item i{font-size:1rem}
+  .bottom-nav-logo-img{width:26px;height:26px;border-radius:7px}
+  .bottom-store-count{top:0}
+  .thumb-glance{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  .footer{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+}
+/* Cloudflare badge alone at the very bottom, centered, clear of dock */
+.footer .footer-cf{margin-top:1.1rem;margin-bottom:0}
+
+/* V176_129_LOGIN_FIT_2026_12_13 (Austin, Dec 13, 2026): login fits
+   the whole screen on any device — email, password, and Log in
+   visible with no scroll, and the nav dock never covers the login.
+   The auth card is sized to the viewport minus the nav dock reserve
+   (desktop dock ~54px + 10px offset; mobile thumb nav ~55px) and
+   centered in that space. Compact spacing scales with viewport
+   height; short screens (landscape phones) tighten further and put
+   Google/passkey side by side. Inputs stay 16px (no iOS zoom),
+   targets stay >=44px. Signed-in dashboard layout untouched. */
+#account:has(#acct-auth-view:not([hidden])){
+  min-height:calc(100svh - 76px);
+  display:flex;align-items:center;justify-content:center;
+  padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px));
+  box-sizing:border-box;
+}
+#account:has(#acct-auth-view:not([hidden])) .acct-card{
+  width:min(440px,100%);margin:0 auto;
+  padding:clamp(.9rem,2.6svh,1.6rem) clamp(1rem,4vw,1.75rem);
+}
+#acct-auth-view h3{font-size:clamp(1.2rem,3.4svh,1.5rem);margin-bottom:.25rem}
+#acct-auth-view .acct-sub{font-size:.92rem;margin-bottom:clamp(.55rem,1.8svh,1rem)}
+#acct-auth-view .authx-google{min-height:44px;padding:9px 12px;margin-bottom:8px}
+#acct-auth-view .authx-divider{margin:8px 0 4px}
+#acct-auth-view .acct-tabs{margin-bottom:clamp(.6rem,1.8svh,1rem)}
+#acct-auth-view .acct-tab{min-height:44px;padding:.5rem}
+#acct-auth-view .acct-field{margin-bottom:clamp(.55rem,1.7svh,.9rem)}
+#acct-auth-view .acct-field span{margin-bottom:.3rem}
+#acct-auth-view .acct-field input{padding:.68rem .9rem;font-size:16px;min-height:48px;box-sizing:border-box}
+#acct-auth-view .acct-submit{min-height:52px;padding:.75rem 1.4rem}
+#acct-auth-view .authx-forgot{margin-top:8px;min-height:36px}
+@media (max-width:920px){
+  #account:has(#acct-auth-view:not([hidden])){
+    min-height:calc(100svh - 67px);
+    padding-bottom:calc(67px + env(safe-area-inset-bottom,0px));
+  }
+}
+/* Short screens: landscape phones and small windows — everything
+   still on one screen above the nav dock, nothing covered. */
+@media (max-height:560px){
+  #account:has(#acct-auth-view:not([hidden])){padding-top:8px}
+  #account:has(#acct-auth-view:not([hidden])) .acct-card{width:min(640px,100%);padding:.7rem 1.1rem}
+  #acct-auth-view h3{font-size:1.1rem;margin-bottom:.15rem}
+  #acct-auth-view .acct-sub{font-size:.84rem;margin-bottom:.45rem}
+  #acct-auth-view .authx-google{display:inline-flex;width:calc(50% - 4px);min-height:40px;padding:7px 8px;font-size:.86rem;margin-bottom:6px;vertical-align:top}
+  #acct-auth-view #authx-passkey-btn{margin-left:8px}
+  #acct-auth-view .authx-divider{margin:4px 0 2px}
+  #acct-auth-view .acct-tabs{margin-bottom:.5rem}
+  #acct-auth-view .acct-tab{min-height:40px;padding:.35rem}
+  #acct-auth-view .acct-field{margin-bottom:.45rem}
+  #acct-auth-view .acct-field span{font-size:.78rem;margin-bottom:.2rem}
+  #acct-auth-view .acct-field input{min-height:42px;padding:.5rem .8rem}
+  #acct-auth-view .acct-submit{min-height:46px;padding:.55rem 1.2rem}
+  #acct-auth-view .authx-forgot{margin-top:4px;min-height:30px}
+}
+
+/* V176_129_LOGIN_FIT_SHORT_2026_12_13: short viewports compact
+   harder; landscape phones go two-column so email, password, and
+   Log in stay on screen above the nav dock with no scroll. */
+@media (max-height:760px){
+  #account:has(#acct-auth-view:not([hidden])){padding-top:8px}
+  #account:has(#acct-auth-view:not([hidden])) .acct-card{padding:.8rem 1.1rem}
+  #acct-auth-view h3{font-size:1.15rem;margin-bottom:.15rem}
+  #acct-auth-view .acct-sub{font-size:.85rem;margin-bottom:.5rem}
+  #acct-auth-view .authx-google{display:inline-flex;width:calc(50% - 4px);min-height:42px;padding:7px 8px;font-size:.85rem;margin-bottom:6px;vertical-align:top}
+  #acct-auth-view #authx-passkey-btn{margin-left:8px}
+  #acct-auth-view .authx-divider{margin:4px 0 2px}
+  #acct-auth-view .acct-tabs{margin-bottom:.55rem}
+  #acct-auth-view .acct-tab{min-height:42px;padding:.4rem}
+  #acct-auth-view .acct-field{margin-bottom:.5rem}
+  #acct-auth-view .acct-field span{font-size:.8rem;margin-bottom:.22rem}
+  #acct-auth-view .acct-field input{min-height:44px;padding:.55rem .85rem}
+  #acct-auth-view .acct-submit{min-height:48px;padding:.6rem 1.2rem}
+  #acct-auth-view .authx-forgot{margin-top:4px;min-height:32px}
+}
+@media (max-height:480px){
+  #account:has(#acct-auth-view:not([hidden])) .acct-card{width:min(760px,100%);padding:.65rem 1rem}
+  #acct-auth-view{display:grid;grid-template-columns:1fr 1.15fr;column-gap:1.1rem;align-items:start}
+  #acct-auth-view h3{grid-column:1}
+  #acct-auth-view .acct-sub{grid-column:1}
+  #acct-auth-view .authx-google{grid-column:1;width:100%;margin-left:0}
+  #acct-auth-view #authx-passkey-btn{margin-left:0}
+  #acct-auth-view .authx-divider{display:none}
+  #acct-auth-view .acct-tabs{grid-column:2;grid-row:1}
+  #acct-auth-view #authx-signup-type{grid-column:2}
+  #acct-auth-view #authx-login-form,#acct-auth-view #authx-signup-form{grid-column:2;grid-row:2 / span 5}
+}
+
+/* V176_129_DOCK_MAGNIFY_2026_12_13 (Austin, Dec 13, 2026): old Mac
+   dock magnification on the desktop nav dock — hovered/focused
+   item grows, neighbors grow less, touch press is subtle.
+   Transform only, so no layout jump; reduced motion turns it off. */
+@media (min-width:921px){
+  .header .nav-desktop .nav-link,.header .brand,.header .theme-toggle,.header .cart-bag-btn,.header .site-search-btn,.header .account-btn,.header .acct-glance-toggle{
+    transition:transform .18s ease;transform-origin:50% 100%;position:relative}
+  .header .nav-desktop .nav-link:hover,.header .nav-desktop .nav-link:focus-visible,
+  .header .brand:hover,.header .brand:focus-visible,
+  .header .theme-toggle:hover,.header .theme-toggle:focus-visible,
+  .header .cart-bag-btn:hover,.header .cart-bag-btn:focus-visible,
+  .header .site-search-btn:hover,.header .site-search-btn:focus-visible,
+  .header .account-btn:hover,.header .account-btn:focus-visible,
+  .header .acct-glance-toggle:hover,.header .acct-glance-toggle:focus-visible{
+    transform:translateY(-4px) scale(1.18);z-index:3}
+  .header .nav-desktop .nav-link:has(+ .nav-link:hover),
+  .header .nav-desktop .nav-link:hover + .nav-link,
+  .header .nav-desktop .nav-link:has(+ .nav-link:focus-visible),
+  .header .nav-desktop .nav-link:focus-visible + .nav-link{
+    transform:translateY(-2px) scale(1.08);z-index:2}
+  .header .nav-desktop .nav-link:active,.header .brand:active,
+  .header .theme-toggle:active,.header .cart-bag-btn:active,
+  .header .site-search-btn:active,.header .account-btn:active,
+  .header .acct-glance-toggle:active{transform:translateY(-2px) scale(1.06)}
+}
+@media (prefers-reduced-motion:reduce){
+  .header .nav-desktop .nav-link,.header .brand,.header .theme-toggle,.header .cart-bag-btn,.header .site-search-btn,.header .account-btn,.header .acct-glance-toggle{transition:none}
+  .header .nav-desktop .nav-link:hover,.header .brand:hover,.header .theme-toggle:hover,.header .cart-bag-btn:hover,.header .site-search-btn:hover,.header .account-btn:hover,.header .acct-glance-toggle:hover{transform:none}
+}
+
+/* V176_129_LOGIN_FIT_HIDDEN_2026_12_13: hidden auth rows take no
+   space (error/note/signup-type), Google+passkey truly side by
+   side on short screens. */
+#acct-auth-view [hidden]{display:none!important}
+@media (max-height:760px){
+  #acct-auth-view .authx-google{width:calc(50% - 6px)}
+}
+
+/* V176_129_READY_SHIMMER_2026_12_13 (Austin, Dec 13, 2026): bottom
+   CTA above footer — plain device-repair wording, orange gone,
+   tasteful rainbow shimmer block, phone number high contrast on
+   deep navy-teal glass with its own shimmer edge. Reduced motion:
+   shimmer still. */
+.cta-band{
+  background:
+    linear-gradient(115deg,rgba(45,212,191,.28),rgba(96,165,250,.24) 30%,rgba(192,132,252,.20) 55%,rgba(255,143,163,.22) 78%,rgba(253,224,171,.24)),
+    linear-gradient(160deg,#0b3b47 0%,#07222e 70%);
+  border:1.5px solid rgba(192,205,219,.65);
+  box-shadow:0 20px 48px rgba(7,34,46,.32),inset 0 1px 0 rgba(255,255,255,.45);
+  color:#ffffff;
+}
+.cta-band::after{
+  background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.20) 46%,rgba(147,197,253,.16) 52%,rgba(255,182,213,.14) 58%,transparent 72%);
+  background-size:220% 100%;animation:atrMarbleShimmer 10s ease-in-out infinite alternate;
+}
+.cta-band h2{color:#ffffff;text-shadow:0 2px 14px rgba(7,34,46,.55)}
+.cta-band p{color:#e8f4f1}
+.cta-band .btn-cream{background:linear-gradient(135deg,#ffffff,#e0f2fe);color:#0b3b47;box-shadow:0 8px 22px rgba(7,34,46,.35)}
+.cta-band .btn-ghostlight{
+  background:linear-gradient(120deg,rgba(7,34,46,.88),rgba(11,59,71,.85));
+  color:#ffffff;border:2px solid rgba(140,240,225,.85);
+  font-weight:900;letter-spacing:.02em;
+  box-shadow:0 8px 22px rgba(7,34,46,.40),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.cta-band .btn-ghostlight:hover{border-color:#ffffff;color:#ffffff}
+@media (prefers-reduced-motion:reduce){.cta-band::after{animation:none}}
+
+/* V176_129_DOCK_COLOR_REVERT_2026_12_13 (Austin, Dec 13, 2026):
+   whole-dock silver was wrong — nav dock color reverts to the
+   liked navy-teal (same desktop + mobile thumb nav dock, orange
+   accents kept but less orange). Liquid glass lives ONLY on the
+   hover/click/active icon selector, same selector both docks. */
+@media (min-width:921px){
+  .header{
+    background:linear-gradient(120deg,rgba(7,34,46,.94),rgba(11,59,71,.92) 60%,rgba(11,85,99,.90));
+    border:1px solid rgba(46,196,182,.45);color:#fff8f1;
+    box-shadow:0 18px 44px rgba(7,34,46,.38),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  html[data-theme="dark"] .header{background:linear-gradient(120deg,rgba(5,26,36,.95),rgba(7,34,46,.93) 60%,rgba(11,59,71,.91));border-color:rgba(46,196,182,.45);color:#fff8f1}
+  .header .nav-link{color:rgba(255,248,241,.92)}
+  .header .nav-link:hover{color:#ffffff}
+  .header-greeting{color:rgba(255,248,241,.85)}
+  .header .theme-toggle,.header .site-search-btn,.header .account-btn,.header .acct-glance-toggle,.header .cart-bag-btn{
+    color:#fff8f1;border-color:rgba(159,196,194,.45);background:rgba(255,255,255,.06)}
+  /* liquid-glass selector only: hover / focus / active icon */
+  .header .nav-link.active,.header .nav-link:hover,.header .nav-link:focus-visible{
+    color:#ffffff;text-shadow:0 1px 6px rgba(7,34,46,.55);
+    background:linear-gradient(135deg,rgba(46,196,182,.42),rgba(20,184,178,.22) 55%,rgba(255,138,92,.20));
+    border:1.5px solid rgba(192,205,219,.90);border-radius:999px;
+    box-shadow:0 6px 18px rgba(7,34,46,.35),inset 0 1px 0 rgba(255,255,255,.65);
+    backdrop-filter:blur(8px) saturate(1.4);-webkit-backdrop-filter:blur(8px) saturate(1.4);
+  }
+}
+.mobile-bottom-nav{background:linear-gradient(120deg,#07222E,#0B3B47 60%,#0B5563);border-top:1px solid rgba(46,196,182,.35)}
+.bottom-nav-item{color:rgba(255,248,241,.86)}
+.bottom-nav-pill{
+  background:linear-gradient(135deg,rgba(46,196,182,.40),rgba(20,184,178,.20) 55%,rgba(255,138,92,.18));
+  border:1.5px solid rgba(192,205,219,.90);
+}
+.thumb-glance-qr{display:flex;margin:.7rem auto .2rem;width:96px;height:96px;padding:6px;background:#fff;border:1.5px solid rgba(192,205,219,.9);border-radius:12px;cursor:pointer;align-items:center;justify-content:center}
+.thumb-glance-qr[hidden]{display:none!important}
+.thumb-glance-qr svg{width:100%;height:auto;display:block}
+
+/* V176_129_LOGIN_FIT_COMPACT2_2026_12_13: error row compact,
+   short-screen card scales to fit above the nav dock. */
+#acct-auth-view .acct-error{font-size:.8rem;padding:.45rem .6rem;margin-bottom:.5rem;max-height:52px;overflow:auto}
+@media (max-height:760px){
+  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.92}
+}
+@media (max-height:640px){
+  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.82}
+}
+@media (max-height:480px){
+  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.88}
+  #authx-login-form{display:grid;grid-template-columns:1fr 1fr;column-gap:.7rem}
+  #authx-login-form .acct-error,#authx-login-form .acct-muted,#authx-login-form .acct-submit,#authx-login-form .authx-forgot{grid-column:1 / -1}
+}
+
+/* V176_129_READY_BLUE_DOWN_2026_12_13: blue-down gradient shimmer */
+.cta-band{background:
+  linear-gradient(115deg,rgba(45,212,191,.22),rgba(96,165,250,.20) 32%,rgba(192,132,252,.16) 56%,rgba(255,143,163,.16) 80%,rgba(253,224,171,.18)),
+  linear-gradient(180deg,#0e7490 0%,#0b5563 42%,#07222e 100%)}
+
+/* V176_129_REMEMBER_ME_2026_12_13 */
+.acct-remember{display:flex;align-items:center;gap:.5rem;min-height:36px;font-weight:700;font-size:.9rem;cursor:pointer;margin:.1rem 0 .45rem}
+.acct-remember input{width:20px;height:20px;accent-color:#0e7490}
+@media (max-height:600px){
+  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.76}
+}
+@media (max-height:480px){
+  #authx-login-form .acct-remember{grid-column:1 / -1;min-height:30px;margin:0}
+}
