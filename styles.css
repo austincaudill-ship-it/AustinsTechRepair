@@ -4442,3 +4442,104 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
     font-size:.95rem;font-weight:800;white-space:nowrap;
   }
 }
+
+/* V176_128_GUEST_BUSINESS_SWITCH_2026_12_13 (Austin, Dec 13, 2026):
+   staff Guest/Business preview switch on Services, mobile + desktop.
+   Liquid-glass pill, 48px touch targets, white active label. */
+.svc-view-switch{display:inline-flex;align-items:center;gap:.35rem;margin:.85rem auto 0;padding:.35rem;border-radius:999px;background:linear-gradient(135deg,rgba(10,70,84,.72),rgba(7,34,46,.78));border:1px solid rgba(159,196,194,.55);box-shadow:0 10px 28px rgba(7,34,46,.28),inset 0 1px 0 rgba(255,255,255,.28);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25)}
+.svc-view-switch[hidden]{display:none!important}
+.svc-view-switch-label{color:#cfe8e4;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:0 .35rem 0 .6rem;white-space:nowrap}
+.svc-view-switch button{min-height:48px;min-width:96px;padding:.65rem 1.1rem;border:0;border-radius:999px;background:transparent;color:#e8f4f1;font:inherit;font-weight:800;cursor:pointer}
+.svc-view-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#ff8a5c,#f96d4a);color:#fff;box-shadow:0 6px 18px rgba(249,109,74,.38),inset 0 1px 0 rgba(255,255,255,.4)}
+.svc-view-switch button:focus-visible{outline:3px solid #7fd4c9;outline-offset:2px}
+@media (max-width:480px){.svc-view-switch{max-width:calc(100vw - 32px)}.svc-view-switch button{min-width:88px;padding:.65rem .8rem}.svc-view-switch-label{padding-left:.45rem}}
+/* V176_128_FOOTER_AUDIENCE_2026_12_13: hidden footer column stays hidden */
+#footer-col-guest[hidden],#footer-col-business[hidden]{display:none!important}
+
+/* V176_128_THUMB_NAV_2026_12_13 (Austin, Dec 13, 2026, supersedes
+   fixed welcome row): mobile top Welcome/bag/account/moon row
+   removed — controls live in the thumb nav (logo, Services, Store
+   with bag count, Account, Search) and the Search panel (Support,
+   dark/light). Estimate/call pill stays fixed at top; body padding
+   reserves the pill only, no header row to overlap. Desktop dock
+   unchanged. */
+@media (max-width:920px){
+  .header{display:none!important}
+}
+.bottom-nav-item{position:relative}
+.bottom-store-count{position:absolute;top:2px;right:calc(50% - 26px);min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#f96d4a;color:#fff;font-size:.72rem;font-weight:800;line-height:20px;text-align:center;box-shadow:0 2px 8px rgba(7,34,46,.4)}
+.bottom-store-count[hidden]{display:none!important}
+.site-search-actions{display:flex;gap:.6rem;padding:.7rem 1rem 0}
+.site-search-action{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.65rem .8rem;border-radius:999px;border:1px solid rgba(46,196,182,.5);background:linear-gradient(120deg,rgba(7,34,46,.92),rgba(11,59,71,.90));color:#fff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.site-search-action .tt-sun{display:none}
+html[data-theme="dark"] .site-search-action .tt-moon{display:none}
+html[data-theme="dark"] .site-search-action .tt-sun{display:inline}
+
+/* V176_128_NO_TOP_PILL_2026_12_13 (Austin, Dec 13, 2026, final):
+   fixed Request estimate / Call or text pill removed entirely,
+   desktop + mobile — weird over everything. Hero/page buttons
+   remain. Reserved top padding goes with it. Desktop dock and
+   mobile thumb nav stay. */
+.mobile-action-bar{display:none!important}
+@media (min-width:921px){body{padding-top:0}}
+@media (max-width:920px){body{padding-top:0}}
+.shop-bag-row{display:flex;justify-content:center;margin:.6rem 0 1rem}
+.shop-bag-row .btn{min-height:48px}
+.cart-support-link{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;margin-top:.6rem;border-radius:999px;border:1px solid rgba(46,196,182,.5);color:inherit;font-weight:800;text-decoration:none}
+
+/* V176_128_DOCK_SILVER_TRUST_2026_12_13 (Austin, Dec 13, 2026):
+   desktop dock silver liquid-glass, blue/white landing, active
+   button outlined glass with the same energy as the phone pill.
+   Dark orange trust slab recolored tropical blue/teal/sand. */
+@media (min-width:921px){
+  .header{
+    background:linear-gradient(120deg,rgba(248,250,252,.88),rgba(219,234,254,.82) 55%,rgba(204,251,241,.85));
+    border:1.5px solid rgba(192,205,219,.95);
+    box-shadow:0 18px 44px rgba(7,34,46,.22),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -10px 22px rgba(147,197,253,.25);
+    color:#0b3b47;
+  }
+  html[data-theme="dark"] .header{
+    background:linear-gradient(120deg,rgba(226,232,240,.90),rgba(191,219,254,.85) 55%,rgba(153,246,228,.88));
+    border-color:rgba(226,232,240,.95);color:#07222e;
+  }
+  .header .nav-link{color:#0b3b47;font-weight:700}
+  .header .nav-link:hover{color:#0369a1}
+  .header .nav-link.active{
+    color:#ffffff;text-shadow:0 1px 6px rgba(7,34,46,.55);
+    background:linear-gradient(135deg,rgba(46,196,182,.55),rgba(20,184,178,.28) 55%,rgba(255,143,163,.30));
+    border:1.5px solid rgba(140,240,225,.95);border-radius:999px;
+    box-shadow:0 6px 18px rgba(7,34,46,.30),inset 0 1px 0 rgba(255,255,255,.65);
+    padding:.45rem .9rem;
+  }
+  .header-greeting{color:rgba(11,59,71,.85)}
+  .header .theme-toggle,.header .site-search-btn,.header .account-btn,.header .acct-glance-toggle{
+    color:#0b3b47;border-color:rgba(100,150,175,.55);background:rgba(255,255,255,.55)}
+}
+.trustbar{
+  border-color:rgba(20,184,178,.45);
+  background:
+    repeating-conic-gradient(from -90deg at 50% -35%, rgba(255,255,255,.10) 0deg 9deg, rgba(255,255,255,0) 9deg 18deg),
+    radial-gradient(130% 190% at 50% -30%, #2dd4bf 0%, #0e7490 48%, #0b3b47 100%),
+    linear-gradient(180deg,transparent 70%,rgba(243,226,199,.55));
+  box-shadow:0 16px 36px rgba(7,34,46,.28),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.trustbar-item{box-shadow:0 3px 10px rgba(7,34,46,.28)}
+.trustbar-item:hover{box-shadow:0 6px 14px rgba(7,34,46,.32)}
+.trustbar-item i{background:rgba(45,212,191,.18);color:#0e7490}
+/* V176_128_PARALLAX_SHIMMER_2026_12_13 (Austin, Dec 13, 2026):
+   rainbow/marble shimmer moves on scroll, 3D parallax curtain.
+   Transform only via --atr-parallax (rAF in script.js); the sheen
+   layer is oversized so edges never show. Reduced motion: off. */
+body::before{inset:-10% 0;will-change:transform;
+  transform:perspective(900px) translate3d(0,var(--atr-parallax-y,0px),0) rotateX(var(--atr-parallax-tilt,0deg)) scale(1.06)}
+@media (prefers-reduced-motion:reduce){body::before{transform:none;will-change:auto}}
+
+/* V176_128_ACCOUNT_GLANCE_2026_12_13: drop-up glance above thumb nav */
+.thumb-glance{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:2210;width:min(340px,calc(100vw - 32px));padding:1rem 1.1rem;border-radius:22px;background:linear-gradient(135deg,rgba(248,250,252,.96),rgba(219,234,254,.94) 55%,rgba(204,251,241,.95));border:1.5px solid rgba(192,205,219,.95);box-shadow:0 18px 44px rgba(7,34,46,.30),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);color:#0b3b47;text-align:center}
+.thumb-glance[hidden]{display:none!important}
+.thumb-glance-name{font-weight:900;font-size:1.05rem;margin:0 0 .25rem}
+.thumb-glance-plan{margin:0;color:rgba(11,59,71,.82);font-size:.92rem}
+.thumb-glance-points{margin:.35rem 0 0;font-weight:800;color:#0e7490}
+.thumb-glance-points:empty{display:none}
+.thumb-glance-open{margin-top:.8rem;min-height:48px;width:100%;border:0;border-radius:999px;background:linear-gradient(135deg,#0e7490,#14b8a6);color:#fff;font:inherit;font-weight:900;cursor:pointer}
+@media (min-width:921px){.thumb-glance{display:none!important}}

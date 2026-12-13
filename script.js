@@ -205,6 +205,7 @@
         else sessionStorage.removeItem('atr-business');
       } catch (e) {}
       atrApplyAudience();
+      try { if (window.atrSetBusiness) window.atrSetBusiness(pageId === 'b2b'); } catch (e) {} /* V176_128: estimate fees follow the viewed audience */
       var href = '#' + pageId;
       if (window.location.hash !== href) { window.location.hash = href; }
       switchPage(href);
@@ -231,18 +232,43 @@
       /* V173_SIGNED_IN_AUDIENCE_2026_11_18: audience only ('guest' / 'business') — no personal data is stored. */
       try { localStorage.setItem('atrAudience', aud); } catch (e) {}
     }
+    /* V176_128_GUEST_BUSINESS_SWITCH_2026_12_13 (Austin, Dec 13, 2026):
+       owner/staff preview switch + business pricing gate. Austin hit
+       Services on mobile and landed in Business with no way to switch:
+       his account is business AND staff, the old switch link hid for
+       every signed-in account, and its taps were ignored signed-in.
+       Now: staff get a clear Guest/Business switch on both Services
+       pages (mobile + desktop), guest is the staff default, the pick
+       rides sessionStorage 'atr-svc-staff-view'. Business pricing is
+       only for a logged-in verified business account (EIN on file)
+       or that staff preview — signed-out visitors and guest accounts
+       always land guest, and a remembered business pick no longer
+       opens business pricing to the public. */
+    function svcVerifiedBusiness() {
+      try {
+        if (window.atrBusinessEinVerified === true) return true;
+        var raw = null;
+        try { raw = localStorage.getItem('sb-atrg-portal-auth-token'); } catch (e) {}
+        if (!raw) return false;
+        var s = JSON.parse(raw);
+        var md = s && s.user && s.user.user_metadata;
+        return !!(md && md.account_type === 'business' && String(md.ein || '').replace(/\D/g, '').length === 9);
+      } catch (e) { return false; }
+    }
+    function svcStaffView() {
+      try {
+        var v = sessionStorage.getItem('atr-svc-staff-view');
+        return (v === 'guest' || v === 'business') ? v : null;
+      } catch (e) { return null; }
+    }
     function svcEffectiveAudience() {
       /* V173_SIGNED_IN_AUDIENCE_2026_11_18: the audience the Services pages should show, in priority order —
          staff preview, then the signed-in account, then the remembered pick.
          Returns 'business' | 'guest' | null (null = truly unknown, show the chooser). */
       try {
-        var prev = null;
-        try { if (typeof window.atrGhubPreviewValue === 'function') prev = window.atrGhubPreviewValue(); } catch (e2) {}
-        if (prev === 'business') return 'business';
-        if (prev === 'guest') return 'guest';
-        if (svcIsBusinessAccount()) return 'business';
-        if (svcIsSignedIn()) return 'guest';
-        return svcRememberedAudience();
+        if (svcIsAssociateAccount()) return svcStaffView() || 'guest'; /* V176_128: staff default guest, switch to business on purpose */
+        if (svcVerifiedBusiness()) return 'business'; /* V176_128: verified EIN business only */
+        return 'guest'; /* V176_128: public/guest/business-without-EIN never see business pricing */
       } catch (e) { return null; }
     }
     function svcSyncCurrentServicesPage() {
@@ -251,9 +277,15 @@
          session face flag in step, so shared pages paint the right face. A no-op on
          any other page, and a no-op when the audience is truly unknown. */
       var cur = document.querySelector('.page.active');
-      if (!cur || (cur.id !== 'whatwedo' && cur.id !== 'b2b')) return;
+      if (!cur || (cur.id !== 'whatwedo' && cur.id !== 'b2b' && cur.id !== 'atr-one-business')) return;
       var aud = svcEffectiveAudience();
       if (!aud) return;
+      if (cur.id === 'atr-one-business') { /* V176_128: business membership pricing gated the same way */
+        if (aud === 'business') return;
+        if (window.location.hash !== '#atr-one') { window.location.hash = '#atr-one'; }
+        switchPage('#atr-one');
+        return;
+      }
       var want = (aud === 'business') ? 'b2b' : 'whatwedo';
       try {
         if (aud === 'business') sessionStorage.setItem('atr-business', '1');
@@ -272,11 +304,25 @@
          decides, and staff switch faces with the "Preview as" switcher instead. */
       var g = document.getElementById('svc-switch-guest');
       var b = document.getElementById('svc-switch-business');
-      var show = false;
-      try { show = !svcIsSignedIn(); } catch (e) {}
-      try { if (typeof window.atrGhubPreviewValue === 'function' && window.atrGhubPreviewValue()) show = false; } catch (e2) {}
-      if (g) g.hidden = !show;
-      if (b) b.hidden = !show;
+      if (g) g.hidden = true; /* V176_128: old signed-out switch link retired — public is guest, staff use the switch below */
+      if (b) b.hidden = true;
+      var staff = false, aud = 'guest';
+      try { staff = svcIsAssociateAccount(); aud = svcEffectiveAudience() || 'guest'; } catch (e) {}
+      document.querySelectorAll('[data-svc-view-switch]').forEach(function (el) {
+        el.hidden = !staff;
+        el.querySelectorAll('[data-svc-view]').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-svc-view') === aud ? 'true' : 'false');
+        });
+      });
+      /* V176_128_FOOTER_AUDIENCE_2026_12_13: footer shows ONLY the
+         matching audience column — Business column removed from the
+         public footer; it appears only for a verified business
+         account or staff previewing Business. Guest column hides
+         then, so the two never sit side by side routing wrong. */
+      var fg = document.getElementById('footer-col-guest');
+      var fb = document.getElementById('footer-col-business');
+      if (fg) fg.hidden = aud === 'business';
+      if (fb) fb.hidden = aud !== 'business';
     }
     function svcRefreshServicesAudience() {
       /* V173_SIGNED_IN_AUDIENCE_2026_11_18: one hook for every audience change — page switch, sign-in (incl.
@@ -303,9 +349,20 @@
       /* V173_SIGNED_IN_AUDIENCE_2026_11_18: the "Switch to ..." link on a Services page flips the remembered
          pick and routes to the other side. Signed-in taps are ignored — the link is
          hidden while signed in, so a tap that still lands is a stale-UI artifact. */
+      var vw = e.target && e.target.closest ? e.target.closest('[data-svc-view]') : null;
+      if (vw) { /* V176_128: staff Guest/Business preview switch */
+        try { if (!svcIsAssociateAccount()) return; } catch (e3) { return; }
+        e.preventDefault();
+        var vaud = vw.getAttribute('data-svc-view') === 'business' ? 'business' : 'guest';
+        try { sessionStorage.setItem('atr-svc-staff-view', vaud); } catch (e4) {}
+        svcHideChooser();
+        svcGoServices(vaud === 'business' ? 'b2b' : 'whatwedo');
+        svcPaintSwitch();
+        return;
+      }
       var sw = e.target && e.target.closest ? e.target.closest('[data-svc-switch]') : null;
       if (!sw) return;
-      try { if (svcIsSignedIn()) return; } catch (e2) {}
+      try { if (svcIsSignedIn() && !svcIsAssociateAccount()) return; } catch (e2) {}
       e.preventDefault();
       var aud = sw.getAttribute('data-svc-switch') === 'business' ? 'business' : 'guest';
       svcRememberAudience(aud);
@@ -3098,7 +3155,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       btn.classList.add('added');
       var original = btn.innerHTML;
       btn.innerHTML = '<i class="fas fa-check"></i> ' + (label || 'Added');
-      setTimeout(function () { btn.classList.remove('added'); btn.innerHTML = original; }, 1200);
+      setTimeout(function () { btn.classList.remove('added'); btn.innerHTML = original; }, 400);
     }
     function addFromCard(p, btn) {
       /* A case or protector added without its device is a wasted
@@ -6406,9 +6463,25 @@ if ("serviceWorker" in navigator) {
       }
       return sb;
     }
-    function show() { link.hidden = false; clearRechecks(); }
+    /* V176_128_STAFF_ROW_STABLE_2026_12_13 (Austin, Dec 13, 2026:
+       Associate Hub back, then gone again minutes later). Cache the
+       last PROVEN staff result per signed-in user so refresh and
+       account re-renders never flicker the row away while a re-check
+       is in flight or hits a transient error. Fail-closed edges: a
+       clean no-row answer for that user clears the cache and hides;
+       sign-out clears it at once; a different user never inherits
+       it. The cache only ever holds a user id this device already
+       proved staff through the employee_profiles read. */
+    function provenStaffId() {
+      try { var c = JSON.parse(localStorage.getItem('atr-staff-proven') || 'null'); return c && c.userId ? c.userId : null; } catch (e) { return null; }
+    }
+    function provenWrite(user) {
+      try { if (user && user.id) localStorage.setItem('atr-staff-proven', JSON.stringify({ userId: user.id, at: Date.now() })); } catch (e) {}
+    }
+    function provenClear() { try { localStorage.removeItem('atr-staff-proven'); } catch (e) {} }
+    function show(user) { link.hidden = false; clearRechecks(); if (user) provenWrite(user); }
     function hide() { link.hidden = true; }
-    hide(); /* fail closed from the first frame */
+    hide(); /* fail closed from the first frame — proven cache re-shows below once the stored session user matches */
     /* STAFF_GATE_HARDEN_2026_11_10 (owner report, Nov 10, 2026):
        the owner's phone hid this button for a whole session because
        the one check at page load failed on his slow connection and
@@ -6461,15 +6534,16 @@ if ("serviceWorker" in navigator) {
       try {
         client.rpc('is_employee').then(function (res) {
           if (gen !== checkGen) return;
-          if (res && !res.error && res.data === true) { show(); return; }
+          if (res && !res.error && res.data === true) { show(user); return; }
           if (res && res.error) { transient(user, allowRetry, gen); return; }
+          if (user && provenStaffId() === user.id) { link.hidden = false; return; } /* V176_128: ambiguous fallback never drops a proven row */
           hide();
         }).catch(function () { if (gen === checkGen) transient(user, allowRetry, gen); });
       } catch (e) { transient(user, allowRetry, gen); }
     }
     function transient(user, allowRetry, gen) {
       if (gen != null && gen !== checkGen) return;
-      hide();
+      if (!(user && provenStaffId() === user.id)) hide(); /* V176_128: transient error keeps a proven row up */
       if (!user || !allowRetry) return;
       if (retriedFor === user.id) return;
       retriedFor = user.id;
@@ -6484,7 +6558,27 @@ if ("serviceWorker" in navigator) {
       if (user && sessionUser && sessionUser.id !== user.id) retriedFor = '';
       sessionUser = user || null;
       var client = getClient();
-      if (!user || !client) { hide(); clearRechecks(); if (!client) clientRetry(); return; }
+      if (!user) {
+        /* V176_128: a null session answer during a refresh race must
+           not drop a proven row while that user's auth token is
+           still stored. Real sign-out removes the token (and
+           atrStaffRecheck(false) clears explicitly), so that path
+           still fails closed and clears the cache. */
+        var pid = provenStaffId(), stored = null;
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k || k.indexOf('auth-token') === -1) continue;
+            var sess = JSON.parse(localStorage.getItem(k) || 'null');
+            if (sess && sess.user && sess.user.id) { stored = sess.user; break; }
+          }
+        } catch (e) {}
+        if (pid && stored && stored.id === pid) { sessionUser = stored; link.hidden = false; scheduleRechecks(stored); return; }
+        provenClear(); hide(); clearRechecks(); return;
+      }
+      if (provenStaffId() === user.id) link.hidden = false; /* V176_128: no flicker while re-checking a proven staffer */
+      else if (provenStaffId()) { provenClear(); hide(); } /* different user never inherits */
+      if (!client) { if (provenStaffId() !== user.id) hide(); clearRechecks(); clientRetry(); return; }
       function runQuery() {
         if (gen !== checkGen) return;
         try {
@@ -6492,7 +6586,7 @@ if ("serviceWorker" in navigator) {
             .then(function (res) {
               if (gen !== checkGen) return; /* stale answer never crosses a newer sign-in/out */
               if (res && res.error) { rpcFallback(client, user, allowRetry, gen); return; }
-              if (res && res.data && res.data.id) { show(); } else { hide(); }
+              if (res && res.data && res.data.id) { show(user); } else { provenClear(); hide(); } /* V176_128: clean no-row is final — cache cleared */
             })
             .catch(function () { if (gen === checkGen) rpcFallback(client, user, allowRetry, gen); });
         } catch (e) { rpcFallback(client, user, allowRetry, gen); }
@@ -6532,7 +6626,7 @@ if ("serviceWorker" in navigator) {
     }
     function checkFresh(allowRetry) {
       var client = getClient();
-      if (!client || !client.auth || typeof client.auth.getSession !== 'function') { hide(); clientRetry(); return; }
+      if (!client || !client.auth || typeof client.auth.getSession !== 'function') { if (!(sessionUser && provenStaffId() === sessionUser.id)) hide(); clientRetry(); return; }
       try {
         client.auth.getSession().then(function (res) {
           var session = res && res.data ? res.data.session : null;
@@ -6543,7 +6637,7 @@ if ("serviceWorker" in navigator) {
              the button stays hidden. */
           check(user, allowRetry, session);
         }).catch(function () {
-          hide();
+          if (!(sessionUser && provenStaffId() === sessionUser.id)) hide(); /* V176_128 */
           /* the session read itself failed on a bad connection:
              one delayed re-ask, same one-retry budget. */
           if (allowRetry && !retryTimer) {
@@ -6557,7 +6651,22 @@ if ("serviceWorker" in navigator) {
     }
     window.atrStaffRecheck = function (session) {
       retriedFor = '';
-      if (session === false) { checkGen++; sessionUser = null; clearRechecks(); hide(); return; }
+      if (session === false) {
+        /* V176_128: explicit sign-out clears the proven cache — but a
+           null-session race while that user's token is still stored
+           is not a sign-out and must not drop the row. */
+        var pid = provenStaffId(), stored = false;
+        try {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k || k.indexOf('auth-token') === -1) continue;
+            var sess = JSON.parse(localStorage.getItem(k) || 'null');
+            if (sess && sess.user && sess.user.id === pid) { stored = true; break; }
+          }
+        } catch (e) {}
+        if (pid && stored) { link.hidden = false; checkFresh(true); return; }
+        checkGen++; sessionUser = null; clearRechecks(); provenClear(); hide(); return;
+      }
       if (session && session.user) { check(session.user, true, session); scheduleRechecks(session.user); return; }
       checkFresh(true);
     };
@@ -6584,8 +6693,39 @@ if ("serviceWorker" in navigator) {
       } catch (e) { hide(); }
     }
     try {
+      /* V176_128: on refresh, if the stored session user is the last
+         proven staffer, show the row immediately — checkFresh still
+         re-verifies and a clean no-row/sign-out clears it. */
+      try {
+        var pid = provenStaffId();
+        if (pid) {
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k || k.indexOf('auth-token') === -1) continue;
+            var sess = JSON.parse(localStorage.getItem(k) || 'null');
+            if (sess && sess.user && sess.user.id === pid) { sessionUser = sess.user; link.hidden = false; break; }
+          }
+        }
+      } catch (e) {}
       checkFresh(true);
       wire();
+      /* V176_128: proven-row guard — account re-renders and the hub
+         gate are second writers on this row; while the last proven
+         staffer's token is still stored, the row stays up. Sign-out
+         (token + cache cleared) and clean non-staff answers stop
+         the guard on their own. */
+      setInterval(function () {
+        try {
+          var pid = provenStaffId();
+          if (!pid || !link.hidden) return;
+          for (var i = 0; i < localStorage.length; i++) {
+            var k = localStorage.key(i);
+            if (!k || k.indexOf('auth-token') === -1) continue;
+            var sess = JSON.parse(localStorage.getItem(k) || 'null');
+            if (sess && sess.user && sess.user.id === pid) { link.hidden = false; break; }
+          }
+        } catch (e) {}
+      }, 400);
       /* the single 1.5s re-subscribe is gone: a missing client now
        * re-asks through clientRetry (bounded, 6 tries), so a library
        * that arrives late still gets the check and the subscription. */
@@ -8638,4 +8778,94 @@ document.addEventListener('click', function (e) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNavPill);
   else initNavPill();
+})();
+
+/* V176_128_THUMB_NAV_2026_12_13 (Austin, Dec 13, 2026): mobile thumb
+   nav is logo / Services / Store (bag count merged) / Account /
+   Search. Support and the dark/light toggle live in the Search
+   panel. The mobile Welcome/bag/account/moon top row is removed
+   (styles.css hides .header <=920px); the estimate/call pill stays.
+   Account thumb runs the exact header account routing. */
+(function () {
+  'use strict';
+  document.addEventListener('DOMContentLoaded', function () {
+    var acct = document.getElementById('bottom-account-btn');
+    var glance = document.getElementById('thumb-glance');
+    function openFullAccount() {
+      if (glance) glance.hidden = true;
+      var btn = document.getElementById('account-open-btn');
+      if (btn) btn.click();
+      else if (window.location.hash !== '#account') window.location.hash = '#account';
+    }
+    if (acct) acct.addEventListener('click', function (e) {
+      /* V176_128_ACCOUNT_GLANCE: first tap drop-up glance, second tap full account */
+      if (glance && glance.hidden) {
+        e.stopPropagation();
+        var n = document.getElementById('acct-glance-name');
+        var pl = document.getElementById('acct-glance-plan');
+        var pts = document.getElementById('acct-glance-points');
+        var tn = document.getElementById('thumb-glance-name');
+        var tp = document.getElementById('thumb-glance-plan');
+        var tpts = document.getElementById('thumb-glance-points');
+        if (tn && n) tn.textContent = n.textContent;
+        if (tp && pl) tp.textContent = pl.textContent;
+        if (tpts && pts) tpts.textContent = pts.textContent;
+        glance.hidden = false;
+        return;
+      }
+      openFullAccount();
+    });
+    var glanceOpen = document.getElementById('thumb-glance-open');
+    if (glanceOpen) glanceOpen.addEventListener('click', openFullAccount);
+    document.addEventListener('click', function (e) {
+      if (glance && !glance.hidden && !glance.contains(e.target) && e.target !== acct && !(acct && acct.contains(e.target))) glance.hidden = true;
+    });
+    var shopBag = document.getElementById('shop-bag-btn');
+    if (shopBag) shopBag.addEventListener('click', function () { if (window.atrOpenCart) window.atrOpenCart(); });
+    var cartSupport = document.getElementById('cart-support-link');
+    if (cartSupport) cartSupport.addEventListener('click', function () {
+      var close = document.getElementById('cart-close');
+      if (close) close.click();
+    });
+    var theme = document.getElementById('theme-toggle-search');
+    if (theme) theme.addEventListener('click', function () {
+      var t = document.getElementById('theme-toggle');
+      if (t) t.click();
+    });
+    var bag = document.getElementById('cart-bag-count');
+    var store = document.getElementById('bottom-store-count');
+    function syncBag() {
+      if (!bag || !store) return;
+      store.textContent = bag.textContent;
+      store.hidden = bag.hidden;
+    }
+    syncBag();
+    if (bag && store && window.MutationObserver) {
+      new MutationObserver(syncBag).observe(bag, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    }
+  });
+})();
+
+/* V176_128_PARALLAX_SHIMMER_2026_12_13: scroll parallax curtain for
+   the marble/rainbow sheen. rAF-throttled, transform only (CSS var
+   consumed by body::before), passive listener, reduced-motion off. */
+(function () {
+  'use strict';
+  try {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  } catch (e) {}
+  var ticking = false;
+  function paint() {
+    ticking = false;
+    var y = window.scrollY || 0;
+    var shift = Math.max(-90, Math.min(90, y * -0.06));
+    var tilt = Math.max(0, Math.min(2.2, y * 0.0012));
+    var root = document.documentElement.style;
+    root.setProperty('--atr-parallax-y', shift.toFixed(1) + 'px');
+    root.setProperty('--atr-parallax-tilt', tilt.toFixed(2) + 'deg');
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; window.requestAnimationFrame(paint); }
+  }, { passive: true });
+  paint();
 })();

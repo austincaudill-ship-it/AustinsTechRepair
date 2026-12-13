@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-127" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-128" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -273,6 +273,10 @@
           <button class="site-search-clear" id="site-search-clear" type="button" aria-label="Clear search" title="Clear search" hidden><i class="fas fa-times" aria-hidden="true"></i></button>
         </div>
       </div>
+      <div class="site-search-actions"><!-- V176_128_THUMB_NAV_2026_12_13: Support + theme toggle live in the Search panel on mobile -->
+        <a class="site-search-action" href="#support" data-page="support"><i class="fa-solid fa-headset" aria-hidden="true"></i> Support</a>
+        <button class="site-search-action" id="theme-toggle-search" type="button" aria-label="Toggle dark mode"><i class="fas fa-moon tt-moon" aria-hidden="true"></i><i class="fas fa-sun tt-sun" aria-hidden="true"></i> Dark / light</button>
+      </div>
       <div class="site-search-results" id="site-search-results">
         <p class="site-search-hint">Start typing &mdash; search looks across every page, the repair price book, and the store.</p>
       </div>
@@ -316,7 +320,7 @@
             <div class="hero-slide">
               <h2 class="hero-headline">We come to you, <em>anywhere you want</em>*</h2>
               <p class="hero-sub">Professional mobile repairs for phones, computers, tablets, and game consoles &mdash; done at your home or office, backed by a 1-year warranty.</p>
-              <p class="hero-fineprint">*Within 30 miles &mdash; the visit fee (dispatch fee) is $14.99 for guests, $34.99 for business. Over 30 miles is an extra $1 per mile.</p>
+              <p class="hero-fineprint">*Within 30 miles &mdash; the visit fee (dispatch fee) is <span class="aud-g">$14.99</span><span class="aud-b">$34.99</span>. Over 30 miles is an extra $1 per mile.</p>
               <div class="hero-cta-group">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
@@ -351,7 +355,7 @@
             <div class="hero-slide">
               <h2 class="hero-headline">Free estimates, <em>always.</em></h2>
               <p class="hero-sub">Tell us what is wrong and get a straight answer on price before any work starts. No charge to find out what your repair will cost.</p>
-              <p class="hero-fineprint">Estimates are always free. A non-refundable visit fee secures your mobile appointment &mdash; $14.99 for guests, $34.99 for business &mdash; plus a tech bench fee of $34.99 for guests, $64.99 for business, when one is needed.</p>
+              <p class="hero-fineprint">Estimates are always free. A non-refundable visit fee secures your mobile appointment &mdash; <span class="aud-g">$14.99</span><span class="aud-b">$34.99</span> &mdash; plus a tech bench fee of <span class="aud-g">$34.99</span><span class="aud-b">$64.99</span>, when one is needed.</p>
               <div class="hero-cta-group">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo" data-services-route><i class="fas fa-wrench"></i> Request an estimate</a>
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
@@ -639,8 +643,8 @@
       <div class="section section-alt" id="home-reviews">
         <div class="container">
           <div class="section-header center">
-            <p class="eyebrow">Guest reviews</p>
-            <h2 class="section-title">What local guests are saying</h2>
+            <p class="eyebrow">Reviews</p><!-- V176_128_REVIEWS_HEADING_2026_12_13 (Austin, Dec 13, 2026): Reviews only, both audiences. -->
+            <h2 class="section-title">What locals are saying</h2>
           </div>
           <div class="testimonials-grid">
             <!-- SERVICES_SINGLE_DOOR_2026_11_09 (owner, Nov 9, 2026):
@@ -839,6 +843,7 @@
           <div class="section-header center">
             <p class="eyebrow">Services We Offer</p>
             <h1 class="section-title">Guest Services</h1>
+            <div class="svc-view-switch" data-svc-view-switch hidden role="group" aria-label="Preview services as"><span class="svc-view-switch-label">Viewing as</span><button type="button" data-svc-view="guest" aria-pressed="true">Guest</button><button type="button" data-svc-view="business" aria-pressed="false">Business</button></div><!-- V176_128_GUEST_BUSINESS_SWITCH_2026_12_13 -->
             <p class="svc-switch" id="svc-switch-guest" hidden style="margin-top:0.5rem;"><button type="button" data-svc-switch="business" style="background:none;border:0;padding:0;color:#0057B8;text-decoration:underline;cursor:pointer;font:inherit;">Switch to business services</button></p><!-- V173_SIGNED_IN_AUDIENCE_2026_11_18 -->
           </div>
           <!-- MIRROR_RULE_2026_11_12 (owner, Nov 12, 2026): Guest Services mirrors Business Services — same structure, same order: intro, four trust blocks, ATR One pitch, service cards, Why we should fix it, pricing at the bottom. Guest wording and guest prices only. All body copy reuses the page's own words; no new claims, prices, or services. -->
@@ -1147,7 +1152,7 @@
               <div class="estimate-box oo-repair-only">
                 <p class="label" id="estimate-label">Estimated price range</p>
                 <p class="price" id="estimate-price">Pick a service to see your estimate</p><!-- V176_64_AUDIT_FIX_2026_11_28: neutral placeholder (was "$60 – $150"); rfUpdateEstimate in script.js always replaces this text once a repair is picked, and the box is hidden in One-on-One mode. No repair price logic changed. -->
-                <p class="note" id="estimate-note">Final pricing is confirmed once we've inspected the device. Estimates are always free. A non-refundable visit fee secures your mobile appointment &mdash; $14.99 for guests, $34.99 for business &mdash; plus a tech bench fee of $34.99 for guests, $64.99 for business, when one is needed. It covers the trip to you, and it&rsquo;s due when you book. ATR One Plus (paid) members pay no visit fee or tech bench fee for devices covered under their plan.</p>
+                <p class="note" id="estimate-note">Final pricing is confirmed once we've inspected the device. Estimates are always free. A non-refundable visit fee secures your mobile appointment &mdash; <span class="aud-g">$14.99</span><span class="aud-b">$34.99</span> &mdash; plus a tech bench fee of <span class="aud-g">$34.99</span><span class="aud-b">$64.99</span>, when one is needed. It covers the trip to you, and it&rsquo;s due when you book. ATR One Plus (paid) members pay no visit fee or tech bench fee for devices covered under their plan.</p>
               </div>
               <!-- REPAIR_WIZARD_ESTIMATE_FIX_2026_11_06: standing estimate
                    disclaimer (owner, Nov 6, 2026) — a proper, visible
@@ -1872,6 +1877,7 @@
                a clear way back. Search looks across every block. The
                tile STRUCTURE is the only thing borrowed from the
                competitor example the owner shared. -->
+          <div class="shop-bag-row"><button class="btn btn-outline" id="shop-bag-btn" type="button"><i class="fas fa-bag-shopping" aria-hidden="true"></i> Your bag</button></div><!-- V176_128_THUMB_NAV_2026_12_13: bag panel door on Store (header bag row removed on mobile) -->
           <div class="shop-search-wrap">
             <label class="shop-search-label" for="shop-search"><i class="fas fa-search" aria-hidden="true"></i> Search accessories</label>
             <input class="shop-search" id="shop-search" type="search" placeholder="Search cases, chargers, cables, storage…" autocomplete="off">
@@ -2459,6 +2465,7 @@
           <div class="section-header center">
             <p class="eyebrow">ATRG for Business</p>
             <h2 class="section-title">Business Services</h2>
+            <div class="svc-view-switch" data-svc-view-switch hidden role="group" aria-label="Preview services as"><span class="svc-view-switch-label">Viewing as</span><button type="button" data-svc-view="guest" aria-pressed="true">Guest</button><button type="button" data-svc-view="business" aria-pressed="false">Business</button></div><!-- V176_128_GUEST_BUSINESS_SWITCH_2026_12_13 -->
             <p class="svc-switch" id="svc-switch-business" hidden style="margin-top:0.5rem;"><button type="button" data-svc-switch="guest" style="background:none;border:0;padding:0;color:#0057B8;text-decoration:underline;cursor:pointer;font:inherit;">Switch to guest services</button></p><!-- V173_SIGNED_IN_AUDIENCE_2026_11_18 -->
                       </div>
           <div class="card-grid">
@@ -4404,8 +4411,8 @@
           <a class="footer-link" href="#shop" data-page="shop">Store</a> <!-- FOOTER_AUDIENCE_PAGES_2026_11_06 addendum: owner renamed the storefront "Shop" -> "Store" in customer-facing labels (Nov 6, 2026); data-page="shop" is internal and unchanged. -->
           <button class="footer-link a11y-footer-link" id="a11y-btn" type="button" aria-label="Accessibility options" aria-haspopup="true" aria-expanded="false">Accessibility</button>
         </div>
-        <div>
-          <span class="footer-col-title">Guest</span>
+        <div id="footer-col-guest">
+          <span class="footer-col-title">Guest</span><!-- V176_128_FOOTER_AUDIENCE_2026_12_13 -->
           <a class="footer-link" href="#whatwedo" data-page="whatwedo" data-guest="1">Guest Services</a>
           <a class="footer-link" href="#classes" data-page="classes" data-guest="1">One-on-One Guest Classes</a>
           <a class="footer-link" href="#atr-one" data-page="atr-one">ATR One Guest Membership</a>
@@ -4415,7 +4422,7 @@
           <!-- V142_FOOTER_2026_11_13 (owner, Nov 13, 2026): the Account column is gone — its Manage link is split by side, this one under Guest. It opens My Account through the header account button (script.js) and carries NO data-page on purpose, same as the old link. -->
           <a class="footer-link" href="#account" id="footer-account-guest-link">Manage Your ATR One Guest Account</a>
         </div>
-        <div>
+        <div id="footer-col-business" hidden>
           <span class="footer-col-title">Businesses</span>
           <a class="footer-link" href="#b2b" data-page="b2b" data-business="1">Business Services</a>
           <a class="footer-link" href="#classes" data-page="classes" data-business="1">One-on-One Business Classes</a>
@@ -4527,11 +4534,20 @@
     <!-- SERVICES_SINGLE_DOOR_2026_11_09 (owner, Nov 9, 2026): slot 1 is the logo itself — the badge is the home button. -->
     <a href="#home" class="bottom-nav-item bottom-nav-logo active" data-page="home" aria-label="Home"><img class="bottom-nav-logo-img" src="logo-duo.png" alt=""><span class="sr-only">Home</span></a>
     <a href="#whatwedo" class="bottom-nav-item" data-page="whatwedo" data-services-route><i class="fa-solid fa-screwdriver-wrench"></i><span>Services</span></a>
-    <a href="#shop" class="bottom-nav-item" data-page="shop"><i class="fa-solid fa-store"></i><span>Store</span></a>
-    <a href="#support" class="bottom-nav-item" data-page="support"><i class="fa-solid fa-headset"></i><span>Support</span></a>
+    <a href="#shop" class="bottom-nav-item" data-page="shop"><i class="fa-solid fa-store"></i><span>Store</span><span class="cart-count bottom-store-count" id="bottom-store-count" hidden>0</span></a><!-- V176_128_THUMB_NAV_2026_12_13: bag merged into Store, count rides the Store item -->
+    <button class="bottom-nav-item" id="bottom-account-btn" type="button" aria-label="Your account"><i class="fa-solid fa-circle-user"></i><span>Account</span></button><!-- V176_128_THUMB_NAV_2026_12_13 (Austin, Dec 13, 2026): Account takes the Support slot; Support lives in the Search panel -->
     <!-- SEARCH_RELEASE_2026_11_09 (owner, Nov 9, 2026): slot 5 opens search (bound in script.js to the same panel as the header search button). The #mobile-menu markup and its router wiring stay in place, dormant — this button was their only trigger. -->
     <button class="bottom-nav-item" id="bottom-search-toggle" type="button" aria-label="Search the site"><i class="fa-solid fa-magnifying-glass"></i><span>Search</span></button>
   </nav>
+  <!-- V176_128_ACCOUNT_GLANCE_2026_12_13 (Austin, Dec 13, 2026): mobile
+       Account thumb — first tap brief drop-up glance, second tap full
+       account page. Top cart/account/dropdown row is gone on mobile. -->
+  <div class="thumb-glance" id="thumb-glance" hidden role="dialog" aria-label="Account quick glance">
+    <p class="thumb-glance-name" id="thumb-glance-name">Welcome</p>
+    <p class="thumb-glance-plan" id="thumb-glance-plan">Log in to see your membership, points, and code.</p>
+    <p class="thumb-glance-points" id="thumb-glance-points"></p>
+    <button class="thumb-glance-open" id="thumb-glance-open" type="button">Open my account <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -4566,7 +4582,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-127"></script>
+  <script src="script.js?v=176-128"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -10004,7 +10020,12 @@
     try {
       var acctType = session.user.user_metadata && session.user.user_metadata.account_type;
       window.atrAccountType = (acctType === 'business') ? 'business' : 'guest';
-      if (window.atrAccountType === 'business') {
+      /* V176_128_GUEST_BUSINESS_SWITCH_2026_12_13: business pricing is
+         for logged-in verified business accounts only — account_type
+         business AND a 9-digit EIN on file from sign-up. Boolean only;
+         the EIN itself is never copied to a global or shown. */
+      try { window.atrBusinessEinVerified = window.atrAccountType === 'business' && String((session.user.user_metadata && session.user.user_metadata.ein) || '').replace(/\D/g, '').length === 9; } catch (e3) { window.atrBusinessEinVerified = false; }
+      if (window.atrBusinessEinVerified) {
         try { sessionStorage.setItem('atr-business', '1'); } catch (e2) {}
         if (window.atrApplyAudience) window.atrApplyAudience();
       }
@@ -10097,7 +10118,7 @@
     passkeyAskShownUid = null;
     currentCustomer = null;
     currentCust = null; /* QR_FIX_PASS_2_2026_11_05: the glance keys off this too */
-    try { window.atrAccountType = 'guest'; } catch (e) {} /* V146_SIGNUP_SPLIT_2026_11_13: sign-out clears the account-type global */
+    try { window.atrAccountType = 'guest'; window.atrBusinessEinVerified = false; try { sessionStorage.removeItem('atr-svc-staff-view'); sessionStorage.removeItem('atr-business'); } catch (e9) {} } catch (e) {} /* V146_SIGNUP_SPLIT_2026_11_13 + V176_128: sign-out clears account type, EIN-verified flag, and staff view */
     try { if (window.atrClearGhubStaffRole) window.atrClearGhubStaffRole(); } catch (e2) {} /* V174_BOTH_HUBS_2026_11_18: sign-out clears the cached staff role, so the next sign-in on this page life never inherits the last session's hubs. */
     clearLocalSession();
     renderHeader(null, 0);
@@ -13014,18 +13035,42 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
     }).catch(function () { say('Couldn’t save — please try again.'); });
   }
   window.atrGuestHubLoadPrefs = loadPrefs;
+  /* V176_128_STAFF_ROW_STABLE_2026_12_13: this gate was the second
+     writer hiding #emp-dash-link on any error/no-session answer,
+     fighting script.js — row back, then gone minutes later. It now
+     honors the same last-proven-staff cache: transient/no-session
+     answers keep a proven row while that user's token is stored;
+     clean non-staff and sign-out clear it. */
+  function v176_128ProvenStaff() {
+    try {
+      var c = JSON.parse(localStorage.getItem('atr-staff-proven') || 'null');
+      if (!c || !c.userId) return null;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf('auth-token') === -1) continue;
+        var sess = JSON.parse(localStorage.getItem(k) || 'null');
+        if (sess && sess.user && sess.user.id === c.userId) return c.userId;
+      }
+    } catch (e) {}
+    return null;
+  }
   function gate() {
     var btn = $('acct-guesthub-btn');
     sb = sb || client(); if (!sb || !btn) return;
     sb.auth.getSession().then(function (s) {
       var u = s && s.data && s.data.session && s.data.session.user;
-      if (!u) { btn.hidden = true; var _bb0 = $('acct-bizhub-btn'); if (_bb0) _bb0.hidden = true; var _ab0 = $('emp-dash-link'); if (_ab0) _ab0.hidden = true; /* V176_126_HUB_ROWS_SYNC_2026_12_13: all three hub rows ride this one staff read, fail-closed together */ return; }
+      if (!u) { btn.hidden = true; var _bb0 = $('acct-bizhub-btn'); if (_bb0) _bb0.hidden = true; var _ab0 = $('emp-dash-link'); if (_ab0) _ab0.hidden = !v176_128ProvenStaff(); /* V176_128: proven row survives a null-session race; no proven cache = fail closed */ return; }
       return sb.from('employee_profiles').select('id,role').eq('id', u.id).maybeSingle().then(function (r) {
         var staff = !!(r.data && r.data.id);
         /* V176_12_DROPDOWN_HUBS_2026_11_20 (Austin, Nov 20, 2026): staff see all three hub rows — the Guest Hub row opens the guest face and the Business Hub row the business face (openHubAs, staff-only override); Associate Hub is the real Associate Hub (portal.html). The Guest Hub row is no longer hidden for staff (it was); non-staff still see only their own hub row, and never the Business Hub row. */
         btn.hidden = false; /* V172_BUSINESS_HUB_ROW_2026_11_18 */
         var bizBtn = $('acct-bizhub-btn'); if (bizBtn) bizBtn.hidden = !staff; /* V172_BUSINESS_HUB_ROW_2026_11_18 */
-        var assocBtn = $('emp-dash-link'); if (assocBtn) assocBtn.hidden = !staff || !!r.error; /* V176_126_HUB_ROWS_SYNC_2026_12_13 (Austin, Dec 13, 2026: Guest + Business rows showed, Associate Hub missing): this gate already proved staff for the Business row on its own client, while script.js's separate staff-check client could still answer no-row and keep #emp-dash-link hidden. Sync the Associate row to this same read; error or non-staff hides it, guests never see it. */
+        var assocBtn = $('emp-dash-link');
+        if (assocBtn) {
+          if (staff && !r.error) { assocBtn.hidden = false; try { localStorage.setItem('atr-staff-proven', JSON.stringify({ userId: u.id, at: Date.now() })); } catch (e5) {} }
+          else if (r.error) { assocBtn.hidden = v176_128ProvenStaff() !== u.id; } /* transient: proven row stays */
+          else { assocBtn.hidden = true; try { localStorage.removeItem('atr-staff-proven'); } catch (e6) {} } /* clean non-staff: final */
+        } /* V176_126_HUB_ROWS_SYNC_2026_12_13 (Austin, Dec 13, 2026: Guest + Business rows showed, Associate Hub missing): this gate already proved staff for the Business row on its own client, while script.js's separate staff-check client could still answer no-row and keep #emp-dash-link hidden. Sync the Associate row to this same read; error or non-staff hides it, guests never see it. */
         /* V172_BUSINESS_HUB_ROW_2026_11_18: stash the staff role where the hub's preview helpers read it, so the greeting badge can show the staff role at once — the hub's own role read may not have run yet when the account page opens. Only on a clean read: a transient error leaves the cached role alone, same as loadGhubStaffRole. */
         if (!r.error && staff && r.data && r.data.role) { ghubStaffRole = r.data.role; ghubStaffRoleUid = u.id; } else if (!r.error && !staff) { ghubStaffRole = null; ghubStaffRoleUid = u.id; } else if (r.error) { ghubStaffRole = null; ghubStaffRoleUid = u.id; } /* V173_GREETING_BADGE_2026_11_18: never stash an empty role — '' would pin ghubStaffRole to a falsy 'read' value, loadGhubStaffRole would never re-read, and the badge would stay on the audience forever. A staff row with no role leaves the cached role alone so the Hub's own read can still resolve it. V174_BOTH_HUBS_2026_11_18: a failed read (r.error) fails closed to not-staff instead — a stale staff role is what showed Daniel both hubs. */
         /* V170_ROUTING_2026_11_18: the account-page door reads the hub the account
@@ -13038,7 +13083,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         if (!staff) loadAll(), loadPrefs();
       });
     }).catch(function () { /* V174_BOTH_HUBS_2026_11_18: fail closed — a failed gate read hides the staff-only Business Hub row, so a bad read can never show a guest both hubs. The guest's own Hub row is left as it is. */
-      var _bb1 = $('acct-bizhub-btn'); if (_bb1) _bb1.hidden = true; var _ab1 = $('emp-dash-link'); if (_ab1) _ab1.hidden = true; /* V176_126_HUB_ROWS_SYNC_2026_12_13 */
+      var _bb1 = $('acct-bizhub-btn'); if (_bb1) _bb1.hidden = true; var _ab1 = $('emp-dash-link'); if (_ab1) _ab1.hidden = !v176_128ProvenStaff(); /* V176_128: gate failure keeps a proven row */
     });
   }
   function openHub(tab) {
