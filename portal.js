@@ -4265,7 +4265,19 @@ function showLogin(errorMsg) {
               var intake = v176_30ParseIntake(e);
               var services = intake.services || [];
               var isOO = !!(intake.oneonone && String(intake.oneonone).toLowerCase() === 'yes');
-              var isCleaning = !isOO && services.indexOf('Cleaning') !== -1;
+              /* V176_120_CLEANING_TIERS_2026_12_13: cleaning filing follows
+                 the tier picked — Basic cleaning files $24.99; the thermal
+                 tiers and the legacy staff 'Cleaning' service file $49.99
+                 with material included. If both tiers somehow ride one
+                 estimate, the thermal tier wins and one row files. Mirror
+                 of the guest Confirm fallback in index.html. */
+              var cleanSvcs = services.filter(function (s) {
+                return s === 'Cleaning' || s === 'Basic cleaning' ||
+                  s === 'Cleaning and liquid metal replacement' ||
+                  s === 'Cleaning and thermal paste replacement';
+              });
+              var isCleaning = !isOO && cleanSvcs.length > 0;
+              var basicCleaningOnly = cleanSvcs.length > 0 && cleanSvcs.every(function (s) { return s === 'Basic cleaning'; });
               var row = estimateTicketRow(e, gid);
               client.from('tickets').insert(row).select('id').single().then(function (tRes) {
                 var newId = tRes.data && tRes.data.id;
@@ -4288,7 +4300,7 @@ function showLogin(errorMsg) {
                 }
                 if (isCleaning) {
                   steps.push(function (next) {
-                    client.from('ticket_charges').insert([{ ticket_id: newId, kind: 'labor', description: 'Cleaning — ' + ([row.device_type, row.brand, row.model].filter(function (x) { return x; }).join(' ') || 'device'), qty: 1, unit_price: 49.99 }]).then(function () { next(); }, function () { next(); });
+                    client.from('ticket_charges').insert([{ ticket_id: newId, kind: 'labor', description: (basicCleaningOnly ? 'Basic cleaning — ' : 'Cleaning — ') + ([row.device_type, row.brand, row.model].filter(function (x) { return x; }).join(' ') || 'device'), qty: 1, unit_price: basicCleaningOnly ? 24.99 : 49.99 }]).then(function () { next(); }, function () { next(); });
                   });
                 }
                 steps.push(function (next) {

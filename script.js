@@ -927,7 +927,7 @@
           });
           grid.appendChild(iBtn);
         });
-        /* V176_52_CLEANING_GATE_2026_11_27: no cleaning tile in the fallback grid — it serves non-book devices and no model is known here, so the family cannot be priced. The gated tile lives in the book picker (bkCleaningFor). */
+        /* V176_52_CLEANING_GATE_2026_11_27: no cleaning tile in the fallback grid — it serves non-book devices and no model is known here, so the family cannot be priced. The gated tiles live in the book picker (bkCleaningTiersFor). */
         /* BOOKING_OO_TILE_2026_11_09: the fallback grid (Business /
            Other) ends with the same One-on-One tile, so this path
            offers the mode inside its grid too. */
@@ -987,6 +987,7 @@
       'Virus / Software cleanup': 'fas fa-bug',
       'Band / Button': 'fas fa-clock',
       'Something else': 'fas fa-circle-question',
+      'Basic cleaning': 'fas fa-broom',
       'Cleaning and liquid metal replacement': 'fas fa-broom',
       'Cleaning and thermal paste replacement': 'fas fa-broom'
     };
@@ -1180,7 +1181,7 @@
       var modelSel = document.getElementById('bk-model-select');
       if (!modelSel) return;
       if (repairWrap) repairWrap.hidden = true;
-      var names = brandKey === '__other__' ? [] : Object.keys(DATA[typeKey][brandKey]);
+      var names = brandKey === '__other__' ? [] : bkOrderModels(typeKey, Object.keys(DATA[typeKey][brandKey]));
       bkFillSelect(modelSel,
         names.map(function (k) { return [k, k]; }).concat([['__notlisted__', "My model isn't listed"]]),
         'Choose your model\u2026');
@@ -1221,13 +1222,67 @@
       });
       return BK_REPAIR_ORDER.filter(function (r) { return seen[r]; });
     }
-    /* V176_52_CLEANING_GATE_2026_11_27: cleaning is gated by device family. PS5 family (PS5, PS5 Slim, PS5 Pro) gets cleaning + liquid metal replacement at $49.99; every other known console model gets cleaning + thermal paste replacement at $24.99; non-consoles and unlisted/unknown models get no cleaning tile — the family is unknown, so no price is invented. */
+    /* V176_120_CLEANING_TIERS_2026_12_13 (Austin, Dec 13, 2026): two-tier
+       console cleaning, replacing the Nov 27, 2026 single-tile structure
+       (V176_52_CLEANING_GATE). Every known console model gets Basic
+       cleaning at $24.99 (no thermal material) and a thermal tier at
+       $49.99 with the material included — "49.99 includes thermal
+       material, 24.99 does not." The thermal tier keeps its family name:
+       PS5 family (PS5, PS5 Slim, PS5 Pro) liquid metal, every other known
+       console thermal paste (its price rises $24.99 -> $49.99). The two
+       tiers are one Cleaning tile with a two-step Deep/Basic choice in
+       both grids (Austin, same day: "when you click cleaning you get a
+       two step option deep or basic cleaning"), so a guest is never
+       charged both. Non-consoles and unlisted/unknown models get no
+       Cleaning tile — the family is unknown, so no price is invented. */
     var BK_PS5_FAMILY = ['PlayStation 5', 'PlayStation 5 Slim', 'PlayStation 5 Pro'];
-    function bkCleaningFor(typeKey, modelKey) {
+    var BK_CLEANING_BASIC = { name: 'Basic cleaning', price: 24.99 };
+    function bkCleaningTiersFor(typeKey, modelKey) {
       if (typeKey !== 'Game Console') return null;
       if (!modelKey || modelKey === '__other__' || modelKey === '__notlisted__') return null;
-      if (BK_PS5_FAMILY.indexOf(modelKey) !== -1) return { name: 'Cleaning and liquid metal replacement', price: 49.99 };
-      return { name: 'Cleaning and thermal paste replacement', price: 24.99 };
+      var thermal = (BK_PS5_FAMILY.indexOf(modelKey) !== -1)
+        ? { name: 'Cleaning and liquid metal replacement', price: 49.99 }
+        : { name: 'Cleaning and thermal paste replacement', price: 49.99 };
+      return [{ name: BK_CLEANING_BASIC.name, price: BK_CLEANING_BASIC.price }, thermal];
+    }
+    /* V176_120_CONSOLE_MODEL_ORDER_2026_12_13 (Austin, Dec 13, 2026:
+       "Make sure the ps5 are all together"): console model pickers order
+       by family, newest generation first, base then Slim then Pro —
+       picker order used to follow price_book row order, which stranded
+       the Slims at the bottom. A console model not in this list keeps
+       its existing relative order after the listed ones. Phone, Tablet,
+       Computer, and Smartwatch pickers are untouched. */
+    var BK_CONSOLE_MODEL_ORDER = [
+      'PlayStation 5', 'PlayStation 5 Slim', 'PlayStation 5 Pro',
+      'PlayStation 4', 'PlayStation 4 Slim', 'PlayStation 4 Pro',
+      'PlayStation 3', 'PlayStation 3 Slim',
+      'PlayStation 2', 'PlayStation 2 Slim', 'PlayStation 1',
+      'Xbox Series X', 'Xbox Series S', 'Xbox One X', 'Xbox One S', 'Xbox One', 'Xbox 360',
+      'Nintendo Switch 2', 'Nintendo Switch OLED', 'Nintendo Switch', 'Nintendo Switch Lite',
+      'Steam Deck'
+    ];
+    function bkOrderModels(typeKey, names) {
+      if (typeKey !== 'Game Console') return names;
+      return names.map(function (n, i) {
+        var rank = BK_CONSOLE_MODEL_ORDER.indexOf(n);
+        return { n: n, i: i, rank: rank === -1 ? BK_CONSOLE_MODEL_ORDER.length : rank };
+      }).sort(function (a, b) { return (a.rank - b.rank) || (a.i - b.i); })
+        .map(function (x) { return x.n; });
+    }
+    /* V176_120_CLEANING_TIERS_2026_12_13: two-step choice mechanics for the
+       wizard grid — picking Deep or Basic removes the other tier from the
+       picks and unselects its choice button before the toggle runs, so
+       both tiers can never be charged together; tapping the picked tier
+       again clears cleaning entirely. */
+    function rfToggleCleaning(name, price, btn, otherName, otherBtn) {
+      var already = repairState.issues.some(function (it) { return it.name === name; });
+      if (!already) {
+        for (var i = repairState.issues.length - 1; i >= 0; i--) {
+          if (repairState.issues[i].name === otherName) repairState.issues.splice(i, 1);
+        }
+        if (otherBtn) otherBtn.classList.remove('selected');
+      }
+      rfToggleIssue(name, price, btn, null);
     }
     function renderBkRepairs(typeKey, brandKey, modelKey) {
       var DATA = bkData();
@@ -1266,16 +1321,59 @@
          is an unpriced pick exactly like Board / Solder ("Price
          on request"), toggles through rfToggleIssue like any
          other pick, and renders, when the gated cleaning applies,
-         right before the One-on-One tile (which stays last). V176_52_CLEANING_GATE_2026_11_27: the cleaning tile is gated by device family (bkCleaningFor). */ /* V173_PRICING_FLOOR_2026_11_18 */
-      /* V176_52_CLEANING_GATE_2026_11_27: gated cleaning tile — PS5 family liquid metal $49.99, other known consoles thermal paste $24.99, anything else no tile. */
-      var cleaning = bkCleaningFor(typeKey, modelKey);
-      if (cleaning) {
-        var seTile = bkTile(cleaning.name, bkFmt(cleaning.price), bkIconHtml(cleaning.name));
-        seTile.setAttribute('data-bk-something-else', '1');
-        seTile.addEventListener('click', function () {
-          rfToggleIssue(cleaning.name, cleaning.price, seTile, null);
+         right before the One-on-One tile (which stays last). V176_120_CLEANING_TIERS_2026_12_13: one gated Cleaning tile opens the two-step Deep/Basic choice. */ /* V173_PRICING_FLOOR_2026_11_18 */
+      /* V176_120_CLEANING_TIERS_2026_12_13 (Austin, Dec 13, 2026): "when you
+         click cleaning you get a two step option deep or basic cleaning."
+         One Cleaning tile before One-on-One; tapping it opens the choice
+         panel under the grid. Deep cleaning records the family name
+         (liquid metal / thermal paste replacement, $49.99, material
+         included); Basic cleaning records "Basic cleaning" ($24.99, no
+         thermal material). The choice can be switched or cleared by
+         tapping the picked tier again; other picks are untouched. */
+      var cleaningTiers = bkCleaningTiersFor(typeKey, modelKey);
+      var oldCleanPanel = repairWrap ? repairWrap.querySelector('[data-bk-cleaning-panel]') : null;
+      if (oldCleanPanel) oldCleanPanel.remove();
+      if (cleaningTiers) {
+        var basicTier = cleaningTiers[0], deepTier = cleaningTiers[1];
+        var cleanTile = bkTile('Cleaning', 'Deep or basic cleaning', bkIconHtml(basicTier.name));
+        cleanTile.setAttribute('data-bk-cleaning-tile', '1');
+        repairGrid.appendChild(cleanTile);
+        var cleanPanel = document.createElement('div');
+        cleanPanel.setAttribute('data-bk-cleaning-panel', '1');
+        cleanPanel.hidden = true;
+        cleanPanel.style.marginTop = '0.75rem';
+        var cleanPanelGrid = document.createElement('div');
+        cleanPanelGrid.className = 'option-grid';
+        cleanPanel.appendChild(cleanPanelGrid);
+        var deepBtn = bkTile('Deep cleaning', deepTier.name + ' — ' + bkFmt(deepTier.price), bkIconHtml(deepTier.name));
+        deepBtn.setAttribute('data-bk-cleaning-choice', deepTier.name);
+        var basicBtn = bkTile('Basic cleaning', 'No thermal material — ' + bkFmt(basicTier.price), bkIconHtml(basicTier.name));
+        basicBtn.setAttribute('data-bk-cleaning-choice', basicTier.name);
+        cleanPanelGrid.appendChild(deepBtn);
+        cleanPanelGrid.appendChild(basicBtn);
+        if (repairWrap) repairWrap.appendChild(cleanPanel);
+        var paintCleanTile = function () {
+          var picked = null;
+          repairState.issues.forEach(function (it) {
+            if (it.name === deepTier.name) picked = 'Deep cleaning — ' + bkFmt(deepTier.price);
+            if (it.name === basicTier.name) picked = 'Basic cleaning — ' + bkFmt(basicTier.price);
+          });
+          cleanTile.classList.toggle('selected', !!picked);
+          var sub = cleanTile.querySelector('span');
+          if (sub) sub.textContent = picked || 'Deep or basic cleaning';
+        };
+        cleanTile.addEventListener('click', function () {
+          cleanPanel.hidden = !cleanPanel.hidden;
+          if (!cleanPanel.hidden) { try { cleanPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
         });
-        repairGrid.appendChild(seTile);
+        deepBtn.addEventListener('click', function () {
+          rfToggleCleaning(deepTier.name, deepTier.price, deepBtn, basicTier.name, basicBtn);
+          paintCleanTile();
+        });
+        basicBtn.addEventListener('click', function () {
+          rfToggleCleaning(basicTier.name, basicTier.price, basicBtn, deepTier.name, deepBtn);
+          paintCleanTile();
+        });
       }
       /* BOOKING_OO_TILE_2026_11_09 (Austin, Nov 9, 2026): One-on-One is
          the LAST tile in this grid — same tile family as the repairs
@@ -1305,7 +1403,8 @@
       friendly: BK_FRIENDLY,
       order: BK_REPAIR_ORDER,
       typeKey: bkTypeKey,
-      cleaningFor: bkCleaningFor,
+      cleaningTiersFor: bkCleaningTiersFor,
+      orderModels: bkOrderModels,
       fmt: bkFmt,
       data: bkData,
       fallback: deviceData,
@@ -1343,7 +1442,7 @@
         var r = rfParseRange(it.priceRange);
         if (r) { lo += r.lo; hi += r.hi; any = true; } else { unpriced++; }
       });
-      /* V176_28_FLOOR_REMOVAL_2026_11_22 (Austin, Nov 22, 2026): the $60 estimate floor is removed — totals are the plain sum of the selected repairs. Cleaning stays a flat $49.99 service, unchanged. */
+      /* V176_28_FLOOR_REMOVAL_2026_11_22 (Austin, Nov 22, 2026): the $60 estimate floor is removed — totals are the plain sum of the selected repairs. Cleaning tiers are flat services ($24.99 basic, $49.99 thermal), unchanged. */
       return { any: any, unpriced: unpriced, lo: lo, hi: hi };
     }
     function rfCombinedText(t) {
@@ -1480,6 +1579,7 @@
       'Something else': 'Other / not sure',
       /* V176_CLEANING_ALL_2026_11_19 (Austin, Nov 19, 2026): cleaning is a
          real service now, so it prefills its own intake option. */
+      'Basic cleaning': 'Basic cleaning',
       'Cleaning and liquid metal replacement': 'Cleaning and liquid metal replacement',
       'Cleaning and thermal paste replacement': 'Cleaning and thermal paste replacement'
     };
@@ -1534,14 +1634,20 @@
       if (info && !info.value && (g.model || g.brand)) { var mv = g.model || g.brand; if (g.year) mv += ' (' + g.year + ')'; if (g.size) mv += ' (' + g.size + ')'; if (g.conn && g.conn !== 'Not sure') mv += ' (' + g.conn + ')'; info.value = mv; }
       var needSel = document.getElementById('sr-repair-needed');
       if (needSel && !needSel.value && g.mode !== 'oneonone' && REPAIR_NEEDED_MAP[g.issue]) needSel.value = REPAIR_NEEDED_MAP[g.issue];
-      /* V176_52_CLEANING_GATE_2026_11_27: the intake select offers only the cleaning matching the picked model family (hidden + disabled where it does not apply). */
+      /* V176_120_CLEANING_TIERS_2026_12_13: the intake select offers Basic
+         cleaning for any known console model and only the thermal cleaning
+         matching the picked model family (hidden + disabled where a tier
+         does not apply). */
       if (needSel) {
         var ps5Models = ['PlayStation 5', 'PlayStation 5 Slim', 'PlayStation 5 Pro'];
         var cleanName = (g.device === 'Game Console' && g.model) ? (ps5Models.indexOf(g.model) !== -1 ? 'Cleaning and liquid metal replacement' : 'Cleaning and thermal paste replacement') : '';
+        var bcOpt = needSel.querySelector('option[value="Basic cleaning"]');
         var lmOpt = needSel.querySelector('option[value="Cleaning and liquid metal replacement"]');
         var tpOpt = needSel.querySelector('option[value="Cleaning and thermal paste replacement"]');
+        if (bcOpt) { bcOpt.hidden = !cleanName; bcOpt.disabled = bcOpt.hidden; }
         if (lmOpt) { lmOpt.hidden = (cleanName !== 'Cleaning and liquid metal replacement'); lmOpt.disabled = lmOpt.hidden; }
         if (tpOpt) { tpOpt.hidden = (cleanName !== 'Cleaning and thermal paste replacement'); tpOpt.disabled = tpOpt.hidden; }
+        if (needSel.value === 'Basic cleaning' && bcOpt && bcOpt.hidden) needSel.value = '';
         if (needSel.value === 'Cleaning and liquid metal replacement' && lmOpt && lmOpt.hidden) needSel.value = '';
         if (needSel.value === 'Cleaning and thermal paste replacement' && tpOpt && tpOpt.hidden) needSel.value = '';
       }
@@ -6762,7 +6868,7 @@ if ("serviceWorker" in navigator) {
       st.picks = []; st.kind = ''; st.year = '';
       pane.brandSel.value = brandKey;
       if (isPicker(pane)) {
-        var names = brandKey === '__other__' ? [] : Object.keys(DATA[shared.typeKey(st.device)][brandKey]);
+        var names = brandKey === '__other__' ? [] : shared.orderModels(shared.typeKey(st.device), Object.keys(DATA[shared.typeKey(st.device)][brandKey]));
         fillSelect(pane.modelSel,
           names.map(function (k) { return [k, k]; }).concat([['__notlisted__', "My model isn't listed"]]),
           'Choose your model\u2026');
@@ -6848,6 +6954,22 @@ if ("serviceWorker" in navigator) {
       gate(pane);
     }
 
+    /* V176_120_CLEANING_TIERS_2026_12_13: two-step choice mechanics for the
+       Services grid — picking Deep or Basic removes the other tier's pick
+       and unselects its choice button first, so both tiers can never be
+       charged together; tapping the picked tier again clears cleaning. */
+    function toggleCleaningPick(pane, tier, btn, other, otherBtn) {
+      var st = pane.state;
+      var already = st.picks.some(function (p) { return p.name === tier.name; });
+      if (!already) {
+        for (var i = st.picks.length - 1; i >= 0; i--) {
+          if (st.picks[i].name === other.name) st.picks.splice(i, 1);
+        }
+        if (otherBtn) otherBtn.classList.remove('selected');
+      }
+      togglePick(pane, { name: tier.name, price: tier.price, priceRange: null }, btn);
+    }
+
     function genericRepairs(typeKey) {
       var seen = {};
       Object.keys(DATA[typeKey]).forEach(function (br) {
@@ -6898,15 +7020,55 @@ if ("serviceWorker" in navigator) {
           grid.appendChild(b);
         });
       }
-      /* V176_52_CLEANING_GATE_2026_11_27: gated cleaning tile (shared.cleaningFor) — PS5 family liquid metal $49.99, other known consoles thermal paste $24.99, fallback panes and non-consoles get no tile. */
-      var svcCleaning = shared.cleaningFor(shared.typeKey(st.device), st.modelKey);
-      if (svcCleaning) {
-        var se = tileShell(shared.iconHtml(svcCleaning.name) + '<strong>' + esc(svcCleaning.name) + '</strong>' + subSpan(shared.fmt(svcCleaning.price)));
-        se.setAttribute('data-svc-something-else', '1');
-        se.addEventListener('click', function () {
-          togglePick(pane, { name: svcCleaning.name, price: svcCleaning.price, priceRange: null }, se);
+      /* V176_120_CLEANING_TIERS_2026_12_13: one gated Cleaning tile
+         (shared.cleaningTiersFor) opens the two-step Deep/Basic choice
+         under the grid — Deep records the family name at $49.99 with
+         material included, Basic records "Basic cleaning" at $24.99.
+         Fallback panes and non-consoles get no tile. */
+      var svcTiers = shared.cleaningTiersFor(shared.typeKey(st.device), st.modelKey);
+      var oldSvcPanel = pane.gridWrap ? pane.gridWrap.querySelector('[data-svc-cleaning-panel]') : null;
+      if (oldSvcPanel) oldSvcPanel.remove();
+      if (svcTiers) {
+        var svcBasic = svcTiers[0], svcDeep = svcTiers[1];
+        var svcCleanTile = tileShell(shared.iconHtml(svcBasic.name) + '<strong>Cleaning</strong>' + subSpan('Deep or basic cleaning'));
+        svcCleanTile.setAttribute('data-svc-cleaning-tile', '1');
+        grid.appendChild(svcCleanTile);
+        var svcPanel = document.createElement('div');
+        svcPanel.setAttribute('data-svc-cleaning-panel', '1');
+        svcPanel.hidden = true;
+        svcPanel.style.marginTop = '0.75rem';
+        var svcPanelGrid = document.createElement('div');
+        svcPanelGrid.className = 'option-grid';
+        svcPanel.appendChild(svcPanelGrid);
+        var svcDeepBtn = tileShell(shared.iconHtml(svcDeep.name) + '<strong>Deep cleaning</strong>' + subSpan(svcDeep.name + ' — ' + shared.fmt(svcDeep.price)));
+        svcDeepBtn.setAttribute('data-svc-cleaning-choice', svcDeep.name);
+        var svcBasicBtn = tileShell(shared.iconHtml(svcBasic.name) + '<strong>Basic cleaning</strong>' + subSpan('No thermal material — ' + shared.fmt(svcBasic.price)));
+        svcBasicBtn.setAttribute('data-svc-cleaning-choice', svcBasic.name);
+        svcPanelGrid.appendChild(svcDeepBtn);
+        svcPanelGrid.appendChild(svcBasicBtn);
+        if (pane.gridWrap) pane.gridWrap.appendChild(svcPanel);
+        var paintSvcCleanTile = function () {
+          var picked = null;
+          pane.state.picks.forEach(function (pk) {
+            if (pk.name === svcDeep.name) picked = 'Deep cleaning — ' + shared.fmt(svcDeep.price);
+            if (pk.name === svcBasic.name) picked = 'Basic cleaning — ' + shared.fmt(svcBasic.price);
+          });
+          svcCleanTile.classList.toggle('selected', !!picked);
+          var sub = svcCleanTile.querySelector('span');
+          if (sub) sub.textContent = picked || 'Deep or basic cleaning';
+        };
+        svcCleanTile.addEventListener('click', function () {
+          svcPanel.hidden = !svcPanel.hidden;
+          if (!svcPanel.hidden) svcFollow(svcPanel);
         });
-        grid.appendChild(se);
+        svcDeepBtn.addEventListener('click', function () {
+          toggleCleaningPick(pane, svcDeep, svcDeepBtn, svcBasic, svcBasicBtn);
+          paintSvcCleanTile();
+        });
+        svcBasicBtn.addEventListener('click', function () {
+          toggleCleaningPick(pane, svcBasic, svcBasicBtn, svcDeep, svcDeepBtn);
+          paintSvcCleanTile();
+        });
       }
       var oo = doorTile('fas fa-graduation-cap', 'One-on-One', 'Lessons & help on this device \u2014 $' + (document.body.classList.contains('aud-business') ? 49.99 : 24.99) + ' an hour');
       oo.setAttribute('data-svc-oo-door', '1');
@@ -6969,7 +7131,7 @@ if ("serviceWorker" in navigator) {
         var r = parseRange(it.priceRange);
         if (r) { lo += r.lo; hi += r.hi; any = true; } else { unpriced++; }
       });
-      /* V176_28_FLOOR_REMOVAL_2026_11_22 (Austin, Nov 22, 2026): the $60 estimate floor is removed — totals are the plain sum of the picked repairs. Cleaning stays a flat $49.99 service, unchanged. */
+      /* V176_28_FLOOR_REMOVAL_2026_11_22 (Austin, Nov 22, 2026): the $60 estimate floor is removed — totals are the plain sum of the picked repairs. Cleaning tiers are flat services ($24.99 basic, $49.99 thermal), unchanged. */
       return { any: any, unpriced: unpriced, lo: lo, hi: hi };
     }
 
@@ -7175,9 +7337,13 @@ if ("serviceWorker" in navigator) {
       driveFormPicker(pane);
       if (isPicker(pane)) {
         st.picks.forEach(function (pick) {
-          if (pick.name === 'Something else' || pick.name === 'Cleaning and liquid metal replacement' || pick.name === 'Cleaning and thermal paste replacement') {
-            var se = document.querySelector('#bk-repair-grid [data-bk-something-else]');
-            if (se) se.click();
+          /* V176_120_CLEANING_TIERS_2026_12_13: a cleaning pick opens the
+             wizard Cleaning tile's two-step choice and clicks the exact
+             tier picked, never the other tier. */
+          if (pick.name === 'Basic cleaning' || pick.name === 'Cleaning and liquid metal replacement' || pick.name === 'Cleaning and thermal paste replacement') {
+            var ct = document.querySelector('#bk-repair-grid [data-bk-cleaning-tile]');
+            var cc = document.querySelector('[data-bk-cleaning-choice="' + pick.name + '"]');
+            if (ct && cc) { ct.click(); cc.click(); }
             return;
           }
           var tiles = document.querySelectorAll('#bk-repair-grid .option-btn');
@@ -7188,8 +7354,11 @@ if ("serviceWorker" in navigator) {
         });
       } else {
         st.picks.forEach(function (pick) {
-          if (pick.name === 'Something else' || pick.name === 'Cleaning and liquid metal replacement' || pick.name === 'Cleaning and thermal paste replacement') {
-            var sef = document.querySelector('#issue-list [data-bk-something-else]');
+          /* V176_120_CLEANING_TIERS_2026_12_13: the fallback grid carries no
+             cleaning tiles (no model is known there), so a cleaning pick
+             finds no tile here — same as before this version. */
+          if (pick.name === 'Basic cleaning' || pick.name === 'Cleaning and liquid metal replacement' || pick.name === 'Cleaning and thermal paste replacement') {
+            var sef = document.querySelector('#issue-list [data-bk-cleaning-choice="' + pick.name + '"]');
             if (sef) sef.click();
             return;
           }

@@ -1294,6 +1294,7 @@
         <option value="Virus cleanup &amp; tuneup">Virus cleanup &amp; tuneup</option>
         <option value="HDMI port repair">HDMI port repair</option>
         <option value="Overheating / power fault">Overheating / power fault</option>
+        <option value="Basic cleaning">Basic cleaning</option>
         <option value="Cleaning and liquid metal replacement">Cleaning and liquid metal replacement</option>
         <option value="Cleaning and thermal paste replacement">Cleaning and thermal paste replacement</option>
         <option value="Other / not sure">Other / not sure</option>
@@ -4560,7 +4561,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-117"></script>
+  <script src="script.js?v=176-120"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -7321,7 +7322,18 @@
     if (intake.windowStart != null && !jobDate) { var _ld = new Date(); jobDate = _ld.getFullYear() + '-' + String(_ld.getMonth() + 1).padStart(2, '0') + '-' + String(_ld.getDate()).padStart(2, '0'); }
     var services = intake.services || [];
     var isOO = !!(intake.oneonone && String(intake.oneonone).toLowerCase() === 'yes');
-    var isCleaning = !isOO && services.indexOf('Cleaning') !== -1;
+    /* V176_120_CLEANING_TIERS_2026_12_13: cleaning filing follows the tier
+       picked — Basic cleaning files $24.99; the thermal tiers and the
+       legacy staff 'Cleaning' service file $49.99 with material included.
+       If both tiers somehow ride one estimate, the thermal tier wins and
+       one row files, never both. */
+    var cleanSvcs = services.filter(function (s) {
+      return s === 'Cleaning' || s === 'Basic cleaning' ||
+        s === 'Cleaning and liquid metal replacement' ||
+        s === 'Cleaning and thermal paste replacement';
+    });
+    var isCleaning = !isOO && cleanSvcs.length > 0;
+    var basicCleaningOnly = cleanSvcs.length > 0 && cleanSvcs.every(function (s) { return s === 'Basic cleaning'; });
     var row = { customer_id: cust.id, customer_name: e.name, customer_phone: e.phone, customer_email: e.email || null, service_address: e.service_address || null, device_type: e.device_type, brand: e.brand || null, model: e.model || null, serial_imei: intake.serial || null, issue: e.issue, issue_reason: isOO ? (intake.kind || e.issue) : (services.length ? services.join(', ') : e.issue), triage_volts: intake.volts || null, triage_amps: intake.amps || null, triage_watts: intake.watts || null, power_on: intake.powersOn || null, backed_up: intake.backedUp || null, prior_repair: intake.prior || null, warranty_status: intake.warranty || null, job_date: jobDate || null, appointment_at: v176_30ApptAt(jobDate || '', intake.windowStart), source: 'estimate', status: 'Approved', terms_accepted: true, dispatch_acknowledged: true, work_auth_accepted: true, marketing_opt_in: false };
     sb.from('tickets').insert(row).select('id').single().then(function (ires) {
       if (ires.error) { done(false); return; }
@@ -7345,7 +7357,7 @@
         else next();
       });
       if (isCleaning && newId) chargeSteps.push(function (next) {
-        var cleanRow = { ticket_id: newId, kind: 'labor', description: 'Cleaning — ' + ([row.device_type, row.brand, row.model].filter(function (x) { return x; }).join(' ') || 'device'), qty: 1, unit_price: 49.99 };
+        var cleanRow = { ticket_id: newId, kind: 'labor', description: (basicCleaningOnly ? 'Basic cleaning — ' : 'Cleaning — ') + ([row.device_type, row.brand, row.model].filter(function (x) { return x; }).join(' ') || 'device'), qty: 1, unit_price: basicCleaningOnly ? 24.99 : 49.99 };
         sb.from('ticket_charges').insert(cleanRow).then(function () { next(); }, function () { next(); });
       });
       var stepI = 0;
