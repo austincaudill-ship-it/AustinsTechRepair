@@ -5699,8 +5699,15 @@ function loadTicketThread(client, ticketId) {
               '<span class="portal-muted portal-small" id="p3-tax-override-note"></span></div>'
             : '<p class="portal-muted portal-small">Payments on this ticket are handled by Austin or Alfred.</p>') +
           '<div id="p3-checkout-link" hidden></div>' +
+          /* V176_130_CHARGES_ADD_PANEL_2026_12_13 (Austin, Dec 13, 2026):
+           * Charges and Payment main area shows the balance due (and the
+           * payment row) plus ONE Add charges panel. Mileage and
+           * Discounts & vouchers moved out of the main area INTO the
+           * Add charges panel as subsections below the charge form.
+           * Markup move only: every id, handler, and money rule is
+           * unchanged. */
+          '<div class="portal-drawer-section tk-acc" data-acc="addcharges">' + tkAccHead('addcharges', 'Add charges') + tkAccBodyOpen('addcharges') +
           '<form id="p2-charge-form" class="p2-form">' +
-          '<p style="margin:0 0 0.4rem;"><strong>Add Charges</strong></p>' +
           /* PORTAL_TIP_2026_11_02 (Austin, Nov 2, 2026): "Add a tip
            * button" — Tip is a first-class charge kind in this select
            * (it used to be hand-typed as an Other charge; that is how
@@ -5731,13 +5738,13 @@ function loadTicketThread(client, ticketId) {
           /* V154_TICKET_FORM_2026_11_16: mileage calculator — type the
            * one-way miles and it works out the $1-a-mile extra over
            * the 30 miles the visit fee already covers. */
-          '<div class="portal-drawer-section tk-acc" data-acc="mileage">' + tkAccHead('mileage', 'Mileage') + tkAccBodyOpen('mileage') +
+          '<p style="margin:0.9rem 0 0.4rem;"><strong>Mileage</strong></p>' +
           '<div class="v154-mileage"><p style="margin:0 0 0.4rem;"><span class="portal-muted portal-small" id="p2-mileage-fee-note">The $14.99 visit fee covers the first 30 miles. Over 30 miles is $1 a mile.</span></p>' +
           '<div class="p2-form-row"><label for="p2-mileage-miles" class="portal-muted portal-small">Miles from home (one way)</label>' +
           '<input id="p2-mileage-miles" type="number" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 35" aria-label="Miles from home" />' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-mileage-add">Add mileage to charges</button></div>' +
           '<p class="portal-muted portal-small" id="p2-mileage-breakdown">Type the miles to see the extra.</p>' +
-          '<p class="portal-error" id="p2-mileage-msg" hidden></p></div></div></div>' +
+          '<p class="portal-error" id="p2-mileage-msg" hidden></p></div>' +
           /* V162_DISCOUNT_FORM_2026_11_17 (Austin, Nov 17, 2026):
            * Discounts & vouchers — the button reads "Add to ticket",
            * never "Add charge". ATR One member discount: the tier
@@ -5745,7 +5752,7 @@ function loadTicketThread(client, ticketId) {
            * Voucher: a flat $5 off, the code recorded on the line.
            * Fixed amount / percent: a new discount line each time.
            * Every discount is kind 'discount' at a negative price. */
-          '<div class="portal-drawer-section tk-acc" data-acc="discounts">' + tkAccHead('discounts', 'Discounts &amp; vouchers') + tkAccBodyOpen('discounts') +
+          '<p style="margin:0.9rem 0 0.4rem;"><strong>Discounts &amp; vouchers</strong></p>' +
           '<div class="v162-discount"><p style="margin:0 0 0.4rem;"><span class="portal-muted portal-small">ATR One member discount, a $5 voucher, or a fixed amount / percent off the repair charges.</span></p>' +
           '<div class="p2-form-row"><select id="p2-disc-kind" aria-label="Discount type"><option value="member">ATR One member discount</option><option value="voucher">Voucher \u2014 $5 off</option><option value="fixed">Fixed amount off</option><option value="percent">Percent off repair charges</option></select>' +
           '<select id="p2-disc-tier" aria-label="Membership tier"><option value="" selected>Not a member \u2014 no tier</option><option value="single">Individual \u2014 20% off repairs</option><option value="family">Family \u2014 25% off repairs</option><option value="business_plus">Business \u2014 35% off repairs</option><option value="business_pro">Business Pro \u2014 45% off repairs</option></select></div>' +
@@ -5753,7 +5760,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="p2-form-row"><input id="p2-disc-value" type="text" placeholder="Voucher code or amount" aria-label="Voucher code or amount" />' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-disc-add">Add to ticket</button></div>' +
           '<p class="portal-muted portal-small" id="p2-disc-hint">Member discount: a percent off part + labor only, one line per ticket \u2014 re-applying updates it.</p>' +
-          '<p class="portal-error" id="p2-disc-msg" hidden></p></div></div></div>' +
+          '<p class="portal-error" id="p2-disc-msg" hidden></p></div></div></div>' + /* V176_130: close Add charges body + section */
           '<div class="p2-actions">' +
           '<div class="p2-doc-menu"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-menu-receipt-btn" aria-haspopup="true" aria-expanded="false"><i class="fas fa-receipt"></i> Receipt actions</button>' +
           '<div class="p2-doc-menu-list" role="menu">' +
