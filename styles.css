@@ -4247,3 +4247,44 @@ html[data-theme="dark"] body{background:linear-gradient(180deg,#051A24 0%,#07222
 html[data-theme="dark"] .footer{background:linear-gradient(180deg,#17343A 0%,#102A33 45%,#07222E 100%)}
 html[data-theme="dark"] .footer::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0,38 C240,8 480,62 720,34 C960,6 1200,58 1440,30 L1440,60 L0,60 Z' fill='%2317343A'/%3E%3C/svg%3E");filter:drop-shadow(0 -3px 0 rgba(46,196,182,.4))}
 html[data-theme="dark"] .footer-contact{background:rgba(46,196,182,.07);border-color:rgba(46,196,182,.2)}
+
+/* ==========================================================================
+   V176_125_MARBLE_SHIMMER_2026_12_13 (Austin, Dec 13, 2026, voice):
+   marble / metal gold-plated with red or blue plating, light shining
+   through, a shimmer underneath the white and blue, sandstone feel.
+   Demo hearted by Austin Dec 13, 2026; applied verbatim from
+   demo-marble-shimmer.css. Subtle gold/red/blue veining layered under
+   the island palette, fixed attachment, gentle light-through sheen
+   sweep (reduced-motion safe). CSS only: no markup, IDs, links, or
+   wiring changed. Clean and readable, no brown overload.
+   ========================================================================== */
+body{
+  background:
+    radial-gradient(900px 480px at 12% -5%, rgba(212,175,55,.20), transparent 60%),
+    radial-gradient(800px 520px at 88% 8%, rgba(37,99,235,.16), transparent 62%),
+    radial-gradient(700px 500px at 78% 72%, rgba(220,38,38,.10), transparent 65%),
+    radial-gradient(760px 520px at 8% 82%, rgba(45,212,191,.16), transparent 62%),
+    linear-gradient(115deg, transparent 42%, rgba(212,175,55,.16) 47%, rgba(255,255,255,.30) 48%, transparent 53%),
+    linear-gradient(28deg, transparent 62%, rgba(37,99,235,.12) 67%, rgba(220,38,38,.08) 68%, transparent 73%),
+    linear-gradient(160deg, transparent 18%, rgba(212,175,55,.10) 22%, transparent 27%),
+    linear-gradient(180deg,#dff6f3 0%,#f7fbfa 34%,#fdf6ec 72%,#f3e2c7 100%) !important;
+  background-attachment:fixed !important;
+}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(900px 480px at 12% -5%, rgba(212,175,55,.22), transparent 60%),
+    radial-gradient(800px 520px at 88% 8%, rgba(59,130,246,.24), transparent 62%),
+    radial-gradient(700px 500px at 78% 72%, rgba(239,68,68,.14), transparent 65%),
+    radial-gradient(760px 520px at 8% 82%, rgba(45,212,191,.14), transparent 62%),
+    linear-gradient(115deg, transparent 42%, rgba(212,175,55,.20) 47%, rgba(255,255,255,.12) 48%, transparent 53%),
+    linear-gradient(28deg, transparent 62%, rgba(96,165,250,.16) 67%, rgba(248,113,113,.10) 68%, transparent 73%),
+    linear-gradient(160deg, transparent 18%, rgba(212,175,55,.14) 22%, transparent 27%),
+    linear-gradient(180deg,#07222e 0%,#0a2e3d 42%,#12333a 74%,#1d2f33 100%) !important;
+  background-attachment:fixed !important;
+}
+/* gentle light-through sheen sweep, respects reduced motion */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,235,180,.14) 46%,rgba(255,255,255,.20) 50%,rgba(147,197,253,.12) 54%,transparent 70%);
+  background-size:220% 100%;animation:atrMarbleShimmer 9s ease-in-out infinite alternate}
+@keyframes atrMarbleShimmer{from{background-position:110% 0}to{background-position:-10% 0}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}

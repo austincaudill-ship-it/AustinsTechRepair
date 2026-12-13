@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-121" />
+  <link rel="stylesheet" href="portal.css?v=176-125" />
   <!-- PORTAL_APP_2026_11_09 (Austin, Nov 9, 2026): the Associate Hub
        is its own installable app. portal-manifest.json is a
        DECLARATION only — the installed app is this very page
@@ -2615,7 +2615,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-123"></script>
+  <script src="portal.js?v=176-125"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -6271,6 +6271,18 @@
   .p31-src-ifixit { background: var(--brand-soft, #FFE9DF); color: var(--brand-deep, #C94A24); }
   .p31-src-internal { background: var(--gold-soft, #FFF1DC); color: #7c5a06; }
   .p31-more { margin-top: 0.4rem; }
+  /* V176_125_PRICEBOOK_MOBILE_EDIT_2026_12_13: Edit price is a real tap
+     target under the price, never squeezed off the phone screen. */
+  .pb-price-table [data-pb-edit] { min-height: 40px; padding: 0.45rem 0.9rem; font-weight: 700; }
+  .pb-edit-row td { padding: 0.7rem 0.55rem; }
+  .pb-edit-row input { min-height: 44px; font-size: 1rem; }
+  .pb-edit-row button { min-height: 44px; padding: 0.5rem 1rem; }
+  @media (max-width: 640px) {
+    .pb-price-table th, .pb-price-table td { padding: 0.55rem 0.4rem; }
+    .pb-price-table td:nth-child(3) { min-width: 7.25rem; }
+    .pb-price-table [data-pb-edit] { display: block; width: 100%; min-height: 44px; margin-top: 0.45rem; }
+    .pb-edit-row input { width: 8.5rem !important; }
+  }
 </style>
 <script>
 /* ================= MANUALS FOR THIS DEVICE (ticket drawer) =================
@@ -7093,7 +7105,7 @@ function pbGetClient(){
 function pbKey(brand, device, repair){ return brand + '\u0001' + device + '\u0001' + repair; }
 function pbApplyEdit(r, price){
   if (!r._seed) r._seed = { price: r.price, member_price: r.member_price, all_in_price: r.all_in_price, status: r.status };
-  r.price = price; r.member_price = price; r.all_in_price = (r.kind === 'service' ? price : price + 35); r.status = 'priced'; r.edited = true;
+  r.price = price; r.member_price = price; r.all_in_price = pbAllIn(price, r.kind); r.status = 'priced'; r.edited = true;
 }
 function pbClearEdit(r){
   if (r._seed) { r.price = r._seed.price; r.member_price = r._seed.member_price; r.all_in_price = r._seed.all_in_price; r.status = r._seed.status; }
@@ -7215,13 +7227,27 @@ function pbInitEdits(){
       });
   }).catch(function(){ pbSetRole(null); render(); /* the seed book still renders; the live list is best-effort */ pbLoadLive(); });
 }
+/* V176_125_PRICEBOOK_CENTS_2026_12_13 (Austin, Dec 13, 2026): prices
+ * carry cents (Board Solder $179.99 was rejected as not whole dollars).
+ * One parser for Add + Edit: dollars with optional 1-2 cent digits,
+ * optional leading $ / commas; negative, non-numeric, empty, and
+ * more-than-2-decimal values refuse. Rounded to cents so member and
+ * all-in math never drifts (179.99 -> member 179.99, all-in 214.99). */
+function pbParsePrice(raw){
+  var s = String(raw == null ? '' : raw).trim().replace(/^\$/, '').replace(/,/g, '').trim();
+  if (!/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(s)) return null;
+  var v = Math.round(parseFloat(s) * 100) / 100;
+  return (isFinite(v) && v >= 0) ? v : null;
+}
+function pbAllIn(price, kind){ return Math.round((kind === 'service' ? price : price + 35) * 100) / 100; }
+function pbMoney(v){ return v == null ? '' : Number(v).toFixed(2); }
 function pbSaveEdit(i){
   if (!pbCanManagePrices()) { pbEditIdx = -1; render(); return; }
   var r = PB[i];
   var input = document.getElementById('pb-edit-input');
   var raw = input ? String(input.value).trim() : '';
-  if (!/^\d+$/.test(raw)) { pbEditError = 'Enter the standard price in whole dollars.'; render(); return; }
-  var v = parseInt(raw, 10);
+  var v = pbParsePrice(raw);
+  if (v === null) { pbEditError = 'Enter the standard price in dollars and cents, like 179.99.'; render(); return; }
   var client = pbGetClient();
   if (!client || !pbUid) { pbEditError = 'Not signed in — reload the portal and try again.'; render(); return; }
   /* V152_PRICE_SYNC_2026_11_16: an edit updates the row in
@@ -7232,7 +7258,7 @@ function pbSaveEdit(i){
   pbEditError = '';
   client.from('price_book').update({
     price: v, member_price: v,
-    all_in_price: (r.kind === 'service' ? v : v + 35),
+    all_in_price: pbAllIn(v, r.kind),
     status: 'priced', updated_by: pbUid, updated_at: new Date().toISOString()
   }).eq('id', r.id).then(function(res){
     if (res && res.error) { pbEditError = 'Could not save that price: ' + res.error.message; render(); return; }
@@ -7301,8 +7327,8 @@ function pbAddSave(){
   if (!brand) { pbAddError = 'Pick a brand, or type a new brand name.'; render(); return; }
   if (!device) { pbAddError = 'Enter the device.'; render(); return; }
   if (!repair) { pbAddError = 'Enter the repair.'; render(); return; }
-  if (!/^\d+$/.test(raw)) { pbAddError = 'Enter the standard price in whole dollars.'; render(); return; }
-  var v = parseInt(raw, 10);
+  var v = pbParsePrice(raw);
+  if (v === null) { pbAddError = 'Enter the standard price in dollars and cents, like 179.99.'; render(); return; }
   var client = pbGetClient();
   if (!client || !pbUid) { pbAddError = 'Not signed in — reload the portal and try again.'; render(); return; }
   /* V152_PRICE_SYNC_2026_11_16: an addition inserts a row into
@@ -7310,13 +7336,17 @@ function pbAddSave(){
    * publish step. Refused while the live list is not on screen. The
    * device type is derived from the name; a name that matches no book
    * type stores NULL and stays portal-only. */
+  var dupKey = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+  var dup = null;
+  for (var di = 0; di < PB.length; di++) { if (dupKey(PB[di].brand) === dupKey(brand) && dupKey(PB[di].device) === dupKey(device) && dupKey(PB[di].repair) === dupKey(repair)) { dup = PB[di]; break; } }
+  if (dup) { pbAddOpen = false; pbAddError = ''; pbGotoEntry(dup); pbLiveNoteSet('That price already exists — tap Edit price on the ' + dup.device + ' ' + dup.repair + ' row to change it. No duplicate entry was added.'); return; }
   if (!pbLiveLoaded) { pbAddError = 'The live price list is not connected — check your connection and reload the portal.'; render(); return; }
   pbAddError = '';
   var deviceType = pbSiteTypeFor(brand, device);
   client.from('price_book').insert({
     device_type: deviceType, kind: 'repair',
     brand: brand, device: device, repair: repair,
-    price: v, member_price: v, all_in_price: v + 35, status: 'priced',
+    price: v, member_price: v, all_in_price: pbAllIn(v, 'repair'), status: 'priced',
     updated_by: pbUid, updated_at: new Date().toISOString()
   }).select('id').single().then(function(res){
     if (res && res.error) { pbAddError = 'Could not save that entry: ' + res.error.message; render(); return; }
@@ -7331,14 +7361,14 @@ function pbAddSave(){
 /* ---- rendering ---- */
 function pbPriceCell(r){
   if (r.price == null) return 'Price on request';
-  return '$' + r.price + ' <span class="portal-muted">(all-in $' + r.all_in_price + ')</span>';
+  return '$' + pbMoney(r.price) + ' <span class="portal-muted">(all-in $' + pbMoney(r.all_in_price) + ')</span>';
 }
 function pbEditorHtml(i){
   if (!pbCanManagePrices()) return '';
   var r = PB[i];
   var html = '<tr class="pb-edit-row"><td colspan="3">' +
     '<label class="portal-small" for="pb-edit-input">Standard price ($)</label> ' +
-    '<input type="number" id="pb-edit-input" min="0" step="1" inputmode="numeric" value="' + (r.price == null ? '' : r.price) + '" style="width:7rem;" /> ' +
+    '<input type="number" id="pb-edit-input" min="0" step="0.01" inputmode="decimal" placeholder="179.99" value="' + (r.price == null ? '' : pbMoney(r.price)) + '" style="width:7rem;" /> ' +
     '<button type="button" class="portal-btn portal-btn-primary portal-btn-sm" data-pb-save="' + i + '">Save</button> ' +
     '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-cancel="1">Cancel</button>';
   if (r.edited) html += ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-reset="' + i + '">Reset to book price</button>';
@@ -7350,7 +7380,7 @@ function pbRowHtml(i){
   var r = PB[i];
   var html = '<tr><td>' + esc(r.device) + '</td><td>' + esc(r.repair) + '</td><td>' + pbPriceCell(r);
   if (r.edited && pbCanManagePrices()) html += ' <span class="portal-muted portal-small">&middot; Edited</span>';
-  if (pbCanManagePrices()) html += ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-edit="' + i + '">Edit</button>';
+  if (pbCanManagePrices()) html += ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-edit="' + i + '" aria-label="Edit price for ' + esc(r.device) + ' ' + esc(r.repair) + '">Edit price</button>';
   html += '</td></tr>';
   if (pbCanManagePrices() && pbEditIdx === i) html += pbEditorHtml(i);
   return html;
@@ -7381,7 +7411,7 @@ function pbAddHtml(){
     '<p style="margin:0.4rem 0;"><label class="portal-small" for="pb-add-newbrand">New brand (only if it is not in the list)</label><br><input type="text" id="pb-add-newbrand" style="width:100%;" placeholder="e.g. OnePlus" /></p>' +
     '<p style="margin:0.4rem 0;"><label class="portal-small" for="pb-add-device">Device</label><br><input type="text" id="pb-add-device" style="width:100%;" placeholder="e.g. Pixel 11 / 11a" /></p>' +
     '<p style="margin:0.4rem 0;"><label class="portal-small" for="pb-add-repair">Repair</label><br><input type="text" id="pb-add-repair" style="width:100%;" placeholder="e.g. Screen" /></p>' +
-    '<p style="margin:0.4rem 0;"><label class="portal-small" for="pb-add-price">Standard price ($)</label><br><input type="number" id="pb-add-price" min="0" step="1" inputmode="numeric" style="width:9rem;" /></p>' +
+    '<p style="margin:0.4rem 0;"><label class="portal-small" for="pb-add-price">Standard price ($)</label><br><input type="number" id="pb-add-price" min="0" step="0.01" inputmode="decimal" placeholder="179.99" style="width:9rem;" /></p>' +
     '<p style="margin:0.6rem 0 0;"><button type="button" class="portal-btn portal-btn-primary portal-btn-sm" data-pb-add-save="1">Save entry</button> ' +
     '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-pb-add-cancel="1">Cancel</button></p>';
   if (pbAddError) html += '<div class="portal-small" style="color:#b3261e; margin-top:0.35rem;">' + esc(pbAddError) + '</div>';
