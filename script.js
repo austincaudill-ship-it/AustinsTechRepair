@@ -74,7 +74,7 @@
       navLinks.forEach(function (link) {
         link.classList.toggle('active', link.getAttribute('data-page') === cleanId);
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: cleanId === 'account' ? 'instant' : 'smooth' }); /* V176_134: account lands top instantly, no smooth race from footer */
       atrApplyAudience();
       svcRefreshServicesAudience(); /* V173_SIGNED_IN_AUDIENCE_2026_11_18: a Services page landing never shows the chooser — it routes to the signed-in / remembered audience, on any visit. */
     }
@@ -6246,7 +6246,7 @@ if ("serviceWorker" in navigator) {
     function syncSearchViewport() {
       var vv = window.visualViewport;
       if (!vv) return;
-      overlay.style.setProperty('--ss-vv-top', vv.offsetTop + 'px');
+      overlay.style.setProperty('--ss-vv-top', '0px'); /* V176_134: offsetTop pushed sheet behind keyboard in Safari */
       overlay.style.setProperty('--ss-vv-height', vv.height + 'px');
     }
     function watchSearchViewport(on) {
@@ -6288,6 +6288,10 @@ if ("serviceWorker" in navigator) {
          browsers that drop the first attempt. */
       try { input.focus(); } catch (e) {}
       setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+      /* V176_134: keyboard animates in after focus; re-sync the
+         visual-viewport height through the animation so results
+         stay above the keyboard even if a resize event is missed. */
+      [60, 180, 360, 600].forEach(function (ms) { setTimeout(syncSearchViewport, ms); });
       /* THUMB_NAV_ACTIVE_2026_11_12 (owner, Nov 12, 2026): the thumb
          bar's Search slot is a button with no data-page, so the
          router never marks it active. Light it orange like the
@@ -6340,25 +6344,11 @@ if ("serviceWorker" in navigator) {
       clearBtn.hidden = true;
       try { input.focus(); } catch (e) {}
     });
-    /* SEARCH_CLOSE_ON_KEYBOARD_DISMISS_2026_11_11 (owner, Nov 11,
-       2026): on his iPhone, closing the keyboard with its check mark
-       left the sheet hanging open over the page — "get rid of that."
-       When the field loses focus and the tap that caused it did NOT
-       land inside the sheet, the sheet closes too: the keyboard
-       going away means the search is done. Taps inside the sheet (a
-       result, a Quick Link, the clear X, the mic) stamp themselves
-       and are left to their own handlers; the clear X refocuses the
-       field, which also keeps the sheet up. */
-    var sheetTapStamp = 0;
-    overlay.addEventListener('pointerdown', function () { sheetTapStamp = Date.now(); }, true);
-    input.addEventListener('blur', function () {
-      setTimeout(function () {
-        if (!isOpen()) return;
-        if (document.activeElement === input) return;
-        if (Date.now() - sheetTapStamp < 400) return;
-        closeSearch();
-      }, 300);
-    });
+    /* V176_134_SEARCH_KEYBOARD_2026_12_14 (Austin, Dec 14, 2026):
+       tapping the keyboard check/dismiss must NOT close search —
+       panel and results stay until the X, an outside tap, Escape,
+       or a result. (Reverses SEARCH_CLOSE_ON_KEYBOARD_DISMISS
+       blur-close; no blur handler closes the sheet now.) */
     input.addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter' && input.value.trim()) {
         var first = resultsBox.querySelector('.site-search-item');
@@ -8799,11 +8789,49 @@ document.addEventListener('click', function (e) {
   document.addEventListener('DOMContentLoaded', function () {
     var acct = document.getElementById('bottom-account-btn');
     var glance = document.getElementById('thumb-glance');
+    /* V176_134_ACCOUNT_TAP_SCROLL_2026_12_14 (Austin, Dec 14, 2026):
+       pressing Account in iOS Safari jumped the page to the footer
+       bottom before the QR/sign-in glance showed. The dock and the
+       glance markup sit after the footer in the DOM and are only
+       fixed-positioned, so Safari's tap-to-focus scrolls the page
+       to the button's document position — the footer. Guard: cancel
+       the pointerdown default so the tap never focuses (the click
+       still fires), remember where the guest was, and put the page
+       back there instantly if anything still moved it. Open my
+       account lands at the top instantly instead of racing the
+       router's smooth scroll from wherever the page sat. */
+    var tapY = null, tapAt = 0;
+    function jumpTo(y) {
+      var de = document.documentElement, prev = de.style.scrollBehavior;
+      de.style.scrollBehavior = 'auto';
+      window.scrollTo(0, y);
+      de.style.scrollBehavior = prev;
+    }
+    function guardTapFocus(el) {
+      if (!el) return;
+      el.addEventListener('pointerdown', function (e) {
+        tapY = window.scrollY || 0; tapAt = Date.now();
+        if (e.cancelable) e.preventDefault();
+      });
+    }
+    function restoreTapScroll() {
+      if (tapY === null || Date.now() - tapAt > 1500) return;
+      var y = tapY; tapY = null;
+      if (Math.abs((window.scrollY || 0) - y) > 2) jumpTo(y);
+    }
+    guardTapFocus(acct);
     function openFullAccount() {
       if (glance) glance.hidden = true;
       var btn = document.getElementById('account-open-btn');
       if (btn) btn.click();
       else if (window.location.hash !== '#account') window.location.hash = '#account';
+      /* V176_134: account view opens at its top — instant, and once
+         more after the hashchange/router settle, so no smooth-scroll
+         race can strand the guest at the footer. */
+      jumpTo(0);
+      if (window.requestAnimationFrame) window.requestAnimationFrame(function () { jumpTo(0); });
+      setTimeout(function () { jumpTo(0); }, 80);
+      setTimeout(function () { jumpTo(0); }, 340); /* V176_134: outlast router smooth scroll */
     }
     if (acct) acct.addEventListener('click', function (e) {
       /* V176_128_ACCOUNT_GLANCE: first tap drop-up glance, second tap full account */
@@ -8826,11 +8854,13 @@ document.addEventListener('click', function (e) {
         var qrDst = document.getElementById('thumb-glance-qr');
         if (qrDst && qrSrc) { qrDst.innerHTML = qrSrc.innerHTML; qrDst.hidden = qrSrc.hidden; }
         glance.hidden = false;
+        restoreTapScroll(); /* V176_134: glance opens over the page the guest was on, never the footer */
         return;
       }
       openFullAccount();
     });
     var glanceOpen = document.getElementById('thumb-glance-open');
+    guardTapFocus(glanceOpen); /* V176_134: same Safari focus-scroll guard on Open my account */
     if (glanceOpen) glanceOpen.addEventListener('click', openFullAccount);
     document.addEventListener('click', function (e) {
       if (glance && !glance.hidden && !glance.contains(e.target) && e.target !== acct && !(acct && acct.contains(e.target))) glance.hidden = true;

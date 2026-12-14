@@ -4827,3 +4827,21 @@ body::before{inset:-10% 0;will-change:transform;
   .bottom-nav-item span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bottom-nav-logo-img{flex:none}
 }
+
+/* V176_134_SEARCH_KEYBOARD_2026_12_14 (Austin, Dec 14, 2026): in
+   Safari the Search sheet showed Support/Dark-light and the field,
+   but recommendations sat hidden behind the keyboard. The overlay
+   now anchors to the TOP of the visual viewport (offsetTop pushed
+   it down behind the keyboard) with height = visualViewport height,
+   panel anchored to its bottom, results flex-shrinking and
+   scrollable in the space left above the keyboard. Support + theme
+   stay in Search. */
+@media (max-width:920px){
+  .site-search{top:0;height:var(--ss-vv-height,100dvh);justify-content:flex-end;padding:.75rem}
+  .site-search-panel{height:100%;max-height:100%;min-height:0}
+  .site-search-exit{flex:none}
+  .site-search-actions{order:1;flex:none;padding:.4rem 0 .2rem}
+  .site-search-results{order:2;flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .site-search-row{order:3;flex:none}
+  .site-search-input{font-size:16px}
+}
