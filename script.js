@@ -1010,7 +1010,7 @@
        above (custom-quoted work). */ /* V173_PRICING_FLOOR_2026_11_18 */
     var BK_TYPE_MAP = { 'Smart Watch': 'Smartwatch' };
     var BK_FRIENDLY = { 'Screen': 'Screen replacement', 'Battery': 'Battery replacement', 'Charging port': 'Charging port repair', 'Charging': 'Charging port repair' };
-    var BK_REPAIR_ORDER = ['Screen', 'Battery', 'Charging port', 'Back glass', 'Camera', 'Speaker / Mic', 'HDMI port', 'Disc drive', 'Fan / Overheat', 'Controller repair', 'Storage upgrade', 'RAM upgrade', 'Keyboard / Trackpad', 'Keyboard', 'Virus / Software cleanup', 'Charging', 'Band / Button', 'Board / Solder'];
+    var BK_REPAIR_ORDER = ['Screen', 'Battery', 'Charging port', 'Back glass', 'Camera', 'Speaker / Mic', 'HDMI port', 'Disc drive', 'Fan / Overheat', 'Controller repair', 'Controller cleaning', 'Storage upgrade', 'RAM upgrade', 'Keyboard / Trackpad', 'Keyboard', 'Virus / Software cleanup', 'Charging', 'Band / Button', 'Board / Solder'];
 
     function bkData() { return window.ATR_PRICE_DATA || null; }
     function bkTypeKey(device) { return BK_TYPE_MAP[device] || device; }
@@ -1036,7 +1036,7 @@
       'HDMI port': 'fas fa-plug-circle-bolt',
       'Disc drive': 'fas fa-compact-disc',
       'Fan / Overheat': 'fas fa-fan',
-      'Controller repair': 'fas fa-gamepad',
+      'Controller repair': 'fas fa-gamepad', 'Controller cleaning': 'fas fa-gamepad',
       'Storage upgrade': 'fas fa-hard-drive',
       'RAM upgrade': 'fas fa-memory',
       'Keyboard / Trackpad': 'fas fa-keyboard',
@@ -1359,7 +1359,8 @@
         priceOf = function (r) { return DATA[typeKey][brandKey][modelKey][r]; };
       } else {
         repairs = bkGenericRepairs(typeKey);
-        priceOf = function () { return null; };
+        /* V176_131_CONTROLLER_CLEANING_2026_12_13: all controllers $29.99, even unlisted/other brand. */
+        priceOf = function (r) { return r === 'Controller cleaning' ? 29.99 : null; };
       }
       repairs.forEach(function (r) {
         var price = priceOf(r);
@@ -1622,7 +1623,7 @@
       'HDMI port': 'HDMI port repair',
       'Disc drive': 'Other / not sure',
       'Fan / Overheat': 'Overheating / power fault',
-      'Controller repair': 'Other / not sure',
+      'Controller repair': 'Other / not sure', 'Controller cleaning': 'Controller cleaning',
       'Storage upgrade': 'Other / not sure',
       'RAM upgrade': 'Other / not sure',
       'Keyboard / Trackpad': 'Other / not sure',
@@ -7247,7 +7248,7 @@ if ("serviceWorker" in navigator) {
           priceOf = function (r) { return DATA[typeKey][st.brandKey][st.modelKey][r]; };
         } else {
           repairs = genericRepairs(typeKey);
-          priceOf = function () { return null; };
+          priceOf = function (r) { return r === 'Controller cleaning' ? 29.99 : null; };
         }
         repairs.forEach(function (r) {
           (function (r) {
