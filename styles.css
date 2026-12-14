@@ -4801,3 +4801,29 @@ body::before{inset:-10% 0;will-change:transform;
 @media (max-height:480px){
   #authx-login-form .acct-remember{grid-column:1 / -1;min-height:30px;margin:0}
 }
+
+/* V176_132_MOBILE_HERO_DOCK_2026_12_14 (Austin screenshot Dec 14, 2026):
+   iPhone hero copy/buttons ran to the right edge, the Mobile Service
+   pill wrapped big, and dock logo/labels clipped at the edges.
+   Mobile-only containment: nothing wider than the viewport, hero
+   children can shrink, buttons full-width inside the slide, pill
+   small enough for one clean line on iPhone widths, dock padded
+   inside the safe areas. Design/Nav Dock unchanged. */
+@media (max-width:920px){
+  html,body{overflow-x:clip;max-width:100%}
+  .hero{padding:2rem 14px 2.6rem}
+  .hero-content{width:100%;max-width:100%;min-width:0}
+  .hero-content>.eyebrow{display:flex;justify-content:center;align-items:center;text-align:center;width:fit-content;max-width:100%;margin-inline:auto;font-size:.62rem;letter-spacing:.13em;line-height:1.4;padding:8px 14px}
+  .hero-content>.eyebrow i{flex:none}
+  .hero-slides{width:100%;max-width:100%;min-width:0}
+  .hero-slide.is-active{width:100%;max-width:100%;min-width:0;padding:1.25rem 1.1rem 1.4rem;min-height:clamp(520px,72svh,620px)}
+  .hero-slide .hero-headline,.hero-slide .hero-sub,.hero-slide .hero-fineprint,.hero-slide .eyebrow{max-width:100%;min-width:0;overflow-wrap:break-word}
+  .hero-slide .hero-headline{font-size:clamp(1.9rem,8.8vw,2.45rem)}
+  .hero-slide .hero-sub{font-size:.98rem}
+  .hero-slide .hero-cta-group{width:100%;max-width:100%;min-width:0}
+  .hero-slide .hero-cta-group .btn{flex:1 1 100%;width:100%;max-width:340px;min-width:0;padding-inline:1rem;white-space:normal;text-align:center}
+  .mobile-bottom-nav{left:0;right:0;width:100%;max-width:100vw;padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));gap:2px}
+  .bottom-nav-item{flex:1 1 0;min-width:0;padding:2px 0;gap:2px;font-size:.62rem;line-height:1.15}
+  .bottom-nav-item span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bottom-nav-logo-img{flex:none}
+}
