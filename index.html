@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-132" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-133" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -4573,7 +4573,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-132"></script>
+  <script src="script.js?v=176-133"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -13060,7 +13060,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         if (assocBtn) {
           if (staff && !r.error) { assocBtn.hidden = false; try { localStorage.setItem('atr-staff-proven', JSON.stringify({ userId: u.id, at: Date.now() })); } catch (e5) {} }
           else if (r.error) { assocBtn.hidden = v176_128ProvenStaff() !== u.id; } /* transient: proven row stays */
-          else { assocBtn.hidden = true; try { localStorage.removeItem('atr-staff-proven'); } catch (e6) {} } /* clean non-staff: final */
+          else if (v176_128ProvenStaff() === u.id) { assocBtn.hidden = false; } /* V176_133_ASSOC_ENTRY_2026_12_14: clean no-row from a session-lost client is an unauthenticated RLS answer, not proof of non-staff — never clear a proven staffer here. */
+          else { assocBtn.hidden = true; } /* never-proven: fail closed */
         } /* V176_126_HUB_ROWS_SYNC_2026_12_13 (Austin, Dec 13, 2026: Guest + Business rows showed, Associate Hub missing): this gate already proved staff for the Business row on its own client, while script.js's separate staff-check client could still answer no-row and keep #emp-dash-link hidden. Sync the Associate row to this same read; error or non-staff hides it, guests never see it. */
         /* V172_BUSINESS_HUB_ROW_2026_11_18: stash the staff role where the hub's preview helpers read it, so the greeting badge can show the staff role at once — the hub's own role read may not have run yet when the account page opens. Only on a clean read: a transient error leaves the cached role alone, same as loadGhubStaffRole. */
         if (!r.error && staff && r.data && r.data.role) { ghubStaffRole = r.data.role; ghubStaffRoleUid = u.id; } else if (!r.error && !staff) { ghubStaffRole = null; ghubStaffRoleUid = u.id; } else if (r.error) { ghubStaffRole = null; ghubStaffRoleUid = u.id; } /* V173_GREETING_BADGE_2026_11_18: never stash an empty role — '' would pin ghubStaffRole to a falsy 'read' value, loadGhubStaffRole would never re-read, and the badge would stay on the audience forever. A staff row with no role leaves the cached role alone so the Hub's own read can still resolve it. V174_BOTH_HUBS_2026_11_18: a failed read (r.error) fails closed to not-staff instead — a stale staff role is what showed Daniel both hubs. */

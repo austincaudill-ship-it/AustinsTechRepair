@@ -6587,7 +6587,9 @@ if ("serviceWorker" in navigator) {
             .then(function (res) {
               if (gen !== checkGen) return; /* stale answer never crosses a newer sign-in/out */
               if (res && res.error) { rpcFallback(client, user, allowRetry, gen); return; }
-              if (res && res.data && res.data.id) { show(user); } else { provenClear(); hide(); } /* V176_128: clean no-row is final — cache cleared */
+              if (res && res.data && res.data.id) { show(user); }
+              else if (provenStaffId() === user.id) { link.hidden = false; scheduleRechecks(user); } /* V176_133_ASSOC_ENTRY_2026_12_14: a clean no-row can be an unauthenticated RLS answer when this separate client lost the session race (Safari token refresh / bfcache restore) — it must never clear a proven staffer or hide the row. Portal itself still gates. */
+              else { hide(); } /* never-proven user: fail closed, nothing to clear */
             })
             .catch(function () { if (gen === checkGen) rpcFallback(client, user, allowRetry, gen); });
         } catch (e) { rpcFallback(client, user, allowRetry, gen); }
@@ -6670,6 +6672,7 @@ if ("serviceWorker" in navigator) {
       }
       if (session && session.user) { check(session.user, true, session); scheduleRechecks(session.user); return; }
       checkFresh(true);
+      if (sessionUser) scheduleRechecks(sessionUser); /* V176_133: account-open recheck gets the same bounded re-asks */
     };
     var wired = false;
     function wire() {
@@ -6690,6 +6693,10 @@ if ("serviceWorker" in navigator) {
           window.addEventListener('storage', function (e) {
             if (e && e.key && e.key.indexOf('auth-token') > -1) { retriedFor = ''; checkFresh(true); }
           });
+          /* V176_133: Safari bfcache restore / tab return never re-runs
+             DOMContentLoaded and timers were frozen — re-ask on return. */
+          window.addEventListener('pageshow', function (e) { if (e && e.persisted) { retriedFor = ''; checkFresh(true); } });
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) { retriedFor = ''; checkFresh(true); } });
         }
       } catch (e) { hide(); }
     }
@@ -8802,6 +8809,8 @@ document.addEventListener('click', function (e) {
       /* V176_128_ACCOUNT_GLANCE: first tap drop-up glance, second tap full account */
       if (glance && glance.hidden) {
         e.stopPropagation();
+        if (window.atrStaffRecheck) { try { window.atrStaffRecheck(); } catch (err) {} } /* V176_133: first Account tap re-asks too */
+        if (window.atrGhubGate) { try { window.atrGhubGate(); } catch (err2) {} }
         var n = document.getElementById('acct-glance-name');
         var pl = document.getElementById('acct-glance-plan');
         var pts = document.getElementById('acct-glance-points');
