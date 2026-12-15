@@ -1318,11 +1318,59 @@
       'Nintendo Switch 2', 'Nintendo Switch OLED', 'Nintendo Switch', 'Nintendo Switch Lite',
       'Steam Deck'
     ];
+    /* V176_140_IPHONE_ORDER_2026_12_15 (Austin, Dec 15, 2026): iPhone
+       picker order by generation, base/mini/Plus/Pro/Pro Max — live
+       price_book row order stranded Pro models out of sequence. */
+    var BK_IPHONE_MODEL_ORDER = [
+      'iPhone 8 / 8 Plus',
+      'iPhone X / XS / XR',
+      'iPhone X',
+      'iPhone XS',
+      'iPhone XS Max',
+      'iPhone XR',
+      'iPhone SE (2020 / 2022)',
+      'iPhone 11',
+      'iPhone 11 Pro',
+      'iPhone 11 Pro Max',
+      'iPhone 12',
+      'iPhone 12 mini',
+      'iPhone 12 Pro',
+      'iPhone 12 Pro Max',
+      'iPhone 13',
+      'iPhone 13 mini',
+      'iPhone 13 Pro',
+      'iPhone 13 Pro Max',
+      'iPhone 14',
+      'iPhone 14 Plus',
+      'iPhone 14 Pro',
+      'iPhone 14 Pro Max',
+      'iPhone 15',
+      'iPhone 15 Plus',
+      'iPhone 15 Pro',
+      'iPhone 15 Pro Max',
+      'iPhone 16',
+      'iPhone 16 Plus',
+      'iPhone 16 Pro',
+      'iPhone 16 Pro Max',
+      'iPhone 16e',
+      'iPhone 17',
+      'iPhone 17 Pro',
+      'iPhone 17 Pro Max',
+      'iPhone Air',
+      'iPhone 17e',
+      'iPhone 18',
+      'iPhone 18 Pro',
+      'iPhone 18 Pro Max',
+      'iPhone Duo'
+    ];
     function bkOrderModels(typeKey, names) {
-      if (typeKey !== 'Game Console') return names;
+      var order = null;
+      if (typeKey === 'Game Console') order = BK_CONSOLE_MODEL_ORDER;
+      else if (typeKey === 'Phone' && names.some(function (n) { return n.indexOf('iPhone') === 0; })) order = BK_IPHONE_MODEL_ORDER;
+      if (!order) return names;
       return names.map(function (n, i) {
-        var rank = BK_CONSOLE_MODEL_ORDER.indexOf(n);
-        return { n: n, i: i, rank: rank === -1 ? BK_CONSOLE_MODEL_ORDER.length : rank };
+        var rank = order.indexOf(n);
+        return { n: n, i: i, rank: rank === -1 ? order.length : rank };
       }).sort(function (a, b) { return (a.rank - b.rank) || (a.i - b.i); })
         .map(function (x) { return x.n; });
     }

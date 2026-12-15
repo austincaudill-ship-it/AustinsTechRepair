@@ -338,7 +338,7 @@
           <i class="fas fa-truck-fast"></i> Live Tracking
         </button>
         <div class="portal-nav-group">Associates</div>
-        <!-- V176_17_LINKS_MOVE_2026_11_22 (Austin, Nov 20, 2026): the Links panel is gone — Zoho Mail gets its own button in Associates, directly above Team Chat. A plain link-out (class portal-tab-link, NOT portal-tab, so initTabs never binds it as a panel tab), same pattern as the Financials Square anchor. Mail lives in Zoho, never in the portal. -->
+        <!-- V176_17_LINKS_MOVE_2026_11_22 (Austin, Nov 20, 2026): the Links panel is gone — Zoho Mail gets its own button in Associates, directly above Team Chat. A plain link-out (class portal-tab-link, NOT portal-tab, so initTabs never binds it as a panel tab), same pattern as the Financials Square anchor. Mail lives in Zoho, never in the portal. V176_140_ZOHO_LEAVE_CONFIRM_2026_12_15 (Austin, Dec 15, 2026): tapping Zoho Mail first asks Are you sure you want to leave the portal? Yes opens Zoho, Cancel stays. -->
         <a class="portal-tab-link" id="portal-tab-zohomail" href="https://mail.zoho.com/" target="_blank" rel="noopener"><i class="fas fa-envelope"></i> Zoho Mail</a>
         <!-- TEAMCHAT_2026_11_03 (Austin, Nov 3, 2026): "build the internal team chat in associates action button." An internal Team Chat Action Button, first in the Associates group (the roster button that originally sat above it moved to Admin in the TEAMCHAT_CHANNELS_2026_11_03 build) — the office channel where Alfred, Pepper and the associates talk inside the portal, never on a personal account. Panel: portal-panel-teamchat, loader loadTeamChat in portal.js (same LOADERS wiring as Payroll); messages live in public.team_messages (see team-chat.sql in this build folder). -->
         <button class="portal-tab" id="portal-tab-teamchat" type="button" role="tab" data-tab="teamchat">
@@ -2618,7 +2618,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-139"></script>
+  <script src="portal.js?v=176-140"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -7041,11 +7041,12 @@ function pbCategoryOf(brand, device){
   if (brand === 'Services') return null;
   return pbCategoryGeneric(d);
 }
+/* V176_140_IPHONE_ORDER_2026_12_15 (Austin, Dec 15, 2026): Apple order map now lists every iPhone variant by generation (base/mini/Plus/Pro/Pro Max, XS/XS Max/XR with X generation) — live price_book models added Dec 13 were missing from the map, sorted last alphabetically, and looked missing. Prices untouched. */
 /* PB_TILES_CLEANUP_2026_11_06: true model order per brand —
  * the seed is stored in this order; the map also sorts rows that
  * arrive later from the live table so the list can never fall
  * back into a mixed-up pile. Unknown devices sort after, by name. */
-var PB_DEVICE_ORDER = {"Apple":["iPhone 8 / 8 Plus","iPhone X / XS / XR","iPhone SE (2020 / 2022)","iPhone 11","iPhone 12","iPhone 13","iPhone 14","iPhone 15","iPhone 16","iPhone 16e","iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max","iPhone Air","iPhone 17e","iPhone 18","iPhone 18 Pro","iPhone 18 Pro Max","iPad 5th / 6th gen","iPad 7th / 8th / 9th gen","iPad 10th gen","iPad 11th gen","iPad mini","iPad Air","iPad Pro 11-inch","iPad Pro 12.9-inch","MacBook Air","MacBook Pro","iMac","Apple Watch Series","Apple Watch SE","Apple Watch Ultra"],"Samsung":["Galaxy A13 / A14 / A15","Galaxy A16 / A17","Galaxy A26","Galaxy A34 / A54 / A55","Galaxy A36 / A56","Galaxy S9 / S9 Plus","Galaxy S10 / S10 Plus / S10e","Galaxy Note 10 / Note 10 Plus","Galaxy Note 20","Galaxy S20 / S21","Galaxy S20 Ultra / S21 Ultra","Galaxy S22 / S23","Galaxy S22 Ultra / S23 Ultra","Galaxy S21 FE / S23 FE","Galaxy S24 / S25","Galaxy S24 FE / S25 FE","Galaxy S24 Ultra / S25 Ultra","Galaxy S26","Galaxy S26 Ultra","Galaxy Z Flip / Flip 5G","Galaxy Z Flip3 / Flip4","Galaxy Z Flip5 / Flip6","Galaxy Z Flip7 / Flip8","Galaxy Z Fold / Fold2","Galaxy Z Fold3 / Fold4","Galaxy Z Fold5 / Fold6","Galaxy Z Fold7 / Fold8","Galaxy Tab A","Galaxy Tab S","Galaxy Watch"],"Google":["Pixel 6 / 6a","Pixel 7 / 7a","Pixel 8 / 8a","Pixel 9 / 9a","Pixel 10 / 10a","Pixel 11 / 11a","Pixel Fold / 9 Pro Fold","Pixel Tablet","Chromebook","Pixel Watch"],"Motorola":["Moto G (2024 / 2025)","Moto G Power","Moto G Stylus","Moto Edge","Motorola Razr / Razr+"],"Microsoft":["Surface Pro","Surface Laptop","Surface Book","Windows Laptop","Windows Desktop","All-in-One PC","Gaming PC","Xbox One","Xbox Series X / S"],"Sony":["Xperia 1 IV","Xperia 1 V","Xperia 1 VI","Xperia 1 VII","Xperia 5 IV","Xperia 5 V","Xperia 10 VI"], /* V173_SONY_CATEGORY_2026_11_18: the live book's Sony rows are all Xperia phones (7 models, seed order: 1-series IV-VII, then 5-series IV-V, then 10 VI) — the old list named PlayStation consoles that live under their own brand. */"Nintendo":["Nintendo Switch","Nintendo Switch OLED","Nintendo Switch 2"],"Valve":["Steam Deck"],"Fitbit":["Fitbit"],"Garmin":["Garmin"],"Fossil":["Fossil / Wear OS"],"Amazfit":["Amazfit"],"Services":["Visit fee — known repair (no diagnostics)","Visit fee — with diagnostics","Internet cabling - Per drop","Internet cabling - Wall plate","Internet cabling - Attic / crawl run","Network install - Router setup","Network install - Access point","Network install - Switch setup","Network install - Whole-home Wi-Fi","Website build - Basic","Website build - Business","Website build - E-commerce","Website update / fix"]};
+var PB_DEVICE_ORDER = {"Apple":["iPhone 8 / 8 Plus","iPhone X / XS / XR","iPhone X","iPhone XS","iPhone XS Max","iPhone XR","iPhone SE (2020 / 2022)","iPhone 11","iPhone 11 Pro","iPhone 11 Pro Max","iPhone 12","iPhone 12 mini","iPhone 12 Pro","iPhone 12 Pro Max","iPhone 13","iPhone 13 mini","iPhone 13 Pro","iPhone 13 Pro Max","iPhone 14","iPhone 14 Plus","iPhone 14 Pro","iPhone 14 Pro Max","iPhone 15","iPhone 15 Plus","iPhone 15 Pro","iPhone 15 Pro Max","iPhone 16","iPhone 16 Plus","iPhone 16 Pro","iPhone 16 Pro Max","iPhone 16e","iPhone 17","iPhone 17 Pro","iPhone 17 Pro Max","iPhone Air","iPhone 17e","iPhone 18","iPhone 18 Pro","iPhone 18 Pro Max","iPhone Duo","iPad 5th / 6th gen","iPad 7th / 8th / 9th gen","iPad 10th gen","iPad 11th gen","iPad mini","iPad Air","iPad Pro 11-inch","iPad Pro 12.9-inch","MacBook Air","MacBook Pro","iMac","Apple Watch Series","Apple Watch SE","Apple Watch Ultra"],"Samsung":["Galaxy A13 / A14 / A15","Galaxy A16 / A17","Galaxy A26","Galaxy A34 / A54 / A55","Galaxy A36 / A56","Galaxy S9 / S9 Plus","Galaxy S10 / S10 Plus / S10e","Galaxy Note 10 / Note 10 Plus","Galaxy Note 20","Galaxy S20 / S21","Galaxy S20 Ultra / S21 Ultra","Galaxy S22 / S23","Galaxy S22 Ultra / S23 Ultra","Galaxy S21 FE / S23 FE","Galaxy S24 / S25","Galaxy S24 FE / S25 FE","Galaxy S24 Ultra / S25 Ultra","Galaxy S26","Galaxy S26 Ultra","Galaxy Z Flip / Flip 5G","Galaxy Z Flip3 / Flip4","Galaxy Z Flip5 / Flip6","Galaxy Z Flip7 / Flip8","Galaxy Z Fold / Fold2","Galaxy Z Fold3 / Fold4","Galaxy Z Fold5 / Fold6","Galaxy Z Fold7 / Fold8","Galaxy Tab A","Galaxy Tab S","Galaxy Watch"],"Google":["Pixel 6 / 6a","Pixel 7 / 7a","Pixel 8 / 8a","Pixel 9 / 9a","Pixel 10 / 10a","Pixel 11 / 11a","Pixel Fold / 9 Pro Fold","Pixel Tablet","Chromebook","Pixel Watch"],"Motorola":["Moto G (2024 / 2025)","Moto G Power","Moto G Stylus","Moto Edge","Motorola Razr / Razr+"],"Microsoft":["Surface Pro","Surface Laptop","Surface Book","Windows Laptop","Windows Desktop","All-in-One PC","Gaming PC","Xbox One","Xbox Series X / S"],"Sony":["Xperia 1 IV","Xperia 1 V","Xperia 1 VI","Xperia 1 VII","Xperia 5 IV","Xperia 5 V","Xperia 10 VI"], /* V173_SONY_CATEGORY_2026_11_18: the live book's Sony rows are all Xperia phones (7 models, seed order: 1-series IV-VII, then 5-series IV-V, then 10 VI) — the old list named PlayStation consoles that live under their own brand. */"Nintendo":["Nintendo Switch","Nintendo Switch OLED","Nintendo Switch 2"],"Valve":["Steam Deck"],"Fitbit":["Fitbit"],"Garmin":["Garmin"],"Fossil":["Fossil / Wear OS"],"Amazfit":["Amazfit"],"Services":["Visit fee — known repair (no diagnostics)","Visit fee — with diagnostics","Internet cabling - Per drop","Internet cabling - Wall plate","Internet cabling - Attic / crawl run","Network install - Router setup","Network install - Access point","Network install - Switch setup","Network install - Whole-home Wi-Fi","Website build - Basic","Website build - Business","Website build - E-commerce","Website update / fix"]};
 function pbDeviceOrderIdx(brand, device){
   var list = PB_DEVICE_ORDER[brand] || [];
   var i = list.indexOf(device);
@@ -7579,5 +7580,51 @@ document.addEventListener('keydown',function(e){if(e.target&&e.target.id==='p2-t
 <!-- PROMOTION_ENGINE_2026_11_11: Tech Hub promotion tests and the end-of-training Feedback button render from portal.js (training section); this page carries no static markup for them. -->
 <!-- OWN_ACCOUNT_TRAINING_2026_11_11: per-person Tech Hub training storage (portal_training_progress) renders from portal.js (training section); this page carries no static markup for it. -->
 <!-- SANDBOX_TICKET_2026_11_11: the Tech Hub practice ticket renders from portal.js (training section); it is a client-side simulation that writes nothing to any table, so this page carries no static markup for it. -->
+
+<script>
+/* V176_140_ZOHO_LEAVE_CONFIRM_2026_12_15 (Austin, Dec 15, 2026):
+   Zoho Mail under Associates asks before leaving the portal. */
+(function () {
+  var link = document.getElementById('portal-tab-zohomail');
+  if (!link) return;
+  function closeConfirm() {
+    var old = document.getElementById('portal-zoho-leave-confirm');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (link.focus) link.focus();
+  }
+  function openConfirm() {
+    closeConfirm();
+    var wrap = document.createElement('div');
+    wrap.id = 'portal-zoho-leave-confirm';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-labelledby', 'portal-zoho-leave-title');
+    wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
+    wrap.innerHTML = '<div style="background:#F2FAF7;color:#12303A;border-radius:14px;max-width:420px;width:100%;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);text-align:center;">' +
+      '<p id="portal-zoho-leave-title" style="font-size:1.05rem;font-weight:700;margin:0 0 1rem;">Are you sure you want to leave the portal?</p>' +
+      '<div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">' +
+      '<button type="button" id="portal-zoho-leave-yes" style="min-height:44px;padding:0.65rem 1.4rem;border:0;border-radius:999px;background:#0B6FA4;color:#fff;font-weight:700;cursor:pointer;">Yes</button>' +
+      '<button type="button" id="portal-zoho-leave-cancel" style="min-height:44px;padding:0.65rem 1.4rem;border:2px solid #0B6FA4;border-radius:999px;background:transparent;color:#12303A;font-weight:700;cursor:pointer;">Cancel</button>' +
+      '</div></div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) { if (e.target === wrap) closeConfirm(); });
+    wrap.querySelector('#portal-zoho-leave-yes').addEventListener('click', function () {
+      var href = link.getAttribute('href') || 'https://mail.zoho.com/';
+      closeConfirm();
+      window.open(href, '_blank', 'noopener');
+    });
+    wrap.querySelector('#portal-zoho-leave-cancel').addEventListener('click', closeConfirm);
+    var cancel = wrap.querySelector('#portal-zoho-leave-cancel');
+    if (cancel && cancel.focus) cancel.focus();
+  }
+  link.addEventListener('click', function (e) {
+    e.preventDefault();
+    openConfirm();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && document.getElementById('portal-zoho-leave-confirm')) closeConfirm();
+  });
+})();
+</script>
 </body>
 </html>
