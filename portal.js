@@ -3503,6 +3503,37 @@ function showLogin(errorMsg) {
     if (droppedOff) return 'None — dropped off, no trip, no visit fee'; /* V176_30_DROPPED_OFF_FEE_2026_11_23 */
     return '$' + v165VisitFee(audience).toFixed(2) + (failed ? ' (road miles could not be calculated \u2014 flat fee)' : '');
   }
+
+  /* V176_139_ESTIMATE_MAP_ROAD_MILES_2026_12_14 (Austin, Dec 14, 2026):
+   * estimate drawer shows the address map + road miles again. The drawer
+   * only ever printed stored mileage text, so an estimate with no stored
+   * note showed no map and no miles. This always renders the map box
+   * (service-address pin, Spring Valley in frame) and computes road
+   * miles live; stored miles are the fallback, flat fee last. */
+  function v176_139EstimateMap(e) {
+    var box = $('est-address-map'), frame = $('est-address-map-frame'), note = $('est-address-map-note');
+    if (!box || !frame || !note) return;
+    var stored = v176_20ParseMileageNote(e.estimate_note);
+    function feeText(miles, approx) {
+      if (e.atr_one === 'member') return 'Road miles: ' + miles + (approx ? ' (approximate)' : '') + ' from Spring Valley — no visit fee (ATR One member).';
+      var over = Math.max(0, Math.round((miles - 25) * 10) / 10);
+      return 'Road miles: ' + miles + (approx ? ' (approximate)' : '') + ' from Spring Valley — 25 miles included' + (over > 0 ? ', ' + over + ' over at $1 a mile' : '') + '. Visit fee $' + v176_20DispatchFee(e.audience, miles).toFixed(2) + '.';
+    }
+    if (v176_25IsDroppedOffNote(e.estimate_note)) { box.hidden = true; return; }
+    if (!trim(e.service_address || '')) { note.textContent = 'Road miles: no service address on this estimate yet — add one in Edit estimate and the map and miles will show here.'; return; }
+    note.textContent = stored ? feeText(stored.miles, stored.approx) + ' Loading map…' : 'Loading map and road miles…';
+    v176_20GeocodeOhio(e.service_address).then(function (g) {
+      if (!g) { note.textContent = stored ? feeText(stored.miles, stored.approx) + ' Map could not place that address — check the spelling.' : 'Map could not place that address and road miles could not be calculated — flat visit fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.'; return; }
+      var minLat = Math.min(V176_20_SHOP_ORIGIN.lat, g.lat) - 0.03, maxLat = Math.max(V176_20_SHOP_ORIGIN.lat, g.lat) + 0.03;
+      var minLng = Math.min(V176_20_SHOP_ORIGIN.lng, g.lng) - 0.04, maxLng = Math.max(V176_20_SHOP_ORIGIN.lng, g.lng) + 0.04;
+      frame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + minLng.toFixed(5) + ',' + minLat.toFixed(5) + ',' + maxLng.toFixed(5) + ',' + maxLat.toFixed(5) + '&layer=mapnik&marker=' + g.lat.toFixed(5) + ',' + g.lng.toFixed(5);
+      osrmRoute(V176_20_SHOP_ORIGIN, { lat: g.lat, lng: g.lng }).then(function (rt) {
+        if (rt && rt.miles > 0) note.textContent = feeText(v176_20RoundMiles(rt.miles), !!g.approx) + ' Pin is the service address; Spring Valley is in frame.';
+        else if (stored) note.textContent = feeText(stored.miles, stored.approx) + ' Pin is the service address.';
+        else note.textContent = 'Pin is the service address. Road miles could not be calculated — flat visit fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.';
+      }).catch(function () { if (stored) note.textContent = feeText(stored.miles, stored.approx); });
+    }).catch(function () { if (!stored) note.textContent = 'Road miles could not be calculated — flat visit fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.'; });
+  }
   function v176_20GeocodeCandidates(address) {
     var seen = {};
     var out = [];
@@ -4449,6 +4480,7 @@ function showLogin(errorMsg) {
           '<dt>Issue</dt><dd>' + esc(e.issue || '—') + '</dd>' +
           '</dl>' +
           v176_93money + /* V176_94_ESTIMATE_DRAWER_FIX_2026_12_03 */
+          '<div class="v154-map" id="est-address-map"><iframe id="est-address-map-frame" title="Map of the service address" loading="lazy" src=""></iframe><p class="portal-muted portal-small" id="est-address-map-note">Loading map and road miles…</p></div>' + /* V176_139_ESTIMATE_MAP_ROAD_MILES_2026_12_14 */
           '<dl class="portal-kv">' +
           '<dt>Received</dt><dd>' + esc(fmtDateTime(e.created_at)) + '</dd>' +
           '</dl></div>' + v176_103link;
@@ -4495,6 +4527,7 @@ function showLogin(errorMsg) {
             '<p class="portal-muted">No ticket was created for this estimate. The guest got the no-hard-feelings email.</p></div>';
         }
         $('portal-drawer-body').innerHTML = body;
+        v176_139EstimateMap(e); /* V176_139_ESTIMATE_MAP_ROAD_MILES_2026_12_14 */
         var db = $('est-decline-btn');
         if (db) db.addEventListener('click', function () {
           if (db.getAttribute('data-armed') === '1') { declineEstimate(id); return; }
