@@ -163,13 +163,13 @@
   /* ---------------- small helpers ---------------- */
   /* V176_20_MILEAGE_2026_11_22 (Austin, Nov 20-22, 2026): the website
    * estimate form calculates road miles on submit only. The visit fee
-   * covers the first 30 road miles from Spring Valley; over 30 miles
-   * is $1 a mile past 30. Free Nominatim + OSRM stack, fixed home pin (the
+   * covers the first 25 road miles from Spring Valley; over 25 miles
+   * is $1 a mile past 25. Free Nominatim + OSRM stack, fixed home pin (the
    * v176.6 Nominatim result, lot number stripped), lot-strip retry,
    * Ohio check, per-address cache. A failed lookup falls back to the
    * flat fee and never blocks the submit. The record rides in the
    * estimate's estimate_note. */
-  var V176_20_INCLUDED_MILES = 30; /* V176_103_MILEAGE_GRACE_2026_12_05: same 30-mile grace as index.html. */
+  var V176_20_INCLUDED_MILES = 25; /* V176_103_MILEAGE_GRACE_2026_12_05: same 25-mile grace as index.html. */
   var V176_20_SHOP_ORIGIN = { lat: 39.6171906, lng: -84.0088582 };
   function v176_20RoundMiles(m) { var v = Number(m); if (!(v > 0) || !isFinite(v)) return null; return Math.round(v * 10) / 10; }
   function v176_20BaseFee(audience) { return audience === 'business' ? 34.99 : 14.99; }
@@ -187,10 +187,10 @@
       if (!m) return null;
       return 'Mileage ' + m + ' road miles from Spring Valley; no dispatch fee (ATR One member covers the trip).';
     }
-    if (!m) return 'Mileage could not be calculated for this address; dispatch fee is the flat $' + v176_20BaseFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 30 miles.';
+    if (!m) return 'Mileage could not be calculated for this address; dispatch fee is the flat $' + v176_20BaseFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 25 miles.';
     var fee = v176_20DispatchFee(audience, m);
     var over = Math.max(0, m - V176_20_INCLUDED_MILES);
-    var tail = over > 0 ? '30 miles included, ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : 'within the 30 included miles';
+    var tail = over > 0 ? '25 miles included, ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : 'within the 25 included miles';
     return 'Mileage ' + m + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ' (' + tail + '); dispatch fee $' + fee.toFixed(2) + '.';
   }
   /* V176_112_VERIFIED_MEMBER_FEE_2026_12_08: the success-screen fee text keys off the
@@ -252,7 +252,13 @@
     var street = (parts[0] || '').trim();
     var noNumber = street.replace(/^\s*\d+[^,\s]*\s+/, '').trim();
     if (noNumber && noNumber !== street) push(noNumber + (parts.length > 1 ? ',' + parts.slice(1).join(',') : ''), true);
+    /* V176_137_MILEAGE_25_2026_12_14: ZIP/city fallback — single-line
+     * addresses with no commas used to get no locality candidate at all,
+     * so one Nominatim miss read as inaccurate location. */
+    var zipM = String((typeof text !== 'undefined' ? text : '') || (typeof address !== 'undefined' ? address : '')).match(/\b(4\d{4})(?:-\d{4})?\b/);
+    var zip = zipM ? zipM[1] : '';
     if (parts.length >= 2) push(parts.slice(-2).join(',').trim(), true);
+    if (zip) { push(street + ', OH ' + zip, true); push('OH ' + zip, true); push(zip, true); }
     return out;
   }
   function v176_20Geocode(text) {
@@ -260,11 +266,12 @@
     if (!key) return Promise.resolve(null);
     if (v176_20GeoCache[key]) return Promise.resolve(v176_20GeoCache[key]);
     function once(q) {
-      return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
+      return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=us&q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
         .then(function (r) { return r.json(); })
         .then(function (rows) {
           if (!rows || !rows.length) return null;
-          var out = { lat: parseFloat(rows[0].lat), lng: parseFloat(rows[0].lon), label: rows[0].display_name };
+          var row = rows.filter(function (r) { return /ohio/i.test(r.display_name || ''); })[0] || rows[0];
+          var out = { lat: parseFloat(row.lat), lng: parseFloat(row.lon), label: row.display_name };
           if (!/ohio/i.test(out.label || '')) return null;
           v176_20GeoCache[key] = out;
           return out;
@@ -301,7 +308,7 @@
         v176_20Route(V176_20_SHOP_ORIGIN, { lat: g.lat, lng: g.lng }).then(function (rt) {
           clearTimeout(to);
           if (rt && rt.miles > 0) done({ miles: v176_20RoundMiles(rt.miles), approx: !!g.approx });
-          else done({ error: 'no route' });
+          else { var dLat=(g.lat-V176_20_SHOP_ORIGIN.lat)*Math.PI/180, dLng=(g.lng-V176_20_SHOP_ORIGIN.lng)*Math.PI/180, h=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(V176_20_SHOP_ORIGIN.lat*Math.PI/180)*Math.cos(g.lat*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2); done({ miles: v176_20RoundMiles(3958.8*2*Math.asin(Math.sqrt(h))*1.25), approx: true }); }
         }).catch(function () { clearTimeout(to); done({ error: 'no route' }); });
       }).catch(function () { clearTimeout(to); done({ error: 'not found' }); });
     });
@@ -630,15 +637,22 @@
     } catch (e) { cb(false); }
   }
   function v176_88EstimateOk(form, summary, v) {
+    /* V176_136_STAFF_REVIEW_2026_12_14 (Austin, Dec 14, 2026): website submit auto-emails a RECEIVED confirmation only — no accept link yet. Staff review in the portal; staff Confirm we will take it emails the itemized estimate + accept link; guest accepts -> Service Queue ticket + documents. One retry; receipt says honestly whether the received email sent. (Supersedes the v176.135 accept-link-at-submit email.) */
     try {
-      sendAlert("Your estimate from Austin's Tech Repair Group", [
+      var rows = [
         ['Email', summary.email], ['Name', summary.name],
         ['Device', summary.device],
-        ["What's wrong", summary.issue],
-        ['Visit fee when confirmed', summary.feeText],
-        ['Your estimate page', window.location.origin + '/#estimate/' + summary.token],
-        ['What happens next', 'Tap the link above to view your estimate. You can confirm or decline it there — nothing is booked until you confirm.']
-      ], 'estimate-link', summary.token);
+        ["What's wrong", summary.issue]
+      ];
+      if (summary.guidedRange) rows.push(['Estimate range you were shown', summary.guidedRange]);
+      rows.push(['Visit fee when confirmed', summary.feeText]);
+      rows.push(['Your account', window.location.origin + '/#account']);
+      rows.push(['What happens next', 'We received your request and we are reviewing it. Once we confirm we can take it on, we will email your itemized estimate with a link to accept it. Accepting puts your repair in our Service Queue automatically — nothing is booked until you accept.']);
+      var send = function () { return sendAlert("We received your estimate request — Austin's Tech Repair Group", rows, 'estimate-received', summary.token); };
+      send().then(function (ok) { return ok || send(); }).then(function (ok) {
+        summary.emailSent = !!ok;
+        try { v176_88ShowEstimate(form, summary); } catch (e4) {}
+      }).catch(function () {});
     } catch (e) {}
     try { showSuccess(form, 'service-estimate', v); } catch (e2) {}
     try { v176_88ShowEstimate(form, summary); } catch (e3) {}
@@ -686,7 +700,7 @@
       if (summary.address) rows.push(['Service address', summary.address]);
       body.innerHTML = rows.map(function (r) {
         return '<p style="margin:0 0 0.4rem;"><strong>' + escHtml(r[0]) + ':</strong> ' + escHtml(r[1]) + '</p>';
-      }).join('') + '<p class="atr-help">Your written estimate with the exact price will be emailed to ' + escHtml(summary.email) + '. Nothing is booked until you confirm it.</p>';
+      }).join('') + '<p class="atr-help">' + (summary.emailSent === false ? 'We could not email your confirmation just now — your request is still in, and we will review it and email your itemized estimate once we confirm we can take it on. Questions: call or text (937) 280-6243.' : 'We emailed ' + escHtml(summary.email) + ' to confirm we received your request. We review it next; once we confirm we can take it on, your itemized estimate and accept link come by email. Nothing is booked until you accept it.') + '</p>';
     }
     var link = receipt.querySelector('[data-estimate-link]');
     if (link) link.href = '#estimate/' + summary.token;
@@ -899,8 +913,9 @@
     });
     var body = { kind: formKey, subject: subject, rows: clean };
     if (token) body.token = token;
+    /* V176_135_ESTIMATE_AUTO_FLOW_2026_12_14: return the real result — a swallowed failure left Austin thinking he had to send the link by hand. */
     try {
-      fetch(FORM_ALERT_URL, {
+      return fetch(FORM_ALERT_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -909,8 +924,9 @@
           'apikey': SUPABASE_ANON_KEY
         },
         body: JSON.stringify(body)
-      }).catch(function () { /* alert is best-effort; DB is the record */ });
-    } catch (e) { /* ignore */ }
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return !!(r.ok && j && j.ok !== false); }); })
+        .catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
   }
 
   function firstInvalid(form, errors) {
@@ -1276,7 +1292,7 @@
               phone: v.phone, email: v.email, service_address: address || null,
               device_type: v.device_type, brand: guided && guided.brand ? guided.brand : null, model: v.device_info || null,
               issue: issue, estimate_amount: (guided && typeof guided.price === 'number' && isFinite(guided.price) && guided.price > 0) ? Math.round(guided.price * 100) / 100 : null, /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (live test, Dec 2, 2026): the guided single price the guest was shown (guided.price, set only when the combined estimate is one number) is stored, so the estimate page shows it instead of $0.00. A range-only guided estimate keeps null — the page shows the range text from the note instead of inventing a figure. */
-              estimate_note: [estNoteBase, note, v176_30WebsiteTriage(row)].filter(Boolean).join(' '),
+              estimate_note: [estNoteBase, note, v176_30WebsiteTriage(row), '[[ATRG-REVIEW pending]]'].filter(Boolean).join(' '), /* V176_136_STAFF_REVIEW_2026_12_14 (Austin, Dec 14, 2026): website estimate waits for staff review before the guest gets the accept link. Marker rides estimate_note (status constraint allows only Awaiting Estimate/Accepted/Declined); staff Confirm flips it to confirmed and only then emails the itemized accept link. */
               atr_one: atrOneCovered || '',
               status: 'Awaiting Estimate', source: leadSource(form) || 'website',
               terms_accepted: !!field(form, 'terms_accepted'),
