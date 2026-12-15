@@ -8016,7 +8016,7 @@ function loadTicketThread(client, ticketId) {
     }).catch(function () { if (done) done(false); });
   }
   /* PORTAL_DOCUMENTS_SET_2026_11_05: 'estimate' and 'invoice' join the labels — their ticket_documents CHECK widening is documents-set.sql in this build folder. */
-  var AUTH_TERMS_TEXT = "Repair Authorization & Service Agreement\nAustin's Tech Repair Group \u2014 State of Ohio, USA \u2014 Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By scheduling an appointment, submitting a repair request, or handing us your device, you (\"Guest,\" \"you\") authorize the services below and agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio.\n1. Authorization to Perform Services\nBy requesting service, you authorize Austin's Tech Repair Group to:\nReceive, handle, open, disassemble, diagnose, test, and repair your device;\nOrder and install the replacement parts you approve;\nRun software diagnostics and updates, and access device functions \u2014 using any passcode you provide \u2014 only as needed to complete and verify the repair;\nTake the device to our bench for advanced work (such as board-level repair) when on-site repair is not possible, and return it when finished.\nYou confirm that you own the device or have the owner's permission to authorize service on it. We service consumer and business electronics only; we do not service medical devices or equipment.\n2. Fees, Parts & Payment\nVisit fee: A visit fee applies to every mobile visit \u2014 $14.99 for guests, $34.99 for business \u2014 covering travel only. It covers the first 25 miles; over 25 miles is $1 per mile. It is non-refundable in all cases, is due at scheduling, is charged separately from the repair price, and is never credited toward a repair. ATR One members pay no visit fee for devices covered under their subscription.\nDiagnostics: Estimates are free. A full diagnosis \u2014 including disassembly or deep board-level diagnostics when required \u2014 is $34.99 for guests and $64.99 for business, and is charged only when the cause of the problem is unknown \u2014 never when you can say with certainty it is the screen or the battery. We tell you first before assessing diagnostics on arrival.\nEstimated repairs: Common repairs (screens, batteries, charging ports, back glass) are quoted as one estimated repair price \u2014 parts and labor included. No hourly billing.\nCustom repairs: Repairs outside the standard list are quoted individually as an estimated repair price and begin only with your approval.\nParts: Parts for your job are ordered by us through our suppliers and delivered to us. Because parts are ordered for your specific job, the parts cost is paid upfront before we order. If you cancel after parts are ordered, we keep the part and refund what you paid for the part.\nReplaced parts: Parts we remove during a repair are taken with us and disposed of properly to protect the environment. Some original manufacturer parts must be returned to the manufacturer.\nParts you supply: If you supply your own part, we will install it as-is; our 1-Year Limited Warranty does not cover guest-supplied parts.\nContact about your repair: You agree we may call and text you at the number you provide about your repair \u2014 scheduling, status updates, and completion.\nEstimate approval: We confirm your price before beginning work. If hidden damage, corrosion, or additional failures are found during disassembly, we notify you and obtain your approval before proceeding with any extra work.\nPayment due: The balance is due upon completion, before the device is released. We accept Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay, Samsung Pay, Cash App Pay, PayPal, Venmo, and cash.\nCard processing fee: If you pay by credit or debit card, a processing fee is added to your total. Card payments are processed through Square, and the fee is exactly what Square charges for the transaction \u2014 passed through at Square's actual rate, never more than Square charges.\n3. Repair Risks You Accept\nData: Diagnostics and repair can result in data loss or corruption. Back up your device before service. We are not responsible for lost data, files, photos, accounts, or settings.\nPre-existing damage: Devices with prior liquid exposure, corrosion, structural damage, or earlier repair attempts are fragile and can fail during normal handling. We are not responsible for a device that stops working because of a pre-existing condition.\nAlready-cracked parts: Removing a cracked screen or back glass can cause it to break further. If a damaged part cannot survive disassembly, replacing it becomes part of the repair and is quoted to you before we proceed.\nCosmetics: Minor marks from opening a device are a normal risk of repair work.\nManufacturer warranties & seals: Third-party repair can affect a manufacturer's warranty; unless the manufacturer explicitly states that opening the device does not void the warranty, our work may void it. A device's water-resistance rating cannot be guaranteed after any repair.\n4. Liability Waiver\nExcept in cases of gross negligence or willful misconduct, you release Austin's Tech Repair Group, its owner, and its representatives from liability for claims or damages arising from the repair services, and you agree that our total liability is limited to the amount you paid for the service. We are not liable for incidental, indirect, or consequential damages, including loss of data, loss of use, or loss of business.\n5. Warranty\nStandard repairs include a one (1) year limited warranty on the parts installed and labor performed, under our Warranty Policy.\nThe warranty is void for the affected repair if the device later suffers physical damage, liquid exposure, or is opened or repaired by another party.\nWarranty service requires your original repair invoice or receipt.\n6. Unclaimed Devices\nWe will notify you when your repair is complete. Equipment left unclaimed for more than sixty (60) days after that notice will be considered abandoned and may be disposed of, recycled, or sold to recover costs, as permitted by Ohio law.\n7. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for repair services. If any provision is found unenforceable, the rest remain in effect.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA \u2014 (937) 280-6243";
+  var AUTH_TERMS_TEXT = "Repair Authorization & Service Agreement\nAustin's Tech Repair Group \u2014 State of Ohio, USA \u2014 Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By scheduling an appointment, submitting a repair request, or handing us your device, you (\"Guest,\" \"you\") authorize the services below and agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio.\n1. Authorization to Perform Services\nBy requesting service, you authorize Austin's Tech Repair Group to:\nReceive, handle, open, disassemble, diagnose, test, and repair your device;\nOrder and install the replacement parts you approve;\nRun software diagnostics and updates, and access device functions \u2014 using any passcode you provide \u2014 only as needed to complete and verify the repair;\nTake the device to our bench for advanced work (such as board-level repair) when on-site repair is not possible, and return it when finished.\nYou confirm that you own the device or have the owner's permission to authorize service on it. We service consumer and business electronics only; we do not service medical devices or equipment.\n2. Fees, Parts & Payment\nVisit fee: A visit fee applies to every mobile visit \u2014 $14.99 for guests, $34.99 for business \u2014 covering travel only. It covers the first 25 miles; over 25 miles is $1 per mile. It is non-refundable in all cases, is due at scheduling, is charged separately from the repair price, and is never credited toward a repair. ATR One members pay no visit fee for devices covered under their subscription.\nDiagnostics: Estimates are free. A full diagnosis \u2014 including disassembly or deep board-level diagnostics when required \u2014 is $34.99 for guests and $64.99 for business, and is charged only when the cause of the problem is unknown \u2014 never when you can say with certainty it is the screen or the battery. We tell you first before assessing diagnostics on arrival.\nEstimated repairs: Common repairs (screens, batteries, charging ports, back glass) are quoted as one estimated repair price \u2014 parts and labor included. No hourly billing.\nCustom repairs: Repairs outside the standard list are quoted individually as an estimated repair price and begin only with your approval.\nParts: Parts for your job are ordered by us through our suppliers and delivered to us. Because parts are ordered for your specific job, the parts cost is paid upfront before we order. If you cancel after parts are ordered, we keep the part and refund what you paid for the part.\nReplaced parts: Parts we remove during a repair are taken with us and disposed of properly to protect the environment. Some original manufacturer parts must be returned to the manufacturer.\nParts you supply: If you supply your own part, we will install it as-is; our 1-Year Limited Warranty does not cover guest-supplied parts.\nContact about your repair: You agree we may call and text you at the number you provide about your repair \u2014 scheduling, status updates, and completion.\nEstimate approval: We confirm your price before beginning work. If hidden damage, corrosion, or additional failures are found during disassembly, we notify you and obtain your approval before proceeding with any extra work.\nPayment due: The balance is due upon completion, before the device is released. We accept Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay, Samsung Pay, Cash App Pay, PayPal, Venmo, and cash.\nCard processing fee: If you pay by credit or debit card, a processing fee is added to your total. Card payments are processed through Square, and the fee is exactly what Square charges for the transaction \u2014 passed through at Square's actual rate, never more than Square charges.\n3. Repair Risks You Accept\nData: Diagnostics and repair can result in data loss or corruption. Back up your device before service. We are not responsible for lost data, files, photos, accounts, or settings.\nPre-existing damage: Devices with prior liquid exposure, corrosion, structural damage, or earlier repair attempts are fragile and can fail during normal handling. We are not responsible for a device that stops working because of a pre-existing condition.\nAlready-cracked parts: Removing a cracked screen or back glass can cause it to break further. If a damaged part cannot survive disassembly, replacing it becomes part of the repair and is quoted to you before we proceed.\nCosmetics: Minor marks from opening a device are a normal risk of repair work.\nManufacturer warranties & seals: Third-party repair can affect a manufacturer's warranty; unless the manufacturer explicitly states that opening the device does not void the warranty, our work may void it. A device's water-resistance rating cannot be guaranteed after any repair.\n4. Liability Waiver\nExcept in cases of gross negligence or willful misconduct, you release Austin's Tech Repair Group, its owner, and its representatives from liability for claims or damages arising from the repair services, and you agree that our total liability is limited to the amount you paid for the service. We are not liable for incidental, indirect, or consequential damages, including loss of data, loss of use, or loss of business.\n5. Warranty\nStandard repairs include a one (1) year limited warranty on the parts installed and labor performed, under our Warranty Policy.\nThe warranty is void for the affected repair if the device later suffers physical damage, liquid exposure, or is opened or repaired by another party.\nWarranty service requires your original repair invoice or receipt.\n6. Unclaimed Devices\nWe will notify you when your repair is complete. Equipment left unclaimed for more than sixty (60) days after that notice will be considered abandoned and may be disposed of, recycled, or sold to recover costs, as permitted by Ohio law.\n7. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for repair services. If any provision is found unenforceable, the rest remain in effect.\nAcknowledgment & Signature\nBy signing below, you acknowledge that you have read, understood, and agree to this Repair Authorization & Service Agreement, and that you own the device or have the owner's permission to authorize service on it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA \u2014 (937) 280-6243";
 
   function docStamp() { return new Date().toISOString().replace(/[:.]/g, '-'); }
   function safeFileName(name) {
@@ -8380,6 +8380,7 @@ function loadTicketThread(client, ticketId) {
     wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#12303A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<div class="p2-actions" style="margin:0 0 0.75rem;">' +
       '<span class="p2-kind" style="margin-right:auto;">Document</span>' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-pdf" disabled><i class="fas fa-file-pdf"></i> Download PDF</button> ' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open" disabled>Open in new tab</button> ' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="doc-preview-close">Close</button></div>' +
       '<div id="doc-preview-loading" class="portal-muted" style="flex:1;display:flex;align-items:center;justify-content:center;">Loading&hellip;</div>' +
@@ -8397,6 +8398,15 @@ function loadTicketThread(client, ticketId) {
       window.open(url, '_blank');
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
     });
+    var pdfBtn2 = wrap.querySelector('#doc-preview-pdf');
+    if (pdfBtn2) pdfBtn2.addEventListener('click', function () {
+      if (loadedHtml == null) return;
+      var tmp = document.createElement('div'); tmp.innerHTML = loadedHtml;
+      var txt = (tmp.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+      pdfBtn2.disabled = true;
+      svcDocPdfBlob('Document', txt, function (blob, name) { pdfBtn2.disabled = false; svcDownloadBlob(blob, name); },
+        function () { pdfBtn2.disabled = false; });
+    });
     fetch(signedUrl).then(function (r) {
       if (!r.ok) throw new Error('document fetch failed');
       return r.text();
@@ -8405,10 +8415,11 @@ function loadTicketThread(client, ticketId) {
       loadedHtml = portalInjectSigBlock(html, sigRow);
       var loading = wrap.querySelector('#doc-preview-loading');
       var frame = wrap.querySelector('#doc-preview-frame');
-      frame.srcdoc = loadedHtml;
+      frame.srcdoc = svcDocContrastHtml(loadedHtml);
       if (loading) loading.style.display = 'none';
       frame.style.display = 'block';
       openBtn.disabled = false;
+      var pdfBtn = wrap.querySelector('#doc-preview-pdf'); if (pdfBtn) pdfBtn.disabled = false;
     }).catch(function () {
       close();
       window.open(signedUrl, '_blank');
@@ -8666,7 +8677,7 @@ function loadTicketThread(client, ticketId) {
       '<div style="margin-top:0.3rem;font-size:0.95rem;">(937) 280-6243</div></div>' +
       '<h1 style="font-size:1.3rem;margin:0 0 1rem;">Repair Authorization</h1>' +
       (lines ? '<table style="border-collapse:collapse;margin-bottom:1.25rem;font-size:0.98rem;"><tbody>' + lines + '</tbody></table>' : '') +
-      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(AUTH_TERMS_TEXT) + '</div>' +
+      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(svcDocText('authorization', AUTH_TERMS_TEXT)) + '</div>' +
       '<h2 style="font-size:1.1rem;margin:1.75rem 0 0.5rem;">Signature</h2>' +
       '<div style="border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#fff;">' +
       '<img alt="Guest signature" src="' + signatureDataUrl + '" style="display:block;max-width:100%;width:420px;height:auto;">' +
@@ -8728,7 +8739,7 @@ function loadTicketThread(client, ticketId) {
     var sigOpts = opts || {};
     var sigTitle = sigOpts.title || 'Repair Authorization & Service Agreement';
     var sigIntro = sigOpts.intro || 'Read the agreement, type your name, and sign in the box. Signing files this document on the ticket and marks Terms accepted and Work authorized.';
-    var sigDocText = sigOpts.docText || AUTH_TERMS_TEXT;
+    var sigDocText = sigOpts.docText || svcDocText('authorization', AUTH_TERMS_TEXT);
     var sigSaveLabel = sigOpts.saveLabel || 'Sign & save';
     var old = document.getElementById('p4-sign-modal');
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -8870,7 +8881,7 @@ function loadTicketThread(client, ticketId) {
       '<div style="margin-top:0.3rem;font-size:0.95rem;">(937) 280-6243</div></div>' +
       '<h1 style="font-size:1.3rem;margin:0 0 1rem;">Media Release</h1>' +
       (lines ? '<table style="border-collapse:collapse;margin-bottom:1.25rem;font-size:0.98rem;"><tbody>' + lines + '</tbody></table>' : '') +
-      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(MEDIA_RELEASE_TEXT) + '</div>' +
+      '<div style="white-space:pre-wrap;font-size:0.92rem;line-height:1.5;border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#FFFFFF;">' + esc(svcDocText('media', MEDIA_RELEASE_TEXT)) + '</div>' +
       '<h2 style="font-size:1.1rem;margin:1.75rem 0 0.5rem;">Signature</h2>' +
       '<div style="border:1px solid #C9E6DF;border-radius:8px;padding:1rem;background:#fff;">' +
       '<img alt="Guest signature" src="' + signatureDataUrl + '" style="display:block;max-width:100%;width:420px;height:auto;">' +
@@ -8984,7 +8995,7 @@ function loadTicketThread(client, ticketId) {
   var WARRANTY_FILE_SPEC = {
     pathPrefix: 'warranty', fileNameLabel: 'Warranty',
     note: 'Warranty \u2014 signed copy of the 1-Year Limited Warranty',
-    compose: function (meta, signerName, dataUrl, signedAt) { return signedOtherDocumentHtml('1-Year Limited Warranty', WARRANTY_TEXT, meta, signerName, dataUrl, signedAt); }
+    compose: function (meta, signerName, dataUrl, signedAt) { return signedOtherDocumentHtml(svcDocTitle('warranty','1-Year Limited Warranty'), svcDocText('warranty', WARRANTY_TEXT), meta, signerName, dataUrl, signedAt); }
   };
   var TERMS_FILE_SPEC = {
     pathPrefix: 'terms_of_service', fileNameLabel: 'Terms of Service',
@@ -9201,10 +9212,10 @@ function loadTicketThread(client, ticketId) {
    * Documents library (BLANK_DOCS), and the check-in auto-attach
    * all read from this one map. */
   var ATRONE_AGREEMENTS = {
-    single: { title: 'ATR One Individual Membership Agreement', shortName: 'Individual', text: ATRONE_INDIVIDUAL_TEXT, spec: atrOneFileSpec('atr_one_individual', 'ATR One Individual Membership Agreement', ATRONE_INDIVIDUAL_TEXT) },
-    family: { title: 'ATR One Family Membership Agreement', shortName: 'Family', text: ATRONE_FAMILY_TEXT, spec: atrOneFileSpec('atr_one_family', 'ATR One Family Membership Agreement', ATRONE_FAMILY_TEXT) },
-    business_plus: { title: 'ATR One Business Membership Agreement', shortName: 'Business', text: ATRONE_BUSINESS_TEXT, spec: atrOneFileSpec('atr_one_business', 'ATR One Business Membership Agreement', ATRONE_BUSINESS_TEXT) },
-    business_pro: { title: 'ATR One Business Pro Membership Agreement', shortName: 'Business Pro', text: ATRONE_BUSINESS_PRO_TEXT, spec: atrOneFileSpec('atr_one_business_pro', 'ATR One Business Pro Membership Agreement', ATRONE_BUSINESS_PRO_TEXT) }
+    single: { key: 'atrone_single', title: 'ATR One Individual Membership Agreement', shortName: 'Individual', text: ATRONE_INDIVIDUAL_TEXT, spec: atrOneFileSpec('atr_one_individual', 'ATR One Individual Membership Agreement', ATRONE_INDIVIDUAL_TEXT) },
+    family: { key: 'atrone_family', title: 'ATR One Family Membership Agreement', shortName: 'Family', text: ATRONE_FAMILY_TEXT, spec: atrOneFileSpec('atr_one_family', 'ATR One Family Membership Agreement', ATRONE_FAMILY_TEXT) },
+    business_plus: { key: 'atrone_business', title: 'ATR One Business Membership Agreement', shortName: 'Business', text: ATRONE_BUSINESS_TEXT, spec: atrOneFileSpec('atr_one_business', 'ATR One Business Membership Agreement', ATRONE_BUSINESS_TEXT) },
+    business_pro: { key: 'atrone_business_pro', title: 'ATR One Business Pro Membership Agreement', shortName: 'Business Pro', text: ATRONE_BUSINESS_PRO_TEXT, spec: atrOneFileSpec('atr_one_business_pro', 'ATR One Business Pro Membership Agreement', ATRONE_BUSINESS_PRO_TEXT) }
   };
   /* PORTAL_SIGN_ALL_DOCS_2026_10_30 (Austin, Oct 30, 2026): the
    * per-document signer configs behind the Documents tab's Sign
@@ -9292,8 +9303,8 @@ function loadTicketThread(client, ticketId) {
    * signer config, which is what puts the Sign button on its
    * Documents tab row (renderBlankDocs). */
   var BLANK_DOCS = [
-    { title: 'Repair Authorization & Service Agreement', text: AUTH_TERMS_TEXT, signer: DOC_SIGNERS.authorization },
-    { title: '1-Year Limited Warranty', text: WARRANTY_TEXT, signer: DOC_SIGNERS.warranty },
+    { key: 'authorization', title: 'Repair Authorization & Service Agreement', text: AUTH_TERMS_TEXT, signer: DOC_SIGNERS.authorization },
+    { key: 'warranty', title: '1-Year Limited Warranty', text: WARRANTY_TEXT, signer: DOC_SIGNERS.warranty },
     /* V160_GUEST_HUB_FIXES_2026_11_17: Terms & Conditions of Service removed as a SEPARATE preloaded document — Austin: it is the same thing as the Repair Authorization. The merged Repair Authorization and Service Agreement above is the one document. TERMS_CONDITIONS_TEXT / TERMS_FILE_SPEC / DOC_SIGNERS.terms stay defined below so already-filed signed Terms copies still render and file; the site legal pages are untouched. */
     /* PORTAL_MEDIA_RELEASE_2026_10_30: the Media Release lists with
      * the blank documents so it can be pulled up and read any time.
@@ -9301,7 +9312,7 @@ function loadTicketThread(client, ticketId) {
      * popup (showAllAgreements) — it is signed on a job, never at
      * check-in. Its Sign button comes from its signer config, like
      * every blank document's (PORTAL_SIGN_ALL_DOCS_2026_10_30). */
-    { title: 'Media Release', text: MEDIA_RELEASE_TEXT, mediaRelease: true, signer: DOC_SIGNERS.media },
+    { key: 'media', title: 'Media Release', text: MEDIA_RELEASE_TEXT, mediaRelease: true, signer: DOC_SIGNERS.media },
     /* PORTAL_ATRONE_PER_TIER_2026_11_02: the four ATR One
      * membership agreements list with the blank documents so each
      * can be pulled up and read any time, and signed from Documents
@@ -9324,20 +9335,282 @@ function loadTicketThread(client, ticketId) {
      next render. Both are presentation state only. */
   var docTabOpenFolders = {}, docTabOpenGuest = null;
 
-  function showTextModal(title, text) {
+  /* V176_141_SERVICE_DOCUMENTS_2026_12_15: View is readable in dark
+     mode (explicit dark surface + light text, never white-on-white)
+     and carries Download PDF, rendered client-side with the vendored
+     html2pdf bundle on a clean paper-white copy. */
+  function svcDocPdfBlob(title, text, done, fail) {
+    if (!window.html2pdf) { fail('The PDF maker did not load — try again.'); return; }
+    var box = document.createElement('div');
+    box.setAttribute('style', 'position:fixed;left:-10000px;top:0;width:650px;background:#ffffff;color:#12303A;padding:36px;font-family:Georgia,serif;');
+    box.innerHTML = '<div style="text-align:center;border-bottom:3px solid #C96A1E;padding-bottom:12px;margin-bottom:18px;"><div style="font-size:24px;font-weight:bold;">Austin&rsquo;s Tech Repair Group</div><div>(937) 280-6243</div></div>' +
+      '<h1 style="font-size:20px;">' + esc(title) + '</h1>' +
+      '<div style="white-space:pre-wrap;font-size:14px;line-height:1.55;">' + esc(text) + '</div>';
+    document.body.appendChild(box);
+    var name = String(title || 'document').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') + '.pdf';
+    window.html2pdf().set({ margin: [36,36,36,36], filename: name, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'pt', format: 'letter', orientation: 'portrait' } }).from(box).outputPdf('blob').then(function (blob) {
+      if (box.parentNode) box.parentNode.removeChild(box); done(blob, name);
+    }).catch(function () { if (box.parentNode) box.parentNode.removeChild(box); fail('Making the PDF failed — try again.'); });
+  }
+  function svcDownloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 4000);
+  }
+  function showTextModal(title, text, fileDoc) {
     var old = document.getElementById('p4-text-modal');
     if (old && old.parentNode) old.parentNode.removeChild(old);
+    var dark = (typeof v176_98PortalTheme === 'function' && v176_98PortalTheme() === 'dark');
+    var surf = dark ? '#0E3547' : '#FFFFFF', ink = dark ? '#F4EFE6' : '#12303A', line = dark ? '#2A5A6E' : '#C9E6DF';
     var wrap = document.createElement('div');
     wrap.id = 'p4-text-modal';
+    wrap.setAttribute('data-svc-doc-view', dark ? 'dark' : 'light');
     wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
-    wrap.innerHTML = '<div style="background:#FFFFFF;color:#12303A;border-radius:14px;max-width:600px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
-      '<h3 style="margin:0 0 0.75rem;">' + esc(title) + '</h3>' +
-      '<div style="max-height:62vh;overflow:auto;border:1px solid #C9E6DF;border-radius:8px;padding:0.75rem;background:#FFFFFF;white-space:pre-wrap;font-size:0.88rem;line-height:1.5;">' + esc(text) + '</div>' +
-      '<div class="p2-actions" style="margin-top:0.75rem;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p4-text-close">Close</button></div></div>';
+    var bodyHtml = fileDoc && fileDoc.file_path && !text
+      ? '<p style="color:' + ink + ';">Uploaded form: ' + esc(fileDoc.file_name || 'form') + '</p>'
+      : '<div style="white-space:pre-wrap;">' + esc(text || '') + '</div>';
+    wrap.innerHTML = '<div style="background:' + surf + ';color:' + ink + ';border-radius:14px;max-width:760px;width:100%;max-height:92vh;overflow:auto;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
+      '<h3 style="margin:0 0 0.75rem;color:' + ink + ';">' + esc(title) + '</h3>' +
+      '<div style="max-height:62vh;overflow:auto;border:1px solid ' + line + ';border-radius:8px;padding:0.75rem;background:' + surf + ';color:' + ink + ';font-size:0.92rem;line-height:1.55;">' + bodyHtml + '</div>' +
+      '<div class="p2-actions" style="margin-top:0.75rem;">' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-text-pdf"><i class="fas fa-file-pdf"></i> Download PDF</button> ' +
+      (fileDoc && fileDoc.file_path ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-text-file">Open uploaded form</button> ' : '') +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p4-text-close">Close</button>' +
+      '<span class="portal-muted portal-small" id="p4-text-msg"></span></div></div>';
     document.body.appendChild(wrap);
     function close() { if (wrap.parentNode) wrap.parentNode.removeChild(wrap); }
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(); });
     wrap.querySelector('#p4-text-close').addEventListener('click', close);
+    var fileBtn = wrap.querySelector('#p4-text-file');
+    if (fileBtn) fileBtn.addEventListener('click', function () {
+      withClient(function (client) { if (client) viewDocument(client, fileDoc.file_path, fileDoc.file_name || ''); });
+    });
+    wrap.querySelector('#p4-text-pdf').addEventListener('click', function () {
+      var btn = this, msg = wrap.querySelector('#p4-text-msg');
+      if (fileDoc && fileDoc.file_path && /\.pdf$/i.test(fileDoc.file_name || fileDoc.file_path)) {
+        withClient(function (client) {
+          if (!client) return;
+          client.storage.from(DOC_BUCKET).createSignedUrl(fileDoc.file_path, SIGNED_URL_SECONDS, { download: fileDoc.file_name || 'document.pdf' }).then(function (res) {
+            if (res.data && res.data.signedUrl) window.open(res.data.signedUrl, '_blank');
+            else if (msg) msg.textContent = 'Could not download — try again.';
+          });
+        });
+        return;
+      }
+      btn.disabled = true; if (msg) msg.textContent = 'Making PDF…';
+      svcDocPdfBlob(title, text || (fileDoc ? (fileDoc.file_name || '') : ''), function (blob, name) {
+        btn.disabled = false; if (msg) msg.textContent = ''; svcDownloadBlob(blob, name);
+      }, function (err) { btn.disabled = false; if (msg) msg.textContent = err; });
+    });
+  }
+
+  /* ================= V176_141 SERVICE DOCUMENTS =================
+   * Austin, Dec 15, 2026: edit/add/upload service documents from
+   * Setup; View readable in dark mode; Download PDF in View.
+   * Storage reuses public.portal_setup_items (template
+   * 'service-document', location 'documents', label=title,
+   * active, sort, config {key, body, version, file_path,
+   * file_name}) — staff read, Admin-or-above write by the table's
+   * existing RLS, so no new table and no SQL. Uploaded forms go
+   * to the existing private ticket-documents bucket under
+   * service-documents/. A save bumps config.version and applies
+   * to FUTURE signers only: signed copies are filed HTML in
+   * storage and are never rewritten by this manager. Built-in
+   * documents keep their code text as the fallback when no row
+   * exists. */
+  var svcDocRows = null;
+  function svcDocCfg(r) { return setupCfg(r); }
+  function svcDocByKey(key) {
+    var rows = svcDocRows || [];
+    for (var i = 0; i < rows.length; i++) { if (svcDocCfg(rows[i]).key === key) return rows[i]; }
+    return null;
+  }
+  function svcDocText(key, fallback) {
+    var r = svcDocByKey(key);
+    var body = r ? svcDocCfg(r).body : '';
+    return (body && String(body).trim()) ? String(body) : fallback;
+  }
+  function svcDocTitle(key, fallback) {
+    var r = svcDocByKey(key);
+    return (r && r.label) ? r.label : fallback;
+  }
+  function svcDocContrastHtml(html) {
+    /* Filed HTML is paper-white; force dark ink so a dark-mode
+       viewer never inherits light text onto the white page. */
+    var style = '<style data-svc-doc-contrast>:root{color-scheme:light}body{background:#ffffff!important;color:#12303A!important}</style>';
+    if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, style + '</head>');
+    return style + html;
+  }
+  function svcGenericSigner(doc) {
+    return {
+      text: doc.text,
+      pickTitle: 'Sign ' + doc.title,
+      pickBlurb: 'Pick the repair this document belongs to. The guest signs on the next screen, and the signed copy files itself on that ticket.',
+      opts: { title: doc.title, intro: 'Read the document, type your name, and sign in the box. Signing files this signed copy on the ticket.', docText: doc.text, saveLabel: 'Sign & save' },
+      file: function (client, ticketId, blob, signerName, done, meta) {
+        fileSignedOtherDocument(client, ticketId, blob, signerName, done, meta, {
+          pathPrefix: 'service_document_' + String(doc.key || 'custom').replace(/[^a-z0-9_]/gi, '_'),
+          fileNameLabel: doc.title,
+          note: doc.title + ' — signed copy (version ' + (doc.version || 1) + ')',
+          compose: function (m, n, u, at) { return signedOtherDocumentHtml(doc.title, doc.text, m, n, u, at); }
+        });
+      }
+    };
+  }
+  function svcDocsApply() {
+    var rows = (svcDocRows || []).slice().sort(function (a, b) { return (a.sort || 0) - (b.sort || 0); });
+    rows.forEach(function (r) {
+      var cfg = svcDocCfg(r), key = cfg.key || '';
+      var found = null;
+      BLANK_DOCS.forEach(function (d) { if (d.key === key) found = d; });
+      var fileDoc = cfg.file_path ? { file_path: cfg.file_path, file_name: cfg.file_name || '' } : null;
+      if (found) {
+        if (r.label) found.title = r.label;
+        if (cfg.body && String(cfg.body).trim()) found.text = String(cfg.body);
+        found.active = r.active !== false;
+        found.fileDoc = fileDoc;
+        found.version = cfg.version || 1;
+        if (found.signer) {
+          found.signer.text = found.text;
+          if (found.signer.opts) { found.signer.opts.docText = found.text; found.signer.opts.title = found.title; }
+        }
+      } else if (key) {
+        var doc = { key: key, title: r.label || 'Document', text: String(cfg.body || ''), active: r.active !== false, fileDoc: fileDoc, version: cfg.version || 1, mediaRelease: true };
+        doc.signer = svcGenericSigner(doc);
+        BLANK_DOCS.push(doc);
+      }
+    });
+    /* Order: saved sort wins for rows that have one; built-ins
+       without a row keep their shipped order after them only
+       when Austin set an order — default sort 0 keeps list
+       stable by original position. */
+    var order = {};
+    rows.forEach(function (r, i) { order[svcDocCfg(r).key] = (r.sort || 0) * 1000 + i; });
+    BLANK_DOCS.sort(function (a, b) {
+      var ka = order[a.key], kb = order[b.key];
+      if (ka === undefined && kb === undefined) return 0;
+      if (ka === undefined) return 1;
+      if (kb === undefined) return -1;
+      return ka - kb;
+    });
+  }
+  function svcDocsLoad(client, done) {
+    if (!client) { if (done) done(); return; }
+    client.from('portal_setup_items').select('*').eq('template', 'service-document')
+      .order('sort', { ascending: true }).order('created_at', { ascending: true })
+      .then(function (res) {
+        svcDocRows = res.error ? (svcDocRows || []) : (res.data || []);
+        svcDocsApply();
+        if (done) done();
+      }).catch(function () { if (done) done(); });
+  }
+  function svcDocMsg(t) { var m = $('portal-setup-doc-msg'); if (m) m.textContent = t || ''; }
+  function svcDocsRenderManager() {
+    var box = $('portal-setup-doc-list');
+    if (!box) return;
+    svcDocsWireManager();
+    withClient(function (client) {
+      svcDocsLoad(client, function () {
+        var rowsByKey = {};
+        (svcDocRows || []).forEach(function (r) { rowsByKey[svcDocCfg(r).key] = r; });
+        box.innerHTML = BLANK_DOCS.map(function (d) {
+          var r = rowsByKey[d.key];
+          var meta = (r ? 'Version ' + (svcDocCfg(r).version || 1) : 'Built-in text') +
+            (d.active === false ? ' · Inactive' : ' · Active') +
+            (d.fileDoc ? ' · Uploaded form: ' + esc(d.fileDoc.file_name || '') : '');
+          return '<div class="p2-line"><div class="p2-line-main"><span class="p2-line-amt">' + esc(d.title) + '</span>' +
+            '<br /><span class="portal-muted portal-small">' + meta + '</span></div>' +
+            '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-svc-doc-view="' + esc(d.key) + '"><i class="fas fa-eye"></i> View</button> ' +
+            '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-svc-doc-edit="' + esc(d.key) + '"><i class="fas fa-pen"></i> Edit</button></div>';
+        }).join('');
+        Array.prototype.forEach.call(box.querySelectorAll('[data-svc-doc-view]'), function (btn) {
+          btn.addEventListener('click', function () {
+            var d = BLANK_DOCS.filter(function (x) { return x.key === btn.getAttribute('data-svc-doc-view'); })[0];
+            if (d) showTextModal(d.title, d.text, d.fileDoc || null);
+          });
+        });
+        Array.prototype.forEach.call(box.querySelectorAll('[data-svc-doc-edit]'), function (btn) {
+          btn.addEventListener('click', function () { svcDocOpenForm(btn.getAttribute('data-svc-doc-edit')); });
+        });
+      });
+    });
+  }
+  var svcDocWired = false;
+  function svcDocsWireManager() {
+    if (svcDocWired) return;
+    var add = $('portal-setup-add-doc'), save = $('portal-setup-doc-save'), cancel = $('portal-setup-doc-cancel');
+    if (!add || !save || !cancel) return;
+    svcDocWired = true;
+    add.addEventListener('click', function () { svcDocOpenForm(null); });
+    cancel.addEventListener('click', function () { $('portal-setup-doc-form').hidden = true; svcDocMsg(''); });
+    save.addEventListener('click', svcDocSave);
+  }
+  function svcDocOpenForm(key) {
+    if (!isAdminOrAbove()) { svcDocMsg('Document edits sit with Admin and above.'); return; }
+    var d = key ? BLANK_DOCS.filter(function (x) { return x.key === key; })[0] : null;
+    var r = key ? svcDocByKey(key) : null;
+    $('portal-setup-doc-form-title').textContent = d ? 'Edit document — saving makes a new version for future signers' : 'Add document';
+    $('portal-setup-doc-title').value = d ? d.title : '';
+    $('portal-setup-doc-body').value = d ? d.text : '';
+    $('portal-setup-doc-order').value = r ? (r.sort || 0) : BLANK_DOCS.length;
+    $('portal-setup-doc-active').checked = d ? d.active !== false : true;
+    $('portal-setup-doc-id').value = r ? r.id : '';
+    $('portal-setup-doc-key').value = key || '';
+    $('portal-setup-doc-file').value = '';
+    $('portal-setup-doc-file-note').textContent = (d && d.fileDoc) ? 'Current uploaded form: ' + (d.fileDoc.file_name || '') + ' — choose a file only to replace it.' : '';
+    $('portal-setup-doc-form').hidden = false;
+    svcDocMsg('');
+    $('portal-setup-doc-title').focus();
+  }
+  function svcDocSave() {
+    if (!isAdminOrAbove()) { svcDocMsg('Document edits sit with Admin and above.'); return; }
+    var title = trim($('portal-setup-doc-title').value);
+    var body = $('portal-setup-doc-body').value;
+    var file = $('portal-setup-doc-file').files && $('portal-setup-doc-file').files[0];
+    var id = $('portal-setup-doc-id').value;
+    var key = $('portal-setup-doc-key').value || ('custom_' + Date.now().toString(36));
+    if (!title) { svcDocMsg('Give the document a title first.'); return; }
+    if (!trim(body) && !file && !svcDocByKey(key)) { svcDocMsg('Type the document text or upload a form.'); return; }
+    var saveBtn = $('portal-setup-doc-save');
+    saveBtn.disabled = true; svcDocMsg('Saving…');
+    withClient(function (client) {
+      if (!client) { saveBtn.disabled = false; svcDocMsg('Could not reach the database — try again.'); return; }
+      var existing = svcDocByKey(key);
+      var oldCfg = existing ? svcDocCfg(existing) : {};
+      function persist(filePath, fileName) {
+        var cfg = {
+          key: key, body: body, version: (oldCfg.version || 0) + 1,
+          file_path: filePath || oldCfg.file_path || null,
+          file_name: fileName || oldCfg.file_name || null,
+          updated_at: new Date().toISOString()
+        };
+        var row = {
+          template: 'service-document', location: 'documents', label: title,
+          config: cfg, sort: Number($('portal-setup-doc-order').value) || 0,
+          active: $('portal-setup-doc-active').checked
+        };
+        var q = id ? client.from('portal_setup_items').update(row).eq('id', id)
+                   : client.from('portal_setup_items').insert(row);
+        q.then(function (res) {
+          saveBtn.disabled = false;
+          if (res.error) { svcDocMsg('Saving failed — try again.'); return; }
+          $('portal-setup-doc-form').hidden = true;
+          svcDocMsg('Saved. New version applies to future signers; signed copies are unchanged.');
+          svcDocsRenderManager();
+        }).catch(function () { saveBtn.disabled = false; svcDocMsg('Saving failed — try again.'); });
+      }
+      if (file) {
+        var safe = String(file.name || 'form').replace(/[^a-z0-9._-]+/gi, '-');
+        var path = 'service-documents/' + key + '-' + Date.now() + '-' + safe;
+        client.storage.from(DOC_BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false }).then(function (up) {
+          if (up.error) { saveBtn.disabled = false; svcDocMsg('Upload failed — check the connection and try again.'); return; }
+          persist(path, file.name);
+        }).catch(function () { saveBtn.disabled = false; svcDocMsg('Upload failed — try again.'); });
+      } else {
+        persist(null, null);
+      }
+    });
   }
 
   function loadDocumentsTab(force) {
@@ -9345,7 +9618,7 @@ function loadTicketThread(client, ticketId) {
        holds BLANKS only now. Signed & filed documents live in Records
        (Admin > View Records) - see loadRecordsTab. */
     withClient(function (client) {
-      renderBlankDocs();
+      svcDocsLoad(client, function () { renderBlankDocs(); });
     });
   }
 
@@ -9368,7 +9641,7 @@ function loadTicketThread(client, ticketId) {
   function renderBlankDocs() {
     var box = $('portal-docs-blanks');
     if (!box) return;
-    box.innerHTML = BLANK_DOCS.map(function (d, i) {
+    box.innerHTML = BLANK_DOCS.map(function (d, i) { if (d.active === false) return '';
       return '<div class="p2-line p2-blank-doc"><div class="p2-line-main"><span class="p2-line-amt">' + esc(d.title) + '</span></div><div class="p2-blank-actions">' +
         (d.signer ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-blank-sign="' + i + '"><i class="fas fa-pen-nib"></i> Sign</button>' : '') +
         (d.signer ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-send="' + i + '"><i class="fas fa-paper-plane"></i> Send to guest to sign</button>' : '') + /* V173_SEND_ALL_DOCS_2026_11_18 (Austin, Nov 18, 2026): the !d.mediaRelease condition is gone — the flag only keeps a document out of the check-in popup; Send now renders on all 7 blank rows that have a signer. */
@@ -9378,7 +9651,7 @@ function loadTicketThread(client, ticketId) {
     for (var i = 0; i < btns.length; i++) {
       btns[i].addEventListener('click', function () {
         var d = BLANK_DOCS[Number(this.getAttribute('data-blank-doc'))];
-        if (d) showTextModal(d.title, d.text);
+        if (d) showTextModal(d.title, d.text, d.fileDoc || null);
       });
     }
     var signBtns = box.querySelectorAll('[data-blank-sign]');
@@ -14193,8 +14466,8 @@ function loadTicketThread(client, ticketId) {
     if (!isAdminOrAbove()) { state.loaded.setup = true; return; }
     wireSetup();
     state.loaded.setup = true;
-    if (setupRows && !force) { renderSetupPanel(); renderCustomActionButtons(); return; }
-    setupFetch(function () { renderSetupPanel(); renderCustomActionButtons(); });
+    if (setupRows && !force) { renderSetupPanel(); renderCustomActionButtons(); svcDocsRenderManager(); return; }
+    setupFetch(function () { renderSetupPanel(); renderCustomActionButtons(); svcDocsRenderManager(); });
   }
 
   /* ============ CUSTOM ACTION BUTTONS ============

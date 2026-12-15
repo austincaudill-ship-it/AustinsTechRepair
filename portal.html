@@ -1055,6 +1055,35 @@
         </div>
         <div id="portal-setup-btn-list"><p class="portal-muted">Loading buttons&hellip;</p></div>
 
+        <!-- V176_141_SERVICE_DOCUMENTS_2026_12_15 (Austin, Dec 15, 2026): Admin document manager. Edit/add/upload service documents; edits are future-signer versions only, signed copies never change. Storage: portal_setup_items template service-document + ticket-documents bucket for uploaded forms. -->
+        <div class="portal-panel-head portal-subhead">
+          <h3 class="portal-h3">Service documents</h3>
+          <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-setup-add-doc"><i class="fas fa-plus"></i> Add document</button>
+        </div>
+        <p class="portal-muted portal-small">Edit the 1-Year Limited Warranty, Repair Authorization &amp; Service Agreement, Media Release, and ATR One agreements, or add and upload a new form. Saving makes a new version for future signers only &mdash; documents already signed never change.</p>
+        <div id="portal-setup-doc-form" hidden>
+          <div class="portal-card">
+            <p class="portal-card-title" id="portal-setup-doc-form-title">Add document</p>
+            <div class="portal-field"><label for="portal-setup-doc-title">Document title *</label>
+              <input type="text" id="portal-setup-doc-title" autocomplete="off" /></div>
+            <div class="portal-field"><label for="portal-setup-doc-body">Document text</label>
+              <textarea id="portal-setup-doc-body" rows="14" placeholder="Type or paste the full document here. Leave a blank line between paragraphs."></textarea></div>
+            <div class="portal-field"><label for="portal-setup-doc-file">Upload a form instead / as well (PDF, Word, image, or text)</label>
+              <input type="file" id="portal-setup-doc-file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.txt,.html,application/pdf,image/*" />
+              <p class="portal-muted portal-small" id="portal-setup-doc-file-note"></p></div>
+            <div class="portal-field"><label for="portal-setup-doc-order">Order</label>
+              <input type="number" id="portal-setup-doc-order" step="1" /></div>
+            <div class="portal-field"><label for="portal-setup-doc-active"><input type="checkbox" id="portal-setup-doc-active" checked /> Active &mdash; shows in Documents for signing</label></div>
+            <input type="hidden" id="portal-setup-doc-id" value="" />
+            <input type="hidden" id="portal-setup-doc-key" value="" />
+            <div class="portal-status-row">
+              <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-setup-doc-save">Save document</button>
+              <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-setup-doc-cancel">Cancel</button>
+              <span class="portal-muted portal-small" id="portal-setup-doc-msg"></span></div>
+          </div>
+        </div>
+        <div id="portal-setup-doc-list"><p class="portal-muted">Loading documents&hellip;</p></div>
+
         <div class="portal-panel-head portal-subhead">
           <h3 class="portal-h3">Printers &amp; devices</h3>
           <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-setup-add-dev"><i class="fas fa-plus"></i> Add a device</button>
@@ -2618,7 +2647,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-140"></script>
+  <script src="portal.js?v=176-141"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document

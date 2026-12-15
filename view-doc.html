@@ -52,7 +52,7 @@
   .vd-error { color: #b3261e; font-weight: 600; }
   .vd-frame-wrap { margin: 0 16px 16px; background: #fff; border: 1px solid #e5e5ea; border-radius: 12px; overflow: hidden; }
   @media (prefers-color-scheme: dark) { .vd-frame-wrap { background: #1c1c1e; border-color: #38383a; } }
-  .vd-frame { display: block; width: 100%; min-height: 70vh; border: 0; background: #fff; }
+  .vd-frame { display: block; width: 100%; min-height: 70vh; border: 0; background: #fff; color-scheme: light; } /* V176_141: document paper stays light with dark ink in dark mode */
   .vd-fallback { margin: 16px; padding: 18px; border: 1px solid #e5e5ea; border-radius: 12px; background: #fff; font-size: 14px; line-height: 1.6; }
   @media (prefers-color-scheme: dark) { .vd-fallback { background: #1c1c1e; border-color: #38383a; } }
   /* V169_SIGNED_DOC_2026_11_18 (Austin, Nov 18, 2026): PRINT BLANK was the defect —
@@ -103,6 +103,7 @@
     <!-- V176_111_DOC_VIEWER_BACK_2026_12_08 (Austin, Dec 8, 2026): the standalone viewer had no way back after signing — the only back link lived in the hidden decline note. Back to site targets /#account, the same target the decline note and the sign-in redirect already use; the account page shows the sign-in form when signed out and the dashboard with the hub entry when signed in. Hidden inside the Hub overlay like Print (V173 rule below). -->
     <a class="vd-btn" id="vd-back" href="/#account">Back to site</a>
     <button class="vd-btn" type="button" id="vd-print">Print</button>
+    <button class="vd-btn" type="button" id="vd-pdf">Download PDF</button>
     <a class="vd-btn" id="vd-open" href="#" target="_blank" rel="noopener">Open full document</a>
   </div>
 
@@ -161,6 +162,7 @@
   </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/html2pdf.bundle.min.js"></script>
 <script>
 (function () {
   'use strict';
@@ -231,6 +233,28 @@
   if (window.parent && window.parent !== window) { var vdPrintBtn = document.getElementById('vd-print'); if (vdPrintBtn) vdPrintBtn.hidden = true; }
   /* V176_111_DOC_VIEWER_BACK_2026_12_08 (Austin, Dec 8, 2026): same framed rule as Print — inside the Hub overlay the parent owns navigation, so the standalone Back to site link hides there too. The V156 [hidden] rule makes .hidden win over .vd-btn display. */
   if (window.parent && window.parent !== window) { var vdBackBtn = document.getElementById('vd-back'); if (vdBackBtn) vdBackBtn.hidden = true; }
+  /* V176_141_SERVICE_DOCUMENTS_2026_12_15: Download PDF in View —
+     renders the shown document text to a clean paper-white PDF. */
+  var vdPdfBtn = document.getElementById('vd-pdf');
+  if (vdPdfBtn) vdPdfBtn.addEventListener('click', function () {
+    var frameEl = document.getElementById('vd-frame');
+    var txt = '';
+    try { txt = frameEl.contentDocument.body.innerText || ''; } catch (e) {}
+    if (!txt.trim() || !window.html2pdf) { vdPdfBtn.textContent = 'PDF not ready — try again'; return; }
+    vdPdfBtn.disabled = true; vdPdfBtn.textContent = 'Making PDF…';
+    var box = document.createElement('div');
+    box.setAttribute('style', 'position:fixed;left:-10000px;top:0;width:650px;background:#ffffff;color:#12303A;padding:36px;font-family:Georgia,serif;white-space:pre-wrap;font-size:14px;line-height:1.55;');
+    box.textContent = txt;
+    document.body.appendChild(box);
+    var name = (document.getElementById('vd-title').textContent || 'document').replace(/[^a-z0-9]+/gi, '-') + '.pdf';
+    window.html2pdf().set({ margin: [36,36,36,36], filename: name, html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'pt', format: 'letter', orientation: 'portrait' } }).from(box).save().then(function () {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      vdPdfBtn.disabled = false; vdPdfBtn.textContent = 'Download PDF';
+    }).catch(function () {
+      if (box.parentNode) box.parentNode.removeChild(box);
+      vdPdfBtn.disabled = false; vdPdfBtn.textContent = 'Download PDF';
+    });
+  });
   var docType = 'agreement';
   var docPath = '';
   /* V169_SIGNED_DOC_2026_11_18 (Austin, Nov 18, 2026): the signature
@@ -404,7 +428,7 @@
         var shell = '<!doctype html><html><head><meta charset="utf-8">'
           + '<meta name="viewport" content="width=device-width, initial-scale=1">'
           + '<link rel="stylesheet" href="/styles.css">'
-          + '<style>body{padding:24px;max-width:820px;margin:0 auto}.page{display:block!important}</style></head><body>'
+          + '<style>:root{color-scheme:light}body{padding:24px;max-width:820px;margin:0 auto;background:#ffffff!important;color:#12303A!important}.page{display:block!important;color:#12303A!important}</style></head><body>'
           + section.outerHTML + '</body></html>';
         renderDoc(shell, cfg.label);
         openLink.href = cfg.open;
