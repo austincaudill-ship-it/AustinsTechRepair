@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-130" />
+  <link rel="stylesheet" href="portal.css?v=176-142" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
@@ -274,10 +274,12 @@
              duplicate sidebar button goes. The top-bar Home button now calls
              activateTab('home') directly (portal.js) instead of clicking this
              button. -->
+        <div class="portal-nav-group">Work Queue</div>
+        <button class="portal-tab" id="portal-tab-home" type="button" role="tab" data-tab="home"><i class="fas fa-house"></i> <span data-nav-label>Home</span></button>
         <div class="portal-nav-group">Guest Services</div>
         <!-- V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar Estimate button is gone — the estimate form lives ONLY in Quick Actions (portal-hub-new-btn opens it directly). The merged v176.30 form itself is untouched. -->
         <button class="portal-tab active" id="portal-tab-tickets" type="button" role="tab" data-tab="tickets">
-          <i class="fas fa-list-ol"></i> Service Queue <span class="portal-count" id="portal-count-tickets" hidden></span>
+          <i class="fas fa-list-ol"></i> <span data-nav-label>My Open Tickets</span> <span class="portal-count" id="portal-count-tickets" hidden></span>
         </button>
         <!-- V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar Scan In button is gone — Scan In lives ONLY in Quick Actions (portal-hub-scanin-btn opens the popup directly). The Scan In popup itself (portal-scanin-modal, by the drawer markup below) is untouched, and the ?scan= deep-link routing is untouched. -->
         <!-- V165_ESTIMATE_2026_11_17 (Austin, Nov 17, 2026): Estimates live in their own list, next to the Service Queue — every estimate sits here before acceptance, guest or business, and it is NOT in the queue until it is confirmed. Same tier as the queue (no TAB_GATES entry). Panel: portal-panel-estimates, loader loadEstimates in portal.js. -->
@@ -453,6 +455,7 @@
           <h2 class="portal-h2"><i class="fas fa-house"></i> Home</h2>
           <!-- HUB_POLISH_2026_11_11 (v119, Austin, Nov 11, 2026): Home's own Refresh button removed — he called it out twice ("the refresh button is still in home for some reason"); the Quick Actions Refresh in the top bar (a plain F5 reload) is the one refresh now. The other panels kept theirs until v162 (Nov 17, 2026) removed every per-panel Refresh &mdash; the Quick Actions Refresh is the only one now. -->
         </div>
+        <div id="portal-home-overview" class="wq-cards" aria-label="Brief overview"></div>
         <p class="portal-muted portal-small">Company updates, what we are working on this month, and the days off ahead — posted by Austin and the office team.</p>
 
         <!-- HUB_HEADER_2026_11_11 (Austin, Nov 11, 2026): the Home panel's install card (the get-the-app card) was removed — the header Get App button is the one install door now. Its PORTAL_APP install-card wiring in portal.js went with it; the header button's own GETAPP module is untouched. -->
@@ -707,7 +710,7 @@
       <!-- TICKETS -->
       <div class="portal-panel" id="portal-panel-tickets" role="tabpanel">
         <div class="portal-panel-head">
-          <h2 class="portal-h2">Service Queue</h2>
+          <h2 class="portal-h2" data-nav-heading="tickets">My Open Tickets</h2>
           <div class="portal-panel-tools">
             <select id="portal-ticket-filter" aria-label="Filter tickets by status">
               <option value="all">All statuses</option>
@@ -738,6 +741,9 @@
           </div>
         </div>
         <!-- SCAN_TICKET_2026_11_11: queue search + device-label scan. The Scan button opens the camera; a read lands in the search box and a ticket code pops its ticket. -->
+        <div class="wq-head"><p class="wq-greet">Your work queue</p><div id="portal-wq-cards" class="wq-cards"></div>
+        <div class="wq-tabs" role="tablist" aria-label="Work queue sections"><button type="button" class="wq-tab active" data-wq-tab="tasks">Tasks</button><button type="button" class="wq-tab" data-wq-tab="calls">Calls</button></div>
+        <div id="portal-wq-calls" hidden><p class="portal-muted">Loading calls&hellip;</p></div></div>
         <div class="portal-queue-search">
           <input type="search" id="portal-queue-search" placeholder="Search the queue &mdash; name, ticket code, device, or phone" aria-label="Search the Service Queue" autocomplete="off" />
           <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-scan-btn"><i class="fas fa-barcode"></i> Scan</button>
@@ -990,6 +996,9 @@
         <p class="portal-error" id="portal-setup-db-note" hidden>Setup needs the database step first &mdash; the setup table is not in place yet, so nothing here can save. Everything else in the portal works as normal.</p>
 
         <!-- CUSTOM_ACTION_BUTTONS_2026_11_04 (Austin, Nov 4, 2026): "No that's not what I meant." The old Custom buttons were mere link cards appended to the Links grid. These are custom ACTION buttons — real sidebar buttons like Check-In, created here: Austin names the button, picks its icon, picks which sidebar GROUP it lives in (Guest / Parts & Tools / Associates / Admin / Financials), picks who can see it, and fills the panel it opens from a TEMPLATE (links / info / checklist). Same portal_setup_items table, extended — see custom-action-buttons.sql in this build folder and the CUSTOM_ACTION_BUTTONS block in portal.js. -->
+        <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Button names</h3></div>
+        <p class="portal-muted portal-small">Rename action buttons, like My Open Tickets. Admin and above only; machinery never keys on the name.</p>
+        <div id="portal-setup-navlabels"></div><p class="portal-muted portal-small" id="portal-setup-navlabel-msg"></p>
         <div class="portal-panel-head portal-subhead">
           <h3 class="portal-h3">Custom action buttons</h3>
           <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-setup-add-btn"><i class="fas fa-plus"></i> Add a button</button>
@@ -2647,7 +2656,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-141"></script>
+  <script src="portal.js?v=176-142"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document

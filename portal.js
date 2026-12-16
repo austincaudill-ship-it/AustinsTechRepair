@@ -3311,7 +3311,7 @@ function showLogin(errorMsg) {
     if (digits && !/[a-z]/.test(q) && String(t.customer_phone || '').replace(/\D/g, '').indexOf(digits) !== -1) return true;
     return false;
   }
-  function renderTickets(rows) {
+  function renderTickets(rows) { v176142RenderWorkQueue(rows);
     var list = $('portal-ticket-list');
     queueAllRows = rows || [];
     var posMap = {}, n = 0;
@@ -4665,6 +4665,63 @@ function showLogin(errorMsg) {
       });
     });
   }
+
+
+  /* V176_142_CRM_RESTYLE_2026_12_15: CRM Home/Work Queue. Counts from real rows only. */
+  function v176142Counts(rows){var c={open:0,needs:0,parts:0,ready:0,due:0};var today=new Date();today.setHours(0,0,0,0);
+    (rows||[]).forEach(function(t){if(ticketIsClosedStatus(t.status))return;c.open++;
+      if(['New Request / Estimate','Scheduled','Support Requested','QC Failed','Warranty Claim'].indexOf(t.status)>=0)c.needs++;
+      if(['Parts Ordered','On Hold','Ready for Repair'].indexOf(t.status)>=0)c.parts++;
+      if(['QC Passed','Awaiting Payment'].indexOf(t.status)>=0)c.ready++;
+      var d=t.appointment_at||t.job_date;if(d){var x=new Date(d);x.setHours(0,0,0,0);if(x.getTime()===today.getTime())c.due++;}});return c;}
+  function v176142Cards(c,calls){return [['My Open Tickets',c.open],['Needs attention',c.needs],['Waiting on parts',c.parts],['Ready',c.ready],['Due today',c.due],['Calls',calls==null?'—':calls],['Price Book','Open']].map(function(x){return x[0]==='Price Book'?'<button type="button" class="wq-card" data-wq-pricebook><span>Price Book</span><strong>Open</strong></button>':'<div class="wq-card"><span>'+esc(x[0])+'</span><strong>'+esc(String(x[1]))+'</strong></div>';}).join('');}
+  var v176142CallCount=null;
+  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML=v176142Cards(v176142Counts(rows),v176142CallCount);v176142WireWqTabs();v176142WirePriceBook();}
+  function v176142WirePriceBook(){document.querySelectorAll('[data-wq-pricebook]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('prices');});});}
+  var v176142WqWired=false;
+  function v176142WireWqTabs(){if(v176142WqWired)return;v176142WqWired=true;
+    document.querySelectorAll('[data-wq-tab]').forEach(function(b){b.addEventListener('click',function(){
+      document.querySelectorAll('[data-wq-tab]').forEach(function(x){x.classList.toggle('active',x===b);});
+      var calls=b.getAttribute('data-wq-tab')==='calls';var cb=$('portal-wq-calls');if(cb)cb.hidden=!calls;
+      var list=$('portal-ticket-list');if(list)list.hidden=calls;if(calls)v176142LoadCalls();});});}
+  function v176142CallRows(rows){return (rows||[]).filter(function(r){return trim(r.phone||r.customer_phone);});}
+  function v176142LoadCalls(){withClient(function(client){if(!client)return;
+    client.from('leads').select('*').order('created_at',{ascending:false}).limit(200).then(function(res){
+      var rows=v176142CallRows(res.error?[]:(res.data||[]));v176142CallCount=rows.length;
+      var box=$('portal-wq-calls');if(box)box.innerHTML=rows.length?rows.map(function(r){
+        return '<article class="portal-card"><p class="portal-card-title">'+esc(r.name||r.customer_name||'Caller')+'</p><p class="portal-card-meta">'+esc(r.phone||r.customer_phone)+' · '+esc(r.source||'Call')+' · '+esc(r.status||'New')+'</p><p class="portal-card-issue">'+esc(r.need||r.notes||'')+'</p></article>';}).join('')
+        :'<p class="portal-muted">No calls logged yet. Calls logged as Leads with a phone number show here.</p>';
+      v176142RenderWorkQueue(queueAllRows);}).catch(function(){});});}
+  function v176142LoadHomeOverview(client){var box=$('portal-home-overview');if(!box||!client)return;
+    client.from('tickets').select('status,appointment_at,job_date').limit(500).then(function(res){
+      var c=v176142Counts(res.error?[]:(res.data||[]));
+      client.from('leads').select('*').limit(500).then(function(lr){
+        v176142CallCount=v176142CallRows(lr.error?[]:(lr.data||[])).length;
+        box.innerHTML=v176142Cards(c,v176142CallCount);v176142WirePriceBook();}).catch(function(){box.innerHTML=v176142Cards(c,null);v176142WirePriceBook();});
+    }).catch(function(){});}
+  function v176142NavLabelRows(){return (setupRows||[]).filter(function(r){return r.template==='nav-label'&&r.active!==false&&r.config&&trim(r.config.label);});}
+  function v176142ApplyNavLabels(){v176142NavLabelRows().forEach(function(r){var label=trim(r.config.label).slice(0,80);if(!label)return;
+    var tab=$('portal-tab-'+r.location);if(tab){var s=tab.querySelector('[data-nav-label]');if(s)s.textContent=label;else tab.setAttribute('aria-label',label);}
+    var h=document.querySelector('[data-nav-heading="'+r.location+'"]');if(h)h.textContent=label;
+    var th=document.querySelector('[data-thumb="'+r.location+'"]');if(th){th.setAttribute('aria-label',label);var sp=th.querySelector('span');if(sp&&r.location==='tickets')sp.textContent=label;}});}
+  function v176142RenderNavLabelEditor(){var box=$('portal-setup-navlabels');if(!box)return;
+    if(!isAdminOrAbove()){box.innerHTML='';return;}
+    var saved={};v176142NavLabelRows().forEach(function(r){saved[r.location]=r;});
+    var tabs=[['tickets','My Open Tickets'],['home','Home'],['estimates','Estimates'],['leads','Leads'],['guestchat','Guest Chat'],['customers','Guest']];
+    box.innerHTML=tabs.map(function(t){var cur=saved[t[0]]?trim(saved[t[0]].config.label):t[1];
+      return '<div class="portal-field wq-label-row"><label>'+esc(t[1])+'</label><input type="text" data-navlabel-input="'+t[0]+'" value="'+esc(cur)+'" autocomplete="off" /><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-navlabel-save="'+t[0]+'">Save</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-navlabel-reset="'+t[0]+'">Reset</button></div>';}).join('');
+    box.querySelectorAll('[data-navlabel-save]').forEach(function(b){b.addEventListener('click',function(){v176142SaveNavLabel(b.getAttribute('data-navlabel-save'),false);});});
+    box.querySelectorAll('[data-navlabel-reset]').forEach(function(b){b.addEventListener('click',function(){v176142SaveNavLabel(b.getAttribute('data-navlabel-reset'),true);});});}
+  function v176142SaveNavLabel(loc,reset){if(!isAdminOrAbove())return;var msg=$('portal-setup-navlabel-msg');
+    var inp=document.querySelector('[data-navlabel-input="'+loc+'"]');var label=inp?trim(inp.value).slice(0,80):'';
+    if(!reset&&!label){if(msg)msg.textContent='Give the button a name first.';return;}
+    withClient(function(client){if(!client)return;var ex=null;v176142NavLabelRows().forEach(function(r){if(r.location===loc)ex=r;});
+      var q=reset?(ex?client.from('portal_setup_items').delete().eq('id',ex.id):null)
+        :(ex?client.from('portal_setup_items').update({label:label,config:{label:label},active:true}).eq('id',ex.id)
+           :client.from('portal_setup_items').insert({template:'nav-label',location:loc,label:label,config:{label:label},sort:0,active:true}));
+      if(!q){if(msg)msg.textContent='Already using the built-in name.';return;}
+      q.then(function(res){if(msg)msg.textContent=res.error?'Saving failed — try again.':'Saved.';
+        if(!res.error)setupFetch(function(){v176142ApplyNavLabels();v176142RenderNavLabelEditor();});}).catch(function(){});});}
 
   function loadTickets(force) {
     var list = $('portal-ticket-list');
@@ -14466,8 +14523,8 @@ function loadTicketThread(client, ticketId) {
     if (!isAdminOrAbove()) { state.loaded.setup = true; return; }
     wireSetup();
     state.loaded.setup = true;
-    if (setupRows && !force) { renderSetupPanel(); renderCustomActionButtons(); svcDocsRenderManager(); return; }
-    setupFetch(function () { renderSetupPanel(); renderCustomActionButtons(); svcDocsRenderManager(); });
+    if (setupRows && !force) { renderSetupPanel(); renderCustomActionButtons(); svcDocsRenderManager(); v176142ApplyNavLabels(); v176142RenderNavLabelEditor(); return; }
+    setupFetch(function () { renderSetupPanel(); renderCustomActionButtons(); svcDocsRenderManager(); v176142ApplyNavLabels(); v176142RenderNavLabelEditor(); });
   }
 
   /* ============ CUSTOM ACTION BUTTONS ============
@@ -14590,7 +14647,7 @@ function loadTicketThread(client, ticketId) {
     cabWire();
     if (cabBootTab === null) cabBootTab = savedTab();
     if (setupRows) { renderCustomActionButtons(); cabBootRestore(); return; }
-    setupFetch(function () { renderCustomActionButtons(); cabBootRestore(); });
+    setupFetch(function () { renderCustomActionButtons(); v176142ApplyNavLabels(); v176142RenderNavLabelEditor(); cabBootRestore(); });
   }
   function cabBootRestore() {
     /* PORTAL_HOME_2026_11_09: this used to reopen a remembered
@@ -23257,7 +23314,7 @@ function loadTicketThread(client, ticketId) {
       loadHomeMonth(client);
       loadHomeFeed(client);
       loadHomeHolidays(client);
-      loadHubHome(client); /* HUB_HOME_2026_11_09 (v62) */
+      loadHubHome(client); v176142LoadHomeOverview(client);
     });
   }
 
