@@ -2595,3 +2595,42 @@ html[data-theme="dark"] .wq-tab.active{background:linear-gradient(90deg,#0E9594,
   .portal-tabs{overflow-x:clip;touch-action:pan-y pinch-zoom}
   .portal-table-wrap{overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
 }
+
+/* V176_146_CRM_PHASE1_2026_12_15: CRM pipeline/follow-ups/guests/search.
+   Palette flow v143: navy-teal, turquoise, tan, coral. App-like:
+   board columns on desktop, one stacked column on phone, no
+   sideways slide (v145 lock preserved). */
+.crm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.crm-tab{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid #BFE3DA;background:linear-gradient(145deg,#FFFFFF,#EAF7F2);color:#0B3A4A;font-weight:700;cursor:pointer}
+.crm-tab.active{background:linear-gradient(145deg,#0E5A5E,#0B3A4A);color:#FFF6E0;border-color:#0E5A5E}
+.crm-tab:focus-visible,.crm-chip:focus-visible{outline:2px solid #F2603C;outline-offset:2px}
+.crm-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.crm-chip{min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid #E8C9A0;background:#FFF8EC;color:#0B3A4A;font-weight:600;cursor:pointer}
+.crm-chip.active{background:#F2603C;color:#FFFFFF;border-color:#F2603C}
+.crm-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.crm-col{min-width:0}
+.crm-col-head{font-size:1rem;color:#0B3A4A;margin:4px 0 10px}
+.crm-col-head span{color:#0E5A5E}
+.crm-card{margin-bottom:10px;overflow-wrap:anywhere}
+.crm-card-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.crm-card-actions select{min-height:40px;max-width:100%}
+.crm-overdue{color:#B3261E;font-weight:700}
+.crm-badge-overdue{background:#B3261E;color:#FFFFFF}
+.crm-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.crm-subhead{margin:16px 0 8px;color:#0B3A4A}
+.crm-timeline{list-style:none;margin:0;padding:0 0 0 14px;border-left:3px solid #BFE3DA}
+.crm-timeline li{margin:0 0 12px;overflow-wrap:anywhere}
+.crm-detail-card{margin-top:16px}
+.crm-act-form{margin-top:12px}
+@media (max-width:920px){
+  .crm-board{grid-template-columns:minmax(0,1fr)}
+  .crm-field-grid{grid-template-columns:minmax(0,1fr)}
+  .crm-tab{flex:1 1 40%}
+}
+html[data-theme="dark"] .crm-tab{background:linear-gradient(145deg,#0B2F3D,#0E4A4E);color:#FFF6E0;border-color:#1D5A66}
+html[data-theme="dark"] .crm-tab.active{background:linear-gradient(145deg,#12808A,#0E5A5E);color:#FFFFFF}
+html[data-theme="dark"] .crm-chip{background:#0B2F3D;color:#FFF6E0;border-color:#1D5A66}
+html[data-theme="dark"] .crm-chip.active{background:#F2603C;color:#FFFFFF}
+html[data-theme="dark"] .crm-col-head,html[data-theme="dark"] .crm-subhead{color:#FFF6E0}
+html[data-theme="dark"] .crm-timeline{border-left-color:#1D5A66}
+html[data-theme="dark"] .crm-overdue{color:#FFB4A2}

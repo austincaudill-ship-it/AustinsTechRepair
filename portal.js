@@ -2059,6 +2059,8 @@ function showLogin(errorMsg) {
      * after Guest) — people who reached out but are not guests
      * yet, worked by all staff. */
     leads: loadLeads,
+    /* V176_146_CRM_PHASE1_2026_12_15: CRM panel loader. */
+    crm: loadCrm,
     /* PORTAL_SETUP_2026_11_04: the Admin Setup panel — custom buttons
      * from templates plus the printers & devices registry. */
     setup: loadSetup,
@@ -2557,7 +2559,7 @@ function showLogin(errorMsg) {
     var qaBtn = name === 'home' ? $('portal-hub-home-btn') : ((name === 'checkin' || name === 'estimate') ? $('portal-hub-new-btn') : null);
     ['portal-hub-home-btn', 'portal-hub-new-btn'].forEach(function (id) { var b = $(id); if (b) b.classList.toggle('qa-active', b === qaBtn); });
     /* PASS10_2026_11_04: 'tracking' (the Live Tracking panel) hides and shows with the rest too */
-    ['tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual', 'payment'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
+    ['tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'crm', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual', 'payment'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
       $('portal-panel-' + n).hidden = n !== name;
     });
     closeDrawer();
@@ -14208,7 +14210,7 @@ function loadTicketThread(client, ticketId) {
    * canonical value, so the panel behaves the same whichever shape
    * the row arrived in. The list starts empty — no placeholder
    * leads; staff add real people with New lead. */
-  var LEAD_STATUSES = ['New', 'Contacted', 'Booked', 'Lost'];
+  var LEAD_STATUSES = ['New', 'Contacted', 'Estimate sent', 'Booked', 'Lost']; /* V176_146_CRM_PHASE1_2026_12_15 */
   function leadStatusOf(r) {
     var s = String((r && r.status) || '').toLowerCase();
     for (var i = 0; i < LEAD_STATUSES.length; i++) {
@@ -14419,6 +14421,545 @@ function loadTicketThread(client, ticketId) {
         if (err) { err.textContent = 'Couldn’t save — try again.'; err.hidden = false; }
         if (msg) msg.textContent = '';
       });
+    });
+  }
+
+  /* ================= V176_146_CRM_PHASE1_2026_12_15 =================
+   * Austin, Dec 15 2026: finish the portal refresh, add the cool
+   * CRM features. Phase 1 of the CRM replication plan: Pipeline
+   * (New, Contacted, Estimate sent, Booked, Lost), Follow-ups,
+   * Guests, Search, one timeline, lead fields (email, device,
+   * owner, follow-up), convert lead to estimate, dashboard counts.
+   * Reuse first: leads, estimates, guests (customers), tickets.
+   * The only new table is crm_activities (follow-ups/notes) plus
+   * lead columns — see crm-phase1.sql. Until that SQL runs, reads
+   * fail soft: pipeline/dashboard/search/timeline still work from
+   * existing rows, and saves that need the new columns say so
+   * plainly instead of pretending. No fake data, guest/associate
+   * language everywhere, money stays on estimates/tickets. */
+  /*CRM_PURE_START*/
+  var CRM_STAGES = ['New', 'Contacted', 'Estimate sent', 'Booked', 'Lost'];
+  function crmDigits(v) { return String(v == null ? '' : v).replace(/\D/g, ''); }
+  function crmSamePerson(aEmail, aPhone, bEmail, bPhone) {
+    var ae = String(aEmail || '').trim().toLowerCase(), be = String(bEmail || '').trim().toLowerCase();
+    if (ae && be && ae === be) return true;
+    var ap = crmDigits(aPhone), bp = crmDigits(bPhone);
+    return !!(ap && bp && ap.length >= 7 && ap.slice(-10) === bp.slice(-10));
+  }
+  function crmLeadEstimate(lead, ests) {
+    if (!lead) return null;
+    var i, e;
+    for (i = 0; i < (ests || []).length; i++) {
+      e = ests[i];
+      if (lead.estimate_id && String(e.id) === String(lead.estimate_id)) return e;
+    }
+    for (i = 0; i < (ests || []).length; i++) {
+      e = ests[i];
+      if (e.status === 'Awaiting Estimate' && crmSamePerson(lead.email, lead.phone, e.email, e.phone)) return e;
+    }
+    return null;
+  }
+  function crmStageOf(lead, ests) {
+    var s = String((lead && lead.status) || '').trim().toLowerCase();
+    if (s === 'lost') return 'Lost';
+    if (s === 'booked') return 'Booked';
+    if (s === 'estimate sent') return 'Estimate sent';
+    if (crmLeadEstimate(lead, ests)) return 'Estimate sent';
+    if (s === 'contacted') return 'Contacted';
+    return 'New';
+  }
+  function crmDueState(iso, nowMs) {
+    if (!iso) return '';
+    var t = new Date(iso).getTime();
+    if (isNaN(t)) return '';
+    var end = new Date(nowMs); end.setHours(23, 59, 59, 999);
+    if (t < nowMs - 86400000 && t < end.getTime() - 86400000) return 'overdue';
+    if (t <= end.getTime()) return t < nowMs ? 'overdue' : 'today';
+    return 'later';
+  }
+  function crmCounts(data, nowMs) {
+    var leads = data.leads || [], ests = data.ests || [], acts = data.acts || [];
+    var c = { fresh: 0, due: 0, overdue: 0, awaitingGuest: 0, bookedWeek: 0, lost: 0, sources: {} };
+    var weekAgo = nowMs - 7 * 86400000;
+    leads.forEach(function (l) {
+      var st = crmStageOf(l, ests);
+      if (st === 'New') c.fresh++;
+      if (st === 'Lost') c.lost++;
+      if (st === 'Booked' && new Date(l.updated_at || l.created_at || 0).getTime() >= weekAgo) c.bookedWeek++;
+      var src = String(l.source || '').trim() || 'Not sure';
+      c.sources[src] = (c.sources[src] || 0) + 1;
+      var d = (st === 'Booked' || st === 'Lost') ? '' : crmDueState(l.follow_up_at, nowMs);
+      if (d === 'today') c.due++;
+      if (d === 'overdue') { c.due++; c.overdue++; }
+    });
+    acts.forEach(function (a) {
+      if (a.done_at) return;
+      var d = crmDueState(a.due_at, nowMs);
+      if (d === 'today') c.due++;
+      if (d === 'overdue') { c.due++; c.overdue++; }
+    });
+    ests.forEach(function (e) { if (e.status === 'Awaiting Estimate') c.awaitingGuest++; });
+    return c;
+  }
+  function crmMatches(q, fields) {
+    q = String(q || '').trim().toLowerCase();
+    if (!q) return true;
+    var hay = fields.map(function (f) { return String(f == null ? '' : f); }).join(' ').toLowerCase();
+    if (hay.indexOf(q) !== -1) return true;
+    var d = crmDigits(q);
+    return !!(d && d.length >= 4 && crmDigits(hay).indexOf(d) !== -1);
+  }
+  function crmTimeline(person, data) {
+    /* person: {leadId, guestId, email, phone} — merges existing rows. */
+    var ev = [];
+    (data.leads || []).forEach(function (l) {
+      if ((person.leadId && String(l.id) === String(person.leadId)) || crmSamePerson(person.email, person.phone, l.email, l.phone)) {
+        ev.push({ t: l.created_at, kind: 'Lead', title: 'Lead came in' + (l.source ? ' — ' + l.source : ''), body: l.need || '' });
+        if (l.updated_at && l.updated_at !== l.created_at) ev.push({ t: l.updated_at, kind: 'Lead', title: 'Stage: ' + crmStageOf(l, data.ests), body: l.lost_reason || '' });
+      }
+    });
+    (data.ests || []).forEach(function (e) {
+      if ((person.guestId && String(e.customer_id || '') === String(person.guestId)) || crmSamePerson(person.email, person.phone, e.email, e.phone)) {
+        ev.push({ t: e.created_at, kind: 'Estimate', title: 'Estimate — ' + (e.status || ''), body: [e.device_type, e.brand, e.model].filter(Boolean).join(' ') });
+        if (e.decided_at) ev.push({ t: e.decided_at, kind: 'Estimate', title: 'Estimate decided — ' + (e.status || ''), body: '' });
+      }
+    });
+    (data.tickets || []).forEach(function (t) {
+      if ((person.guestId && String(t.customer_id || '') === String(person.guestId)) || crmSamePerson(person.email, person.phone, t.customer_email, t.customer_phone)) {
+        ev.push({ t: t.created_at, kind: 'Ticket', title: 'Service ticket — ' + (t.status || ''), body: [t.device_type, t.brand, t.model].filter(Boolean).join(' ') || t.issue || '' });
+      }
+    });
+    (data.acts || []).forEach(function (a) {
+      var mine = (person.leadId && String(a.lead_id || '') === String(person.leadId)) ||
+        (person.guestId && String(a.customer_id || '') === String(person.guestId));
+      if (mine) ev.push({ t: a.created_at, kind: 'Follow-up', title: (a.kind || 'note') + (a.done_at ? ' — done' : ''), body: a.body || '' });
+    });
+    ev.sort(function (x, y) { return String(y.t || '').localeCompare(String(x.t || '')); });
+    return ev;
+  }
+  /*CRM_PURE_END*/
+
+  var crmData = { leads: [], ests: [], guests: [], tickets: [], acts: [], staff: [] };
+  var crmTab = 'pipeline';
+  var crmStageFilter = 'All';
+  var crmDetail = null; /* {type:'lead'|'guest', id} */
+  var crmActsReady = true;
+  var crmWired = false;
+
+  function crmSay(text) { var m = $('portal-crm-msg'); if (m) m.textContent = text || ''; }
+  function crmLeadById(id) {
+    for (var i = 0; i < crmData.leads.length; i++) if (String(crmData.leads[i].id) === String(id)) return crmData.leads[i];
+    return null;
+  }
+  function crmGuestById(id) {
+    for (var i = 0; i < crmData.guests.length; i++) if (String(crmData.guests[i].id) === String(id)) return crmData.guests[i];
+    return null;
+  }
+  function crmAge(iso) {
+    var t = new Date(iso || 0).getTime();
+    if (!t || isNaN(t)) return '';
+    var d = Math.floor((Date.now() - t) / 86400000);
+    if (d <= 0) return 'today';
+    if (d === 1) return '1 day';
+    return d + ' days';
+  }
+  function crmWhen(iso) { return iso ? fmtDateTime(iso) : ''; }
+
+  function loadCrm(force) {
+    var panel = $('portal-panel-crm');
+    if (!panel) return;
+    wireCrm();
+    if (!force) crmSay('Loading CRM…');
+    withClient(function (client) {
+      if (!client) { crmSay('Could not load CRM — try Refresh.'); return; }
+      var pending = 6;
+      function done() {
+        pending--;
+        if (pending > 0) return;
+        state.loaded.crm = true;
+        crmSay(crmActsReady ? '' : 'Follow-up saving needs the one database step first — pipeline, guests, search and timeline work now.');
+        renderCrm();
+      }
+      function grab(table, key, order, limit) {
+        client.from(table).select('*').order(order, { ascending: false }).limit(limit).then(function (res) {
+          crmData[key] = (!res.error && res.data) ? res.data : [];
+          if (key === 'acts') crmActsReady = !res.error;
+          done();
+        }).catch(function () { crmData[key] = []; if (key === 'acts') crmActsReady = false; done(); });
+      }
+      grab('leads', 'leads', 'created_at', 300);
+      grab('estimates', 'ests', 'created_at', 300);
+      grab('customers', 'guests', 'created_at', 500);
+      grab('tickets', 'tickets', 'created_at', 300);
+      grab('crm_activities', 'acts', 'created_at', 500);
+      client.from('employee_profiles').select('id, name, role').order('name', { ascending: true }).limit(200).then(function (res) {
+        crmData.staff = (!res.error && res.data) ? res.data : [];
+        done();
+      }).catch(function () { crmData.staff = []; done(); });
+    });
+  }
+
+  function wireCrm() {
+    if (crmWired) return;
+    var panel = $('portal-panel-crm');
+    if (!panel) return;
+    crmWired = true;
+    panel.addEventListener('click', function (ev) {
+      var el = ev.target;
+      while (el && el !== panel && !el.getAttribute('data-crm-act')) el = el.parentNode;
+      if (!el || el === panel) return;
+      var act = el.getAttribute('data-crm-act');
+      var id = el.getAttribute('data-crm-id') || '';
+      if (act === 'tab') { crmTab = el.getAttribute('data-crm-tab'); crmDetail = null; renderCrm(); }
+      else if (act === 'stage') { crmStageFilter = el.getAttribute('data-crm-stage'); renderCrm(); }
+      else if (act === 'open-lead') { crmDetail = { type: 'lead', id: id }; renderCrm(); crmScrollDetail(); }
+      else if (act === 'open-guest') { crmDetail = { type: 'guest', id: id }; renderCrm(); crmScrollDetail(); }
+      else if (act === 'close-detail') { crmDetail = null; renderCrm(); }
+      else if (act === 'convert') crmConvert(id);
+      else if (act === 'save-lead') crmSaveLead(id);
+      else if (act === 'add-act') crmAddActivity(id);
+      else if (act === 'done-act') crmDoneActivity(id);
+      else if (act === 'dash') { crmTab = el.getAttribute('data-crm-tab') || 'pipeline'; crmDetail = null; renderCrm(); }
+    });
+    panel.addEventListener('change', function (ev) {
+      var el = ev.target;
+      if (el && el.getAttribute && el.getAttribute('data-crm-move')) crmMove(el.getAttribute('data-crm-move'), el.value);
+    });
+    panel.addEventListener('input', function (ev) {
+      var el = ev.target;
+      if (!el || !el.id) return;
+      if (el.id === 'portal-crm-search') renderCrmSearch();
+      if (el.id === 'portal-crm-guest-search') renderCrmGuests();
+    });
+  }
+  function crmScrollDetail() {
+    var d = $('portal-crm-detail');
+    if (d && d.scrollIntoView) d.scrollIntoView({ block: 'start' });
+  }
+
+  function renderCrm() {
+    var dash = $('portal-crm-dash');
+    if (!dash) return;
+    var c = crmCounts(crmData, Date.now());
+    setCount('portal-count-crm', c.due);
+    var src = Object.keys(c.sources).map(function (k) { return k + ' ' + c.sources[k]; }).join(' · ');
+    dash.innerHTML =
+      crmDashCard('New leads', c.fresh, 'pipeline') +
+      crmDashCard('Follow-ups due', c.due, 'followups') +
+      crmDashCard('Overdue', c.overdue, 'followups') +
+      crmDashCard('Estimates waiting', c.awaitingGuest, 'pipeline') +
+      crmDashCard('Booked this week', c.bookedWeek, 'pipeline') +
+      crmDashCard('Lost', c.lost, 'pipeline');
+    var srcEl = $('portal-crm-sources');
+    if (srcEl) srcEl.textContent = src ? 'Where leads came from: ' + src : '';
+    ['pipeline', 'followups', 'guests', 'search'].forEach(function (t) {
+      var sec = $('portal-crm-sec-' + t);
+      if (sec) sec.hidden = t !== crmTab;
+      var btn = $('portal-crm-tab-' + t);
+      if (btn) btn.classList.toggle('active', t === crmTab);
+    });
+    renderCrmPipeline();
+    renderCrmFollowups();
+    renderCrmGuests();
+    renderCrmSearch();
+    renderCrmDetail();
+  }
+  function crmDashCard(label, n, tab) {
+    return '<button type="button" class="wq-card crm-dash-card" data-crm-act="dash" data-crm-tab="' + tab + '"><span>' + esc(label) + '</span><strong>' + esc(n) + '</strong></button>';
+  }
+
+  function crmLeadCard(l) {
+    var st = crmStageOf(l, crmData.ests);
+    var due = crmDueState(l.follow_up_at, Date.now());
+    return '<article class="portal-card crm-card">' +
+      '<div class="portal-card-top"><p class="portal-card-title">' + esc(l.name || 'Lead') + '</p>' + badge(st) + '</div>' +
+      (trim(l.need) ? '<p class="portal-card-issue">' + esc(l.need) + '</p>' : '') +
+      '<p class="portal-card-meta">' +
+      (trim(l.device) ? '<i class="fas fa-mobile-screen"></i> ' + esc(l.device) + ' &middot; ' : '') +
+      (trim(l.source) ? esc(l.source) + ' &middot; ' : '') + esc(crmAge(l.created_at)) + ' old</p>' +
+      (trim(l.phone) ? '<p class="portal-card-meta"><i class="fas fa-phone"></i> ' + esc(l.phone) + '</p>' : '') +
+      (trim(l.assigned_to) ? '<p class="portal-card-meta">Owner: ' + esc(l.assigned_to) + '</p>' : '') +
+      (l.follow_up_at ? '<p class="portal-card-meta' + (due === 'overdue' ? ' crm-overdue' : '') + '"><i class="fas fa-bell"></i> Follow up ' + esc(crmWhen(l.follow_up_at)) + (due === 'overdue' ? ' — overdue' : '') + '</p>' : '') +
+      '<div class="crm-card-actions">' +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(l.id) + '">Open</button>' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="convert" data-crm-id="' + esc(l.id) + '">Estimate</button>' +
+      '<label class="portal-small">Move <select data-crm-move="' + esc(l.id) + '" aria-label="Move stage">' + statusOptions(CRM_STAGES, st) + '</select></label>' +
+      '</div></article>';
+  }
+
+  function renderCrmPipeline() {
+    var wrap = $('portal-crm-pipeline');
+    if (!wrap) return;
+    var chips = ['All'].concat(CRM_STAGES).map(function (s) {
+      var n = s === 'All' ? crmData.leads.length : crmData.leads.filter(function (l) { return crmStageOf(l, crmData.ests) === s; }).length;
+      return '<button type="button" class="crm-chip' + (crmStageFilter === s ? ' active' : '') + '" data-crm-act="stage" data-crm-stage="' + esc(s) + '">' + esc(s) + ' (' + n + ')</button>';
+    }).join('');
+    var chipsEl = $('portal-crm-chips');
+    if (chipsEl) chipsEl.innerHTML = chips;
+    if (!crmData.leads.length) {
+      wrap.innerHTML = '<p class="portal-muted">No leads yet. When someone reaches out, add them in Leads and they land here in New.</p>';
+      return;
+    }
+    var stages = crmStageFilter === 'All' ? CRM_STAGES : [crmStageFilter];
+    wrap.innerHTML = stages.map(function (s) {
+      var rows = crmData.leads.filter(function (l) { return crmStageOf(l, crmData.ests) === s; });
+      return '<section class="crm-col"><h3 class="crm-col-head">' + esc(s) + ' <span>(' + rows.length + ')</span></h3>' +
+        (rows.length ? rows.map(crmLeadCard).join('') : '<p class="portal-muted portal-small">Nobody here.</p>') + '</section>';
+    }).join('');
+  }
+
+  function renderCrmFollowups() {
+    var wrap = $('portal-crm-followups');
+    if (!wrap) return;
+    var now = Date.now();
+    var items = [];
+    crmData.acts.forEach(function (a) {
+      if (a.done_at || !a.due_at) return;
+      var who = a.lead_id ? crmLeadById(a.lead_id) : (a.customer_id ? crmGuestById(a.customer_id) : null);
+      items.push({ t: a.due_at, act: a, who: who ? who.name : 'Guest', body: a.body || a.kind || 'Follow up' });
+    });
+    crmData.leads.forEach(function (l) {
+      if (!l.follow_up_at || crmStageOf(l, crmData.ests) === 'Lost' || crmStageOf(l, crmData.ests) === 'Booked') return;
+      items.push({ t: l.follow_up_at, lead: l, who: l.name, body: l.need || 'Follow up' });
+    });
+    items.sort(function (a, b) { return String(a.t).localeCompare(String(b.t)); });
+    if (!items.length) {
+      wrap.innerHTML = '<p class="portal-muted">No follow-ups waiting. Open a lead or guest and add one — call, text, email, visit, or a note with a date.</p>';
+      return;
+    }
+    wrap.innerHTML = items.map(function (it) {
+      var due = crmDueState(it.t, now);
+      return '<article class="portal-card crm-card"><div class="portal-card-top"><p class="portal-card-title">' + esc(it.who || 'Guest') + '</p>' +
+        '<span class="portal-badge' + (due === 'overdue' ? ' crm-badge-overdue' : '') + '">' + esc(due === 'overdue' ? 'Overdue' : (due === 'today' ? 'Today' : 'Coming up')) + '</span></div>' +
+        '<p class="portal-card-issue">' + esc(it.body) + '</p>' +
+        '<p class="portal-card-meta"><i class="fas fa-bell"></i> ' + esc(crmWhen(it.t)) + '</p>' +
+        '<div class="crm-card-actions">' +
+        (it.act ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="done-act" data-crm-id="' + esc(it.act.id) + '">Done</button>' : '') +
+        (it.lead ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(it.lead.id) + '">Open lead</button>' : '') +
+        (it.act && it.act.lead_id ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(it.act.lead_id) + '">Open lead</button>' : '') +
+        (it.act && it.act.customer_id ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(it.act.customer_id) + '">Open guest</button>' : '') +
+        '</div></article>';
+    }).join('');
+  }
+
+  function renderCrmGuests() {
+    var wrap = $('portal-crm-guests');
+    if (!wrap) return;
+    var q = $('portal-crm-guest-search') ? $('portal-crm-guest-search').value : '';
+    var rows = crmData.guests.filter(function (g) { return crmMatches(q, [g.name, g.email, g.phone]); }).slice(0, 100);
+    if (!rows.length) { wrap.innerHTML = '<p class="portal-muted">No guests match.</p>'; return; }
+    wrap.innerHTML = rows.map(function (g) {
+      var tix = crmData.tickets.filter(function (t) { return String(t.customer_id || '') === String(g.id); }).length;
+      return '<article class="portal-card crm-card"><div class="portal-card-top"><p class="portal-card-title">' + esc(g.name || 'Guest') + '</p>' +
+        '<span class="portal-badge">' + tix + ' ticket' + (tix === 1 ? '' : 's') + '</span></div>' +
+        (trim(g.phone) ? '<p class="portal-card-meta"><i class="fas fa-phone"></i> ' + esc(g.phone) + '</p>' : '') +
+        (trim(g.email) ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(g.email) + '</p>' : '') +
+        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open timeline</button></div></article>';
+    }).join('');
+  }
+
+  function renderCrmSearch() {
+    var wrap = $('portal-crm-search-results');
+    if (!wrap) return;
+    var q = $('portal-crm-search') ? $('portal-crm-search').value : '';
+    if (!trim(q)) { wrap.innerHTML = '<p class="portal-muted">Search leads, guests, estimates, and tickets by name, phone, email, or device.</p>'; return; }
+    var out = '';
+    crmData.leads.filter(function (l) { return crmMatches(q, [l.name, l.phone, l.email, l.need, l.device]); }).slice(0, 20).forEach(function (l) {
+      out += '<article class="portal-card crm-card"><p class="portal-card-title">' + esc(l.name || 'Lead') + ' <span class="portal-badge">Lead · ' + esc(crmStageOf(l, crmData.ests)) + '</span></p>' +
+        '<p class="portal-card-meta">' + esc(l.phone || '') + ' ' + esc(l.need || '') + '</p>' +
+        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(l.id) + '">Open</button></div></article>';
+    });
+    crmData.guests.filter(function (g) { return crmMatches(q, [g.name, g.phone, g.email]); }).slice(0, 20).forEach(function (g) {
+      out += '<article class="portal-card crm-card"><p class="portal-card-title">' + esc(g.name || 'Guest') + ' <span class="portal-badge">Guest</span></p>' +
+        '<p class="portal-card-meta">' + esc(g.phone || '') + ' ' + esc(g.email || '') + '</p>' +
+        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open timeline</button></div></article>';
+    });
+    crmData.ests.filter(function (e) { return crmMatches(q, [e.name, e.phone, e.email, e.device_type, e.brand, e.model]); }).slice(0, 20).forEach(function (e) {
+      out += '<article class="portal-card crm-card"><p class="portal-card-title">' + esc(e.name || 'Estimate') + ' <span class="portal-badge">Estimate · ' + esc(e.status || '') + '</span></p>' +
+        '<p class="portal-card-meta">' + esc([e.device_type, e.brand, e.model].filter(Boolean).join(' ')) + ' · ' + esc(crmWhen(e.created_at)) + '</p></article>';
+    });
+    crmData.tickets.filter(function (t) { return crmMatches(q, [t.customer_name, t.customer_phone, t.customer_email, t.device_type, t.brand, t.model, t.id]); }).slice(0, 20).forEach(function (t) {
+      out += '<article class="portal-card crm-card"><p class="portal-card-title">' + esc(t.customer_name || 'Ticket') + ' <span class="portal-badge">Ticket · ' + esc(t.status || '') + '</span></p>' +
+        '<p class="portal-card-meta">' + esc([t.device_type, t.brand, t.model].filter(Boolean).join(' ')) + ' · ' + esc(crmWhen(t.created_at)) + '</p></article>';
+    });
+    wrap.innerHTML = out || '<p class="portal-muted">Nothing matches that search.</p>';
+  }
+
+  function crmTimelineHtml(person) {
+    var ev = crmTimeline(person, crmData);
+    if (!ev.length) return '<p class="portal-muted">Nothing on the timeline yet.</p>';
+    return '<ol class="crm-timeline">' + ev.map(function (x) {
+      return '<li><span class="portal-badge">' + esc(x.kind) + '</span> <strong>' + esc(x.title) + '</strong>' +
+        '<span class="portal-muted portal-small"> ' + esc(crmWhen(x.t)) + '</span>' +
+        (trim(x.body) ? '<p class="portal-card-meta">' + esc(x.body) + '</p>' : '') + '</li>';
+    }).join('') + '</ol>';
+  }
+  function crmContactBtns(phone, email) {
+    var out = '';
+    if (trim(phone)) out += '<a class="portal-btn portal-btn-outline portal-btn-sm" href="tel:' + esc(crmDigits(phone)) + '"><i class="fas fa-phone"></i> Call</a>' +
+      '<a class="portal-btn portal-btn-outline portal-btn-sm" href="sms:' + esc(crmDigits(phone)) + '"><i class="fas fa-comment-dots"></i> Text</a>';
+    if (trim(email)) out += '<a class="portal-btn portal-btn-outline portal-btn-sm" href="mailto:' + esc(email) + '"><i class="fas fa-envelope"></i> Email</a>';
+    return out;
+  }
+  function crmActivityForm(ownerId) {
+    return '<div class="portal-card crm-act-form"><p class="portal-card-title">Add follow-up or note</p>' +
+      '<div class="portal-field"><label for="portal-crm-act-kind">Kind</label><select id="portal-crm-act-kind">' +
+      '<option value="call">Call</option><option value="text">Text</option><option value="email">Email</option>' +
+      '<option value="visit">Visit</option><option value="task">Task</option><option value="note">Note</option></select></div>' +
+      '<div class="portal-field"><label for="portal-crm-act-body">What needs done?</label>' +
+      '<textarea id="portal-crm-act-body" rows="2" placeholder="e.g. Call back about the screen price"></textarea></div>' +
+      '<div class="portal-field"><label for="portal-crm-act-due">Due</label>' +
+      '<input type="datetime-local" id="portal-crm-act-due" /></div>' +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="add-act" data-crm-id="' + esc(ownerId) + '">Save follow-up</button></div>';
+  }
+
+  function renderCrmDetail() {
+    var wrap = $('portal-crm-detail');
+    if (!wrap) return;
+    if (!crmDetail) { wrap.innerHTML = ''; wrap.hidden = true; return; }
+    wrap.hidden = false;
+    if (crmDetail.type === 'lead') {
+      var l = crmLeadById(crmDetail.id);
+      if (!l) { wrap.innerHTML = '<p class="portal-muted">That lead is gone.</p>'; return; }
+      var st = crmStageOf(l, crmData.ests);
+      var ownerOpts = '<option value="">Unassigned</option>' + crmData.staff.map(function (s) {
+        return '<option value="' + esc(s.name || '') + '"' + (String(l.assigned_to || '') === String(s.name || '') ? ' selected' : '') + '>' + esc(s.name || 'Associate') + '</option>';
+      }).join('');
+      var dueVal = l.follow_up_at ? String(l.follow_up_at).slice(0, 16) : '';
+      wrap.innerHTML = '<div class="portal-card crm-detail-card">' +
+        '<div class="portal-card-top"><p class="portal-card-title">' + esc(l.name || 'Lead') + '</p>' + badge(st) + '</div>' +
+        '<p class="portal-card-meta">' + esc(l.phone || '') + (l.source ? ' · ' + esc(l.source) : '') + ' · first heard ' + esc(crmWhen(l.created_at)) + '</p>' +
+        (trim(l.need) ? '<p class="portal-card-issue">' + esc(l.need) + '</p>' : '') +
+        '<div class="crm-card-actions">' + crmContactBtns(l.phone, l.email) +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="convert" data-crm-id="' + esc(l.id) + '">Convert to estimate</button>' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="close-detail">Close</button></div>' +
+        '<div class="crm-field-grid">' +
+        '<div class="portal-field"><label for="portal-crm-f-email">Email</label><input type="email" id="portal-crm-f-email" value="' + esc(l.email || '') + '" autocomplete="off" /></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-device">Device</label><input type="text" id="portal-crm-f-device" value="' + esc(l.device || '') + '" placeholder="e.g. iPhone 15 Pro" autocomplete="off" /></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-owner">Owner (associate)</label><select id="portal-crm-f-owner">' + ownerOpts + '</select></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-follow">Next follow-up</label><input type="datetime-local" id="portal-crm-f-follow" value="' + esc(dueVal) + '" /></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-stage">Stage</label><select id="portal-crm-f-stage">' + statusOptions(CRM_STAGES, st) + '</select></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-lost">Lost reason</label><input type="text" id="portal-crm-f-lost" value="' + esc(l.lost_reason || '') + '" placeholder="Only if lost" autocomplete="off" /></div>' +
+        '</div>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="save-lead" data-crm-id="' + esc(l.id) + '">Save lead</button>' +
+        '<h3 class="crm-subhead">Timeline</h3>' + crmTimelineHtml({ leadId: l.id, guestId: l.customer_id, email: l.email, phone: l.phone }) +
+        '</div>' + crmActivityForm('lead:' + l.id);
+    } else {
+      var g = crmGuestById(crmDetail.id);
+      if (!g) { wrap.innerHTML = '<p class="portal-muted">That guest is gone.</p>'; return; }
+      wrap.innerHTML = '<div class="portal-card crm-detail-card">' +
+        '<div class="portal-card-top"><p class="portal-card-title">' + esc(g.name || 'Guest') + '</p><span class="portal-badge">Guest</span></div>' +
+        '<p class="portal-card-meta">' + esc(g.phone || '') + (g.email ? ' · ' + esc(g.email) : '') + '</p>' +
+        (trim(g.address) ? '<p class="portal-card-meta">' + esc(g.address) + '</p>' : '') +
+        '<div class="crm-card-actions">' + crmContactBtns(g.phone, g.email) +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="close-detail">Close</button></div>' +
+        '<h3 class="crm-subhead">Timeline</h3>' + crmTimelineHtml({ guestId: g.id, email: g.email, phone: g.phone }) +
+        '</div>' + crmActivityForm('guest:' + g.id);
+    }
+  }
+
+  function crmMove(id, stage) {
+    if (CRM_STAGES.indexOf(stage) === -1) return;
+    crmSay('Moving…');
+    withClient(function (client) {
+      if (!client) { crmSay('Could not move — try again.'); return; }
+      client.from('leads').update({ status: stage, updated_at: new Date().toISOString() }).eq('id', id).then(function (res) {
+        if (res.error) { crmSay('Could not move to ' + stage + ' — the one database step may still be needed.'); renderCrm(); return; }
+        var l = crmLeadById(id); if (l) { l.status = stage; l.updated_at = new Date().toISOString(); }
+        state.loaded.leads = false;
+        crmSay('Moved to ' + stage + '.');
+        renderCrm();
+      }).catch(function () { crmSay('Could not move — try again.'); });
+    });
+  }
+
+  function crmSaveLead(id) {
+    var val = function (fid) { var el = $(fid); return el ? trim(el.value) : ''; };
+    var follow = val('portal-crm-f-follow');
+    var patch = {
+      email: val('portal-crm-f-email') || null,
+      device: val('portal-crm-f-device') || null,
+      assigned_to: val('portal-crm-f-owner') || null,
+      follow_up_at: follow ? new Date(follow).toISOString() : null,
+      lost_reason: val('portal-crm-f-lost') || null,
+      status: val('portal-crm-f-stage') || 'New',
+      updated_at: new Date().toISOString()
+    };
+    crmSay('Saving lead…');
+    withClient(function (client) {
+      if (!client) { crmSay('Could not save — try again.'); return; }
+      client.from('leads').update(patch).eq('id', id).then(function (res) {
+        if (res.error) { crmSay('Could not save those fields — the one database step may still be needed.'); return; }
+        var l = crmLeadById(id);
+        if (l) Object.keys(patch).forEach(function (k) { l[k] = patch[k]; });
+        state.loaded.leads = false;
+        crmSay('Lead saved.');
+        renderCrm();
+      }).catch(function () { crmSay('Could not save — try again.'); });
+    });
+  }
+
+  function crmAddActivity(owner) {
+    var kind = $('portal-crm-act-kind') ? $('portal-crm-act-kind').value : 'note';
+    var body = $('portal-crm-act-body') ? trim($('portal-crm-act-body').value) : '';
+    var due = $('portal-crm-act-due') ? trim($('portal-crm-act-due').value) : '';
+    if (!body && !due) { crmSay('Write what needs done, or pick a due date.'); return; }
+    var row = {
+      kind: kind, body: body || null,
+      due_at: due ? new Date(due).toISOString() : null,
+      author: (state.profile && state.profile.name) || null,
+      assigned_to: (state.profile && state.profile.name) || null
+    };
+    if (owner.indexOf('lead:') === 0) row.lead_id = owner.slice(5);
+    else if (owner.indexOf('guest:') === 0) row.customer_id = owner.slice(6);
+    crmSay('Saving follow-up…');
+    withClient(function (client) {
+      if (!client) { crmSay('Could not save — try again.'); return; }
+      client.from('crm_activities').insert(row).select().then(function (res) {
+        if (res.error || !res.data || !res.data.length) { crmSay('Could not save follow-up — the one database step may still be needed.'); return; }
+        crmData.acts.unshift(res.data[0]);
+        crmActsReady = true;
+        crmSay('Follow-up saved.');
+        renderCrm();
+      }).catch(function () { crmSay('Could not save — try again.'); });
+    });
+  }
+
+  function crmDoneActivity(id) {
+    withClient(function (client) {
+      if (!client) { crmSay('Could not save — try again.'); return; }
+      client.from('crm_activities').update({ done_at: new Date().toISOString() }).eq('id', id).then(function (res) {
+        if (res.error) { crmSay('Could not mark done — try again.'); return; }
+        crmData.acts.forEach(function (a) { if (String(a.id) === String(id)) a.done_at = new Date().toISOString(); });
+        crmSay('Done. Nice work.');
+        renderCrm();
+      }).catch(function () { crmSay('Could not save — try again.'); });
+    });
+  }
+
+  function crmConvert(id) {
+    var l = crmLeadById(id);
+    if (!l) return;
+    /* Prefill the one estimate form; Austin fills price/address and
+     * sends from there — nothing is created behind his back. */
+    activateTab('estimate');
+    var set = function (fid, v) { var el = $(fid); if (el && v) el.value = v; };
+    set('ci-name', l.name);
+    set('ci-phone', l.phone);
+    set('ci-email', l.email);
+    set('ci-model', l.device);
+    set('ci-notes', [l.need, l.notes].filter(Boolean).join('\n'));
+    var addr = $('ci-address'); if (addr) addr.focus();
+    /* Mark the lead Estimate sent + log it, fail-soft pre-SQL. */
+    withClient(function (client) {
+      if (!client) return;
+      client.from('leads').update({ status: 'Estimate sent', updated_at: new Date().toISOString() }).eq('id', id).then(function (res) {
+        if (!res.error) { l.status = 'Estimate sent'; state.loaded.leads = false; state.loaded.crm = false; }
+      }).catch(function () {});
+      client.from('crm_activities').insert({
+        kind: 'note', body: 'Converted to estimate from CRM.', lead_id: id,
+        author: (state.profile && state.profile.name) || null
+      }).then(function () {}).catch(function () {});
     });
   }
 

@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-145" />
+  <link rel="stylesheet" href="portal.css?v=176-146" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
@@ -293,6 +293,10 @@
         <!-- LEADS_2026_11_15 (Austin, Nov 15, 2026): a Leads button in the Guest group — people who reached out but are not guests yet (a Google Voice call, a walk-in, a referral) get tracked here until they book or go cold, instead of living in someone's head. Panel: portal-panel-leads, loader loadLeads in portal.js. Visible to every staff tier that sees the Guest group, same as the Guest button. -->
         <button class="portal-tab" id="portal-tab-leads" type="button" role="tab" data-tab="leads">
           <i class="fas fa-user-plus"></i> Leads <span class="portal-count" id="portal-count-leads" hidden></span>
+        </button>
+        <!-- V176_146_CRM_PHASE1_2026_12_15 (Austin, Dec 15, 2026): CRM after Leads — pipeline, follow-ups, guests, search, timeline. Panel: portal-panel-crm, loader loadCrm. -->
+        <button class="portal-tab" id="portal-tab-crm" type="button" role="tab" data-tab="crm">
+          <i class="fas fa-address-book"></i> CRM <span class="portal-count" id="portal-count-crm" hidden></span>
         </button>
         <!-- GUEST_CHAT_2026_11_08 (Austin, Nov 8, 2026): "where is that customer — shouldn't there be like a guest chat [beside] team chat." A Guest Chat button in the Guest group, directly after Guest: every customer conversation in one list — repair threads and the General conversation from the account's Send us a message — readable and answerable here. Panel: portal-panel-guestchat, loader loadGuestChat in portal.js. fa-comments belongs to Team Chat, so this one carries fa-comment-dots. -->
         <button class="portal-tab" id="portal-tab-guestchat" type="button" role="tab" data-tab="guestchat">
@@ -1226,6 +1230,44 @@
           </div>
         </div>
         <div id="portal-leads-list"><p class="portal-muted">Loading leads&hellip;</p></div>
+      </div>
+
+      <!-- V176_146_CRM_PHASE1_2026_12_15 (Austin, Dec 15, 2026): CRM —
+           Pipeline, Follow-ups, Guests, Search, timeline, dashboard
+           counts, convert lead to estimate. Panel: portal-panel-crm,
+           loader loadCrm in portal.js. Same tier as Leads. -->
+      <div class="portal-panel" id="portal-panel-crm" role="tabpanel" hidden>
+        <div class="portal-panel-head">
+          <h2 class="portal-h2">CRM</h2>
+        </div>
+        <p class="portal-muted portal-small">Every lead and guest in one place — who reached out, who needs a follow-up, and what happened last. Squares are the fast check; tap one to jump in.</p>
+        <div id="portal-crm-dash" class="wq-cards" aria-label="CRM counts"></div>
+        <p class="portal-muted portal-small" id="portal-crm-sources"></p>
+        <p class="portal-small" id="portal-crm-msg" role="status"></p>
+        <div class="crm-tabs" role="tablist" aria-label="CRM sections">
+          <button class="crm-tab active" id="portal-crm-tab-pipeline" type="button" data-crm-act="tab" data-crm-tab="pipeline"><i class="fas fa-diagram-project"></i> Pipeline</button>
+          <button class="crm-tab" id="portal-crm-tab-followups" type="button" data-crm-act="tab" data-crm-tab="followups"><i class="fas fa-bell"></i> Follow-ups</button>
+          <button class="crm-tab" id="portal-crm-tab-guests" type="button" data-crm-act="tab" data-crm-tab="guests"><i class="fas fa-users"></i> Guests</button>
+          <button class="crm-tab" id="portal-crm-tab-search" type="button" data-crm-act="tab" data-crm-tab="search"><i class="fas fa-magnifying-glass"></i> Search</button>
+        </div>
+        <section id="portal-crm-sec-pipeline">
+          <div id="portal-crm-chips" class="crm-chips" aria-label="Pipeline stages"></div>
+          <div id="portal-crm-pipeline" class="crm-board"><p class="portal-muted">Loading CRM&hellip;</p></div>
+        </section>
+        <section id="portal-crm-sec-followups" hidden>
+          <div id="portal-crm-followups"><p class="portal-muted">Loading follow-ups&hellip;</p></div>
+        </section>
+        <section id="portal-crm-sec-guests" hidden>
+          <div class="portal-field"><label for="portal-crm-guest-search">Find a guest</label>
+            <input type="search" id="portal-crm-guest-search" placeholder="Name, phone, or email" autocomplete="off" /></div>
+          <div id="portal-crm-guests"><p class="portal-muted">Loading guests&hellip;</p></div>
+        </section>
+        <section id="portal-crm-sec-search" hidden>
+          <div class="portal-field"><label for="portal-crm-search">Search everything</label>
+            <input type="search" id="portal-crm-search" placeholder="Name, phone, email, or device" autocomplete="off" /></div>
+          <div id="portal-crm-search-results"></div>
+        </section>
+        <div id="portal-crm-detail" hidden></div>
       </div>
 
       <!-- ATR ONE MEMBERS (PORTAL_ATRONE_MEMBERS_2026_11_02): member list; memberships are added from the ticket drawer. PORTAL_MEMBERS_EDIT_2026_11_02 (Austin, Nov 2, 2026): rows carry a status dot (green = active / good standing, red = off) and tapping a member opens its editor right here — the owner turns the membership off or on and can correct the tier; an associate's change is submitted for owner approval in Requests. -->
@@ -2656,7 +2698,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-142"></script>
+  <script src="portal.js?v=176-146"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
