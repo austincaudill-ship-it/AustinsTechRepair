@@ -2573,3 +2573,25 @@ html[data-theme="dark"] .wq-tab.active{background:linear-gradient(90deg,#0E9594,
 @media (min-width:641px) and (max-width:920px){
   #portal-dash-view{grid-template-columns:minmax(0,220px) minmax(0,1fr)}
 }
+
+/* V176_145_APP_SCROLL_2026_12_15 (Austin, Dec 15, 2026): scrolling
+   items moved freely sideways — this should feel like an app.
+   Mobile/tablet only: portal scrolls vertical only. overflow-x
+   clip plus overscroll-behavior-x none kills sideways drift and
+   the horizontal rubber-band; touch-action pan-y (pinch-zoom
+   kept) on the shell tells the browser a touch drag is a
+   vertical scroll, nothing else. Intentional inner scrollers
+   keep their own horizontal scroll: table wraps declare pan-x
+   pan-y and contain their overscroll so reaching their edge
+   never drags the page. The sidebar tab column stays clipped
+   sideways, vertical only, per the Nov 2 sidebar rule.
+   Signature pads keep their
+   own touch-action none. Desktop untouched. */
+@media (max-width:920px){
+  html,body{overflow-x:clip;overscroll-behavior-x:none}
+  body{position:relative;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom}
+  .portal-topbar,.portal-main,#portal-dash-view,#portal-dash-view .portal-panel{max-width:100%;overflow-x:clip;touch-action:pan-y pinch-zoom}
+  .portal-drawer-body{overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+  .portal-tabs{overflow-x:clip;touch-action:pan-y pinch-zoom}
+  .portal-table-wrap{overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+}
