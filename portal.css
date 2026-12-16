@@ -2507,3 +2507,43 @@ html[data-theme="dark"] .wq-card{background:linear-gradient(145deg,#0E3547,#1628
 html[data-theme="dark"] .wq-tab{background:#16283D;color:#A9CBF2}html[data-theme="dark"] .wq-tab.active{background:#2E7CD6;color:#FFF6E0}
 .wq-label-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.wq-label-row input{flex:1;min-width:160px;min-height:44px}
 .portal-thumbbar{background:#0B3D66}.portal-thumb-item{color:#F2DDB4}
+
+/* V176_143_PALETTE_FLOW_2026_12_15 (Austin, Dec 15, 2026): the v176.142
+   CRM sidebar was bright sales-blue and clashed with
+   the teal shimmer main panel in his photo. Harmonize every Associate
+   Hub surface with the site tropical palette: deep navy-teal, turquoise
+   water, coral, peach, warm sand, tan text. Colors only, no machinery. */
+:root{--flow-navy:#07222E;--flow-deep:#0B3A4A;--flow-teal:#0E5A5E;--flow-water:#14B8B2;--flow-coral:#F2603C;--flow-peach:#FFB59A;--flow-sand:#F2DDB4;--flow-cream:#FFF6E0}
+body{background:linear-gradient(135deg,#DFF6F3,#FDF6EC 55%,#F6E7CF)}
+html[data-theme="dark"] body{background:linear-gradient(135deg,#07222E,#0B3A4A 60%,#0E4A4E)}
+.portal-topbar{background:linear-gradient(120deg,#07222E,#0B3A4A 55%,#0E5A5E);border-bottom:1px solid rgba(242,221,180,.35);color:var(--flow-cream)}
+.portal-topbar .portal-brand{color:var(--flow-cream)}
+.portal-topbar .portal-topbar-tag{background:linear-gradient(120deg,#F2603C,#FF8A5C);color:#FFF8F1}
+.portal-topbar .portal-quickactions-label{background:transparent;color:var(--flow-peach)}
+.portal-topbar .portal-btn-outline{background:rgba(20,184,178,.14);border-color:rgba(242,221,180,.45);color:var(--flow-sand)}
+.portal-topbar .portal-btn-outline:hover,.portal-topbar .portal-btn-outline:focus-visible{background:rgba(20,184,178,.3);border-color:var(--flow-water);color:var(--flow-cream);outline:2px solid rgba(255,181,154,.7);outline-offset:1px}
+.portal-nav-col{background:linear-gradient(165deg,#07222E,#0B3A4A 48%,#0E5A5E);border:1px solid rgba(20,184,178,.35);box-shadow:inset 0 1px 0 rgba(242,221,180,.18)}
+.portal-nav-col::after{background:linear-gradient(115deg,transparent 30%,rgba(242,221,180,.16) 45%,rgba(20,184,178,.2) 55%,transparent 70%)}
+.portal-nav-group{color:rgba(255,181,154,.9)!important;border-bottom:1px solid rgba(242,221,180,.28)}
+.portal-tab,.portal-tab-link{color:var(--flow-sand)!important;background:rgba(20,184,178,.09)!important;border:1px solid rgba(242,221,180,.3)!important}
+.portal-tab:hover,.portal-tab:focus-visible,.portal-tab-link:hover,.portal-tab-link:focus-visible{background:rgba(20,184,178,.24)!important;border-color:rgba(20,184,178,.65)!important;color:var(--flow-cream)!important;outline:2px solid rgba(255,181,154,.75)}
+.portal-tab.active{background:linear-gradient(90deg,#0E9594,#14B8B2)!important;border-color:rgba(242,221,180,.55)!important;color:#07222E!important;font-weight:800;box-shadow:inset 4px 0 #F2603C,0 4px 14px rgba(20,184,178,.35)}
+.portal-count{background:#F2603C;color:#FFF8F1}
+.portal-tab.active .portal-count{background:#07222E;color:var(--flow-sand)}
+.portal-panel,.portal-card{border-color:#C9E6DF}
+html:not([data-theme="dark"]) .portal-card{background:linear-gradient(145deg,#FFFFFF,#FDF6EC)}
+html[data-theme="dark"] .portal-panel,html[data-theme="dark"] .portal-card{background:linear-gradient(145deg,#0B2F3D,#0E3547);color:#EAF6F3;border-color:#17475A}
+html[data-theme="dark"] .portal-muted{color:#A8CFC9!important}
+.portal-btn-outline{background:#EAF7F2;border-color:#BFE3DA;color:#0B3A4A}
+.portal-btn-outline:hover,.portal-btn-outline:focus-visible{border-color:#14B8B2;color:#0E5A5E}
+html[data-theme="dark"] .portal-btn-outline{background:#0E3547;border-color:#1D5A66;color:#CDEDE6}
+html[data-theme="dark"] .portal-btn-outline:hover,html[data-theme="dark"] .portal-btn-outline:focus-visible{border-color:#14B8B2;color:#FFF6E0}
+.wq-card{background:linear-gradient(145deg,#FFFFFF,#EAF7F2 60%,#FDF0DC);border-color:#BFE3DA;color:#0B3A4A}
+button.wq-card:hover,button.wq-card:focus-visible{outline:2px solid #F2603C;border-color:#FFB59A}
+html[data-theme="dark"] .wq-card{background:linear-gradient(145deg,#0B2F3D,#0E4A4E);color:#FFF6E0;border-color:#1D5A66}
+.wq-tab{border-color:#BFE3DA;background:#EAF7F2;color:#0B3A4A}
+.wq-tab.active{background:linear-gradient(90deg,#0E9594,#14B8B2);color:#07222E;font-weight:800}
+html[data-theme="dark"] .wq-tab{background:rgba(20,184,178,.12);border-color:#1D5A66;color:#CDEDE6}
+html[data-theme="dark"] .wq-tab.active{background:linear-gradient(90deg,#0E9594,#14B8B2);color:#07222E}
+.portal-thumbbar{background:linear-gradient(120deg,#07222E,#0E5A5E);border-top:1px solid rgba(242,221,180,.3)}
+.portal-thumb-item{color:var(--flow-sand)}
