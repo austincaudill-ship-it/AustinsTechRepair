@@ -2547,3 +2547,29 @@ html[data-theme="dark"] .wq-tab{background:rgba(20,184,178,.12);border-color:#1D
 html[data-theme="dark"] .wq-tab.active{background:linear-gradient(90deg,#0E9594,#14B8B2);color:#07222E}
 .portal-thumbbar{background:linear-gradient(120deg,#07222E,#0E5A5E);border-top:1px solid rgba(242,221,180,.3)}
 .portal-thumb-item{color:var(--flow-sand)}
+
+/* V176_144_MOBILE_WIDTH_2026_12_15 (Austin, Dec 15, 2026): iPhone photo
+   showed the whole Associate Hub shrunk to the left ~75% with dark empty
+   space right — a too-wide element was forcing the browser to zoom out
+   to fit. Contain every shell layer to the viewport: border-box sizing,
+   width/max-width 100%, overflow-x clip, minmax(0,1fr) grid tracks so
+   no track can grow past the screen, cards in two fitting columns. */
+@media (max-width:920px){
+  html,body{width:100%;max-width:100%;overflow-x:clip}
+  *,*::before,*::after{box-sizing:border-box}
+  .portal-topbar,.portal-topbar-inner,.portal-main{width:100%;max-width:100%;margin-left:0;margin-right:0}
+  #portal-dash-view{width:100%;max-width:100%;min-width:0}
+  #portal-dash-view .portal-dash-head,#portal-dash-view .portal-panel,#portal-dash-view .portal-nav-col,#portal-dash-view .portal-panel-col-label{width:100%;max-width:100%;min-width:0}
+  .wq-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wq-card{min-width:0;overflow-wrap:anywhere}
+  img,table,select,input,textarea{max-width:100%}
+}
+@media (max-width:640px){
+  #portal-dash-view{grid-template-columns:minmax(0,1fr);column-gap:0}
+  #portal-dash-view .portal-panel{grid-column:1}
+  .portal-main{padding-left:.75rem;padding-right:.75rem}
+  .portal-topbar-inner{padding-left:.75rem;padding-right:.75rem}
+}
+@media (min-width:641px) and (max-width:920px){
+  #portal-dash-view{grid-template-columns:minmax(0,220px) minmax(0,1fr)}
+}
