@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-149" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-150" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -4590,7 +4590,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-149"></script>
+  <script src="script.js?v=176-150"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -5305,13 +5305,53 @@
   function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()); }
 
   var sb = null;
+  /* V176_150_LOGIN_FIX_2026_12_18: ONE shared client for this module,
+     passkey-enabled from the start. The old code created a second
+     GoTrue client at DOMContentLoaded and swapped sb to it; two
+     clients on one storage key race on the session lock and a
+     sign-in could land in one while the page read the other,
+     bouncing back to a bare Log In form with no error. */
+  function atrRememberStorage() {
+    function remember() { try { return localStorage.getItem('atr-remember-me') !== '0'; } catch (e) { return true; } }
+    return {
+      getItem: function (k) { try { var v = sessionStorage.getItem(k); if (v !== null) return v; return localStorage.getItem(k); } catch (e) { return null; } },
+      setItem: function (k, v) { try { if (remember()) { localStorage.setItem(k, v); sessionStorage.removeItem(k); } else { sessionStorage.setItem(k, v); localStorage.removeItem(k); } } catch (e) {} },
+      removeItem: function (k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} }
+    };
+  }
   function getClient() {
     if (sb) return sb;
+    if (window.atrSharedSupabaseClient) { sb = window.atrSharedSupabaseClient; return sb; }
     if (window.supabase && window.supabase.createClient) {
-      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
+      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { experimental: { passkey: true }, storage: atrRememberStorage(), persistSession: true, autoRefreshToken: true } }); window.atrSharedSupabaseClient = sb; } catch (e) { sb = null; }
     }
     return sb;
   }
+  /* V176_150: every sign-in result becomes one plain outcome.
+     The old handler had no branch for success-with-no-session and
+     one generic line for every error, so real failures (unconfirmed
+     email, rate limit, network) looked like a silent bounce. */
+  window.atrLoginDecision = function (res) {
+    if (!res) return { action: 'error', message: 'Sign-in did not finish. Please try again.' };
+    if (res.error) {
+      var m = String((res.error && res.error.message) || '').toLowerCase();
+      var code = String((res.error && res.error.code) || '').toLowerCase();
+      if (m.indexOf('email not confirmed') > -1 || code === 'email_not_confirmed') return { action: 'error', message: 'Please confirm your email first \u2014 tap the link in the email we sent you, then log in.' };
+      if (m.indexOf('invalid login') > -1 || code === 'invalid_credentials') return { action: 'error', message: 'That email and password did not match. New here? Tap Sign Up \u2014 or use "Forgot your password?" below.' };
+      if (m.indexOf('rate limit') > -1 || m.indexOf('too many') > -1) return { action: 'error', message: 'Too many tries in a row. Wait a minute, then try again.' };
+      if (m.indexOf('fetch') > -1 || m.indexOf('network') > -1) return { action: 'error', message: 'We could not reach sign-in. Check your connection and try again.' };
+      return { action: 'error', message: 'Sign-in did not work: ' + String(res.error.message || 'please try again') };
+    }
+    if (res.data && res.data.session) return { action: 'enter', session: res.data.session };
+    return { action: 'error', message: 'Sign-in did not finish on this device. Please try again, or use "Forgot your password?" below.' };
+  };
+  /* V176_150: one hub decision. Guest one hub, business only when
+     EIN-verified, staff Associate. */
+  window.atrHubFor = function (accountType, einVerified, staffRole) {
+    if (staffRole) return 'associate';
+    if (accountType === 'business' && einVerified) return 'business';
+    return 'guest';
+  };
 
   var pendingName = '', pendingPhone = '', pendingAddress = ''; /* V146_SIGNUP_SPLIT_2026_11_13: the address typed at sign-up is written to the guest record once the link RPC lands it (finishAccountLoad) — the RPC takes name/phone only. */
   var linkInFlightFor = null, linkedUid = null, currentCustomer = null;
@@ -10053,6 +10093,7 @@
            new guest never sees Business Hub beside Guest Hub. */
         try { sessionStorage.removeItem('atr-business'); sessionStorage.removeItem('atr-svc-staff-view'); if (localStorage.getItem('atrAudience') === 'business') localStorage.removeItem('atrAudience'); } catch (e2) {}
       }
+      try { window.atrHub = window.atrHubFor(window.atrAccountType, window.atrBusinessEinVerified, window.atrStaffRole || null); } catch (e4) {}
       if (window.atrApplyAudience) window.atrApplyAudience();
     } catch (e) {}
     /* V173_SIGNED_IN_AUDIENCE_2026_11_18: the session just landed (sign-in or reload restore) — if the visitor is
@@ -10091,14 +10132,14 @@
           var data = res.data || {};
           if (data.status === 'email_unconfirmed') {
             stop();
-            selectTab('login');
+            showAuth(); selectTab('login');
             showErr($('authx-login-error'), 'Please confirm your email first — tap the link in the email we sent you, then log in.');
             sb.auth.signOut().catch(function () {});
             return;
           }
           if (data.status === 'conflict' || !data.customer) {
             stop();
-            selectTab('login');
+            showAuth(); selectTab('login');
             showErr($('authx-login-error'), 'We found an older account with this email that needs a hand from us to link. Call or text (937) 280-6243 and we will sort it out.');
             sb.auth.signOut().catch(function () {});
             return;
@@ -10108,7 +10149,8 @@
         .catch(function () {
           if (settled) return;
           stop();
-          showErr($('authx-login-error'), 'You are signed in, but we could not load your account. Please try again in a moment.');
+          showAuth(); selectTab('login');
+          showErr($('authx-login-error'), 'You are signed in, but we could not load your account. Please tap Log In again in a moment, or call or text (937) 280-6243.');
         });
     }
     try {
@@ -10260,7 +10302,7 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
-    sb = getClient(); try{ if(window.supabase&&window.supabase.createClient){ var pkc=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{experimental:{passkey:true}}}); if(pkc) sb=pkc; } }catch(e){}
+    sb = getClient(); /* V176_150: no second client; getClient is passkey-enabled and shared. */
     /* SITE_AUDIT_FIXES_2026_10_30 (D4): the dialog's DOM-only wiring
        (tabs, forgot-password, and the form handlers) is wired BEFORE
        the client check further down, so the box still responds when
@@ -10335,7 +10377,7 @@
       googleBtn.disabled = true;
       sb.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: window.location.origin + window.location.pathname }
+        options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: 'select_account' } }
       }).then(function (res) {
         if (res.error) {
           googleBtn.disabled = false;
@@ -10387,18 +10429,20 @@
        * gone; a slow connection can no longer stall the sign-in
        * on a check that never finishes. */
       function submitLogin() {
+        if (btn && btn.disabled) return;
+        var rem = $('authx-remember-me');
+        try { localStorage.setItem('atr-remember-me', (!rem || rem.checked) ? '1' : '0'); } catch (e) {}
         if (btn) { btn.disabled = true; btn.innerHTML = 'Logging in…'; }
-        sb.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+        var done = false;
+        function settle(res) {
+          if (done) return; done = true;
           if (btn) { btn.disabled = false; btn.innerHTML = 'Log In <i class="fas fa-arrow-right"></i>'; }
-          if (res.error) {
-            showErr($('authx-login-error'), 'That email and password did not match. New here? Tap Sign Up — or use "Forgot your password?" below.');
-            return;
-          }
-          if (res.data && res.data.session) { try { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } catch (e) {} enterAccount(res.data.session, true); } /* V176_76_PASSKEY_ASK_2026_11_29: a fresh password sign-in arms the one-time Face ID / Touch ID ask in finishAccountLoad. */
-        }).catch(function () {
-          if (btn) { btn.disabled = false; btn.innerHTML = 'Log In <i class="fas fa-arrow-right"></i>'; }
-          showErr($('authx-login-error'), 'Something went wrong. Please try again.');
-        });
+          var d = window.atrLoginDecision(res);
+          if (d.action === 'enter') { try { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } catch (e) {} enterAccount(d.session, true); return; }
+          showAuth(); selectTab('login'); showErr($('authx-login-error'), d.message);
+        }
+        setTimeout(function () { settle({ error: { message: 'Sign-in timed out. Check your connection and try again.' } }); }, 20000);
+        sb.auth.signInWithPassword({ email: email, password: pass }).then(settle).catch(function (err) { settle({ error: err || { message: 'network' } }); });
       }
       submitLogin();
     });
