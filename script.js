@@ -93,6 +93,18 @@
     function atrApplyAudience() {
       var business = false;
       try { business = sessionStorage.getItem('atr-business') === '1'; } catch (e) {}
+      /* V176_149 root cause: the atr-business flag alone painted the
+         business face (chooser pick, old session, account_type business
+         with no EIN). Signed-in business face now needs verified EIN
+         or staff preview; everyone else is guest and the flag clears. */
+      try {
+        var signedIn = false;
+        try { signedIn = !!localStorage.getItem('sb-atrg-portal-auth-token'); } catch (e2) {}
+        if (business && signedIn && !svcVerifiedBusiness() && !svcIsAssociateAccount()) {
+          business = false;
+          try { sessionStorage.removeItem('atr-business'); } catch (e3) {}
+        }
+      } catch (e4) {}
       document.body.classList.toggle('aud-business', !!business);
     }
     window.atrApplyAudience = atrApplyAudience;
@@ -162,11 +174,12 @@
         /* V146_SIGNUP_SPLIT_2026_11_13: a business ACCOUNT (signUp
            metadata account_type, mirrored to window.atrAccountType)
            routes to Business Services even before any Business plan. */
-        if (window.atrAccountType === 'business') return true;
+        /* V176_149: account_type business with no EIN, and the old
+           Welcome Business greeting, no longer route to Business.
+           Verified EIN or a paid business tier only. */
+        if (svcVerifiedBusiness()) return true;
         var m = window.mmPlan;
         if (m && m.tier && SVC_BUSINESS_TIERS[m.tier]) return true;
-        var g = document.getElementById('header-greeting');
-        if (g && g.textContent === 'Welcome, Business') return true;
       } catch (e) {}
       return false;
     }

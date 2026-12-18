@@ -1,0 +1,435 @@
+/* V176_149_PUSH_NOTIFICATIONS_COOWNERS_2026_12_18 (Austin, Dec 18, 2026):
+   "We need the ability to have push notifications to us to let us know
+   hey, the guest would like a call to let us know when things are in."
+   Staff bell + notification center in Associate Hub, derived live from
+   real rows (estimates, messages, tickets, part_orders, ticket_notes)
+   so the bell works with no backend and even if phone push is denied.
+   Ticket drawer: "Guest wants a call when parts are in" toggle, stored
+   as a ticket_notes marker (latest marker wins) and, once the staged
+   SQL runs, mirrored to tickets.call_when_parts_in fail-soft.
+   Co-owners: staff add a second person (name/email/phone) to the guest
+   account + ticket; stored in guest_co_owners when that table exists,
+   else as ticket_notes markers so nothing is lost before SQL runs.
+   Phone push: subscribe button; needs VAPID public key below + staged
+   SQL + send-push Edge Function before any push can arrive. The bell
+   never depends on push. Guest language law: guest, never the c-word. */
+(function () {
+  'use strict';
+  var MARKER = '[CALL-WHEN-PARTS-IN]';
+  var MARKER_OFF = '[CALL-WHEN-PARTS-IN OFF]';
+  var CO_MARKER = '[CO-OWNER] ';
+  var CO_OFF = '[CO-OWNER OFF] ';
+  /* Fill after generating VAPID keys (see VERIFICATION.md). Public key
+     only; the private key lives in Supabase secrets, never in code. */
+  var VAPID_PUBLIC_KEY = (typeof window !== 'undefined' && window.ATRG_VAPID_PUBLIC_KEY) || '';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nameOf(r) { return (r && (r.customer_name || r.guest_name || r.name || r.email)) || 'Guest'; }
+  function ts(r, f) { var v = r && (r[f] || r.created_at); var n = v ? Date.parse(v) : 0; return isNaN(n) ? 0 : n; }
+
+  /* Latest call-when-in marker per ticket wins. */
+  function callWhenInState(notes) {
+    var state = {};
+    (notes || []).slice().sort(function (a, b) { return ts(a) - ts(b); }).forEach(function (n) {
+      var body = String((n && n.note) || '');
+      if (body.indexOf(MARKER_OFF) === 0) state[n.ticket_id] = false;
+      else if (body.indexOf(MARKER) === 0) state[n.ticket_id] = true;
+    });
+    return state;
+  }
+  function coOwnersFromNotes(notes) {
+    var byKey = {};
+    (notes || []).slice().sort(function (a, b) { return ts(a) - ts(b); }).forEach(function (n) {
+      var body = String((n && n.note) || '');
+      try {
+        if (body.indexOf(CO_MARKER) === 0) { var o = JSON.parse(body.slice(CO_MARKER.length)); o.ticket_id = n.ticket_id; byKey[String(o.email || '').toLowerCase()] = o; }
+        else if (body.indexOf(CO_OFF) === 0) { delete byKey[body.slice(CO_OFF.length).trim().toLowerCase()]; }
+      } catch (e) {}
+    });
+    return Object.keys(byKey).map(function (k) { return byKey[k]; });
+  }
+  /* Pure builder — harness-tested. data: {estimates,messages,tickets,parts,notes} */
+  function buildNotifications(data) {
+    data = data || {};
+    var callState = callWhenInState(data.notes);
+    var ticketById = {};
+    (data.tickets || []).forEach(function (t) { ticketById[t.id] = t; });
+    var out = [];
+    (data.estimates || []).forEach(function (e) {
+      if (String(e.status || '') === 'Declined') return;
+      out.push({ id: 'estimate:' + e.id, kind: 'estimate', estimateId: e.id, at: ts(e),
+        title: 'New estimate — ' + nameOf(e), body: [e.device_type, e.brand, e.model].filter(Boolean).join(' ') || 'Open to review and send the estimate.' });
+    });
+    (data.messages || []).forEach(function (m) {
+      var sender = String(m.sender || '').toLowerCase();
+      if (sender === 'tech' || sender === 'staff' || sender === 'associate') return;
+      var t = ticketById[m.ticket_id];
+      out.push({ id: 'message:' + m.id, kind: 'message', ticketId: m.ticket_id, at: ts(m),
+        title: 'Guest message' + (t ? ' — ' + nameOf(t) : ''), body: String(m.message || '').slice(0, 140) });
+    });
+    (data.parts || []).forEach(function (p) {
+      if (String(p.status || '') !== 'Received') return;
+      var t = ticketById[p.ticket_id];
+      var call = !!callState[p.ticket_id];
+      out.push({ id: 'part:' + p.id, kind: call ? 'call-guest' : 'parts-in', ticketId: p.ticket_id,
+        at: ts(p, 'received_at'), actionable: call,
+        title: call ? 'Call the guest — parts are in' : 'Parts are in',
+        body: [(t ? nameOf(t) : ''), p.description || 'Part received'].filter(Boolean).join(' · ') });
+    });
+    (data.tickets || []).forEach(function (t) {
+      if (t.status === 'Parts Ordered') {
+        out.push({ id: 'waiting:' + t.id + ':' + ts(t, 'updated_at'), kind: 'waiting-parts', ticketId: t.id,
+          at: ts(t, 'updated_at'), title: 'Waiting on parts — ' + nameOf(t),
+          body: callState[t.id] ? 'Guest wants a call when parts are in.' : 'Part ordered, not in hand yet.' });
+      } else if (['Ready for Repair', 'Completed', 'Awaiting Payment'].indexOf(t.status) >= 0) {
+        out.push({ id: 'status:' + t.id + ':' + t.status + ':' + ts(t, 'updated_at'), kind: 'status', ticketId: t.id,
+          at: ts(t, 'updated_at'), title: t.status + ' — ' + nameOf(t), body: [t.device_type, t.brand, t.model].filter(Boolean).join(' ') });
+      }
+    });
+    out.sort(function (a, b) { return (b.actionable ? 1 : 0) - (a.actionable ? 1 : 0) || b.at - a.at; });
+    return out.slice(0, 60);
+  }
+  function unreadCount(list, readIds, baseline) {
+    return (list || []).filter(function (n) {
+      return readIds.indexOf(n.id) === -1 && (n.actionable || n.at > baseline);
+    }).length;
+  }
+
+  var api = { buildNotifications: buildNotifications, callWhenInState: callWhenInState,
+    coOwnersFromNotes: coOwnersFromNotes, unreadCount: unreadCount, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  window.ATRG_NOTIFY = api;
+
+  var READ_KEY = 'atrg-notify-read-v1', BASE_KEY = 'atrg-notify-baseline-v1';
+  function readIds() { try { return JSON.parse(localStorage.getItem(READ_KEY) || '[]'); } catch (e) { return []; } }
+  function saveRead(ids) { try { localStorage.setItem(READ_KEY, JSON.stringify(ids.slice(-300))); } catch (e) {} }
+  function baseline() {
+    var b = 0; try { b = Number(localStorage.getItem(BASE_KEY) || 0); } catch (e) {}
+    if (!b) { b = Date.now(); try { localStorage.setItem(BASE_KEY, String(b)); } catch (e) {} }
+    return b;
+  }
+  var current = [], seenIds = null, clientRef = null;
+
+  function withClient(fn) {
+    if (typeof window.portalWithClient === 'function') { window.portalWithClient(function (c) { clientRef = c; fn(c); }); }
+  }
+  function fetchAll(client, done) {
+    if (!client) { done(null); return; }
+    function q(p) { return p.then(function (r) { return (r && !r.error && r.data) || []; }).catch(function () { return []; }); }
+    Promise.all([
+      q(client.from('estimates').select('*').order('created_at', { ascending: false }).limit(30)),
+      q(client.from('messages').select('*').order('created_at', { ascending: false }).limit(30)),
+      q(client.from('tickets').select('id,status,customer_name,customer_id,device_type,brand,model,created_at,updated_at').order('updated_at', { ascending: false }).limit(100)),
+      q(client.from('part_orders').select('*').eq('status', 'Received').order('received_at', { ascending: false }).limit(50)),
+      q(client.from('ticket_notes').select('*').ilike('note', '%CALL-WHEN-PARTS-IN%').order('created_at', { ascending: false }).limit(100))
+    ]).then(function (r) {
+      done({ estimates: r[0], messages: r[1], tickets: r[2], parts: r[3], notes: r[4] });
+    }).catch(function () { done(null); });
+  }
+  function maybePhoneNotify(list) {
+    var ids = readIds(), base = baseline();
+    var fresh = list.filter(function (n) { return ids.indexOf(n.id) === -1 && n.at > base && seenIds && !seenIds[n.id]; });
+    seenIds = {}; list.forEach(function (n) { seenIds[n.id] = 1; });
+    if (!fresh.length || !('Notification' in window) || Notification.permission !== 'granted') return;
+    if (document.visibilityState === 'visible') return;
+    var n = fresh[0];
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then(function (reg) {
+        reg.showNotification(n.title, { body: n.body, icon: '/icon-192.png', tag: n.id, data: { url: '/portal.html' } });
+      }).catch(function () {});
+    }
+  }
+  function renderBell() {
+    var badge = document.getElementById('atrg-notify-badge');
+    if (!badge) return;
+    var count = unreadCount(current, readIds(), baseline());
+    badge.textContent = count > 99 ? '99+' : String(count);
+    badge.hidden = count === 0;
+    var bell = document.getElementById('atrg-notify-bell');
+    if (bell) bell.setAttribute('aria-label', 'Notifications, ' + count + ' unread');
+  }
+  function renderPanel() {
+    var list = document.getElementById('atrg-notify-list');
+    if (!list) return;
+    var ids = readIds(), base = baseline();
+    if (!current.length) { list.innerHTML = '<p class="portal-muted portal-small">Nothing needs you right now.</p>'; return; }
+    list.innerHTML = current.map(function (n) {
+      var unread = ids.indexOf(n.id) === -1 && (n.actionable || n.at > base);
+      return '<button type="button" class="atrg-notify-item' + (unread ? ' is-unread' : '') + '" data-notify-id="' + esc(n.id) + '">' +
+        '<strong>' + esc(n.title) + '</strong><span>' + esc(n.body || '') + '</span>' +
+        '<small>' + (n.at ? esc(new Date(n.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : '') + '</small></button>';
+    }).join('');
+    list.querySelectorAll('[data-notify-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var n = current.filter(function (x) { return x.id === btn.getAttribute('data-notify-id'); })[0];
+        if (!n) return;
+        var r = readIds(); if (r.indexOf(n.id) === -1) { r.push(n.id); saveRead(r); }
+        renderBell(); closePanel();
+        /* Ride the real drawer handlers in portal.js. */
+        var probe = document.createElement('button');
+        probe.type = 'button'; probe.style.display = 'none';
+        if (n.ticketId) probe.setAttribute('data-view-ticket', n.ticketId);
+        else if (n.estimateId) probe.setAttribute('data-view-estimate', n.estimateId);
+        else return;
+        document.body.appendChild(probe); probe.click(); probe.remove();
+      });
+    });
+  }
+  function refresh() {
+    var dash = document.getElementById('portal-dash-view');
+    if (!dash || dash.hidden) return;
+    withClient(function (client) {
+      fetchAll(client, function (data) {
+        if (!data) return;
+        current = buildNotifications(data);
+        maybePhoneNotify(current);
+        renderBell();
+        var panel = document.getElementById('atrg-notify-panel');
+        if (panel && !panel.hidden) renderPanel();
+      });
+    });
+  }
+  function closePanel() { var p = document.getElementById('atrg-notify-panel'); if (p) p.hidden = true; }
+
+  function urlB64ToUint8(base64) {
+    var pad = '='.repeat((4 - base64.length % 4) % 4);
+    var raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+  function subscribePush(statusEl) {
+    function say(t) { if (statusEl) statusEl.textContent = t; }
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      say('Phone push is not supported in this browser. The bell above still works.'); return;
+    }
+    if (!VAPID_PUBLIC_KEY) {
+      say('Phone push is not turned on yet — finish the push setup in the build notes. The bell above still works.'); return;
+    }
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { say('Push permission was not allowed. The bell above still works.'); return null; }
+      return navigator.serviceWorker.ready;
+    }).then(function (reg) {
+      if (!reg) return null;
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC_KEY) });
+    }).then(function (sub) {
+      if (!sub) return;
+      var j = sub.toJSON();
+      withClient(function (client) {
+        if (!client) { say('Push is on for this device, but sign-in was not found to save it.'); return; }
+        client.auth.getUser().then(function (u) {
+          var uid = u && u.data && u.data.user && u.data.user.id;
+          return client.from('push_subscriptions').upsert({
+            user_id: uid, endpoint: j.endpoint,
+            p256dh: j.keys && j.keys.p256dh, auth: j.keys && j.keys.auth,
+            user_agent: navigator.userAgent, updated_at: new Date().toISOString()
+          }, { onConflict: 'endpoint' });
+        }).then(function (r) {
+          say(r && r.error ? 'Push is on for this device, but saving it failed — run the staged push SQL, then tap again.'
+                           : 'Phone push is on for this device.');
+        }).catch(function () { say('Push is on for this device, but saving it failed — run the staged push SQL, then tap again.'); });
+      });
+    }).catch(function () { say('Push could not be turned on here. The bell above still works.'); });
+  }
+
+  /* ---- Ticket drawer: call-when-in toggle + co-owners ---- */
+  function drawerCard(ticketId) {
+    var body = document.getElementById('portal-drawer-body');
+    if (!body || !ticketId || body.querySelector('[data-atrg-notify-card="' + ticketId + '"]')) return;
+    if (!body.querySelector('.portal-card-top')) return; /* ticket drawer only */
+    var card = document.createElement('div');
+    card.className = 'portal-drawer-section atrg-notify-card';
+    card.setAttribute('data-atrg-notify-card', ticketId);
+    card.innerHTML =
+      '<p class="portal-card-title">Call when parts are in</p>' +
+      '<label class="atrg-notify-toggle"><input type="checkbox" id="atrg-call-when-in"> ' +
+      '<span>Guest wants a call when parts are in</span></label>' +
+      '<p class="portal-muted portal-small" id="atrg-call-when-in-status">Checking…</p>' +
+      '<p class="portal-card-title" style="margin-top:1rem;">Co-owners on this account</p>' +
+      '<div id="atrg-coowners"><p class="portal-muted portal-small">Checking…</p></div>' +
+      '<div class="atrg-co-form">' +
+      '<input type="text" id="atrg-co-name" placeholder="Co-owner name" autocomplete="off">' +
+      '<input type="email" id="atrg-co-email" placeholder="Co-owner email" autocomplete="off">' +
+      '<input type="tel" id="atrg-co-phone" placeholder="Co-owner phone" autocomplete="off">' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Add co-owner</button>' +
+      '<p class="portal-muted portal-small" id="atrg-co-status"></p></div>';
+    body.insertBefore(card, body.firstChild);
+    wireDrawerCard(ticketId, card);
+  }
+  function staffName() {
+    var el = document.getElementById('portal-emp-name');
+    return (el && el.textContent.trim()) || 'Associate';
+  }
+  function wireDrawerCard(ticketId, card) {
+    var box = card.querySelector('#atrg-call-when-in');
+    var status = card.querySelector('#atrg-call-when-in-status');
+    withClient(function (client) {
+      if (!client) { status.textContent = 'Could not check right now.'; return; }
+      client.from('ticket_notes').select('*').eq('ticket_id', ticketId)
+        .ilike('note', '%CALL-WHEN-PARTS-IN%').order('created_at', { ascending: true })
+        .then(function (r) {
+          var on = !!callWhenInState((r && r.data) || [])[ticketId];
+          box.checked = on;
+          status.textContent = on ? 'On — staff get a bell and push alert to call the guest when a part is marked Received.'
+                                  : 'Off — turn on if the guest asked for a call when parts land.';
+        }).catch(function () { status.textContent = 'Could not check right now.'; });
+      loadCoOwners(client, ticketId, card);
+    });
+    box.addEventListener('change', function () {
+      var on = box.checked;
+      status.textContent = 'Saving…';
+      withClient(function (client) {
+        if (!client) { status.textContent = 'Could not save — try again.'; box.checked = !on; return; }
+        client.from('ticket_notes').insert({
+          ticket_id: ticketId, author: staffName(),
+          note: (on ? MARKER : MARKER_OFF) + ' Guest ' + (on ? 'wants' : 'no longer wants') + ' a call when parts are in. Set by ' + staffName() + '.'
+        }).then(function (r) {
+          if (r && r.error) { status.textContent = 'Could not save — try again.'; box.checked = !on; return; }
+          status.textContent = on ? 'On — staff get a bell and push alert to call the guest when a part is marked Received.'
+                                  : 'Off.';
+          /* Mirror to the staged column when it exists; harmless before SQL. */
+          client.from('tickets').update({ call_when_parts_in: on }).eq('id', ticketId).then(function () {}, function () {});
+          refresh();
+        }).catch(function () { status.textContent = 'Could not save — try again.'; box.checked = !on; });
+      });
+    });
+    card.querySelector('#atrg-co-add').addEventListener('click', function () { addCoOwner(ticketId, card); });
+  }
+  function renderCoOwners(card, owners, primaryName) {
+    var box = card.querySelector('#atrg-coowners');
+    var html = '<p class="portal-small"><strong>' + esc(primaryName || 'Primary guest') + '</strong> <span class="portal-badge">Primary owner</span></p>';
+    if (!owners.length) html += '<p class="portal-muted portal-small">No co-owner yet. Add a second person and both can see this account and ticket with their own sign-in.</p>';
+    html += owners.map(function (o) {
+      return '<p class="portal-small"><strong>' + esc(o.name || '') + '</strong> <span class="portal-badge">Co-owner</span><br>' +
+        esc(o.email || '') + (o.phone ? ' · ' + esc(o.phone) : '') +
+        ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-co-remove="' + esc(o.email || '') + '">Remove</button></p>';
+    }).join('');
+    box.innerHTML = html;
+    box.querySelectorAll('[data-co-remove]').forEach(function (btn) {
+      btn.addEventListener('click', function () { removeCoOwner(card, btn.getAttribute('data-co-remove')); });
+    });
+  }
+  function loadCoOwners(client, ticketId, card) {
+    client.from('tickets').select('id,customer_id,customer_name').eq('id', ticketId).maybeSingle().then(function (tr) {
+      var t = (tr && tr.data) || {};
+      card.setAttribute('data-customer-id', t.customer_id || '');
+      var primary = t.customer_name || 'Primary guest';
+      function fromNotes() {
+        client.from('ticket_notes').select('*').eq('ticket_id', ticketId).ilike('note', '%CO-OWNER%')
+          .order('created_at', { ascending: true }).then(function (r) {
+            renderCoOwners(card, coOwnersFromNotes((r && r.data) || []), primary);
+          }).catch(function () { renderCoOwners(card, [], primary); });
+      }
+      if (!t.customer_id) { fromNotes(); return; }
+      client.from('guest_co_owners').select('*').eq('customer_id', t.customer_id)
+        .then(function (r) {
+          if (r && !r.error && r.data) renderCoOwners(card, r.data, primary);
+          else fromNotes(); /* table not created yet — markers carry it */
+        }).catch(fromNotes);
+    }).catch(function () { renderCoOwners(card, [], 'Primary guest'); });
+  }
+  function addCoOwner(ticketId, card) {
+    var name = card.querySelector('#atrg-co-name').value.trim();
+    var email = card.querySelector('#atrg-co-email').value.trim().toLowerCase();
+    var phone = card.querySelector('#atrg-co-phone').value.trim();
+    var status = card.querySelector('#atrg-co-status');
+    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status.textContent = 'Add the co-owner name and a real email.'; return; }
+    status.textContent = 'Saving…';
+    withClient(function (client) {
+      if (!client) { status.textContent = 'Could not save — try again.'; return; }
+      var customerId = card.getAttribute('data-customer-id') || null;
+      function marker() {
+        return client.from('ticket_notes').insert({
+          ticket_id: ticketId, author: staffName(),
+          note: CO_MARKER + JSON.stringify({ name: name, email: email, phone: phone, customer_id: customerId })
+        });
+      }
+      var p = customerId
+        ? client.from('guest_co_owners').upsert({ customer_id: customerId, ticket_id: ticketId, name: name, email: email, phone: phone },
+            { onConflict: 'customer_id,email' }).then(function (r) { return (r && r.error) ? marker() : r; }).catch(marker)
+        : marker();
+      p.then(function (r) {
+        if (r && r.error) { status.textContent = 'Could not save — try again.'; return; }
+        status.textContent = name + ' added as co-owner. They sign in with ' + email + ' to see this account and ticket.';
+        card.querySelector('#atrg-co-name').value = ''; card.querySelector('#atrg-co-email').value = ''; card.querySelector('#atrg-co-phone').value = '';
+        loadCoOwners(client, ticketId, card);
+      }).catch(function () { status.textContent = 'Could not save — try again.'; });
+    });
+  }
+  function removeCoOwner(card, email) {
+    var ticketId = card.getAttribute('data-atrg-notify-card');
+    var customerId = card.getAttribute('data-customer-id') || null;
+    var status = card.querySelector('#atrg-co-status');
+    status.textContent = 'Removing…';
+    withClient(function (client) {
+      if (!client) { status.textContent = 'Could not remove — try again.'; return; }
+      function marker() {
+        return client.from('ticket_notes').insert({ ticket_id: ticketId, author: staffName(), note: CO_OFF + email });
+      }
+      var p = customerId
+        ? client.from('guest_co_owners').delete().eq('customer_id', customerId).ilike('email', email)
+            .then(function (r) { return marker(); }).catch(marker)
+        : marker();
+      p.then(function () { status.textContent = 'Co-owner removed.'; loadCoOwners(client, ticketId, card); })
+       .catch(function () { status.textContent = 'Could not remove — try again.'; });
+    });
+  }
+
+  function inject() {
+    if (document.getElementById('atrg-notify-bell')) return;
+    var actions = document.querySelector('.portal-topbar-actions');
+    if (!actions) return;
+    var style = document.createElement('style');
+    style.textContent =
+      '.atrg-notify-wrap{position:relative;display:inline-flex}' +
+      '#atrg-notify-badge{position:absolute;top:-6px;right:-6px;background:#e4572e;color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:12px;line-height:20px;text-align:center;padding:0 5px;font-weight:700}' +
+      '#atrg-notify-panel{position:fixed;top:64px;right:12px;z-index:95;width:min(420px,calc(100vw - 24px));max-height:76dvh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#123);border:1px solid var(--line,#c9e6df);border-radius:14px;box-shadow:0 18px 50px rgba(10,70,80,.25);padding:1rem}' +
+      '.atrg-notify-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#e3efec);padding:.7rem .2rem;cursor:pointer;color:inherit}' +
+      '.atrg-notify-item strong,.atrg-notify-item span,.atrg-notify-item small{display:block}' +
+      '.atrg-notify-item.is-unread strong{color:#0b6e8c}' +
+      '.atrg-notify-toggle{display:flex;gap:.6rem;align-items:center;font-weight:600;min-height:44px}' +
+      '.atrg-co-form{display:grid;gap:.5rem;margin-top:.6rem}.atrg-co-form input{min-height:44px;padding:.5rem;border:1px solid var(--line,#c9e6df);border-radius:10px;background:var(--surface,#fff);color:inherit}';
+    document.head.appendChild(style);
+    var wrap = document.createElement('span');
+    wrap.className = 'atrg-notify-wrap';
+    wrap.innerHTML = '<button class="portal-btn portal-btn-outline" id="atrg-notify-bell" type="button" aria-label="Notifications">' +
+      '<i class="fas fa-bell"></i> Alerts</button><span id="atrg-notify-badge" hidden>0</span>';
+    actions.insertBefore(wrap, actions.firstChild);
+    var panel = document.createElement('div');
+    panel.id = 'atrg-notify-panel'; panel.hidden = true;
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Notifications');
+    panel.innerHTML = '<p class="portal-card-title">Notifications</p>' +
+      '<p class="portal-muted portal-small">New estimates, guest messages, parts in, and call-the-guest alerts.</p>' +
+      '<div id="atrg-notify-list"><p class="portal-muted portal-small">Checking…</p></div>' +
+      '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;">' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-readall">Mark all read</button>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-push">Turn on phone push</button>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-close">Close</button></div>' +
+      '<p class="portal-muted portal-small" id="atrg-notify-push-status"></p>';
+    document.body.appendChild(panel);
+    wrap.querySelector('#atrg-notify-bell').addEventListener('click', function () {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) { renderPanel(); refresh(); }
+    });
+    panel.querySelector('#atrg-notify-close').addEventListener('click', closePanel);
+    panel.querySelector('#atrg-notify-readall').addEventListener('click', function () {
+      var ids = readIds();
+      current.forEach(function (n) { if (ids.indexOf(n.id) === -1) ids.push(n.id); });
+      saveRead(ids); renderBell(); renderPanel();
+    });
+    panel.querySelector('#atrg-notify-push').addEventListener('click', function () {
+      subscribePush(panel.querySelector('#atrg-notify-push-status'));
+    });
+    refresh();
+    setInterval(refresh, 60000);
+    var drawerBody = document.getElementById('portal-drawer-body');
+    if (drawerBody && window.MutationObserver) {
+      new MutationObserver(function () {
+        if (window.atrCurrentTicketId) drawerCard(String(window.atrCurrentTicketId));
+      }).observe(drawerBody, { childList: true, subtree: false });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
+})();
