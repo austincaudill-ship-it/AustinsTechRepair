@@ -266,7 +266,7 @@
          staff preview, then the signed-in account, then the remembered pick.
          Returns 'business' | 'guest' | null (null = truly unknown, show the chooser). */
       try {
-        if (svcIsAssociateAccount()) return svcStaffView() || 'guest'; /* V176_128: staff default guest, switch to business on purpose */
+        if (svcIsAssociateAccount()) return svcStaffView() || 'guest'; try { sessionStorage.removeItem('atr-svc-staff-view'); } catch (e148) {} /* V176_148 stale staff preview never follows a guest */ /* V176_128: staff default guest, switch to business on purpose */
         if (svcVerifiedBusiness()) return 'business'; /* V176_128: verified EIN business only */
         return 'guest'; /* V176_128: public/guest/business-without-EIN never see business pricing */
       } catch (e) { return null; }
@@ -6561,6 +6561,7 @@ if ("serviceWorker" in navigator) {
       try { if (user && user.id) localStorage.setItem('atr-staff-proven', JSON.stringify({ userId: user.id, at: Date.now() })); } catch (e) {}
     }
     function provenClear() { try { localStorage.removeItem('atr-staff-proven'); } catch (e) {} }
+    function storedUserIds148() { var ids=[]; ['sb-atrg-portal-auth-token','sb-lyujxpuicarblpkdzuuc-auth-token'].forEach(function(k){ try { var sess=JSON.parse(localStorage.getItem(k)||'null'); if (sess&&sess.user&&sess.user.id&&ids.indexOf(sess.user.id)===-1) ids.push(sess.user.id); } catch(e){} }); return ids; } /* V176_148 sole stored user only; stale second token = ambiguous, fail closed */
     function show(user) { link.hidden = false; clearRechecks(); if (user) provenWrite(user); }
     function hide() { link.hidden = true; }
     hide(); /* fail closed from the first frame — proven cache re-shows below once the stored session user matches */
@@ -6646,15 +6647,7 @@ if ("serviceWorker" in navigator) {
            still stored. Real sign-out removes the token (and
            atrStaffRecheck(false) clears explicitly), so that path
            still fails closed and clears the cache. */
-        var pid = provenStaffId(), stored = null;
-        try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (!k || k.indexOf('auth-token') === -1) continue;
-            var sess = JSON.parse(localStorage.getItem(k) || 'null');
-            if (sess && sess.user && sess.user.id) { stored = sess.user; break; }
-          }
-        } catch (e) {}
+        var pid = provenStaffId(), ids148 = storedUserIds148(), stored = (ids148.length===1 && ids148[0]===pid) ? { id: pid } : null;
         if (pid && stored && stored.id === pid) { sessionUser = stored; link.hidden = false; scheduleRechecks(stored); return; }
         provenClear(); hide(); clearRechecks(); return;
       }
@@ -6735,22 +6728,7 @@ if ("serviceWorker" in navigator) {
     }
     window.atrStaffRecheck = function (session) {
       retriedFor = '';
-      if (session === false) {
-        /* V176_128: explicit sign-out clears the proven cache — but a
-           null-session race while that user's token is still stored
-           is not a sign-out and must not drop the row. */
-        var pid = provenStaffId(), stored = false;
-        try {
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (!k || k.indexOf('auth-token') === -1) continue;
-            var sess = JSON.parse(localStorage.getItem(k) || 'null');
-            if (sess && sess.user && sess.user.id === pid) { stored = true; break; }
-          }
-        } catch (e) {}
-        if (pid && stored) { link.hidden = false; checkFresh(true); return; }
-        checkGen++; sessionUser = null; clearRechecks(); provenClear(); hide(); return;
-      }
+      if (session === false) { checkGen++; sessionUser = null; clearRechecks(); provenClear(); hide(); try { sessionStorage.removeItem('atr-svc-staff-view'); sessionStorage.removeItem('atr-business'); localStorage.removeItem('atrAudience'); } catch (e148) {} return; } /* V176_148 explicit sign-out always clears staff/preview/audience */
       if (session && session.user) { check(session.user, true, session); scheduleRechecks(session.user); return; }
       checkFresh(true);
       if (sessionUser) scheduleRechecks(sessionUser); /* V176_133: account-open recheck gets the same bounded re-asks */
@@ -6785,17 +6763,7 @@ if ("serviceWorker" in navigator) {
       /* V176_128: on refresh, if the stored session user is the last
          proven staffer, show the row immediately — checkFresh still
          re-verifies and a clean no-row/sign-out clears it. */
-      try {
-        var pid = provenStaffId();
-        if (pid) {
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (!k || k.indexOf('auth-token') === -1) continue;
-            var sess = JSON.parse(localStorage.getItem(k) || 'null');
-            if (sess && sess.user && sess.user.id === pid) { sessionUser = sess.user; link.hidden = false; break; }
-          }
-        }
-      } catch (e) {}
+      try { var pid = provenStaffId(); var ids148 = storedUserIds148(); if (pid && ids148.length===1 && ids148[0]===pid) { sessionUser = { id: pid }; link.hidden = false; } } catch (e) {}
       checkFresh(true);
       wire();
       /* V176_128: proven-row guard — account re-renders and the hub
@@ -6805,14 +6773,9 @@ if ("serviceWorker" in navigator) {
          the guard on their own. */
       setInterval(function () {
         try {
-          var pid = provenStaffId();
+          var pid = provenStaffId(); var ids148 = storedUserIds148();
           if (!pid || !link.hidden) return;
-          for (var i = 0; i < localStorage.length; i++) {
-            var k = localStorage.key(i);
-            if (!k || k.indexOf('auth-token') === -1) continue;
-            var sess = JSON.parse(localStorage.getItem(k) || 'null');
-            if (sess && sess.user && sess.user.id === pid) { link.hidden = false; break; }
-          }
+          if (ids148.length === 1 && ids148[0] === pid && sessionUser && sessionUser.id === pid) link.hidden = false; /* V176_148 guard never resurrects Associate Hub for another guest */
         } catch (e) {}
       }, 400);
       /* the single 1.5s re-subscribe is gone: a missing client now
