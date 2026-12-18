@@ -1018,6 +1018,16 @@
          selection says so, and this handler writes the [SERVICE]
          ticket instead of a repair ticket. */
       var guidedEarly = window.atrGuidedSelection || null;
+      /* V176_147_ESTIMATE_SKIP_PICKING_2026_12_18 */
+      var isSkip = !!(guidedEarly && guidedEarly.skipPicking);
+      if (isSkip) {
+        var skipEl = document.getElementById('sr-skip-describe');
+        var skipWords = skipEl ? String(skipEl.value || '').trim() : String(guidedEarly.skipDescribe || '').trim();
+        if (skipWords) v.problem = skipWords;
+        v.device_type = 'Not sure \u2014 guest skipped picking';
+        v.device_info = '';
+        v.repair_needed = 'Other / not sure';
+      }
       var isOO = !!(guidedEarly && guidedEarly.mode === 'oneonone');
       /* VIRTUAL_ONE_ON_ONE_2026_11_10: the How will we meet? pick,
          carried from the wizard/pane through atrGuidedSelection. */
@@ -1029,6 +1039,7 @@
       if (!validPhone(v.phone)) errors.phone = 'Please enter a valid phone number.';
       if (!validEmail(v.email)) errors.email = 'Please enter a valid email address.';
       if (!v.device_type) errors.device_type = 'Please choose a device category.';
+      if (isSkip && !v.problem) errors.problem = 'Tell us in your own words what device you have and what is wrong.';
       if (!isOO && !v.repair_needed && !v.problem) errors.problem = 'Tell us what repair you need, or describe the problem.';
       if (isOO && !guidedEarly.serviceKind) errors.problem = 'Please go back to step 2 and pick the kind of one-on-one help you need.';
       /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: the terms and dispatch-acknowledgment gates are gone too — they blocked every mode, one-on-one included. The fee facts are stated in the plain notice on the form; agreement to terms and work authorization are settled at Confirm and in Documents. */
@@ -1101,6 +1112,8 @@
             ' \u00b7 ' + ooHours + (ooHours === 1 ? ' hour' : ' hours') + ' one-on-one ($' + ooTime.toFixed(2) + ') | Visit fee: $' + ooFee.toFixed(2);
         }
         if (v.problem) issue += ' \u00b7 ' + v.problem;
+      } else if (isSkip) {
+        issue = 'Guest skipped picking \u2014 tell us in your own words: ' + v.problem;
       } else if (guided && guided.issue) {
         var guidedIssues = (guided.issues && guided.issues.length) ? guided.issues.join(', ') : guided.issue;
         issue = guidedIssues + ' \u2014 ' + issue + ' (Estimate shown: ' + guided.priceRange + ')';
@@ -1122,8 +1135,8 @@
         customer_phone: v.phone,
         customer_email: v.email,
         device_type: v.device_type,
-        brand: guided && guided.brand ? guided.brand : null, // guided wizard brand when present; the JotForm-era form collected brand+model as one "Device Information" text
-        model: v.device_info || null,
+        brand: isSkip ? null : (guided && guided.brand ? guided.brand : null),
+        model: isSkip ? null : (v.device_info || null),
         issue: issue,
         service_address: address || null,
         contact_method: field(form, 'contact_method') || null,
@@ -1236,7 +1249,7 @@
           ['Under manufacturer warranty?', row.warranty_status],
           ['Heard about us', row.source],
           ['Marketing emails opt-in', row.marketing_opt_in ? 'Yes' : 'No'],
-          ['Guided estimate shown', guided ? guided.priceRange : '']
+          ['Guided estimate shown', isSkip ? 'None \u2014 guest skipped picking, send estimate after reading' : (guided ? guided.priceRange : '')]
         ], 'service-request');
       }
 
@@ -1260,7 +1273,7 @@
             else if (v176_92acct === 'guest') estAudience = 'guest';
             else if (v176_92rem === 'guest' || v176_92rem === 'business') estAudience = v176_92rem;
           } catch (e92b) {}
-          var estNoteBase = guided && guided.priceRange ? ('Guided estimate shown: ' + guided.priceRange) : null;
+          var estNoteBase = isSkip ? 'Guest skipped picking. We will read this and send your estimate. No instant price shown.' : (guided && guided.priceRange ? ('Guided estimate shown: ' + guided.priceRange) : null);
           /* V176_112_VERIFIED_MEMBER_FEE_2026_12_08: the fee text and mileage note below
              take the VERIFIED membership (v176_112ResolveEstimateMember), not the
              self-declared Yes/No/Not sure coverage answer on the form and not a
@@ -1290,8 +1303,8 @@
               audience: estAudience,
               name: row.customer_name, contact_name: null,
               phone: v.phone, email: v.email, service_address: address || null,
-              device_type: v.device_type, brand: guided && guided.brand ? guided.brand : null, model: v.device_info || null,
-              issue: issue, estimate_amount: (guided && typeof guided.price === 'number' && isFinite(guided.price) && guided.price > 0) ? Math.round(guided.price * 100) / 100 : null, /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (live test, Dec 2, 2026): the guided single price the guest was shown (guided.price, set only when the combined estimate is one number) is stored, so the estimate page shows it instead of $0.00. A range-only guided estimate keeps null — the page shows the range text from the note instead of inventing a figure. */
+              device_type: v.device_type, brand: isSkip ? null : (guided && guided.brand ? guided.brand : null), model: isSkip ? null : (v.device_info || null),
+              issue: issue, estimate_amount: (!isSkip && guided && typeof guided.price === 'number' && isFinite(guided.price) && guided.price > 0) ? Math.round(guided.price * 100) / 100 : null, /* V176_92_ITEMIZED_ESTIMATE_2026_12_02 (live test, Dec 2, 2026): the guided single price the guest was shown (guided.price, set only when the combined estimate is one number) is stored, so the estimate page shows it instead of $0.00. A range-only guided estimate keeps null — the page shows the range text from the note instead of inventing a figure. */
               estimate_note: [estNoteBase, note, v176_30WebsiteTriage(row), '[[ATRG-REVIEW pending]]'].filter(Boolean).join(' '), /* V176_136_STAFF_REVIEW_2026_12_14 (Austin, Dec 14, 2026): website estimate waits for staff review before the guest gets the accept link. Marker rides estimate_note (status constraint allows only Awaiting Estimate/Accepted/Declined); staff Confirm flips it to confirmed and only then emails the itemized accept link. */
               atr_one: atrOneCovered || '',
               status: 'Awaiting Estimate', source: leadSource(form) || 'website',
@@ -1307,7 +1320,7 @@
             var v176_88Summary = {
               name: row.customer_name, email: v.email, phone: v.phone,
               device: [estRow.device_type, estRow.brand, estRow.model].filter(Boolean).join(' '),
-              issue: issue, guidedRange: (guided && guided.priceRange) || '',
+              issue: issue, guidedRange: isSkip ? '' : ((guided && guided.priceRange) || ''),
               feeText: v176_20FeeTextForDisplay(estAudience, !!member, miles, failed, approx),
               visitText: [visitDate, arrivalWindow].filter(Boolean).join(' · '),
               address: address || '', token: estRow.public_token

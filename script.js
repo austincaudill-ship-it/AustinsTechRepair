@@ -520,7 +520,7 @@
       /* SUPPORT_BOOKING_2026_11_06 (design pivot): One-on-One mode of this
          same wizard — serviceKind is one of the eight service bubbles,
          ooHours is 1 or 2 (pure $24.99/hr). */
-      mode: 'repair', serviceKind: '', ooHours: 0,
+      mode: 'repair', serviceKind: '', ooHours: 0, skipPicking: false, skipDescribe: '', /* V176_147_ESTIMATE_SKIP_PICKING_2026_12_18 */
       /* VIRTUAL_ONE_ON_ONE_2026_11_10: how the session happens —
          '' (not picked), 'inperson', or 'virtual'. Picked early in
          One-on-One mode (the How will we meet? tiles) and carried
@@ -578,8 +578,8 @@
     function ooHourRate() { return repairState.business ? 49.99 : 24.99; }
     function ooVisitFee() { return repairState.business ? 34.99 : 14.99; }
     function rfRenderSummary() {
-      rfSet('rf-sum-device', repairState.device || 'Not picked yet');
-      rfSet('rf-sum-brand', repairState.brand || '\u2014');
+      rfSet('rf-sum-device', repairState.skipPicking ? 'Not sure \u2014 guest skipped picking' : (repairState.device || 'Not picked yet'));
+      rfSet('rf-sum-brand', repairState.skipPicking ? 'Not sure' : (repairState.brand || '\u2014'));
       rfSet('rf-sum-model', repairState.model ? rfModelWithYear() : (repairState.modelState === 'notlisted' ? ('Not listed' + (repairState.year ? ' (' + repairState.year + ')' : '') + (repairState.size ? ' (' + repairState.size + ')' : '') + (repairState.conn && repairState.conn !== 'Not sure' ? ' (' + repairState.conn + ')' : '')) : (repairState.modelState === 'na' ? 'Not applicable' : '\u2014')));
       var buildLines = rfBuildLines();
       var buildRow = document.getElementById('rf-sum-build-row');
@@ -600,7 +600,7 @@
            reads "Service" in repair mode too, as it already did in
            One-on-One mode. The flow is a service from entry to summary. */
         rfSet('rf-sum-repair-label', 'Service');
-        rfSet('rf-sum-repair', repairs);
+        rfSet('rf-sum-repair', repairState.skipPicking ? 'Tell us in your own words' : repairs);
         rfSet('rf-sum-estimate-label', 'Estimate');
       }
       /* REPAIR_WIZARD_ESTIMATE_FIX_2026_11_06: with more than one
@@ -608,7 +608,8 @@
          summed priceRange rfToggleIssue maintains) instead of
          "Starting at" a single repair's figure. One repair keeps the
          exact wording it always had. */
-      if (repairState.mode !== 'oneonone') rfSet('rf-sum-estimate', repairState.issues.length ? (repairState.priceExact !== null && repairState.priceExact !== undefined ? (repairState.issues.length > 1 ? repairState.priceRange : repairState.priceRange) : (repairState.issues.length > 1 && repairState.priceRange && (repairState.priceRange.charAt(0) === '$') ? repairState.priceRange : 'Price on request')) : '\u2014'); /* V173_PRICING_FLOOR_2026_11_18 */
+      if (repairState.skipPicking) rfSet('rf-sum-estimate', 'We will read this and send your estimate');
+      else if (repairState.mode !== 'oneonone') rfSet('rf-sum-estimate', repairState.issues.length ? (repairState.priceExact !== null && repairState.priceExact !== undefined ? (repairState.issues.length > 1 ? repairState.priceRange : repairState.priceRange) : (repairState.issues.length > 1 && repairState.priceRange && (repairState.priceRange.charAt(0) === '$') ? repairState.priceRange : 'Price on request')) : '\u2014'); /* V173_PRICING_FLOOR_2026_11_18 */
       rfSet('rf-sum-atrone', repairState.atrOne ? ('Covered by ATR One: ' + repairState.atrOne) : 'Not answered yet');
       var loc = [rfVal('sr-address-street'), rfVal('sr-address-line2'), rfVal('sr-address-city'), rfVal('sr-address-state'), rfVal('sr-address-zip')].filter(Boolean).join(', ');
       rfSet('rf-sum-location', loc || '\u2014');
@@ -798,6 +799,7 @@
       if (estNoteEl) DEFAULT_ESTIMATE_NOTE = estNoteEl.innerHTML;
       document.querySelectorAll('[data-device]').forEach(function (btn) {
         btn.addEventListener('click', function () {
+          repairState.skipPicking = false;
           repairState.device = btn.getAttribute('data-device');
           /* V144_EIN_REMOVAL_2026_11_13: picking a device never
              flips the audience — not even Business / Other. The
@@ -835,9 +837,36 @@
         });
       });
 
+      /* V176_147_ESTIMATE_SKIP_PICKING_2026_12_18: hero escape hatch. */
+      document.querySelectorAll('[data-skip-picking]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          repairState.skipPicking = true;
+          repairState.mode = 'repair';
+          repairState.device = ''; repairState.brand = ''; repairState.model = '';
+          repairState.issue = ''; repairState.issues = []; repairState.priceExact = null; repairState.priceRange = '';
+          repairState.serviceKind = ''; repairState.ooHours = 0;
+          document.querySelectorAll('[data-device]').forEach(function (b) { b.classList.remove('selected'); });
+          furthestRepairStep = 4;
+          rfRenderSummary(); rfGate();
+          goToRepairStep(4);
+          var skipBox = document.getElementById('sr-skip-describe');
+          if (skipBox) { try { skipBox.focus({ preventScroll: true }); } catch (e) { skipBox.focus(); } }
+        });
+      });
+      var skipDescribeEl = document.getElementById('sr-skip-describe');
+      if (skipDescribeEl) {
+        skipDescribeEl.addEventListener('input', function () {
+          repairState.skipDescribe = skipDescribeEl.value.trim();
+          var probEl = document.getElementById('sr-problem');
+          if (probEl) probEl.value = repairState.skipDescribe;
+          if (window.atrGuidedSelection) { window.atrGuidedSelection.skipDescribe = repairState.skipDescribe; window.atrGuidedSelection.describe = repairState.skipDescribe; }
+        });
+      }
       document.querySelectorAll('.repair-card [data-back]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          goToRepairStep(parseInt(btn.getAttribute('data-back'), 10));
+          var backTo = parseInt(btn.getAttribute('data-back'), 10);
+          if (repairState.skipPicking && backTo === 3) backTo = 1;
+          goToRepairStep(backTo);
         });
       });
 
@@ -1707,8 +1736,8 @@
         buildCpu: repairState.buildCpu || '',
         buildCooling: repairState.buildCooling || '',
         buildOther: repairState.buildOther || '',
-        priceRange: repairState.priceRange || '',
-        price: (typeof repairState.priceExact === 'number') ? repairState.priceExact : null,
+        priceRange: repairState.skipPicking ? '' : (repairState.priceRange || ''),
+        price: repairState.skipPicking ? null : ((typeof repairState.priceExact === 'number') ? repairState.priceExact : null),
         /* SUPPORT_BOOKING_2026_11_06: the One-on-One contract the intake
            submit (atr-forms.js) branches on — mode, service kind, booked
            hours, and the pure time price. */
@@ -1726,11 +1755,18 @@
            text only if guided.ein is set, so with the field gone
            nothing is ever filed. Scheduling uses the EIN on file
            from business sign-up. */
-        business: !!repairState.business
+        business: !!repairState.business,
+        skipPicking: !!repairState.skipPicking,
+        skipDescribe: repairState.skipDescribe || ''
       };
       var g = window.atrGuidedSelection;
       var typeSel = document.getElementById('sr-device-type');
-      if (typeSel && !typeSel.value && g.device) typeSel.value = g.device;
+      if (g.skipPicking && typeSel) typeSel.value = 'Not sure \u2014 guest skipped picking';
+      else if (typeSel && !typeSel.value && g.device) typeSel.value = g.device;
+      var skipWrap = document.getElementById('skip-describe-wrap');
+      if (skipWrap) skipWrap.hidden = !g.skipPicking;
+      var skipTa = document.getElementById('sr-skip-describe');
+      if (skipTa && g.skipPicking && !skipTa.value && g.skipDescribe) skipTa.value = g.skipDescribe;
       var info = document.getElementById('sr-device-info');
       /* COMPUTER_YEAR_2026_11_10: the model text is what travels
          into the ticket (atr-forms.js files it as the ticket's
@@ -1739,7 +1775,8 @@
       /* V176_40_WATCH_SIZE_2026_11_25: the size rides the same parenthetical as the year — "Apple Watch Series 4 (42mm)" — and the definite connection pick rides after it, so both file as the ticket's model text exactly like the year does. */
       if (info && !info.value && (g.model || g.brand)) { var mv = g.model || g.brand; if (g.year) mv += ' (' + g.year + ')'; if (g.size) mv += ' (' + g.size + ')'; if (g.conn && g.conn !== 'Not sure') mv += ' (' + g.conn + ')'; info.value = mv; }
       var needSel = document.getElementById('sr-repair-needed');
-      if (needSel && !needSel.value && g.mode !== 'oneonone' && REPAIR_NEEDED_MAP[g.issue]) needSel.value = REPAIR_NEEDED_MAP[g.issue];
+      if (needSel && g.skipPicking) needSel.value = 'Other / not sure';
+      else if (needSel && !needSel.value && g.mode !== 'oneonone' && REPAIR_NEEDED_MAP[g.issue]) needSel.value = REPAIR_NEEDED_MAP[g.issue];
       /* V176_120_CLEANING_TIERS_2026_12_13: the intake select offers Basic
          cleaning for any known console model and only the thermal cleaning
          matching the picked model family (hidden + disabled where a tier
@@ -1776,8 +1813,8 @@
         var bv = String(g[f.key] || '').trim();
         return bv ? (f.label + ': ' + bv) : '';
       }).filter(Boolean).join('\n');
-      var probText = [g.describe, buildText].filter(Boolean).join('\n');
-      if (prob && !prob.value && probText) prob.value = probText;
+      var probText = [g.skipPicking ? (g.skipDescribe || g.describe) : g.describe, buildText].filter(Boolean).join('\n');
+      if (prob && probText && (g.skipPicking || !prob.value)) prob.value = probText;
       try {
         var acct = JSON.parse(localStorage.getItem('atr-account') || 'null');
         if (acct) {
@@ -1804,6 +1841,9 @@
           '<span class="pill"><i class="fas fa-graduation-cap"></i> ' + escapeHtml(g.serviceKind) + '</span>' +
           '<span class="pill"><i class="fas fa-clock"></i> ' + g.ooHours + (g.ooHours === 1 ? ' hour' : ' hours') + ' one-on-one \u2014 $' + g.ooTime + '</span>' +
           (g.atrOne ? '<span class="pill"><i class="fas fa-shield-halved"></i> ATR One: ' + escapeHtml(g.atrOne) + '</span>' : '');
+      } else if (recap && g.skipPicking) {
+        recap.hidden = false;
+        recap.innerHTML = '<span class="pill"><i class="fas fa-pen"></i> Not sure \u2014 guest skipped picking</span><span class="pill">We will read this and send your estimate</span>';
       } else if (recap && g.issue) {
         recap.hidden = false;
         recap.innerHTML =
@@ -1906,6 +1946,9 @@ function v176_95ResetEstimateRequest() {
     repairState.describe = '';
     repairState.modelState = 'pending';
     repairState.priceExact = null;
+    repairState.skipPicking = false; repairState.skipDescribe = '';
+    var skipTa2 = document.getElementById('sr-skip-describe'); if (skipTa2) skipTa2.value = '';
+    var skipWrap2 = document.getElementById('skip-describe-wrap'); if (skipWrap2) skipWrap2.hidden = true;
     repairState.serviceKind = '';
     repairState.ooHours = 0;
     repairState.ooPlace = '';

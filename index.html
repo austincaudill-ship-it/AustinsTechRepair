@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-145" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-147" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -972,6 +972,12 @@
                    — and the grid below is exactly eight devices. -->
               <p class="eyebrow">The devices we service</p>
               <h3>What type of device?</h3>
+              <!-- V176_147_ESTIMATE_SKIP_PICKING_2026_12_18: skip picking is the hero first choice. Guests who do not know device type, make, model, or service tell us in their own words and we send the estimate. Selector stays below for guests who know. -->
+              <button class="skip-picking-hero" type="button" data-skip-picking>
+                <strong>Tell us in your own words &mdash; we send your estimate</strong>
+                <span>Not sure what to pick? Skip picking. Tell us what device you have and what is wrong. We will read this and send your estimate. Estimates are always free.</span>
+              </button>
+              <p class="skip-picking-or">I know my device &mdash; show my price</p>
               <div class="option-grid">
                 <button class="option-btn" type="button" data-device="Phone"><i class="fas fa-mobile-screen-button"></i> Phone</button>
                 <button class="option-btn" type="button" data-device="Tablet"><i class="fas fa-tablet-screen-button"></i> Tablet</button>
@@ -987,6 +993,10 @@
             <div class="repair-step" id="step-issue">
               <p class="eyebrow">Step 2 of 4</p>
               <h3>Make, model &amp; repair</h3>
+              <button class="skip-picking-hero skip-picking-step2" type="button" data-skip-picking>
+                <strong>Not sure? Skip picking &mdash; tell us in your own words</strong>
+                <span>We will read this and send your estimate. Estimates are always free.</span>
+              </button>
               <!-- SITE_BOOKING_PICKER_2026_10_31: same full picker as the
                    Prices page (brand, then model, then repair), fed by
                    the shared price book (window.ATR_PRICE_DATA). The
@@ -1156,6 +1166,12 @@
               <p class="eyebrow">Step 4 of 4</p>
               <h3>Your visit &amp; contact details</h3>
               <div id="estimate-recap" style="margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.6rem;" hidden></div>
+              <div id="skip-describe-wrap" hidden>
+                <p class="skip-describe-note">We will read this and send your estimate. Estimates are always free.</p>
+                <label class="field-label" for="sr-skip-describe">Tell us in your own words *</label>
+                <textarea class="form-field" id="sr-skip-describe" rows="4" placeholder="What device do you have, and what is wrong with it? Example: my phone screen is cracked and touch stops working sometimes."></textarea>
+                <p class="atr-help">No need to pick a device type, make, model, or service. Your words are enough.</p>
+              </div>
                 <!-- BEGIN SNIPPET: service-request -->
 <div class="atr-form-wrap" id="full-intake" data-form-wrap="service-request">
   <form class="atr-form" data-form="service-request" novalidate>
@@ -1266,6 +1282,7 @@
           <option value="Printers &amp; Peripherals">Printers &amp; Peripherals</option>
           <option value="Networking">Networking</option>
           <option value="Business / Other">Business / Other</option>
+          <option value="Not sure — guest skipped picking">Not sure &mdash; guest skipped picking</option>
         </select>
         <span class="atr-field-error" data-error-for="device_type"></span>
       </div>
@@ -4573,11 +4590,11 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-140"></script>
+  <script src="script.js?v=176-147"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
-  <script src="atr-forms.js?v=176-138"></script>
+  <script src="atr-forms.js?v=176-147"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box

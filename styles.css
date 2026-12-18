@@ -4864,3 +4864,11 @@ body::before{inset:-10% 0;will-change:transform;
   img,video,iframe,table{max-width:100%}
   .shop-rail,.compare-wrap,.product-table-wrap,.emp-tabs{overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
 }
+
+/* V176_147_ESTIMATE_SKIP_PICKING_2026_12_18 */
+.skip-picking-hero{display:block;width:100%;text-align:left;border:2px solid #f97316;border-radius:18px;padding:1.1rem 1.2rem;margin:0 0 1.1rem;background:linear-gradient(135deg,rgba(249,115,22,.16),rgba(14,165,183,.14));color:inherit;cursor:pointer;min-height:56px}
+.skip-picking-hero strong{display:block;font-size:1.25rem;line-height:1.25;margin-bottom:.35rem}
+.skip-picking-hero span{display:block;line-height:1.45}
+.skip-picking-hero:hover,.skip-picking-hero:focus-visible{outline:3px solid rgba(249,115,22,.45);outline-offset:2px}
+.skip-picking-or{font-weight:700;margin:0 0 .7rem}
+.skip-describe-note{font-weight:700;border:2px solid #f97316;border-radius:14px;padding:.85rem 1rem;margin:0 0 1rem}
