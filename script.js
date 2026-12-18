@@ -4019,7 +4019,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
 
     var sb = null;
     if (window.supabase && window.supabase.createClient) {
-      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+      try { sb = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)); }
       catch (e) { sb = null; }
     }
 
@@ -4554,7 +4554,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
 
     var sb = null;
     if (window.supabase && window.supabase.createClient) {
-      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+      try { sb = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)); }
       catch (e) { sb = null; }
     }
 
@@ -5331,7 +5331,7 @@ if ("serviceWorker" in navigator) {
   function client() {
     if (sb) return sb;
     if (window.supabase && window.supabase.createClient) {
-      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
+      try { sb = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)); } catch (e) { sb = null; }
     }
     return sb;
   }
@@ -6554,7 +6554,7 @@ if ("serviceWorker" in navigator) {
     function getClient() {
       if (sb) return sb;
       if (window.supabase && window.supabase.createClient) {
-        try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
+        try { sb = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)); } catch (e) { sb = null; }
       }
       return sb;
     }
@@ -6862,7 +6862,7 @@ if ("serviceWorker" in navigator) {
   function client() {
     if (sb) return sb;
     if (window.supabase && window.supabase.createClient) {
-      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
+      try { sb = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)); } catch (e) { sb = null; }
     }
     return sb;
   }
@@ -7835,7 +7835,7 @@ document.addEventListener('click', function (e) {
 
   function sb() {
     if (window.supabase && window.supabase.createClient) {
-      return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      return (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
     }
     return null;
   }
@@ -8187,7 +8187,7 @@ document.addEventListener('click', function (e) {
 
   var sb = null;
   try {
-    if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    if (window.supabase && window.supabase.createClient) sb = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
   } catch (e) { sb = null; }
 
   function $(id) { return document.getElementById(id); }

@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-150" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-151" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -4558,6 +4558,9 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>/* V176_151_LOGIN_SPEED_2026_12_18: ONE shared Supabase client created before script.js and the account module. Before, 9 index + 13 script.js createClient sites made separate GoTrue clients on one storage key; session-lock races made login take forever / bounce. Every module now reuses window.atrSharedSupabaseClient. */
+  (function(){try{if(window.atrSharedSupabaseClient||!window.supabase||!window.supabase.createClient)return;var st={getItem:function(k){try{var v=sessionStorage.getItem(k);return v!==null?v:localStorage.getItem(k);}catch(e){return null;}},setItem:function(k,v){try{if(localStorage.getItem('atr-remember-me')!=='0'){localStorage.setItem(k,v);sessionStorage.removeItem(k);}else{sessionStorage.setItem(k,v);localStorage.removeItem(k);}}catch(e){}},removeItem:function(k){try{localStorage.removeItem(k);sessionStorage.removeItem(k);}catch(e){}}};window.atrSharedSupabaseClient=window.supabase.createClient('https://lyujxpuicarblpkdzuuc.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dWp4cHVpY2FyYmxwa2R6dXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNjAxMjQsImV4cCI6MjEwNzczNjEyNH0.io4qD7pw878Xx97yoS6xzclO33aa4QYKENpwIyZ06xg',{auth:{experimental:{passkey:true},storage:st,persistSession:true,autoRefreshToken:true}});}catch(e){}})();
+  </script>
 
   <!-- ADD TO HOME SCREEN PROMPT -->
   <div class="install-prompt" id="install-prompt" hidden>
@@ -4590,7 +4593,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-150"></script>
+  <script src="script.js?v=176-151"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -4819,7 +4822,7 @@
   function getClient() {
     if (sb) return sb;
     if (window.supabase && window.supabase.createClient) {
-      try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
+      try { sb = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)); } catch (e) { sb = null; }
     }
     return sb;
   }
@@ -5011,7 +5014,7 @@
 
   function getClient() {
     if (window.supabase && window.supabase.createClient) {
-      try { return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+      try { return (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)); }
       catch (e) { return null; }
     }
     return null;
@@ -5427,15 +5430,16 @@
   }
 
   function fetchPoints(customerId, cb) {
-    if (!sb) { cb(0); return; }
+    /* V176_151: points never gate the dashboard. 5s cap, callback once. */
+    var done=false; function once(p){if(!done){done=true;cb(p);}}
+    if (!sb) { once(0); return; }
+    setTimeout(function(){once(null);},5000);
     sb.from('rewards').select('points').eq('customer_id', customerId).limit(1)
-      .then(function (res) {
-        var pts = 0;
-        if (res.data && res.data.length > 0) pts = res.data[0].points || 0;
-        cb(pts);
-      })
-      .catch(function () { cb(0); });
+      .then(function (res) { var pts=0; if (res.data && res.data.length > 0) pts=res.data[0].points||0; once(pts); })
+      .catch(function () { once(null); });
   }
+  window.atrCachedAccount = function (uid) { try { var s=JSON.parse(localStorage.getItem('atr-account')||'null'); return (s && String(s.id)===String(uid)) ? s : null; } catch(e){ return null; } };
+  window.atrDeferIdle = function (fn) { if (window.requestIdleCallback) requestIdleCallback(fn,{timeout:2000}); else setTimeout(fn,0); };
 
   /* ---------- ATRONE_QR_2026_11_05: the all-in-one account card ----------
      Every signed-in customer gets the card. The QR encodes the member's
@@ -9893,6 +9897,7 @@
      unchanged. It never runs for a guest (no staff row, no look). */
   function staffEmailFallback(uid, userEmail, done) {
     var finished = false;
+    setTimeout(function () { if (!finished) { finished = true; done(null); } }, 4000); /* V176_151: staff look never holds login */
     function miss() { if (!finished) { finished = true; done(null); } }
     try {
       sb.from('employee_profiles').select('id').eq('id', uid).maybeSingle()
@@ -10003,38 +10008,35 @@
   function finishAccountLoad(uid, cust) {
     linkedUid = uid;
     currentCustomer = cust;
-    /* V146_SIGNUP_SPLIT_2026_11_13: the address typed at sign-up is
-       written to the guest record now that the link RPC has landed
-       it — the RPC takes name/phone only, and the profile save is a
-       later, separate step. Only when the record has no address yet. */
     if (pendingAddress && cust && !cust.address) {
       var addrToSave = pendingAddress; pendingAddress = '';
-      try {
-        sb.from('customers').update({ address: addrToSave }).eq('id', cust.id)
-          .then(function (res) { if (res && !res.error && currentCustomer) currentCustomer.address = addrToSave; })
-          .catch(function () {});
-      } catch (e) {}
+      try { sb.from('customers').update({ address: addrToSave }).eq('id', cust.id).then(function (res) { if (res && !res.error && currentCustomer) currentCustomer.address = addrToSave; }).catch(function () {}); } catch (e) {}
     } else { pendingAddress = ''; }
-    fetchPoints(cust.id, function (pts) {
-      writeLocalSession(cust, pts);
-      renderDash(cust, pts);
-      fillProfile(cust);
-      /* V176_HUB_STATE_2026_11_19 (Austin, Nov 19, 2026): re-open the hub on
-         the same pane after a reload, when the guest is still signed in. */
-      if (typeof window.atrRestoreGuestHub === 'function') window.atrRestoreGuestHub();
-      /* V176_76_PASSKEY_ASK_2026_11_29: the account view is on screen now — if this
-         load follows a fresh password sign-in, run the one-time passkey ask. */
-      if (passkeyAskArmedUid === uid) { passkeyAskArmedUid = null; if (typeof passkeyAskRunner === 'function') passkeyAskRunner(uid); }
-      /* QR_FIX_PASS_2_2026_11_05: the old "nudge the open hook when
-             the modal is already open" block is gone with the modal —
-             renderDash above already loaded My Repairs, and there is no
-             sheet left to nudge. */
-    });
-    recordAppVersion(cust); /* VERSION_VISIBILITY_2026_11_10 */
-    try { v176_88ClaimPendingEstimate(cust); } catch (e) {} /* V176_88_ESTIMATE_SUCCESS_SCREEN_2026_12_02 */
-    try { v176_109ClaimEstimatesByEmail(cust); } catch (e) {} /* V176_109_ESTIMATES_UNDER_MY_SERVICES_2026_12_07 */
-    try { v176_110VerifyAcctMember(cust); } catch (e) {} /* V176_110_ATRONE_FEES_2026_12_07 */
+    /* V176_151_LOGIN_SPEED: paint NOW with cached points (same account
+       only), points read runs parallel and updates in place. Before,
+       renderDash waited on fetchPoints, so one slow rewards read held
+       the whole Guest Hub on "Logging in". Claims, membership verify,
+       app-version and passkey ask defer to idle after first paint. */
+    var cached = window.atrCachedAccount(cust.id);
+    var cachedPts = cached && typeof cached.points === 'number' ? cached.points : 0;
+    writeLocalSession(cust, cachedPts);
+    renderDash(cust, cachedPts);
+    fillProfile(cust);
+    if (typeof window.atrRestoreGuestHub === 'function') window.atrRestoreGuestHub();
     paintAppVersion();
+    fetchPoints(cust.id, function (pts) {
+      if (pts === null || pts === undefined) return; /* keep cached paint */
+      writeLocalSession(cust, pts);
+      var ptsEl = $('acct-points-num'); if (ptsEl) ptsEl.textContent = pts || 0;
+      renderHeader(cust, pts); renderAccountCard(cust, pts);
+    });
+    window.atrDeferIdle(function () {
+      recordAppVersion(cust);
+      try { v176_88ClaimPendingEstimate(cust); } catch (e) {}
+      try { v176_109ClaimEstimatesByEmail(cust); } catch (e) {}
+      try { v176_110VerifyAcctMember(cust); } catch (e) {}
+      if (passkeyAskArmedUid === uid) { passkeyAskArmedUid = null; if (typeof passkeyAskRunner === 'function') passkeyAskRunner(uid); }
+    });
   }
   /* V165_SERVICES_SELFHEAL_2026_11_17 (Austin, Nov 17, 2026): the Guest
    * Hub services list sat on "Loading your services…" forever when the
@@ -10099,7 +10101,10 @@
     /* V173_SIGNED_IN_AUDIENCE_2026_11_18: the session just landed (sign-in or reload restore) — if the visitor is
        sitting on a Services page with the wrong audience, route to the right one now. */
     try { if (window.atrRefreshServicesAudience) window.atrRefreshServicesAudience(); } catch (e2) {}
-    if (linkInFlightFor === uid && enterAttemptAt && Date.now() - enterAttemptAt > 20000) linkInFlightFor = null;
+    /* V176_151: instant paint from cache when it is this same account,
+       while the fresh record loads behind it. */
+    try { var _cachedAcct = window.atrCachedAccount(uid); if (_cachedAcct && linkedUid !== uid) { renderHeader(_cachedAcct, _cachedAcct.points || 0); } } catch (e5) {}
+    if (linkInFlightFor === uid && enterAttemptAt && Date.now() - enterAttemptAt > 12000) linkInFlightFor = null;
     if (linkedUid === uid || linkInFlightFor === uid) return;
     linkInFlightFor = uid; enterAttemptAt = Date.now();
     var settled = false;
@@ -10125,6 +10130,8 @@
     }
     function rpcLink() {
       if (settled) return;
+      /* V176_151: link RPC capped 12s, plain error, never hangs forever. */
+      setTimeout(function () { if (!settled) { stop(); showAuth(); selectTab('login'); showErr($('authx-login-error'), 'You are signed in, but loading your account timed out. Tap Log In again, or call or text (937) 280-6243.'); } }, 12000);
       sb.rpc('link_customer_account', { p_name: pendingName || null, p_phone: pendingPhone || null })
         .then(function (res) {
           if (settled) return;
@@ -10153,11 +10160,14 @@
           showErr($('authx-login-error'), 'You are signed in, but we could not load your account. Please tap Log In again in a moment, or call or text (937) 280-6243.');
         });
     }
+    var _custReadDone = false;
+    setTimeout(function () { if (!_custReadDone && !settled) rpcLink(); }, 8000); /* V176_151 */
     try {
       sb.from('customers')
         .select('id, name, email, phone, address, birthday, account_number')
         .eq('id', uid).maybeSingle()
         .then(function (res) {
+          _custReadDone = true;
           if (settled) return;
           if (res && !res.error && res.data && res.data.id) {
             stop();
@@ -10174,7 +10184,7 @@
           }
           rpcLink();
         })
-        .catch(function () { rpcLink(); });
+        .catch(function () { _custReadDone = true; rpcLink(); });
     } catch (e) { rpcLink(); }
   }
 
@@ -10441,7 +10451,7 @@
           if (d.action === 'enter') { try { if (typeof window.atrClearDocNudgeDismissal === 'function') window.atrClearDocNudgeDismissal(); } catch (e) {} enterAccount(d.session, true); return; }
           showAuth(); selectTab('login'); showErr($('authx-login-error'), d.message);
         }
-        setTimeout(function () { settle({ error: { message: 'Sign-in timed out. Check your connection and try again.' } }); }, 20000);
+        setTimeout(function () { settle({ error: { message: 'Sign-in timed out. Check your connection and try again.' } }); }, 12000);
         sb.auth.signInWithPassword({ email: email, password: pass }).then(settle).catch(function (err) { settle({ error: err || { message: 'network' } }); });
       }
       submitLogin();
@@ -10582,7 +10592,7 @@
       }).catch(function () {});
     };
     /* V176_76_PASSKEY_ASK_RUNNER_END */
-    refreshPasskeys(); var profileSave = $('authx-profile-save');
+    window.atrDeferIdle(function(){refreshPasskeys();}); var profileSave = $('authx-profile-save');
     if (profileSave) profileSave.addEventListener('click', function () {
       var msg = $('authx-profile-msg');
       if (!currentCustomer) return;
@@ -10981,7 +10991,7 @@
         window.__atrPriceBookLive = false;
         return;
       }
-      var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      var client = (window.atrSharedSupabaseClient = window.atrSharedSupabaseClient || window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY));
       fetchPage(client, 0, [], function (err, rows) {
         if (err || !rows || !rows.length) { window.__atrPriceBookLive = false; return; }
         try { if (!applyRows(rows)) window.__atrPriceBookLive = false; }
