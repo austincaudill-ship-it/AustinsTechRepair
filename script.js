@@ -8978,9 +8978,13 @@ document.addEventListener('click', function (e) {
   });
 })();
 
-/* V176_128_PARALLAX_SHIMMER_2026_12_13: scroll parallax curtain for
-   the marble/rainbow sheen. rAF-throttled, transform only (CSS var
-   consumed by body::before), passive listener, reduced-motion off. */
+/* V176_128_PARALLAX_SHIMMER_2026_12_13 + V176_158_SCROLL_SHIMMER_2026_12_19
+   (Austin, Dec 19, 2026): scroll parallax curtain for the marble/
+   rainbow sheen. The sheen background-position (--atr-shimmer-x,
+   110% at top to -10% at page end, the old keyframe range) is tied
+   to scroll progress only — no timer, no idle movement. rAF-
+   throttled, CSS vars consumed by body::before/.cta-band::after,
+   passive listeners, reduced-motion off. */
 (function () {
   'use strict';
   try {
@@ -8992,13 +8996,19 @@ document.addEventListener('click', function (e) {
     var y = window.scrollY || 0;
     var shift = Math.max(-90, Math.min(90, y * -0.06));
     var tilt = Math.max(0, Math.min(2.2, y * 0.0012));
-    var root = document.documentElement.style;
+    var doc = document.documentElement;
+    var max = Math.max(1, (doc.scrollHeight || 0) - (window.innerHeight || 0));
+    var progress = Math.max(0, Math.min(1, y / max));
+    var root = doc.style;
     root.setProperty('--atr-parallax-y', shift.toFixed(1) + 'px');
     root.setProperty('--atr-parallax-tilt', tilt.toFixed(2) + 'deg');
+    root.setProperty('--atr-shimmer-x', (110 - progress * 120).toFixed(1) + '%');
   }
-  window.addEventListener('scroll', function () {
+  function queue() {
     if (!ticking) { ticking = true; window.requestAnimationFrame(paint); }
-  }, { passive: true });
+  }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue, { passive: true });
   paint();
 })();
 

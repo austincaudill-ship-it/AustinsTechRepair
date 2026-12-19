@@ -2484,8 +2484,7 @@ button.primary,.btn-primary{background:linear-gradient(120deg,#F2603C,#FF8A5C);c
 body{background:linear-gradient(135deg,#dff6f3,#fdf6ec 55%,#f3e2c7)}
 html[data-theme="dark"] body{background:linear-gradient(135deg,#07222e,#12333a)}
 .portal-nav-col{background:linear-gradient(180deg,#0B3D66,#0057B8);border-radius:16px;padding:10px;position:relative;overflow:hidden}
-.portal-nav-col::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(212,175,55,.18) 45%,rgba(127,179,236,.22) 55%,transparent 70%);pointer-events:none;animation:crmSheen 9s ease-in-out infinite}
-@keyframes crmSheen{0%,100%{transform:translateX(-60%)}50%{transform:translateX(60%)}}
+.portal-nav-col::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(212,175,55,.18) 45%,rgba(127,179,236,.22) 55%,transparent 70%);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.portal-nav-col::after{animation:none}}
 .portal-nav-group{color:rgba(242,221,180,.75)!important;border-bottom:1px solid rgba(242,221,180,.3)}
 .portal-tab{color:var(--crm-tan)!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(242,221,180,.35)!important;border-radius:12px;position:relative;z-index:1}
@@ -2634,3 +2633,8 @@ html[data-theme="dark"] .crm-chip.active{background:#F2603C;color:#FFFFFF}
 html[data-theme="dark"] .crm-col-head,html[data-theme="dark"] .crm-subhead{color:#FFF6E0}
 html[data-theme="dark"] .crm-timeline{border-left-color:#1D5A66}
 html[data-theme="dark"] .crm-overdue{color:#FFB4A2}
+
+/* V176_158_SCROLL_SHIMMER_2026_12_19: Associate Hub nav sheen is
+   parked still — the 9s crmSheen timer sweep is removed so nothing
+   shimmers back and forth while idle. */
+.portal-nav-col::after{animation:none;transform:none}

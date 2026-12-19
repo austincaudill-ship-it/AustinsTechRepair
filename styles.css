@@ -4285,8 +4285,7 @@ html[data-theme="dark"] body{
 /* gentle light-through sheen sweep, respects reduced motion */
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
   background:linear-gradient(105deg,transparent 30%,rgba(255,235,180,.14) 46%,rgba(255,255,255,.20) 50%,rgba(147,197,253,.12) 54%,transparent 70%);
-  background-size:220% 100%;animation:atrMarbleShimmer 9s ease-in-out infinite alternate}
-@keyframes atrMarbleShimmer{from{background-position:110% 0}to{background-position:-10% 0}}
+  background-size:220% 100%;background-position:var(--atr-shimmer-x,110%) 0}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}}
 
 /* ==========================================================================
@@ -4722,7 +4721,7 @@ body::before{inset:-10% 0;will-change:transform;
 }
 .cta-band::after{
   background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.20) 46%,rgba(147,197,253,.16) 52%,rgba(255,182,213,.14) 58%,transparent 72%);
-  background-size:220% 100%;animation:atrMarbleShimmer 10s ease-in-out infinite alternate;
+  background-size:220% 100%;background-position:var(--atr-shimmer-x,110%) 0;
 }
 .cta-band h2{color:#ffffff;text-shadow:0 2px 14px rgba(7,34,46,.55)}
 .cta-band p{color:#e8f4f1}
@@ -4872,3 +4871,15 @@ body::before{inset:-10% 0;will-change:transform;
 .skip-picking-hero:hover,.skip-picking-hero:focus-visible{outline:3px solid rgba(249,115,22,.45);outline-offset:2px}
 .skip-picking-or{font-weight:700;margin:0 0 .7rem}
 .skip-describe-note{font-weight:700;border:2px solid #f97316;border-radius:14px;padding:.85rem 1rem;margin:0 0 1rem}
+
+/* V176_158_SCROLL_SHIMMER_2026_12_19 (Austin, Dec 19, 2026): the
+   rainbow/marble shimmer moves ONLY when the guest scrolls. The old
+   9s/10s infinite alternate timer sweep is gone; script.js sets
+   --atr-shimmer-x from scroll progress (rAF, passive) and the sheen
+   background-position follows it. Idle page: no movement at all.
+   Reduced motion: sheen parked, no transform. */
+body::before,.cta-band::after{animation:none;background-position:var(--atr-shimmer-x,110%) 0}
+@media (prefers-reduced-motion:reduce){
+  body::before,.cta-band::after{animation:none;background-position:50% 0}
+  body::before{transform:none;will-change:auto}
+}
