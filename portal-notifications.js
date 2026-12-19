@@ -1,3 +1,9 @@
+/* V176_152_COOWNER_PHONE_ONLY_2026_12_18 (Austin, Dec 18, 2026): backup
+   contact Sonya is phone-only; form refused name+phone with blank email.
+   Backup phone OR backup email now works: email optional and gives
+   sign-in access, phone-only is a backup contact with no sign-in.
+   Needs coowner-phone-only.sql (email nullable) for the table row;
+   before SQL the ticket_notes marker carries it, nothing lost. */
 /* V176_149_PUSH_NOTIFICATIONS_COOWNERS_2026_12_18 (Austin, Dec 18, 2026):
    "We need the ability to have push notifications to us to let us know
    hey, the guest would like a call to let us know when things are in."
@@ -37,12 +43,51 @@
     });
     return state;
   }
+  function phoneDigits(v) {
+    var d = String(v == null ? '' : v).replace(/\D/g, '');
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+    return d;
+  }
+  function formatPhone(v) {
+    var d = phoneDigits(v);
+    if (d.length !== 10) return '';
+    return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6);
+  }
+  /* Backup phone OR backup email. Email optional; when given it must be
+     real and it is what gives sign-in access. Phone-only = backup
+     contact, no sign-in. Pure — harness-tested. */
+  function validateCoOwner(name, email, phone) {
+    name = String(name || '').trim();
+    email = String(email || '').trim().toLowerCase();
+    phone = String(phone || '').trim();
+    if (!name) return { ok: false, error: 'Add the backup contact name.' };
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      return { ok: false, error: 'That backup email does not look real. Fix it, or clear it and use a backup phone instead.' };
+    }
+    var formatted = '';
+    if (phone) {
+      formatted = formatPhone(phone);
+      if (!formatted) return { ok: false, error: 'That backup phone needs 10 digits, like (937) 251-6558.' };
+    }
+    if (!email && !formatted) {
+      return { ok: false, error: 'Add a backup phone or a backup email — either one works.' };
+    }
+    return { ok: true, name: name, email: email || null, phone: formatted || null,
+             kind: email ? 'signin' : 'backup' };
+  }
+  function coOwnerKey(o) {
+    o = o || {};
+    if (o.email) return String(o.email).toLowerCase();
+    var d = phoneDigits(o.phone);
+    return d ? 'phone:' + d : '';
+  }
+  function coOwnerKind(o) { return (o && o.email) ? 'signin' : 'backup'; }
   function coOwnersFromNotes(notes) {
     var byKey = {};
     (notes || []).slice().sort(function (a, b) { return ts(a) - ts(b); }).forEach(function (n) {
       var body = String((n && n.note) || '');
       try {
-        if (body.indexOf(CO_MARKER) === 0) { var o = JSON.parse(body.slice(CO_MARKER.length)); o.ticket_id = n.ticket_id; byKey[String(o.email || '').toLowerCase()] = o; }
+        if (body.indexOf(CO_MARKER) === 0) { var o = JSON.parse(body.slice(CO_MARKER.length)); o.ticket_id = n.ticket_id; var k = coOwnerKey(o); if (k) byKey[k] = o; }
         else if (body.indexOf(CO_OFF) === 0) { delete byKey[body.slice(CO_OFF.length).trim().toLowerCase()]; }
       } catch (e) {}
     });
@@ -96,7 +141,8 @@
   }
 
   var api = { buildNotifications: buildNotifications, callWhenInState: callWhenInState,
-    coOwnersFromNotes: coOwnersFromNotes, unreadCount: unreadCount, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
+    coOwnersFromNotes: coOwnersFromNotes, validateCoOwner: validateCoOwner,
+    coOwnerKey: coOwnerKey, coOwnerKind: coOwnerKind, formatPhone: formatPhone, unreadCount: unreadCount, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   window.ATRG_NOTIFY = api;
@@ -246,13 +292,14 @@
       '<label class="atrg-notify-toggle"><input type="checkbox" id="atrg-call-when-in"> ' +
       '<span>Guest wants a call when parts are in</span></label>' +
       '<p class="portal-muted portal-small" id="atrg-call-when-in-status">Checking…</p>' +
-      '<p class="portal-card-title" style="margin-top:1rem;">Co-owners on this account</p>' +
+      '<p class="portal-card-title" style="margin-top:1rem;">Co-owners and backup contacts</p>' +
+      '<p class="portal-muted portal-small">Add a backup phone or a backup email — either one works. An email gives them sign-in access to this account; phone-only is a backup contact with no sign-in.</p>' +
       '<div id="atrg-coowners"><p class="portal-muted portal-small">Checking…</p></div>' +
       '<div class="atrg-co-form">' +
-      '<input type="text" id="atrg-co-name" placeholder="Co-owner name" autocomplete="off">' +
-      '<input type="email" id="atrg-co-email" placeholder="Co-owner email" autocomplete="off">' +
-      '<input type="tel" id="atrg-co-phone" placeholder="Co-owner phone" autocomplete="off">' +
-      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Add co-owner</button>' +
+      '<input type="text" id="atrg-co-name" placeholder="Backup contact name" autocomplete="off">' +
+      '<input type="email" id="atrg-co-email" placeholder="Backup email (optional — gives sign-in)" autocomplete="off">' +
+      '<input type="tel" id="atrg-co-phone" placeholder="Backup phone (optional)" autocomplete="off">' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Add backup contact</button>' +
       '<p class="portal-muted portal-small" id="atrg-co-status"></p></div>';
     body.insertBefore(card, body.firstChild);
     wireDrawerCard(ticketId, card);
@@ -299,15 +346,19 @@
   function renderCoOwners(card, owners, primaryName) {
     var box = card.querySelector('#atrg-coowners');
     var html = '<p class="portal-small"><strong>' + esc(primaryName || 'Primary guest') + '</strong> <span class="portal-badge">Primary owner</span></p>';
-    if (!owners.length) html += '<p class="portal-muted portal-small">No co-owner yet. Add a second person and both can see this account and ticket with their own sign-in.</p>';
+    if (!owners.length) html += '<p class="portal-muted portal-small">No backup contact yet. Add a backup phone or a backup email — either one works.</p>';
     html += owners.map(function (o) {
-      return '<p class="portal-small"><strong>' + esc(o.name || '') + '</strong> <span class="portal-badge">Co-owner</span><br>' +
-        esc(o.email || '') + (o.phone ? ' · ' + esc(o.phone) : '') +
-        ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-co-remove="' + esc(o.email || '') + '">Remove</button></p>';
+      var signin = coOwnerKind(o) === 'signin';
+      return '<p class="portal-small"><strong>' + esc(o.name || '') + '</strong> <span class="portal-badge">' +
+        (signin ? 'Co-owner' : 'Backup contact') + '</span><br>' +
+        [o.email, o.phone].filter(Boolean).map(esc).join(' · ') +
+        '<br><span class="portal-muted">' + (signin ? 'Signs in with that email to see this account and ticket.' : 'Backup contact — no sign-in.') + '</span>' +
+        ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-co-remove="' + esc(coOwnerKey(o)) +
+        '" data-co-id="' + esc(o.id || '') + '" data-co-email="' + esc(o.email || '') + '" data-co-phone="' + esc(o.phone || '') + '">Remove</button></p>';
     }).join('');
     box.innerHTML = html;
     box.querySelectorAll('[data-co-remove]').forEach(function (btn) {
-      btn.addEventListener('click', function () { removeCoOwner(card, btn.getAttribute('data-co-remove')); });
+      btn.addEventListener('click', function () { removeCoOwner(card, btn); });
     });
   }
   function loadCoOwners(client, ticketId, card) {
@@ -330,11 +381,10 @@
     }).catch(function () { renderCoOwners(card, [], 'Primary guest'); });
   }
   function addCoOwner(ticketId, card) {
-    var name = card.querySelector('#atrg-co-name').value.trim();
-    var email = card.querySelector('#atrg-co-email').value.trim().toLowerCase();
-    var phone = card.querySelector('#atrg-co-phone').value.trim();
+    var v = validateCoOwner(card.querySelector('#atrg-co-name').value,
+      card.querySelector('#atrg-co-email').value, card.querySelector('#atrg-co-phone').value);
     var status = card.querySelector('#atrg-co-status');
-    if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status.textContent = 'Add the co-owner name and a real email.'; return; }
+    if (!v.ok) { status.textContent = v.error; return; }
     status.textContent = 'Saving…';
     withClient(function (client) {
       if (!client) { status.textContent = 'Could not save — try again.'; return; }
@@ -342,36 +392,56 @@
       function marker() {
         return client.from('ticket_notes').insert({
           ticket_id: ticketId, author: staffName(),
-          note: CO_MARKER + JSON.stringify({ name: name, email: email, phone: phone, customer_id: customerId })
+          note: CO_MARKER + JSON.stringify({ name: v.name, email: v.email, phone: v.phone, customer_id: customerId })
         });
       }
-      var p = customerId
-        ? client.from('guest_co_owners').upsert({ customer_id: customerId, ticket_id: ticketId, name: name, email: email, phone: phone },
-            { onConflict: 'customer_id,email' }).then(function (r) { return (r && r.error) ? marker() : r; }).catch(marker)
-        : marker();
+      function saveRow() {
+        /* Match an existing row by email or phone so re-adding updates
+           instead of duplicating; phone-only rows have email null
+           (coowner-phone-only.sql). Any table error falls back to the
+           ticket_notes marker so the backup contact is never lost. */
+        return client.from('guest_co_owners').select('*').eq('customer_id', customerId).then(function (r) {
+          if (r && r.error) return marker();
+          var rows = (r && r.data) || [];
+          var match = rows.filter(function (o) { return coOwnerKey(o) === coOwnerKey(v); })[0];
+          var row = { customer_id: customerId, ticket_id: ticketId, name: v.name, email: v.email, phone: v.phone };
+          var p = match
+            ? client.from('guest_co_owners').update(row).eq('id', match.id)
+            : client.from('guest_co_owners').insert(row);
+          return p.then(function (r2) { return (r2 && r2.error) ? marker() : r2; }).catch(marker);
+        }).catch(marker);
+      }
+      var p = customerId ? saveRow() : marker();
       p.then(function (r) {
         if (r && r.error) { status.textContent = 'Could not save — try again.'; return; }
-        status.textContent = name + ' added as co-owner. They sign in with ' + email + ' to see this account and ticket.';
+        status.textContent = v.kind === 'signin'
+          ? v.name + ' added as co-owner. They sign in with ' + v.email + ' to see this account and ticket.'
+          : v.name + ' added as a backup contact at ' + v.phone + '. Phone-only, so no sign-in — add an email later if they need access.';
         card.querySelector('#atrg-co-name').value = ''; card.querySelector('#atrg-co-email').value = ''; card.querySelector('#atrg-co-phone').value = '';
         loadCoOwners(client, ticketId, card);
       }).catch(function () { status.textContent = 'Could not save — try again.'; });
     });
   }
-  function removeCoOwner(card, email) {
+  function removeCoOwner(card, btn) {
     var ticketId = card.getAttribute('data-atrg-notify-card');
     var customerId = card.getAttribute('data-customer-id') || null;
+    var key = btn.getAttribute('data-co-remove') || '';
+    var rowId = btn.getAttribute('data-co-id') || '';
+    var email = btn.getAttribute('data-co-email') || '';
+    var phone = btn.getAttribute('data-co-phone') || '';
     var status = card.querySelector('#atrg-co-status');
     status.textContent = 'Removing…';
     withClient(function (client) {
       if (!client) { status.textContent = 'Could not remove — try again.'; return; }
       function marker() {
-        return client.from('ticket_notes').insert({ ticket_id: ticketId, author: staffName(), note: CO_OFF + email });
+        return client.from('ticket_notes').insert({ ticket_id: ticketId, author: staffName(), note: CO_OFF + key });
       }
-      var p = customerId
-        ? client.from('guest_co_owners').delete().eq('customer_id', customerId).ilike('email', email)
-            .then(function (r) { return marker(); }).catch(marker)
-        : marker();
-      p.then(function () { status.textContent = 'Co-owner removed.'; loadCoOwners(client, ticketId, card); })
+      var del = null;
+      if (customerId && rowId) del = client.from('guest_co_owners').delete().eq('id', rowId);
+      else if (customerId && email) del = client.from('guest_co_owners').delete().eq('customer_id', customerId).ilike('email', email);
+      else if (customerId && phone) del = client.from('guest_co_owners').delete().eq('customer_id', customerId).eq('phone', phone);
+      var p = del ? del.then(function () { return marker(); }).catch(marker) : marker();
+      p.then(function () { status.textContent = 'Backup contact removed.'; loadCoOwners(client, ticketId, card); })
        .catch(function () { status.textContent = 'Could not remove — try again.'; });
     });
   }
