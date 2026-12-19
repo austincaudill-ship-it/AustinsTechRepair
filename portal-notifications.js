@@ -35,7 +35,7 @@
   var CO_OFF = '[CO-OWNER OFF] ';
   /* Fill after generating VAPID keys (see VERIFICATION.md). Public key
      only; the private key lives in Supabase secrets, never in code. */
-  var VAPID_PUBLIC_KEY = (typeof window !== 'undefined' && window.ATRG_VAPID_PUBLIC_KEY) || '';
+  var VAPID_PUBLIC_KEY = (typeof window !== 'undefined' && window.ATRG_VAPID_PUBLIC_KEY) || 'BHZIIECGT7ELVGui7Mt3xdiGIL5Xpd3tlil0IO_Zxjx1TLy2t5Yz0RHlkEBt-WAnZSgcKmNbxNJzEAQ3cXU0mFQ'; /* V176_154_PUSH_FINISH_2026_12_18 public key only; private key is in Supabase secrets */
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nameOf(r) { return (r && (r.customer_name || r.guest_name || r.name || r.email)) || 'Guest'; }
