@@ -15,7 +15,7 @@
 /* V176_149_PUSH_NOTIFICATIONS_COOWNERS_2026_12_18 (Austin, Dec 18, 2026):
    "We need the ability to have push notifications to us to let us know
    hey, the guest would like a call to let us know when things are in."
-   Staff bell + notification center in Associate Hub, derived live from
+   v176.157 clear alerts (swipe left / Clear / Clear all). Staff bell + notification center in Associate Hub, derived live from
    real rows (estimates, messages, tickets, part_orders, ticket_notes)
    so the bell works with no backend and even if phone push is denied.
    Ticket drawer: "Guest wants a call when parts are in" toggle, stored
@@ -168,17 +168,38 @@
       return readIds.indexOf(n.id) === -1 && (n.actionable || n.at > baseline);
     }).length;
   }
+  /* v176.157: clear alerts. Cleared ids persist on this device; a cleared
+     alert never comes back, but a new alert (new id) still shows. Waiting/
+     status ids carry updated_at, so a real change makes a fresh alert. */
+  function visibleNotifications(list, clearedIds) {
+    var cleared = clearedIds || [];
+    return (list || []).filter(function (n) { return cleared.indexOf(n.id) === -1; });
+  }
+  function withCleared(clearedIds, ids) {
+    var out = (clearedIds || []).slice();
+    (ids || []).forEach(function (id) { if (id && out.indexOf(id) === -1) out.push(id); });
+    return out.slice(-500);
+  }
+  function isSwipeDelete(dx, dy) { return dx <= -70 && Math.abs(dx) > Math.abs(dy) * 1.5; }
+  function alertSection(kind) {
+    if (kind === 'message') return 'message';
+    if (kind === 'parts-in' || kind === 'call-guest' || kind === 'waiting-parts') return 'parts';
+    return 'details';
+  }
 
   var api = { buildNotifications: buildNotifications, callWhenInState: callWhenInState,
     coOwnersFromNotes: coOwnersFromNotes, mergeCoOwners: mergeCoOwners, validateCoOwner: validateCoOwner,
-    coOwnerKey: coOwnerKey, coOwnerKind: coOwnerKind, formatPhone: formatPhone, unreadCount: unreadCount, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
+    coOwnerKey: coOwnerKey, coOwnerKind: coOwnerKind, formatPhone: formatPhone, unreadCount: unreadCount, visibleNotifications: visibleNotifications, withCleared: withCleared, isSwipeDelete: isSwipeDelete, alertSection: alertSection, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   window.ATRG_NOTIFY = api;
 
-  var READ_KEY = 'atrg-notify-read-v1', BASE_KEY = 'atrg-notify-baseline-v1';
+  var READ_KEY = 'atrg-notify-read-v1', BASE_KEY = 'atrg-notify-baseline-v1', CLEARED_KEY = 'atrg-notify-cleared-v1';
   function readIds() { try { return JSON.parse(localStorage.getItem(READ_KEY) || '[]'); } catch (e) { return []; } }
   function saveRead(ids) { try { localStorage.setItem(READ_KEY, JSON.stringify(ids.slice(-300))); } catch (e) {} }
+  function clearedIds() { try { return JSON.parse(localStorage.getItem(CLEARED_KEY) || '[]'); } catch (e) { return []; } }
+  function saveCleared(ids) { try { localStorage.setItem(CLEARED_KEY, JSON.stringify(ids.slice(-500))); } catch (e) {} }
+  function clearAlerts(ids) { saveCleared(withCleared(clearedIds(), ids)); renderBell(); renderPanel(); }
   function baseline() {
     var b = 0; try { b = Number(localStorage.getItem(BASE_KEY) || 0); } catch (e) {}
     if (!b) { b = Date.now(); try { localStorage.setItem(BASE_KEY, String(b)); } catch (e) {} }
@@ -203,8 +224,8 @@
     }).catch(function () { done(null); });
   }
   function maybePhoneNotify(list) {
-    var ids = readIds(), base = baseline();
-    var fresh = list.filter(function (n) { return ids.indexOf(n.id) === -1 && n.at > base && seenIds && !seenIds[n.id]; });
+    var ids = readIds(), base = baseline(), cleared = clearedIds();
+    var fresh = list.filter(function (n) { return cleared.indexOf(n.id) === -1 && ids.indexOf(n.id) === -1 && n.at > base && seenIds && !seenIds[n.id]; });
     seenIds = {}; list.forEach(function (n) { seenIds[n.id] = 1; });
     if (!fresh.length || !('Notification' in window) || Notification.permission !== 'granted') return;
     if (document.visibilityState === 'visible') return;
@@ -218,36 +239,81 @@
   function renderBell() {
     var badge = document.getElementById('atrg-notify-badge');
     if (!badge) return;
-    var count = unreadCount(current, readIds(), baseline());
+    var count = unreadCount(visibleNotifications(current, clearedIds()), readIds(), baseline());
     badge.textContent = count > 99 ? '99+' : String(count);
     badge.hidden = count === 0;
     var bell = document.getElementById('atrg-notify-bell');
     if (bell) bell.setAttribute('aria-label', 'Notifications, ' + count + ' unread');
   }
+  var suppressClickUntil = 0;
+  function focusAlertTarget(n) {
+    var section = alertSection(n.kind), tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var body = document.getElementById('portal-drawer-body');
+      var el = body && body.querySelector('[data-acc="' + section + '"]');
+      if (el) {
+        clearInterval(timer);
+        var head = el.querySelector('[data-acc-toggle]');
+        if (head && head.getAttribute('aria-expanded') === 'false') head.click();
+        setTimeout(function () {
+          el.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          el.style.outline = '3px solid #e4572e';
+          setTimeout(function () { el.style.outline = ''; }, 2500);
+        }, 80);
+      } else if (tries > 50) clearInterval(timer);
+    }, 100);
+  }
   function renderPanel() {
     var list = document.getElementById('atrg-notify-list');
     if (!list) return;
     var ids = readIds(), base = baseline();
-    if (!current.length) { list.innerHTML = '<p class="portal-muted portal-small">Nothing needs you right now.</p>'; return; }
-    list.innerHTML = current.map(function (n) {
+    var visible = visibleNotifications(current, clearedIds());
+    if (!visible.length) { list.innerHTML = '<p class="atrg-notify-empty">All clear. New alerts will show here.</p>'; return; }
+    list.innerHTML = '<p class="portal-muted" style="font-size:1rem;">Tap an alert to open it. Swipe left, or tap Clear, to remove it.</p>' + visible.map(function (n) {
       var unread = ids.indexOf(n.id) === -1 && (n.actionable || n.at > base);
-      return '<button type="button" class="atrg-notify-item' + (unread ? ' is-unread' : '') + '" data-notify-id="' + esc(n.id) + '">' +
+      return '<div class="atrg-notify-row" data-notify-row="' + esc(n.id) + '">' +
+        '<button type="button" class="atrg-notify-item' + (unread ? ' is-unread' : '') + '" data-notify-id="' + esc(n.id) + '">' +
         '<strong>' + esc(n.title) + '</strong><span>' + esc(n.body || '') + '</span>' +
-        '<small>' + (n.at ? esc(new Date(n.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : '') + '</small></button>';
+        '<small>' + (n.at ? esc(new Date(n.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : '') + '</small></button>' +
+        '<button type="button" class="atrg-notify-clear" data-clear-id="' + esc(n.id) + '" aria-label="Clear this alert">Clear</button></div>';
     }).join('');
+    list.querySelectorAll('[data-clear-id]').forEach(function (btn) {
+      btn.addEventListener('click', function () { clearAlerts([btn.getAttribute('data-clear-id')]); });
+    });
+    list.querySelectorAll('[data-notify-row]').forEach(function (row) {
+      var startX = 0, startY = 0, dx = 0, tracking = false;
+      row.addEventListener('pointerdown', function (e) { startX = e.clientX; startY = e.clientY; dx = 0; tracking = true; });
+      row.addEventListener('pointermove', function (e) {
+        if (!tracking) return;
+        dx = e.clientX - startX;
+        var dy = e.clientY - startY;
+        if (dx < 0 && Math.abs(dx) > Math.abs(dy)) row.style.transform = 'translateX(' + Math.max(dx, -140) + 'px)';
+      });
+      function end(e) {
+        if (!tracking) return;
+        tracking = false;
+        var dy = (e && e.clientY ? e.clientY : startY) - startY;
+        row.style.transform = '';
+        if (isSwipeDelete(dx, dy)) { suppressClickUntil = Date.now() + 600; clearAlerts([row.getAttribute('data-notify-row')]); }
+      }
+      row.addEventListener('pointerup', end);
+      row.addEventListener('pointercancel', end);
+    });
     list.querySelectorAll('[data-notify-id]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        if (Date.now() < suppressClickUntil) return;
         var n = current.filter(function (x) { return x.id === btn.getAttribute('data-notify-id'); })[0];
         if (!n) return;
         var r = readIds(); if (r.indexOf(n.id) === -1) { r.push(n.id); saveRead(r); }
         renderBell(); closePanel();
-        /* Ride the real drawer handlers in portal.js. */
         var probe = document.createElement('button');
         probe.type = 'button'; probe.style.display = 'none';
         if (n.ticketId) probe.setAttribute('data-view-ticket', n.ticketId);
         else if (n.estimateId) probe.setAttribute('data-view-estimate', n.estimateId);
         else return;
         document.body.appendChild(probe); probe.click(); probe.remove();
+        if (n.ticketId) focusAlertTarget(n);
       });
     });
   }
@@ -501,7 +567,11 @@
       '.atrg-notify-wrap{position:relative;display:inline-flex}' +
       '#atrg-notify-badge{position:absolute;top:-6px;right:-6px;background:#e4572e;color:#fff;border-radius:999px;min-width:20px;height:20px;font-size:12px;line-height:20px;text-align:center;padding:0 5px;font-weight:700}' +
       '#atrg-notify-panel{position:fixed;top:64px;right:12px;z-index:95;width:min(420px,calc(100vw - 24px));max-height:76dvh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#123);border:1px solid var(--line,#c9e6df);border-radius:14px;box-shadow:0 18px 50px rgba(10,70,80,.25);padding:1rem}' +
-      '.atrg-notify-item{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#e3efec);padding:.7rem .2rem;cursor:pointer;color:inherit}' +
+      '.atrg-notify-row{display:flex;align-items:stretch;gap:.5rem;border-bottom:1px solid var(--line,#e3efec);touch-action:pan-y;transition:transform .15s}' +
+      '.atrg-notify-item{flex:1;display:block;text-align:left;background:none;border:0;padding:.8rem .2rem;cursor:pointer;color:inherit;font-size:1.05rem;min-height:56px}' +
+      '.atrg-notify-clear{align-self:center;min-height:52px;min-width:76px;font-size:1rem;font-weight:700;border-radius:12px;border:1px solid #e4572e;background:#fff3ee;color:#9c3418;cursor:pointer}' +
+      '.atrg-notify-empty{font-size:1.1rem;padding:1rem .2rem}' +
+      '#atrg-notify-clearall{min-height:56px;font-size:1.05rem;font-weight:700}' +
       '.atrg-notify-item strong,.atrg-notify-item span,.atrg-notify-item small{display:block}' +
       '.atrg-notify-item.is-unread strong{color:#0b6e8c}' +
       '.atrg-notify-toggle{display:flex;gap:.6rem;align-items:center;font-weight:600;min-height:44px}' +
@@ -519,7 +589,8 @@
       '<p class="portal-muted portal-small">New estimates, guest messages, parts in, and call-the-guest alerts.</p>' +
       '<div id="atrg-notify-list"><p class="portal-muted portal-small">Checking…</p></div>' +
       '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;">' +
-      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-readall">Mark all read</button>' +
+      '<button type="button" class="portal-btn" id="atrg-notify-clearall">Clear all alerts</button>' +
+      '<button type="button" class="portal-btn portal-btn-outline" id="atrg-notify-readall">Mark all read</button>' +
       '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-push">Turn on phone push</button>' +
       '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-close">Close</button></div>' +
       '<p class="portal-muted portal-small" id="atrg-notify-push-status"></p>';
@@ -529,6 +600,9 @@
       if (!panel.hidden) { renderPanel(); refresh(); }
     });
     panel.querySelector('#atrg-notify-close').addEventListener('click', closePanel);
+    panel.querySelector('#atrg-notify-clearall').addEventListener('click', function () {
+      clearAlerts(visibleNotifications(current, clearedIds()).map(function (n) { return n.id; }));
+    });
     panel.querySelector('#atrg-notify-readall').addEventListener('click', function () {
       var ids = readIds();
       current.forEach(function (n) { if (ids.indexOf(n.id) === -1) ids.push(n.id); });
