@@ -1,3 +1,11 @@
+/* V176_153_COOWNER_LIST_2026_12_18 (Austin, Dec 18, 2026): co-owner
+   add said success but list stayed empty. Root chain: table insert
+   could fail (customer_id/FK/RLS) and silently fall back to a
+   ticket_notes marker, while loadCoOwners rendered the table result
+   alone whenever the query succeeded — even empty — ignoring markers.
+   Fix: save always writes the marker AND tries the table, list always
+   merges table rows + markers (OFF markers hide removed rows), and
+   the saved person renders immediately. */
 /* V176_152_COOWNER_PHONE_ONLY_2026_12_18 (Austin, Dec 18, 2026): backup
    contact Sonya is phone-only; form refused name+phone with blank email.
    Backup phone OR backup email now works: email optional and gives
@@ -93,6 +101,27 @@
     });
     return Object.keys(byKey).map(function (k) { return byKey[k]; });
   }
+  /* Merge table rows with ticket_notes markers. Markers are the
+     fallback save path, so an empty-but-successful table query must
+     never hide them (v176.153 list bug). An OFF marker newer than a
+     table row hides it; a later CO-OWNER marker brings it back. */
+  function mergeCoOwners(tableRows, notes) {
+    var byKey = {};
+    (tableRows || []).forEach(function (o) { var k = coOwnerKey(o); if (k) byKey[k] = o; });
+    (notes || []).slice().sort(function (a, b) { return ts(a) - ts(b); }).forEach(function (n) {
+      var body = String((n && n.note) || '');
+      try {
+        if (body.indexOf(CO_MARKER) === 0) {
+          var o = JSON.parse(body.slice(CO_MARKER.length)); o.ticket_id = n.ticket_id;
+          var k = coOwnerKey(o);
+          if (k) byKey[k] = Object.assign({}, byKey[k] || {}, o, { id: (byKey[k] && byKey[k].id) || o.id || '' });
+        } else if (body.indexOf(CO_OFF) === 0) {
+          delete byKey[body.slice(CO_OFF.length).trim().toLowerCase()];
+        }
+      } catch (e) {}
+    });
+    return Object.keys(byKey).map(function (k) { return byKey[k]; });
+  }
   /* Pure builder — harness-tested. data: {estimates,messages,tickets,parts,notes} */
   function buildNotifications(data) {
     data = data || {};
@@ -141,7 +170,7 @@
   }
 
   var api = { buildNotifications: buildNotifications, callWhenInState: callWhenInState,
-    coOwnersFromNotes: coOwnersFromNotes, validateCoOwner: validateCoOwner,
+    coOwnersFromNotes: coOwnersFromNotes, mergeCoOwners: mergeCoOwners, validateCoOwner: validateCoOwner,
     coOwnerKey: coOwnerKey, coOwnerKind: coOwnerKind, formatPhone: formatPhone, unreadCount: unreadCount, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -366,18 +395,24 @@
       var t = (tr && tr.data) || {};
       card.setAttribute('data-customer-id', t.customer_id || '');
       var primary = t.customer_name || 'Primary guest';
-      function fromNotes() {
-        client.from('ticket_notes').select('*').eq('ticket_id', ticketId).ilike('note', '%CO-OWNER%')
-          .order('created_at', { ascending: true }).then(function (r) {
-            renderCoOwners(card, coOwnersFromNotes((r && r.data) || []), primary);
-          }).catch(function () { renderCoOwners(card, [], primary); });
-      }
-      if (!t.customer_id) { fromNotes(); return; }
-      client.from('guest_co_owners').select('*').eq('customer_id', t.customer_id)
-        .then(function (r) {
-          if (r && !r.error && r.data) renderCoOwners(card, r.data, primary);
-          else fromNotes(); /* table not created yet — markers carry it */
-        }).catch(fromNotes);
+      /* Always merge table + markers: a successful empty table query
+         used to hide marker-saved co-owners (v176.153 bug). */
+      var notesP = client.from('ticket_notes').select('*').eq('ticket_id', ticketId).ilike('note', '%CO-OWNER%')
+        .order('created_at', { ascending: true })
+        .then(function (r) { return (r && !r.error && r.data) || []; }).catch(function () { return []; });
+      var tableP = t.customer_id
+        ? client.from('guest_co_owners').select('*').eq('customer_id', t.customer_id)
+            .then(function (r) { return (r && !r.error && r.data) || []; }).catch(function () { return []; })
+        : Promise.resolve([]);
+      /* Also catch rows saved under this ticket if customer_id drifted. */
+      var ticketP = client.from('guest_co_owners').select('*').eq('ticket_id', ticketId)
+        .then(function (r) { return (r && !r.error && r.data) || []; }).catch(function () { return []; });
+      Promise.all([tableP, ticketP, notesP]).then(function (res) {
+        var rows = res[0].concat(res[1].filter(function (o) {
+          return !res[0].some(function (x) { return x.id && x.id === o.id; });
+        }));
+        renderCoOwners(card, mergeCoOwners(rows, res[2]), primary);
+      });
     }).catch(function () { renderCoOwners(card, [], 'Primary guest'); });
   }
   function addCoOwner(ticketId, card) {
@@ -411,9 +446,20 @@
           return p.then(function (r2) { return (r2 && r2.error) ? marker() : r2; }).catch(marker);
         }).catch(marker);
       }
-      var p = customerId ? saveRow() : marker();
-      p.then(function (r) {
-        if (r && r.error) { status.textContent = 'Could not save — try again.'; return; }
+      /* Dual-write: marker always (list merges it, so the person can
+         never vanish), table row too for sign-in access. Success only
+         if at least one path truly saved. */
+      var tableP = customerId ? saveRow().then(function (r) { return !(r && r.error); }).catch(function () { return false; })
+                              : Promise.resolve(false);
+      var markerP = marker().then(function (r) { return !(r && r.error); }).catch(function () { return false; });
+      Promise.all([tableP, markerP]).then(function (res) {
+        if (!res[0] && !res[1]) { status.textContent = 'Could not save — try again.'; return; }
+        /* Show immediately, then reload merged list. */
+        var box = card.querySelector('#atrg-coowners');
+        if (box && box.textContent.indexOf(v.name) === -1) {
+          renderCoOwners(card, [{ name: v.name, email: v.email, phone: v.phone }],
+            (box.querySelector('strong') || {}).textContent || 'Primary guest');
+        }
         status.textContent = v.kind === 'signin'
           ? v.name + ' added as co-owner. They sign in with ' + v.email + ' to see this account and ticket.'
           : v.name + ' added as a backup contact at ' + v.phone + '. Phone-only, so no sign-in — add an email later if they need access.';
