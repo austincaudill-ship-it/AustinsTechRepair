@@ -4593,7 +4593,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-151"></script>
+  <script src="script.js?v=176-154"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -11286,7 +11286,7 @@ html[data-theme="dark"] .ghub-greet-line #ghub-greet{color:var(--ink,#EAF6F3)}
 .ghub-signblock h4{margin:.1rem 0 .5rem}
 .ghub-docbtns{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.35rem}
 /* V176_148_HUB_SEPARATION_DOCS_VISUAL_2026_12_18: phone-first simple guest start, big cards, no sideways slide. */
-#guest-hub{overflow-x:hidden}.ghub-panel{min-width:0;overflow-x:hidden}.v148-start{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}.v148-card{min-height:84px;text-align:left;border:2px solid #0E7C86;border-radius:16px;background:linear-gradient(135deg,#E6F7F5,#FFF3E4);color:#12303A;padding:14px;font:inherit;cursor:pointer}.v148-card strong{display:block;font-size:1.08rem;margin:.25rem 0}.v148-card span{font-size:.92rem}.v148-card i{font-size:1.25rem;color:#D94F2B}.ghub-docline{border:2px solid #C9E6DF;border-radius:16px;padding:14px;margin:.7rem 0;background:rgba(255,255,255,.55)}.ghub-docline .btn{min-height:48px;flex:1}.v148-state{display:inline-block;border-radius:999px;padding:.2rem .6rem;background:#FFF3E4;color:#7A3B00;font-weight:700}.v148-state.signed{background:#E2F5E9;color:#14532D}@media(max-width:560px){.v148-start{grid-template-columns:1fr}.v148-card{min-height:76px}}
+#guest-hub{overflow-x:hidden}.ghub-panel{min-width:0;overflow-x:hidden}.v148-start{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}.v148-card{min-height:84px;text-align:left;border:2px solid #0E7C86;border-radius:16px;background:linear-gradient(135deg,#E6F7F5,#FFF3E4);color:#12303A;padding:14px;font:inherit;cursor:pointer}.v148-card strong{display:block;font-size:1.08rem;margin:.25rem 0}.v148-card span{font-size:.92rem}.v148-card i{font-size:1.25rem;color:#D94F2B}.ghub-docline{color:#12303A}.ghub-docline .ghub-muted{color:#33565F}html[data-theme="dark"] .ghub-docline{color:#F2F7F5;background:rgba(10,35,45,.85)}html[data-theme="dark"] .ghub-docline .ghub-muted{color:#C7D8D5}.ghub-docline{border:2px solid #C9E6DF;border-radius:16px;padding:14px;margin:.7rem 0;background:rgba(255,255,255,.55)}.ghub-docline .btn{min-height:48px;flex:1}.v148-state{display:inline-block;border-radius:999px;padding:.2rem .6rem;background:#FFF3E4;color:#7A3B00;font-weight:700}.v148-state.signed{background:#E2F5E9;color:#14532D}@media(max-width:560px){.v148-start{grid-template-columns:1fr}.v148-card{min-height:76px}}
 .ghub-search-blockbreak{height:1px;background:var(--line,#C9E6DF);margin:.55rem 0}
 .ghub-details{margin-bottom:.9rem}
 .ghub-details summary{cursor:pointer;font-weight:800;font-size:1rem;padding:.7rem .9rem;background:#FFFFFF;border:1px solid #C9E6DF;border-radius:1rem;list-style:none;display:flex;align-items:center;gap:.6rem}
@@ -12373,8 +12373,12 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
   /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): a signature on a standard document is GOOD FOREVER — the three documents are fixed and identical for every guest and repair, never changed or customized per ticket, so one signature per document per guest covers every ticket they ever have. A signature saved with no ticket (a pre-signature) is stored with ticket_id null against the guest's account; every read merges those standing signatures with the ticket's own rows, and ghubLatestSig never looks at ticket_id, so the standing signature wins exactly like a ticket row. The SQL that allows a null ticket_id and its RLS branches ships in document-signatures-presign.sql and must run before this publish. */
   function ghubStandingSigs() {
     if (!sb) return Promise.resolve([]);
+    /* V176_154_SIGN_ALL_2026_12_18: standing signatures hook to every account this signer belongs to — own record, co-owner primary accounts, and rows they signed with their own email — so a co-owner sees the primary guest's signed documents and vice versa. */
     var q = sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').is('ticket_id', null).order('signed_at', { ascending: false });
-    if (cust && cust.id) q = q.eq('customer_id', cust.id);
+    var ids154 = (window.atrCoOwnerCustomerIds && window.atrCoOwnerCustomerIds.length) ? window.atrCoOwnerCustomerIds.slice() : [];
+    if (cust && cust.id && ids154.indexOf(cust.id) === -1) ids154.push(cust.id);
+    if (ids154.length && user && user.email) q = q.or('customer_id.in.(' + ids154.join(',') + '),signer_email.ilike.' + user.email);
+    else if (ids154.length) q = q.in('customer_id', ids154);
     else if (user && user.email) q = q.eq('signer_email', user.email);
     else return Promise.resolve([]);
     return q.then(function (res) { return (res && res.data) || []; }).catch(function () { return []; });
@@ -12487,7 +12491,10 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
     return ticketP.then(function (row) {
       if (row) return row;
       var q = sb.from('document_signatures').select('signer_name,signed_at,signature_image').eq('document_type', type).is('ticket_id', null).order('signed_at', { ascending: false }).limit(1);
-      if (cust && cust.id) q = q.eq('customer_id', cust.id);
+      var ids154b = (window.atrCoOwnerCustomerIds && window.atrCoOwnerCustomerIds.length) ? window.atrCoOwnerCustomerIds.slice() : [];
+      if (cust && cust.id && ids154b.indexOf(cust.id) === -1) ids154b.push(cust.id);
+      if (ids154b.length && user && user.email) q = q.or('customer_id.in.(' + ids154b.join(',') + '),signer_email.ilike.' + user.email);
+      else if (ids154b.length) q = q.in('customer_id', ids154b);
       else if (user && user.email) q = q.eq('signer_email', user.email);
       else return null;
       return pick(q);
@@ -12583,24 +12590,28 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         done();
       }).catch(function () { btn.textContent = 'Download unavailable.'; setTimeout(done, 2500); });
   }
-  function ghubSignBoth() {
+  /* V176_154_SIGN_ALL_2026_12_18 (Austin, Dec 18, 2026: Sonya had issues signing; one sign for all): ONE typed name, ONE agree box, ONE tap signs every unsigned standard document — Repair Authorization, 1-Year Warranty, and Media Release — in a single insert, so the signed state hooks to all documents at once. Rows carry the anchor ticket owner's customer_id (a co-owner signing hooks to the primary guest account staff read), with the signer's own name and email. */
+  function v176_154MissingTypes() {
+    return GHUB_STD_DOCS.map(function (d) { return d.type; }).filter(function (t) { return !ghubLatestSig(ghubSigs, t); });
+  }
+  function v176_154BlockReady() {
+    if (!window.__atrDocsRead || !window.__atrDocsRead.has) return false;
+    return v176_154MissingTypes().every(function (t) { return window.__atrDocsRead.has(t, null); });
+  }
+  function ghubSignAll() {
     var agree = $('ghub-sign-agree'), nameEl = $('ghub-sign-name'), msg = $('ghub-sign-msg'), go = $('ghub-sign-go');
     var anchor = ghubAnchorTicket();
-    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: signing works with no anchor ticket — the rows are stored with a null ticket_id as standing signatures on the guest's account. */
     if (!agree || !nameEl || !sb || !user) return;
     var name = (nameEl.value || '').trim();
     if (!agree.checked) { if (msg) msg.textContent = 'Tick the box to agree first.'; return; }
     if (!name) { if (msg) msg.textContent = 'Please type your full name first.'; nameEl.focus(); return; }
-    if (msg) msg.textContent = 'Signing…';
-    if (go) go.disabled = true;
-    var types = [];
-    if (!ghubLatestSig(ghubSigs, 'agreement')) types.push('agreement');
-    if (!ghubLatestSig(ghubSigs, 'warranty')) types.push('warranty');
+    var types = v176_154MissingTypes();
     if (!types.length) { renderDocs(); return; }
-    /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): second lock — the button is disabled until each document is read, and this guard stops a sign attempt while locked from writing anything. */
-    var v117unread = types.filter(function (t) { return !(window.__atrDocsRead && window.__atrDocsRead.has && window.__atrDocsRead.has(t, null)); });
-    if (v117unread.length) { if (msg) msg.textContent = 'Please read each document first — open View and scroll to the bottom.'; if (go) go.disabled = false; return; }
-    var rows = types.map(function (t) { return { ticket_id: anchor ? anchor.id : null, customer_id: cust ? cust.id : null, document_type: t, document_path: null, signer_name: name, signer_email: user.email }; });
+    if (!v176_154BlockReady()) { if (msg) msg.textContent = 'Please read each document first — open View on each one and scroll to the bottom.'; if (go) go.disabled = false; return; }
+    if (msg) msg.textContent = 'Signing all your documents…';
+    if (go) go.disabled = true;
+    var ownerId = (anchor && anchor.customer_id) || (cust && cust.id) || null;
+    var rows = types.map(function (t) { return { ticket_id: anchor ? anchor.id : null, customer_id: ownerId, document_type: t, document_path: null, signer_name: name, signer_email: user.email }; });
     sb.from('document_signatures').insert(rows).then(function (res) {
       if (res.error) throw res.error;
       renderDocs();
@@ -12609,40 +12620,18 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
       if (go) go.disabled = false;
     });
   }
-  function ghubSignMedia(btn) {
-    var anchor = ghubAnchorTicket();
-    /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: the Media Release signs with no anchor ticket too — a null ticket_id stores it as a standing signature. */
-    if (!sb || !user || !cust) return;
-    /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): second lock — the one-tap Sign stays locked until the Media Release has been read to the bottom in the viewer. */
-    if (!window.__atrDocsRead || !window.__atrDocsRead.has || !window.__atrDocsRead.has('media', null)) { btn.textContent = 'Read it first — open View and scroll to the bottom.'; btn.disabled = true; return; }
-    var old = btn.textContent; btn.textContent = 'Signing…'; btn.disabled = true;
-    sb.from('document_signatures').insert([{ ticket_id: anchor ? anchor.id : null, customer_id: cust.id, document_type: 'media', document_path: null, signer_name: cust.name || '', signer_email: user.email }]).then(function (res) {
-      if (res.error) throw res.error;
-      renderDocs();
-    }).catch(function () { btn.textContent = 'That did not save — try again.'; btn.disabled = false; });
-  }
   /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): the sign block unlocks only when every document it would sign has been read to the bottom in the viewer. Fail-closed: a missing read store reads as unread. */
-  function v176_117BlockReady(needA, needW) {
-    if (!window.__atrDocsRead || !window.__atrDocsRead.has) return false;
-    if (needA && !window.__atrDocsRead.has('agreement', null)) return false;
-    if (needW && !window.__atrDocsRead.has('warranty', null)) return false;
-    return true;
-  }
+  function v176_117BlockReady(needA, needW) { return v176_154BlockReady(); } /* V176_154: readiness covers every unsigned document, media included */
   /* V176_117_SCROLL_TO_ACCEPT_2026_12_10: the viewer posts 'atr-doc-read' while the overlay covers this panel — unlock the sign controls live so the guest never has to reload or reopen Documents. A later renderDocs repaint renders the same states from the same flags. */
   window.atrDocReadRefresh = function () {
     try {
       var go = document.getElementById('ghub-sign-go');
       if (go) {
-        var ready = v176_117BlockReady(!ghubLatestSig(ghubSigs, 'agreement'), !ghubLatestSig(ghubSigs, 'warranty'));
+        var ready = v176_154BlockReady();
         go.disabled = !ready;
         var hint = document.getElementById('ghub-sign-read-hint');
         if (hint) hint.hidden = ready;
       }
-      var mediaRead = !!(window.__atrDocsRead && window.__atrDocsRead.has && window.__atrDocsRead.has('media', null));
-      var mediaBtns = document.querySelectorAll('[data-ghub-doc="sign-media"]');
-      for (var i = 0; i < mediaBtns.length; i++) mediaBtns[i].disabled = !mediaRead;
-      var notes = document.querySelectorAll('.ghub-read-note[data-type="media"]');
-      for (var j = 0; j < notes.length; j++) notes[j].hidden = mediaRead;
     } catch (e) { /* fail-soft: the next renderDocs repaint still enforces the lock */ }
   };
   function renderDocs() {
@@ -12657,10 +12646,10 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
           if (kind === 'retry') { renderDocs(); return; } if (kind === 'view') ghubPreviewDoc(type, tid);
           if (kind === 'resign') ghubPreviewDoc(type, tid, true); /* V173_RESIGN_2026_11_18 */
           if (kind === 'download') ghubDownloadDoc(btn, type, tid);
-          if (kind === 'sign-media') ghubSignMedia(btn);
+          if (kind === 'sign-media') ghubSignAll(); /* V176_154 legacy hook */
           return;
         }
-        if (e.target && e.target.id === 'ghub-sign-go') ghubSignBoth();
+        if (e.target && e.target.id === 'ghub-sign-go') ghubSignAll();
       });
     }
     var head = '<p class="ghub-muted">These are your documents — read them here and sign them when you are ready. Once a document is signed, it stays right here in Documents, so it is easy to find.</p>'; /* V176_6_DOCS_HOME_2026_11_19 (Austin, Nov 19, 2026): signed documents live in Documents, not in the ticket - putting them in the ticket hides them. */
@@ -12701,25 +12690,24 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="view" data-type="' + s.type + '">View</button>';
         html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="download" data-type="' + s.type + '">Download</button>';
         /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): the Media Release Sign button starts locked until the document has been read to the bottom in the viewer. */
-        if (s.type === 'media' && user) html += '<button class="btn btn-primary btn-sm" type="button" data-ghub-doc="sign-media" data-type="media"' + (v117MediaRead ? '' : ' disabled') + '>Sign</button>';
-        if (s.type === 'media' && user && !v117MediaRead) html += '<p class="ghub-muted ghub-read-note" data-type="media">Read the Media Release first — open View and scroll to the bottom.</p>';
+        if (user) html += '<p class="ghub-muted">Signs with your one signature below — read it with View first.</p>'; /* V176_154 one sign for all */
         html += '</div></div>';
       });
       var needA = !ghubLatestSig(ghubSigs, 'agreement'), needW = !ghubLatestSig(ghubSigs, 'warranty'), needM = !ghubLatestSig(ghubSigs, 'media');
       if (!tickets.length) {
         html += '<p class="ghub-muted">No service estimates on your account yet — the documents above are yours to read any time.</p>';
       }
-      if (user && (needA || needW)) {
+      if (user && (needA || needW || needM)) { /* V176_154 */
         /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): Sign both documents starts locked until every unsigned document in this block has been read to the bottom in the viewer. */
         var v117BlockReady = v176_117BlockReady(needA, needW);
         html += '<div class="ghub-signblock" id="ghub-signblock"><h4>Sign your documents</h4>' +
-            '<p class="ghub-muted">One signature covers both the Repair Authorization and Service Agreement and the 1-Year Limited Warranty.</p>' +
+            '<p class="ghub-muted">One signature signs all your documents: the Repair Authorization and Service Agreement, the 1-Year Limited Warranty, and the Media Release.</p>' +
             '<p class="ghub-muted" id="ghub-sign-read-hint"' + (v117BlockReady ? ' hidden' : '') + '>Please read each document first — open View and scroll to the bottom.</p>' +
-            '<label class="atr-check"><input type="checkbox" id="ghub-sign-agree"> <span>I agree to the Repair Authorization and Service Agreement and the 1-Year Limited Warranty.</span></label>' +
+            '<label class="atr-check"><input type="checkbox" id="ghub-sign-agree"> <span>I agree to the Repair Authorization and Service Agreement, the 1-Year Limited Warranty, and the Media Release.</span></label>' +
             '<label class="acct-field"><span>Print your full name</span><input type="text" id="ghub-sign-name" autocomplete="name" placeholder="Type your full name" value="' + esc(cust && cust.name ? cust.name : '') + '"></label>' +
             '<p class="ghub-muted">Date: ' + esc(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '</p>' +
-            '<p><button class="btn btn-primary btn-sm" type="button" id="ghub-sign-go"' + (v117BlockReady ? '' : ' disabled') + '>Sign both documents</button> <span class="ghub-muted" id="ghub-sign-msg"></span></p></div>';
-      } else if (user && !needM) {
+            '<p><button class="btn btn-primary btn-sm" type="button" id="ghub-sign-go"' + (v117BlockReady ? '' : ' disabled') + '>Sign all my documents</button> <span class="ghub-muted" id="ghub-sign-msg"></span></p></div>';
+      } else if (user && !needA && !needW && !needM) { /* V176_154 */
         /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05 (Austin, Dec 5, 2026): a returning guest is told plainly their documents are already on file — no sign demand when every document is signed. The demand block above only ever lists documents with no signature on file. */
         html += '<p class="ghub-muted">Your documents are already on file — you do not need to sign again.</p>';
       }

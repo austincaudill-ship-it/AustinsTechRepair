@@ -8182,7 +8182,7 @@ document.addEventListener('click', function (e) {
 (function () {
   var SUPABASE_URL = 'https://lyujxpuicarblpkdzuuc.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dWp4cHVpY2FyYmxwa2R6dXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNjAxMjQsImV4cCI6MjEwNzczNjEyNH0.io4qD7pw878Xx97yoS6xzclO33aa4QYKENpwIyZ06xg';
-  var DOC_LABELS = { agreement: 'Repair Authorization and Service Agreement', estimate: 'Estimate', invoice: 'Invoice', terms: 'Terms & Conditions', warranty: '1-Year Limited Warranty' };
+  var DOC_LABELS = { agreement: 'Repair Authorization and Service Agreement', estimate: 'Estimate', invoice: 'Invoice', terms: 'Terms & Conditions', warranty: '1-Year Limited Warranty', media: 'Media Release' };
   var COMPLETE = { 'Completed': true, 'Paid & Closed': true };
 
   var sb = null;
@@ -8258,7 +8258,7 @@ document.addEventListener('click', function (e) {
      * Only the painting below touches the DOM. */
     var rows = [];
     tickets.forEach(function (t) {
-      var tSigs = sigs.filter(function (x) { return x.ticket_id === t.id; });
+      var tSigs = sigs.filter(function (x) { return x.ticket_id === t.id || !x.ticket_id; }); /* V176_154 standing signatures hook to every ticket */
       var tDocs = docs.filter(function (x) { return x.ticket_id === t.id; });
       var agSig = currentSignatureFor(tSigs, 'agreement', null);
       if (!agSig && agreementNeedsSignature(t, tSigs)) {
@@ -8273,12 +8273,12 @@ document.addEventListener('click', function (e) {
        * published texts, rendered by view-doc.html. A completed
        * ticket lists only the ones already signed. */
       if (!COMPLETE[t.status]) {
-        ['warranty'].forEach(function (stdType) {
+        ['warranty', 'media'].forEach(function (stdType) { /* V176_154 media rides the same list */
           var stdSig = currentSignatureFor(tSigs, stdType, null);
           rows.push({ ticket: t, type: stdType, filedAt: t.created_at, signed: stdSig || null });
         });
       } else {
-        ['warranty'].forEach(function (stdType) {
+        ['warranty', 'media'].forEach(function (stdType) {
           var stdSig2 = currentSignatureFor(tSigs, stdType, null);
           if (stdSig2) rows.push({ ticket: t, type: stdType, filedAt: t.created_at, signed: stdSig2 });
         });
@@ -8382,7 +8382,7 @@ document.addEventListener('click', function (e) {
       '<div class="atr-signmodal" role="dialog" aria-label="Sign your ' + esc(label.toLowerCase()) + '">' +
       '<h3>Sign your ' + esc(label.toLowerCase()) + '</h3>' +
       '<p><strong>' + esc(label) + '</strong> — ' + esc(deviceWording(row.ticket)) + ' (Ticket #' + esc(shortCode(row.ticket.id)) + ')</p>' +
-      '<p>By signing, you confirm you have read this document and agree to it. Your signature is recorded with your name and today&rsquo;s date.</p>' +
+      '<p>By signing, you confirm you have read this document and agree to it. One signature signs all your standard documents. Your signature is recorded with your name and today&rsquo;s date.</p>' +
       '<label for="atr-signdoc-name">Your full name</label>' +
       '<input id="atr-signdoc-name" type="text" autocomplete="name" placeholder="Type your full name">' +
       '<label>Draw your signature</label>' +
@@ -8458,15 +8458,22 @@ document.addEventListener('click', function (e) {
          * the database only accepts a signature whose signer email
          * matches the signed-in user, so nobody can sign for someone
          * else. */
-        return sb.from('document_signatures').insert([{
-          ticket_id: ticketId,
-          customer_id: (s && s.id) || null,
-          document_type: type,
-          document_path: row.path || null,
-          signer_name: name,
-          signer_email: user.email,
-          signature_image: (signPad && signPad.getDataUrl()) || null /* V173_SIGNATURE_ON_LINE_2026_11_18: the drawn signature is stored with the row now (column added by the staged optional-signature-image.sql — it must run before the v173 publish, or this insert fails). A typed-only signature stores null and renders the name in script on the line. */
-        }]);
+        /* V176_154_SIGN_ALL_2026_12_18: signing any standard document signs every unsigned standard document in one insert; filed estimate/invoice copies still sign as themselves. customer_id is the ticket owner's, so a co-owner signature hooks to the primary account. */
+        var std154 = ['agreement', 'warranty', 'media'];
+        var img154 = (signPad && signPad.getDataUrl()) || null;
+        var owner154 = (row.ticket && row.ticket.customer_id) || (s && s.id) || null;
+        if (std154.indexOf(type) === -1) {
+          return sb.from('document_signatures').insert([{ ticket_id: ticketId, customer_id: owner154, document_type: type, document_path: row.path || null, signer_name: name, signer_email: user.email, signature_image: img154 }]);
+        }
+        return Promise.all([
+          sb.from('document_signatures').select('document_type').eq('ticket_id', ticketId),
+          sb.from('document_signatures').select('document_type').is('ticket_id', null).eq('customer_id', owner154)
+        ]).then(function (pair) {
+          var have = {};
+          ((pair[0] && pair[0].data) || []).concat((pair[1] && pair[1].data) || []).forEach(function (r) { if (r) have[r.document_type] = true; });
+          var types154 = std154.filter(function (t) { return t === type || !have[t]; });
+          return sb.from('document_signatures').insert(types154.map(function (t) { return { ticket_id: ticketId, customer_id: owner154, document_type: t, document_path: null, signer_name: name, signer_email: user.email, signature_image: img154 }; }));
+        });
       }).then(function (res) {
         if (res && res.error) throw res.error;
         close();
@@ -8509,8 +8516,11 @@ document.addEventListener('click', function (e) {
     if (!s || !s.id || !sb) { if (box) box.hidden = true; return Promise.resolve(); }
     if (box) box.hidden = false;
     if (list) list.innerHTML = '<p class="acct-muted">Loading your documents…</p>';
-    return sb.from('tickets').select('id,device_type,brand,model,status,created_at')
-      .eq('customer_id', s.id)
+    /* V176_154: a co-owner sees the primary guest's tickets here too. */
+    var coIds154 = (window.atrCoOwnerCustomerIds && window.atrCoOwnerCustomerIds.length) ? window.atrCoOwnerCustomerIds.slice() : [s.id];
+    if (coIds154.indexOf(s.id) === -1) coIds154.push(s.id);
+    return sb.from('tickets').select('id,device_type,brand,model,status,created_at,customer_id')
+      .in('customer_id', coIds154)
       .order('created_at', { ascending: false })
       .limit(50)
       .then(function (tres) {
@@ -8522,7 +8532,7 @@ document.addEventListener('click', function (e) {
         }
         var ids = tickets.map(function (t) { return t.id; });
         /* V176_102_HUB_DOCS_NO_TICKET_2026_12_05: merge the guest's standing signatures (ticket_id null — one signature per document, good forever) with the ticket rows, so every ticket shows its documents signed without a fresh signature. currentSignatureFor only reads document_type + signed_at, so merged rows need no other change. A failed standing read falls back to no standing rows rather than failing the whole list. */
-        var standingQ = sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').is('ticket_id', null).eq('customer_id', s.id).order('signed_at', { ascending: false })
+        var standingQ = sb.from('document_signatures').select('id,ticket_id,document_type,signer_name,signed_at').is('ticket_id', null).in('customer_id', coIds154).order('signed_at', { ascending: false }) /* V176_154 */
           .then(function (r) { return r; }).catch(function () { return { data: [] }; });
         return Promise.all([
           sb.from('ticket_documents').select('id,ticket_id,doc_type,storage_path,created_at').in('ticket_id', ids),
