@@ -8392,7 +8392,7 @@ document.addEventListener('click', function (e) {
       '</div>' +
       '<button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-pad-clear">Clear signature</button>' +
       '<p class="atr-signmodal-note">Your typed name shows as your signature — drawing is optional.</p>' +
-      '<p class="atr-signmodal-note" id="atr-signdoc-read-hint">Please read the document first — use Preview, scroll to the bottom, then sign here.</p>' +
+      '<p class="atr-signmodal-note" id="atr-signdoc-read-hint" style="font-size:18px">Step 1: Tap Preview and scroll to the end. Step 2: Type your name and tap Sign.</p><p><button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-read-fallback" style="min-height:56px;font-size:18px;padding:14px 20px">I read to the end</button></p>' +
       '<p class="atr-signmodal-err" id="atr-signdoc-err" hidden></p>' +
       '<div class="atr-signmodal-btns">' +
       '<button type="button" class="acct-signdoc-btn" id="atr-signdoc-go">Sign</button>' +
@@ -8406,6 +8406,16 @@ document.addEventListener('click', function (e) {
     var v117ReadHint = overlay.querySelector('#atr-signdoc-read-hint');
     var v117DocRead = !!(window.__atrDocsRead && window.__atrDocsRead.has && window.__atrDocsRead.has(type, ticketId));
     if (!v117DocRead) { goBtn.disabled = true; } else if (v117ReadHint) { v117ReadHint.hidden = true; }
+    var readFallback156 = overlay.querySelector('#atr-signdoc-read-fallback');
+    if (readFallback156) {
+      if (v117DocRead) readFallback156.hidden = true;
+      readFallback156.addEventListener('click', function () {
+        if (window.__atrDocsRead && window.__atrDocsRead.mark) window.__atrDocsRead.mark(type, ticketId);
+        goBtn.disabled = false; readFallback156.hidden = true;
+        if (v117ReadHint) { v117ReadHint.textContent = 'Read \u2713 Now type your name and tap Sign.'; v117ReadHint.hidden = false; }
+      });
+    }
+    goBtn.style.minHeight = '56px'; goBtn.style.fontSize = '19px'; input.style.minHeight = '56px'; input.style.fontSize = '20px'; /* V176_156 */
     input.value = (s && s.name) || '';
     input.focus();
     /* V169_SIGN_PAD_2026_11_18: the same finger pad as the viewer — the drawing is

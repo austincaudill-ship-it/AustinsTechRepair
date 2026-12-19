@@ -22,7 +22,7 @@
    * at once. A signed-out guest would see "Sign" beside
    * "Sign in to sign". */
   [hidden] { display: none !important; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f4f4f6; color: #1c1c1e; }
+  body { margin: 0; font-size:18px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #f4f4f6; color: #1c1c1e; }
   @media (prefers-color-scheme: dark) { body { background: #111; color: #f2f2f7; } }
   .vd-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #e5e5ea; flex-wrap: wrap; }
   @media (prefers-color-scheme: dark) { .vd-top { background: #1c1c1e; border-bottom-color: #38383a; } }
@@ -32,7 +32,7 @@
   .vd-title { margin-left: auto; font-size: 14px; font-weight: 600; color: #6e6e73; }
   @media (prefers-color-scheme: dark) { .vd-title { color: #a1a1a6; } }
   .vd-actions { display: flex; gap: 8px; padding: 10px 16px; flex-wrap: wrap; }
-  .vd-btn { appearance: none; border: 1px solid #c7c7cc; background: #fff; color: #1c1c1e; border-radius: 10px; padding: 9px 14px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+  .vd-btn { appearance: none; border: 2px solid #c7c7cc; background: #fff; color: #1c1c1e; border-radius: 14px; padding: 14px 20px; min-height:56px; font-size: 18px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
   @media (prefers-color-scheme: dark) { .vd-btn { background: #2c2c2e; color: #f2f2f7; border-color: #48484a; } }
   .vd-btn--primary { background: #0057b8; border-color: #0057b8; color: #fff; }
   .vd-btn--primary:disabled { opacity: .55; cursor: default; }
@@ -40,13 +40,14 @@
   .vd-sign { margin: 0 16px 12px; padding: 14px; border: 2px solid #0057b8; border-radius: 12px; background: #fff; }
   @media (prefers-color-scheme: dark) { .vd-sign { background: #1c1c1e; } }
   .vd-sign h2 { margin: 0 0 6px; font-size: 16px; }
-  .vd-sign p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #3a3a3c; }
+  .vd-sign p { margin: 0 0 10px; font-size: 18px; line-height: 1.5; color: #3a3a3c; }
   @media (prefers-color-scheme: dark) { .vd-sign p { color: #d1d1d6; } }
   .vd-sign label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-  .vd-sign input { width: 100%; padding: 10px 12px; font-size: 16px; border: 1px solid #c7c7cc; border-radius: 10px; background: #fff; color: #1c1c1e; }
+  .vd-sign input { width: 100%; padding: 16px; min-height:56px; font-size: 20px; border: 1px solid #c7c7cc; border-radius: 10px; background: #fff; color: #1c1c1e; }
   @media (prefers-color-scheme: dark) { .vd-sign input { background: #2c2c2e; color: #f2f2f7; border-color: #48484a; } }
   .vd-sign .vd-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
   .vd-note { font-size: 13px; color: #6e6e73; margin-top: 8px; }
+  .vd-read-progress{height:10px;border-radius:999px;background:#E5E5EA;overflow:hidden;margin:8px 0}.vd-read-progress i{display:block;height:100%;width:0;background:#0E9594;transition:width .2s}.vd-read-state{font-weight:800;color:#7A3B00}.vd-read-state.done{color:#146314}html[data-theme="dark"] .vd-read-state{color:#FFD166}html[data-theme="dark"] .vd-read-state.done{color:#7BDDB4} /* V176_156 */
   @media (prefers-color-scheme: dark) { .vd-note { color: #a1a1a6; } }
   .vd-signed { color: #146314; font-weight: 700; } @media (prefers-color-scheme: dark) { .vd-signed { color: #7BDDB4; } .vd-error { color: #FF9D94; } } html[data-theme="dark"] .vd-signed { color: #7BDDB4; } html[data-theme="dark"] .vd-error { color: #FF9D94; } /* V176_154 visible in dark */
   .vd-error { color: #b3261e; font-weight: 600; }
@@ -124,7 +125,7 @@
     <!-- V171_DOC_SIGNER_2026_11_18 (Austin, Nov 18, 2026): the document comes first and the sign
          controls stay out of reach until the guest has scrolled to the bottom
          of it — then I Agree / I Decline appear. -->
-    <p class="vd-note" id="vd-gate-note">Please read the whole document first — scroll to the bottom, and the I Agree and I Decline buttons will appear here.</p>
+    <p class="vd-note" id="vd-gate-note" style="font-size:19px;color:inherit">Welcome. Please read this paper. Step 1: Scroll down to the end. Step 2: Tap I Agree. That is all. If you get stuck, call or text (937) 280-6243.</p><p class="vd-read-state" id="vd-read-state">Keep scrolling down</p><div class="vd-read-progress" aria-hidden="true"><i id="vd-read-bar"></i></div><div class="vd-row"><button class="vd-btn" type="button" id="vd-read-fallback" hidden>I read to the end</button></div>
     <div class="vd-row" id="vd-agree-row" hidden>
       <button class="vd-btn vd-btn--primary" type="button" id="vd-agree-btn">I Agree</button>
       <button class="vd-btn" type="button" id="vd-decline-btn">I Decline</button>
@@ -288,14 +289,78 @@
   var vdDeclineNote = document.getElementById('vd-decline-note');
   var vdAgreeBtn = document.getElementById('vd-agree-btn');
   var vdDeclineBtn = document.getElementById('vd-decline-btn');
+  /* V176_156_SCROLL_GATE_2026_12_18 (Austin: scroll bonded to signature,
+     sometimes not working): iOS Safari may scroll the outer page, the
+     document iframe, or only move the visual viewport when zoomed/the
+     keyboard bar moves. Any scroller reaching its bottom marks read.
+     Progress is visible, short documents open at once, and a manual
+     attestation appears after 3 seconds so detection can never strand
+     a guest who did read it. */
+  var vdGateStartedAt = 0, vdGateTimer = null;
+  function vdScrollRatio(top, view, total) {
+    total = Number(total) || 0; view = Number(view) || 0; top = Number(top) || 0;
+    if (!total || total <= view + 24) return 1;
+    return Math.max(0, Math.min(1, (top + view) / total));
+  }
+  function vdGateProgress() {
+    var ratios = [];
+    var doc = document.documentElement, body = document.body;
+    var outerTotal = Math.max(doc ? doc.scrollHeight : 0, body ? body.scrollHeight : 0, doc ? doc.offsetHeight : 0, body ? body.offsetHeight : 0);
+    var outerTop = Math.max(window.scrollY || 0, doc ? doc.scrollTop : 0, body ? body.scrollTop : 0);
+    var vv = window.visualViewport;
+    var outerView = Math.max(window.innerHeight || 0, doc ? doc.clientHeight : 0, vv ? vv.height : 0);
+    ratios.push(vdScrollRatio(outerTop, outerView, outerTotal));
+    try {
+      var fr = document.getElementById('vd-frame');
+      if (fr && fr.getBoundingClientRect) {
+        var rect = fr.getBoundingClientRect();
+        if (rect.height > 0) ratios.push(vdScrollRatio(Math.max(0, -rect.top), outerView, rect.height));
+      }
+      var idoc = fr && fr.contentDocument, iwin = fr && fr.contentWindow;
+      if (idoc) {
+        var iTotal = Math.max(idoc.documentElement ? idoc.documentElement.scrollHeight : 0, idoc.body ? idoc.body.scrollHeight : 0, idoc.documentElement ? idoc.documentElement.offsetHeight : 0, idoc.body ? idoc.body.offsetHeight : 0);
+        var iTop = Math.max(iwin ? (iwin.scrollY || 0) : 0, idoc.documentElement ? idoc.documentElement.scrollTop : 0, idoc.body ? idoc.body.scrollTop : 0);
+        var iView = Math.max(iwin ? (iwin.innerHeight || 0) : 0, idoc.documentElement ? idoc.documentElement.clientHeight : 0);
+        /* Only count the inner scroller when it can actually scroll;
+           a fully-grown frame reports ratio 1 while outer page is top. */
+        if (iTotal > iView + 24) ratios.push(vdScrollRatio(iTop, iView, iTotal));
+      }
+    } catch (e) {}
+    return Math.max.apply(null, ratios.concat([0]));
+  }
+  function vdPaintGate(progress) {
+    var pct = Math.round(Math.max(0, Math.min(1, progress)) * 100);
+    var bar = document.getElementById('vd-read-bar'), state = document.getElementById('vd-read-state');
+    if (bar) bar.style.width = pct + '%';
+    if (state) {
+      state.textContent = pct >= 100 ? 'You reached the end \u2713 Now tap I Agree below.' : ('Keep scrolling down \u2014 ' + pct + '% done');
+      if (state.classList) state.classList.toggle('done', pct >= 100);
+    }
+  }
   function vdCheckGate() {
     if (vdGateOpened || signedRow || !baseShell) return;
-    var doc = document.documentElement;
-    var nearBottom = (window.innerHeight + window.scrollY) >= (doc.scrollHeight - 120);
-    if (nearBottom) vdOpenGate();
+    if (!vdGateStartedAt) vdGateStartedAt = Date.now();
+    var progress = vdGateProgress();
+    vdPaintGate(progress);
+    var fallback = document.getElementById('vd-read-fallback');
+    if (fallback && Date.now() - vdGateStartedAt >= 3000) fallback.hidden = false;
+    var toleranceRatio = progress >= 0.985;
+    if (toleranceRatio) vdOpenGate();
+  }
+  function vdArmGate() {
+    if (!vdGateStartedAt) vdGateStartedAt = Date.now();
+    vdCheckGate();
+    if (vdGateTimer) clearInterval(vdGateTimer);
+    vdGateTimer = setInterval(function () {
+      if (vdGateOpened || signedRow) { clearInterval(vdGateTimer); vdGateTimer = null; return; }
+      vdCheckGate();
+    }, 500);
   }
   function vdOpenGate() {
+    if (vdGateOpened) return;
     vdGateOpened = true;
+    vdPaintGate(1);
+    var fb156 = document.getElementById('vd-read-fallback'); if (fb156) fb156.hidden = true;
     if (vdGateNote) vdGateNote.hidden = true;
     /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): the gate opening IS the read proof — the guest reached the bottom of the document. Tell the parent page (the Hub overlay) so its own sign controls unlock; a standalone viewer has no parent listening. Receipt/part_order copies are never signed, so they post nothing. Signed documents never reach here — setSignedState bypasses the gate. */
     if (sigDocType !== 'receipt' && sigDocType !== 'part_order') {
@@ -388,7 +453,7 @@
     frameWrap.hidden = false;
     baseShell = html;
     applySignatureBlock(); /* V169_SIGNED_DOC_2026_11_18: the block paints with the document */
-    vdCheckGate(); /* a short document that already fits opens the gate at once */
+    vdArmGate(); /* V176_156 short doc opens at once; poll catches iOS momentum/zoom */
   }
 
   /* V158_GUEST_PORTAL_2026_11_17: the standard three render from the live site's own
@@ -696,13 +761,23 @@
   frame.addEventListener('load', function () {
     try {
       var d = frame.contentDocument;
-      if (d && d.body) frame.style.height = d.body.scrollHeight + 'px';
+      if (d && d.body) frame.style.height = Math.max(d.body.scrollHeight, d.documentElement ? d.documentElement.scrollHeight : 0, d.body.offsetHeight, d.documentElement ? d.documentElement.offsetHeight : 0) + 'px'; /* V176_156 full height, no hidden inner remainder */
+      if (d && d.addEventListener && !d.__atr156ScrollWired) { d.__atr156ScrollWired = true; d.addEventListener('scroll', vdCheckGate, { passive: true, capture: true }); if (frame.contentWindow) frame.contentWindow.addEventListener('scroll', vdCheckGate, { passive: true }); }
     } catch (e) { /* sizing is best-effort; the frame still renders */ }
     vdWireDocLinks(); /* V173_WARRANTY_DOC_BUTTON_2026_11_18: the frame reloads on every srcdoc set (signing re-renders it) — re-wire the in-document links each time. */
-    vdCheckGate(); /* the page grew to the full document — re-check the bottom */
+    vdArmGate(); /* V176_156 re-check after growth */
   });
-  window.addEventListener('scroll', vdCheckGate, { passive: true });
+  window.addEventListener('scroll', vdCheckGate, { passive: true, capture: true });
+  document.addEventListener('scroll', vdCheckGate, { passive: true, capture: true });
   window.addEventListener('resize', vdCheckGate);
+  window.addEventListener('orientationchange', function () { setTimeout(vdCheckGate, 250); });
+  window.addEventListener('touchend', function () { setTimeout(vdCheckGate, 350); }, { passive: true });
+  window.addEventListener('wheel', vdCheckGate, { passive: true });
+  window.addEventListener('keyup', vdCheckGate);
+  if (window.visualViewport) { window.visualViewport.addEventListener('resize', vdCheckGate); window.visualViewport.addEventListener('scroll', vdCheckGate); }
+  if (window.ResizeObserver) { try { new ResizeObserver(vdCheckGate).observe(document.body); } catch (e156) {} }
+  var vdFallbackBtn = document.getElementById('vd-read-fallback');
+  if (vdFallbackBtn) vdFallbackBtn.addEventListener('click', function () { if (baseShell && !signedRow) vdOpenGate(); }); /* V176_156 manual attestation, never stuck */
 
   /* V171_PRINT_FIX_2026_11_18 (Austin, Nov 18, 2026): Print from the viewer came out blank on
      his iPad — the frame content was display:none (the .page fix above) and

@@ -925,6 +925,14 @@
             <p class="section-copy">Pick your device, make and model, see your exact price &mdash; then send it straight to us.</p>
             <!-- CHECKIN_DROPDOWNS_2026_11_05: honest trust line in place of UBIF-style volume claims (no invented repair counts). Austin to approve wording. -->
             <p class="section-copy">You&rsquo;re in good hands &mdash; we come to you, and every repair is backed by our 1-year warranty.</p>
+            <!-- V176_156_NEW_GUEST_HELP_2026_12_18 Austin: instructions, new company to a lot, older guests -->
+            <div style="font-size:19px;line-height:1.55;text-align:left;max-width:760px;margin:14px auto;padding:16px 18px;border:2px solid #0E9594;border-radius:14px">
+              <strong>New here? Welcome.</strong> This is easy, and estimates are always free.<br>
+              <strong>1.</strong> Tell us in your own words what device you have and what is wrong. You do not need to know the model.<br>
+              <strong>2.</strong> Send it. We read it and send your estimate back to you.<br>
+              <strong>3.</strong> If the price looks good, tap Accept. Then we set a time and come to you. Nothing is booked until you accept.<br>
+              Stuck? Call or text <a href="tel:9372806243">(937) 280-6243</a> and we will walk you through it.
+            </div>
           </div>
 
           <div class="repair-card">
@@ -4593,7 +4601,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-155"></script>
+  <script src="script.js?v=176-156"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -11297,6 +11305,7 @@ html[data-theme="dark"] .ghub-greet-line #ghub-greet{color:var(--ink,#EAF6F3)}
 html[data-theme="dark"] .ghub-signblock{background:var(--surface,#0B2F3D);border-color:var(--line,#17475A)}
 html[data-theme="dark"] .ghub-details summary{background:var(--surface,#0B2F3D);border-color:var(--line,#17475A);color:var(--ink,#EAF6F3)}
 html[data-theme="dark"] .ghub-signed{color:#7BDDB4}
+.ghub-docline{font-size:18px}.ghub-docline .btn,#ghub-sign-go{min-height:56px;font-size:18px;padding:14px 20px}.ghub-read-check{font-size:18px;font-weight:800;color:#7A3B00}.ghub-read-check.done{color:#146314}html[data-theme="dark"] .ghub-read-check{color:#FFD166}html[data-theme="dark"] .ghub-read-check.done{color:#7BDDB4}#ghub-signblock{font-size:18px}#ghub-sign-name{min-height:56px;font-size:20px;padding:14px}#ghub-sign-agree{width:28px;height:28px} /* V176_156 older guests: big plain one-screen */
 .ghub-thumb{position:fixed;left:0;right:0;bottom:0;z-index:2001;background:#FFFFFF;border-top:1px solid #C9E6DF;display:none;justify-content:space-around;padding:.55rem 0 calc(.55rem + env(safe-area-inset-bottom))} /* V173_THUMB_GATE_2026_11_18: the thumb bar is gated exactly like the Associate Hub bar (portal.css .portal-thumbbar) — display:none by default, flex only at <=920px. It used to be display:flex at every width, so it showed in iPad landscape (1180px) where the Quick Actions row already carries navigation. */
 #ghub-doc-overlay{position:fixed;inset:0;z-index:2300;background:#F2FAF7;display:flex;flex-direction:column}
 #ghub-doc-overlay[hidden]{display:none}
@@ -11434,7 +11443,8 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
       <div class="ghub-panel-label">ACTION PANEL</div>
       <div class="ghub-pane" data-pane="home">
         <h2>Welcome back</h2>
-        <p class="ghub-muted">Start here. Pick one.</p><div class="v148-start" aria-label="Start here"><button class="v148-card" type="button" data-ghub="myservices"><i class="fas fa-clipboard-list"></i><strong>My Services</strong><span>Your estimate and repairs</span></button><button class="v148-card" type="button" data-ghub="documents"><i class="fas fa-folder-open"></i><strong>Documents</strong><span>Read and sign your documents</span></button><button class="v148-card" type="button" data-ghub="chat"><i class="fas fa-comment-dots"></i><strong>Messages</strong><span>Talk with us about your repair</span></button><button class="v148-card" type="button" data-ghub="membership"><i class="fas fa-star"></i><strong>ATR One</strong><span>Your membership and points</span></button></div>
+        <p class="ghub-muted">Start here. Pick one.</p>
+        <div class="ghub-card" style="font-size:19px;line-height:1.55"><strong>New here? Welcome to Austin&rsquo;s Tech Repair Group.</strong><br>Your estimate and repairs are in <strong>My Services</strong>. Papers to read and sign are in <strong>Documents</strong> &mdash; one signature signs them all. Need us? Tap <strong>Messages</strong>, or call or text <a href="tel:9372806243">(937) 280-6243</a>. We come to you, and every repair has our 1-year warranty.</div><div class="v148-start" aria-label="Start here"><button class="v148-card" type="button" data-ghub="myservices"><i class="fas fa-clipboard-list"></i><strong>My Services</strong><span>Your estimate and repairs</span></button><button class="v148-card" type="button" data-ghub="documents"><i class="fas fa-folder-open"></i><strong>Documents</strong><span>Read and sign your documents</span></button><button class="v148-card" type="button" data-ghub="chat"><i class="fas fa-comment-dots"></i><strong>Messages</strong><span>Talk with us about your repair</span></button><button class="v148-card" type="button" data-ghub="membership"><i class="fas fa-star"></i><strong>ATR One</strong><span>Your membership and points</span></button></div>
         <div class="ghub-qa" style="margin:.6rem 0 .9rem"><button class="btn btn-outline btn-sm" type="button" id="ghub-home-guides-btn"><i class="fas fa-book-open"></i> Help Guides</button></div>
         <!-- V176_72_HUB_HOME_CARDS_2026_11_29 (Austin, Nov 29, 2026): action cards — Sign your documents / Pay — rendered by JS only when something waits or is due. Stays hidden (and empty) otherwise. Audience-neutral wording; the panes the cards open already carry the guest/business wording. -->
         <div id="ghub-home-actions" hidden></div>
@@ -12631,6 +12641,11 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         go.disabled = !ready;
         var hint = document.getElementById('ghub-sign-read-hint');
         if (hint) hint.hidden = ready;
+        document.querySelectorAll('[data-read-check]').forEach(function (el) {
+          var done156 = !!(window.__atrDocsRead && window.__atrDocsRead.has(el.getAttribute('data-read-check'), null));
+          el.textContent = done156 ? 'Read \u2713' : 'Not read yet';
+          el.classList.toggle('done', done156);
+        });
       }
     } catch (e) { /* fail-soft: the next renderDocs repaint still enforces the lock */ }
   };
@@ -12652,7 +12667,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         if (e.target && e.target.id === 'ghub-sign-go') ghubSignAll();
       });
     }
-    var head = '<p class="ghub-muted">These are your documents — read them here and sign them when you are ready. Once a document is signed, it stays right here in Documents, so it is easy to find.</p>'; /* V176_6_DOCS_HOME_2026_11_19 (Austin, Nov 19, 2026): signed documents live in Documents, not in the ticket - putting them in the ticket hides them. */
+    var head = '<div class="ghub-card" style="font-size:19px;line-height:1.55"><strong>Welcome. These three papers protect you and us.</strong><br>They say what work you allow, your 1-year warranty, and photo permission. Read each one with View and scroll to the end. Then tick the box, type your name, and tap the big Sign button once &mdash; that one signature signs all three. After that, you are done signing. Your signed papers stay right here. Stuck? Call or text <a href="tel:9372806243">(937) 280-6243</a>.</div>'; /* V176_156 new guest instructions */ /* V176_6_DOCS_HOME_2026_11_19 (Austin, Nov 19, 2026): signed documents live in Documents, not in the ticket - putting them in the ticket hides them. */
     function paint(sigs, loadError) {
       ghubSigs = sigs || [];
       v176_109PaintAuthStatus(); /* V176_109_AUTH_ON_ACCOUNT_2026_12_07: refresh the request-form authorization status line whenever Documents data refreshes. */
@@ -12685,7 +12700,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
           return;
         } /* V176_6_DOCS_HOME_2026_11_19 (Austin, Nov 19, 2026): a signed document STAYS in this panel - Documents is its home, not the ticket. View, Download, Re-sign right here. */
         html += '<div class="ghub-docline"><strong>' + esc(s.label) + '</strong>';
-        html += '<br><span class="v148-state">Needs your signature</span>';
+        html += '<br><span class="v148-state">Needs your signature</span> <span class="ghub-read-check' + ((window.__atrDocsRead && window.__atrDocsRead.has(s.type, null)) ? ' done' : '') + '" data-read-check="' + s.type + '">' + ((window.__atrDocsRead && window.__atrDocsRead.has(s.type, null)) ? 'Read \u2713' : 'Not read yet') + '</span>'; /* V176_156 */
         html += '<div class="ghub-docbtns">';
         html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="view" data-type="' + s.type + '">View</button>';
         html += '<button class="btn btn-outline btn-sm" type="button" data-ghub-doc="download" data-type="' + s.type + '">Download</button>';
@@ -12701,9 +12716,9 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
         /* V176_117_SCROLL_TO_ACCEPT_2026_12_10 (Austin, Dec 10, 2026): Sign both documents starts locked until every unsigned document in this block has been read to the bottom in the viewer. */
         var v117BlockReady = v176_117BlockReady(needA, needW);
         html += '<div class="ghub-signblock" id="ghub-signblock"><h4>Sign your documents</h4>' +
-            '<p class="ghub-muted">One signature signs all your documents: the Repair Authorization and Service Agreement, the 1-Year Limited Warranty, and the Media Release.</p>' +
-            '<p class="ghub-muted" id="ghub-sign-read-hint"' + (v117BlockReady ? ' hidden' : '') + '>Please read each document first — open View and scroll to the bottom.</p>' +
-            '<label class="atr-check"><input type="checkbox" id="ghub-sign-agree"> <span>I agree to the Repair Authorization and Service Agreement, the 1-Year Limited Warranty, and the Media Release.</span></label>' +
+            '<p><strong>Easy steps:</strong> 1. Tap View on each paper and scroll to the end. 2. Tick the box. 3. Type your name. 4. Tap the big Sign button. One signature signs all three papers.</p>' +
+            '<p class="ghub-muted" id="ghub-sign-read-hint"' + (v117BlockReady ? ' hidden' : '') + '>First tap View on each paper above and scroll to the end. Each one will say Read \u2713.</p>' +
+            '<label class="atr-check" style="font-size:19px"><input type="checkbox" id="ghub-sign-agree"> <span>I read and agree to all three papers.</span></label>' +
             '<label class="acct-field"><span>Print your full name</span><input type="text" id="ghub-sign-name" autocomplete="name" placeholder="Type your full name" value="' + esc(cust && cust.name ? cust.name : '') + '"></label>' +
             '<p class="ghub-muted">Date: ' + esc(new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })) + '</p>' +
             '<p><button class="btn btn-primary btn-sm" type="button" id="ghub-sign-go"' + (v117BlockReady ? '' : ' disabled') + '>Sign all my documents</button> <span class="ghub-muted" id="ghub-sign-msg"></span></p></div>';
