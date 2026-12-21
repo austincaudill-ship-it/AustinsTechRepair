@@ -5074,7 +5074,7 @@ function showLogin(errorMsg) {
       });
       totalEl.textContent = rows.length ? ('Time on this job: ' + fmtTimer(total) + (running ? ' (timer running)' : '')) : 'No time logged on this job yet.';
       tkAccSetHint('statusaction', running ? 'Timer running' : ''); /* V176_181: hint on Quick actions header */ /* PORTAL_TICKET_ACCORDION_2026_11_02: a running timer shows on the closed Job timer header. */
-      if (btn) { btn.textContent = running ? 'Stop timer' : 'Start timer'; if (running) btn.setAttribute('data-running', running.id); else btn.removeAttribute('data-running'); }
+      if (btn) { btn.innerHTML = '<i class="fas fa-stopwatch"></i> ' + (running ? 'Stop timer' : 'Start timer'); /* V176_188 */ if (running) btn.setAttribute('data-running', running.id); else btn.removeAttribute('data-running'); }
       listEl.innerHTML = rows.map(function (r) {
         var s = new Date(r.started_at);
         var e = r.stopped_at ? new Date(r.stopped_at) : null;
@@ -5656,7 +5656,7 @@ function loadTicketThread(client, ticketId) {
            * Ticket details. */
           '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
           '<div class="p2-actions p2-qa-row">' +
-          /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21 (Austin, Dec 21, 2026: Alfred picks what is in Quick actions under the alerts): Call guest, Text guest, Message guest, Print device label, Scan part, Add part, Add charge, Collect payment up top; Assign, timer, Status, internal note below; Delete ticket last. Jump buttons open their section, nothing duplicated. */
+          /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21 (Austin, Dec 21, 2026: Alfred picks what is in Quick actions under the alerts): Call guest, Text guest, Message guest, Print device label, Scan part, Add part, Add charge, Collect payment up top; Assign, timer, Status, internal note below; Delete ticket in the button row (v176.187). Jump buttons open their section, nothing duplicated. */
           (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-call" href="tel:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-phone"></i> Call guest ' + esc(t.customer_phone) + '</a>' : '') +
           (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-text" href="sms:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-comment-sms"></i> Text guest</a>' : '') +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-message"><i class="fas fa-message"></i> Message guest</button>' +
@@ -5664,7 +5664,15 @@ function loadTicketThread(client, ticketId) {
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-scan"><i class="fas fa-barcode"></i> Scan part</button>' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addpart"><i class="fas fa-plus"></i> Add part</button>' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addcharge"><i class="fas fa-plus"></i> Add charge</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-collect"><i class="fas fa-credit-card"></i> Collect payment</button></div>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-collect"><i class="fas fa-credit-card"></i> Collect payment</button>' +
+          /* V176_188_START_TIMER_IN_QUICK_ACTION_BUTTONS_2026_12_21 (Austin, Dec 21, 2026): Start/Stop timer up in the Quick action buttons too, same id/wiring; the timer block below Assign is gone, total + time list stay compact under Assign. */
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-timer-btn"><i class="fas fa-stopwatch"></i> Start timer</button>' +
+          /* V176_187_DELETE_IN_QUICK_ACTION_BUTTONS_2026_12_21 (Austin, Dec 21, 2026): Delete ticket is in the Quick actions button list; the Delete block at the bottom of Quick actions is gone. Same ids/wiring, confirm box sits right under the button row. */
+          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete ticket</button></div>' +
+          '<span class="portal-muted portal-small" id="p2-action-msg"></span>' +
+          '<div id="p2-delete-confirm" hidden><p class="portal-error">Permanently delete this ticket? Its charges and messages go with it. Part orders stay on file but detach from the ticket. This cannot be undone.</p>' +
+          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, delete it</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep ticket</button></div>' +
           /* AVATARS_2026_11_03: who is on this job. The assignee is
            * the person the customer sees in their repair view —
            * picture + name as "Your technician" (ticket_technician
@@ -5676,9 +5684,8 @@ function loadTicketThread(client, ticketId) {
           /* V176_JOB_TIMER_IN_STATUS_2026_11_19 (Austin, Nov 19, 2026): the job
            * timer lives here now, right under Assign to - it used to be its
            * own section at the bottom of the drawer. Same ids, same wiring. */
-          '<p class="portal-muted" id="portal-timer-total">Loading time on this job&hellip;</p>' +
-          '<div class="portal-status-row"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-timer-btn">Start timer</button>' +
-          '<span class="portal-muted portal-small" id="portal-timer-msg"></span></div>' +
+          '<p class="portal-muted portal-small" id="portal-timer-total">Loading time on this job&hellip;</p>' +
+          '<span class="portal-muted portal-small" id="portal-timer-msg"></span>' +
           '<div id="portal-timer-list"></div>' +
           /* V176_31_STATUS_RENAME_2026_11_23: Ticket status - one dropdown
            * with the 19 approved labels in flow order. Every option is a
@@ -5716,12 +5723,6 @@ function loadTicketThread(client, ticketId) {
           '<span class="portal-muted portal-small" id="portal-repair-log-photo-msg"></span></div>' +
           '<input type="file" id="portal-repair-log-photo-file" accept="image/*" hidden />' +
           '<p class="portal-error" id="portal-repair-log-photo-error" hidden></p>' +
-          /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21: Delete ticket moved from Ticket details into Quick actions, last item. Same ids/wiring. */
-          '<div class="p2-actions"><button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete ticket</button>' +
-          '<span class="portal-muted portal-small" id="p2-action-msg"></span>' +
-          '<div id="p2-delete-confirm" hidden><p class="portal-error">Permanently delete this ticket? Its charges and messages go with it. Part orders stay on file but detach from the ticket. This cannot be undone.</p>' +
-          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, delete it</button> ' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep ticket</button></div></div>' +
           '</div></div>' +
           /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: Ticket details
            * is an accordion section that now holds the edit form
@@ -6026,7 +6027,7 @@ function loadTicketThread(client, ticketId) {
             /* V176_30_TIMER_STOP_END */
           } else {
             timerBtn.disabled = true;
-            client.from('job_timers').insert({ ticket_id: t.id, employee_name: (state.profile && state.profile.name) || null, started_at: new Date().toISOString() }).select().then(function (res) { timerBtn.disabled = false; if (res.error) { if (msg) msg.textContent = 'Could not start the timer. Try again.'; return; } var nid = res.data && res.data[0] ? res.data[0].id : null; if (nid) { timerBtn.textContent = 'Stop timer'; timerBtn.setAttribute('data-running', nid); var tot = $('portal-timer-total'); if (tot) tot.textContent = 'Time on this job: 0m (timer running)'; } loadJobTimers(client, t.id); }).catch(function () { timerBtn.disabled = false; if (msg) msg.textContent = 'Could not start the timer. Try again.'; });
+            client.from('job_timers').insert({ ticket_id: t.id, employee_name: (state.profile && state.profile.name) || null, started_at: new Date().toISOString() }).select().then(function (res) { timerBtn.disabled = false; if (res.error) { if (msg) msg.textContent = 'Could not start the timer. Try again.'; return; } var nid = res.data && res.data[0] ? res.data[0].id : null; if (nid) { timerBtn.innerHTML = '<i class="fas fa-stopwatch"></i> Stop timer'; /* V176_188 */ timerBtn.setAttribute('data-running', nid); var tot = $('portal-timer-total'); if (tot) tot.textContent = 'Time on this job: 0m (timer running)'; } loadJobTimers(client, t.id); }).catch(function () { timerBtn.disabled = false; if (msg) msg.textContent = 'Could not start the timer. Try again.'; });
           }
         });
         var gvCheckEl = $('portal-gv-text-check');
