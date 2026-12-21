@@ -2654,3 +2654,8 @@ button.wq-card:active{outline:2px solid #F2603C;border-color:#FFB59A}
   .wq-preview-device,.wq-preview-status{display:block;font-size:.88rem;opacity:.85}
   html[data-theme="dark"] .wq-preview-card{background:linear-gradient(145deg,#0B2F3D,#0E4A4E);color:#FFF6E0;border-color:#1D5A66}
 }
+
+/* V176_163_HOME_BOXES_NO_CALLS_BIG_NUMBERS_2026_12_20: big clear number inside each tappable home box, label above it, even grid. */
+.wq-cards .wq-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:108px;gap:2px}
+.wq-cards .wq-card span{font-size:.9rem;font-weight:600}
+.wq-cards .wq-card .wq-num{display:block;font-size:2.6rem;line-height:1;font-weight:800}
