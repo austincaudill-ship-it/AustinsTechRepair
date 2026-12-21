@@ -2789,3 +2789,18 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
 }
 .portal-form-card[hidden] { display: none; }
 .portal-form-open-btn { opacity: 0.85; }
+
+/* V176_200_EDIT_DETAILS_SCROLL_2026_12_21 (Austin, Dec 21, 2026):
+ * Edit details scrolls down to the form; the heading flashes once
+ * so it is clear where you landed. Scroll margin keeps the heading
+ * clear of the drawer top bar. */
+#p2-edit-form-head, #cust-prof-edit-form h3 { scroll-margin-top: 4.5rem; }
+#p2-edit-form-head:focus { outline: none; }
+@keyframes p2EditFlash {
+  0% { background: rgba(255, 176, 66, 0.55); }
+  100% { background: transparent; }
+}
+.p2-edit-flash { animation: p2EditFlash 1.4s ease-out 1; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .p2-edit-flash { animation: none; }
+}

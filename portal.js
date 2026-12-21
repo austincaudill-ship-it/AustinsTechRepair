@@ -5898,7 +5898,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="portal-drawer-section tk-acc" data-acc="details">' + tkAccHead('details', 'Ticket details') + tkAccBodyOpen('details') +
           '<div class="portal-card-top"><p class="portal-card-title">' + esc(ticketTitle(t)) + '</p><span>' + (isServiceTicket(t) ? '<span class="portal-badge portal-badge-service">SERVICE</span> ' : '') + badge(t.status) + '</span></div>' +
           /* V176_189_REFERENCE_ON_TOP_2026_12_21 (Austin, Dec 21, 2026, Jerry ticket photo): Save details and all reference rows (request type, guest, phone, email, appointment, preferred contact, source, guest account, received, last updated) sit on top of the Ticket details form, right underneath the device title, above the editable fields. Same ids/wiring, moved not duplicated. */
-/* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21 (Austin, Dec 21, 2026): the reference block on top contains EVERY form field for a quick glance; the editable form itself stays closed until Edit details is tapped, and Save details only shows when information has actually changed - it goes away after it is clicked/saved once. */ '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-edit-toggle" aria-expanded="false">Edit ticket details</button> <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save" hidden>Save details</button></div>' +
+/* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21 (Austin, Dec 21, 2026): the reference block on top contains EVERY form field for a quick glance; the editable form itself stays closed until Edit details is tapped, and Save details only shows when information has actually changed - it goes away after it is clicked/saved once. */ '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-edit-toggle" aria-expanded="false" aria-controls="p2-edit-form">Edit ticket details</button> <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save" hidden>Save details</button></div>' +
           '<p class="portal-muted portal-small" id="p2-edit-msg">' + (function () { var n = p2EditNotice; p2EditNotice = ''; return n ? esc(n) : ''; })() + '</p>' +
           /* V163_DETAILS_INLINE_2026_11_17: the reference rows above
            * are the facts the form below does not edit — Issue,
@@ -5934,7 +5934,7 @@ function loadTicketThread(client, ticketId) {
           /* V163_DETAILS_INLINE_2026_11_17 (Austin, Nov 17, 2026): the
            * edit form lives here now, right under the Ticket details
            * heading — the separate Edit details dropdown is gone. */
-          '<div id="p2-edit-form" hidden><p class="portal-muted portal-small">Change what you need, then tap Save details up top. It only shows once something has changed.</p>' +
+          /* V176_200_EDIT_DETAILS_SCROLL_2026_12_21 (Austin, Dec 21, 2026: hitting Edit details looked like nothing happened - the form opens below the whole quick-glance breakdown, off screen): the form gets its own heading, and opening it scrolls down to it (wiring below). */ '<div id="p2-edit-form" hidden><p class="portal-card-title" id="p2-edit-form-head" tabindex="-1">Edit ticket details</p><p class="portal-muted portal-small">Change what you need, then tap Save details up top. It only shows once something has changed.</p>' +
           /* V163_GUEST_EDIT_2026_11_17 (Austin, Nov 17, 2026): Issue is
            * the first editable field in Ticket Details, and the guest
            * name / phone / email sit right with it. Guest fields write
@@ -6296,12 +6296,38 @@ function loadTicketThread(client, ticketId) {
           editForm.addEventListener('change', p2EditRefreshSave);
           editForm.addEventListener('click', function () { setTimeout(p2EditRefreshSave, 0); });
         }
+        /* V176_200_EDIT_DETAILS_SCROLL_2026_12_21: opening Edit
+         * details takes you down to the form - it sits below the
+         * whole breakdown, so without the scroll the tap looked
+         * like it did nothing. The heading flashes once so it is
+         * clear where you landed; closing scrolls back up to the
+         * button. Reduced motion gets an instant jump. */
+        function v200ScrollTo(el) {
+          if (!el || !el.scrollIntoView) return;
+          var reduce = false;
+          try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+          el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        }
         if (editToggle && editForm) editToggle.addEventListener('click', function () {
           var open = editForm.hidden;
           editForm.hidden = !open;
           editToggle.textContent = open ? 'Close details' : 'Edit ticket details';
           editToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-          if (!open) p2EditRefreshSave();
+          if (open) {
+            var head = $('p2-edit-form-head');
+            requestAnimationFrame(function () {
+              v200ScrollTo(head || editForm);
+              if (head) {
+                head.classList.remove('p2-edit-flash');
+                void head.offsetWidth;
+                head.classList.add('p2-edit-flash');
+                try { head.focus({ preventScroll: true }); } catch (e) {}
+              }
+            });
+          } else {
+            p2EditRefreshSave();
+            requestAnimationFrame(function () { v200ScrollTo(editToggle); });
+          }
         });
         if (editSave) editSave.addEventListener('click', function () {
           editSave.hidden = true; /* clicked once - gone until something changes again */
@@ -23065,11 +23091,24 @@ function loadTicketThread(client, ticketId) {
     if (docsBtn) docsBtn.addEventListener('click', function () { openGuestRecordsFolder(cust.name); });
     var editBtn = $('cust-prof-edit-btn'), editBox = $('cust-prof-edit-form');
     if (editBtn && editBox) {
+      editBtn.setAttribute('aria-controls', 'cust-prof-edit-form');
+      editBtn.setAttribute('aria-expanded', 'false');
       editBtn.addEventListener('click', function () {
         editBox.hidden = !editBox.hidden;
         editBtn.innerHTML = editBox.hidden
           ? '<i class="fas fa-pen"></i> Edit details'
           : '<i class="fas fa-chevron-up"></i> Hide edit form';
+        editBtn.setAttribute('aria-expanded', editBox.hidden ? 'false' : 'true');
+        /* V176_200_EDIT_DETAILS_SCROLL_2026_12_21: same clear
+         * feedback as the ticket form - opening scrolls to the
+         * form heading, closing scrolls back to the button. */
+        var target = editBox.hidden ? editBtn : (editBox.querySelector('h3') || editBox);
+        requestAnimationFrame(function () {
+          if (!target.scrollIntoView) return;
+          var reduce = false;
+          try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        });
       });
     }
     var memSel = $('cust-prof-mem'), memTierSel = $('cust-prof-mem-tier');
