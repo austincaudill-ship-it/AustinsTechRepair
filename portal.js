@@ -3888,7 +3888,7 @@ function showLogin(errorMsg) {
     return false;
   }
   function renderEstimateCard(e) {
-    var pill = '<span class="portal-badge">' + esc(v176_136ReviewPending(e) && e.status === 'Awaiting Estimate' ? 'Awaiting staff review' : (e.status || '')) + '</span>'; /* V176_136_STAFF_REVIEW_2026_12_14 */
+    var pill = '<span class="portal-badge">' + esc(v176_170EstimateStatusLabel(e)) + '</span>'; /* V176_136_STAFF_REVIEW_2026_12_14 */
     var v176_20fl = v176_20FeeLine(e);
     var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address, v176_114KnownPart(e));
     var amt = '<p class="portal-card-meta"><strong>Estimate: ' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong> &middot; visit fee ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' (' + esc(v176_20fl.text) + ')' : '') + ' due only when confirmed' + (v175EstTax ? ' &middot; est. sales tax ' + esc(estimateMoney(v175EstTax.amount)) + ' (' + esc(v175EstTax.county) + ' County, ' + esc(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</p>';
@@ -3899,7 +3899,7 @@ function showLogin(errorMsg) {
     var actions = '';
     if (e.status === 'Awaiting Estimate') {
       actions = '<div class="portal-card-actions">' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-est-confirm="' + esc(e.id) + '"><i class="fas fa-check"></i> ' + (v176_136ReviewPending(e) ? 'Review — confirm we will take it' : 'Confirm') + '</button>' +
+        (v176_136ReviewPending(e) ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-est-confirm="' + esc(e.id) + '"><i class="fas fa-check"></i> Review — confirm we will take it</button>' : '') + /* V176_170: no Confirm button once Awaiting acceptance — guest's move */
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-decline="' + esc(e.id) + '"><i class="fas fa-xmark"></i> Deny</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-delete="' + esc(e.id) + '"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: unconfirmed estimates only — the Accepted/Declined branches below get no Delete button. */
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-estimate="' + esc(e.id) + '"><i class="fas fa-eye"></i> View details</button></div>';
@@ -3979,7 +3979,7 @@ function showLogin(errorMsg) {
         if (res.error) { listError(list, 'estimates'); return; }
         state.loaded.estimates = true;
         var estRows = res.data || [];
-        var open = estRows.filter(function (e) { return e.status === 'Awaiting Estimate'; }).length;
+        var open = estRows.filter(v176_170NeedsStaffReview).length; /* V176_170: badge counts only estimates needing staff action */
         setCount('portal-count-estimates', $('portal-estimates-filter') && $('portal-estimates-filter').value === 'all' ? open : 0);
         if (filter === 'all') {
           client.from('leads').select('*').order('created_at', { ascending: false }).limit(200).then(function (lres) {
@@ -4387,6 +4387,12 @@ function showLogin(errorMsg) {
   }
   /* V176_136_STAFF_REVIEW_2026_12_14 (Austin, Dec 14, 2026): staff review gate. Website/account estimates arrive [[ATRG-REVIEW pending]] and the guest only got a received email. Staff press Confirm — we will take it: marker flips to confirmed (guarded update, status stays Awaiting Estimate so estimate-decide is untouched), then the itemized estimate + accept link emails automatically. Guest accepts -> Service Queue ticket + documents (existing path). No marker = older/staff check-in estimate, already cleared. Copyable guest link stays staff-side; manual send is fallback only. */
   function v176_136ReviewPending(e) { return /\[\[ATRG-REVIEW pending\]\]/.test((e && e.estimate_note) || ''); }
+  /* V176_170_ESTIMATE_AWAITING_ACCEPTANCE_2026_12_21 (Austin, Dec 21, 2026): once staff press Confirm and the estimate email goes out, the status reads Awaiting acceptance automatically — not Awaiting Estimate. DB status stays 'Awaiting Estimate' (estimate-decide depends on it); the [[ATRG-REVIEW confirmed]] marker already stored on the row drives the label, so already-confirmed estimates (Andrew Green) flip with no data change and no SQL. No marker = older/staff-entered, already cleared to the guest, so also Awaiting acceptance. */
+  function v176_170EstimateStatusLabel(e) {
+    if (!e || e.status !== 'Awaiting Estimate') return (e && e.status) || '';
+    return v176_136ReviewPending(e) ? 'Awaiting staff review' : 'Awaiting acceptance';
+  }
+  function v176_170NeedsStaffReview(e) { return !!(e && e.status === 'Awaiting Estimate' && v176_136ReviewPending(e)); }
   function v176_136KeepReview(note, oldNote) {
     var m = String(oldNote || '').match(/\[\[ATRG-REVIEW (pending|confirmed)\]\]/);
     if (!m) return note;
@@ -4405,7 +4411,7 @@ function showLogin(errorMsg) {
         var newNote = String(e.estimate_note || '').replace('[[ATRG-REVIEW pending]]', '[[ATRG-REVIEW confirmed]]');
         client.from('estimates').update({ estimate_note: newNote }).eq('id', id).eq('status', 'Awaiting Estimate').eq('estimate_note', e.estimate_note).select('id').then(function (ures) {
           if (ures.error || !ures.data || !ures.data.length) { if (msg) msg.textContent = "Couldn't confirm — it may have just changed. Reopen the estimate and try again."; if (btn) btn.disabled = false; return; }
-          if (msg) msg.textContent = 'Confirmed — we will take it. Emailing the guest their itemized estimate and accept link…';
+          if (msg) msg.textContent = 'Confirmed — we will take it. Status: Awaiting acceptance. Emailing the guest their itemized estimate and accept link…';
           state.loaded.estimates = false; loadEstimates(true);
           sendEstimateEmail(id);
           setTimeout(function () { openEstimate(id, false); }, 2500);
@@ -4442,7 +4448,15 @@ function showLogin(errorMsg) {
           rows.push(['What happens next', 'Tap your estimate page to view the itemized estimate and confirm or decline. Confirming puts your repair in our Service Queue automatically — nothing is booked until you confirm.']);
           if (msg) msg.textContent = 'Sending estimate email…';
           v165SendAlert("Your estimate from Austin's Tech Repair Group", rows, 'estimate-link', e.public_token).then(function (ok) {
-            if (msg) msg.textContent = ok ? 'Estimate email sent to ' + (e.email || 'the guest') + '.' : 'Estimate email did not send — copy the guest link above and text it, or try again.';
+            if (msg) msg.textContent = ok ? 'Estimate email sent to ' + (e.email || 'the guest') + ' — status: Awaiting acceptance.' : 'Estimate email did not send — copy the guest link above and text it, or try again.';
+            /* V176_170: email out = Awaiting acceptance. Staff-entered estimates carry no marker; stamp confirmed on a successful send so the label flips everywhere. Guarded on the note we read. */
+            if (ok && e.status === 'Awaiting Estimate' && !/\[\[ATRG-REVIEW confirmed\]\]/.test(e.estimate_note || '')) {
+              var sentNote = String(e.estimate_note || '').replace(/\s*\[\[ATRG-REVIEW pending\]\]/g, '');
+              sentNote = (sentNote ? sentNote + ' ' : '') + '[[ATRG-REVIEW confirmed]]';
+              var q170 = client.from('estimates').update({ estimate_note: sentNote }).eq('id', id).eq('status', 'Awaiting Estimate');
+              if (e.estimate_note) q170 = q170.eq('estimate_note', e.estimate_note);
+              q170.select('id').then(function () { state.loaded.estimates = false; loadEstimates(true); }, function () {});
+            }
           });
         }
         if (e.customer_id) v176_110IsPaidAtrMember(client, e.customer_id, function (isMember) { if (isMember) e.atr_one = 'member'; else if (e.atr_one === 'member') e.atr_one = ''; sendRows(); });
@@ -4475,7 +4489,7 @@ function showLogin(errorMsg) {
         var body =
           '<div class="portal-drawer-section"><h3>Estimate</h3>' +
           '<dl class="portal-kv">' +
-          '<dt>Status</dt><dd>' + esc(e.status || '') + '</dd>' +
+          '<dt>Status</dt><dd>' + esc(v176_170EstimateStatusLabel(e)) + '</dd>' +
           '<dt>' + (e.audience === 'business' ? 'Business' : 'Guest') + '</dt><dd>' + esc(e.name || 'No name given') + (e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + '</dd>' +
           '<dt>Phone</dt><dd>' + esc(e.phone || '—') + '</dd>' +
           '<dt>Email</dt><dd>' + esc(e.email || '—') + '</dd>' +
@@ -4493,7 +4507,7 @@ function showLogin(errorMsg) {
         /* V176_99_SERVICE_CENTER_MERGE_2026_12_04: the guest confirms from My Services now — the separate My Estimates section is gone. */
         if (e.status === 'Awaiting Estimate') {
           var v176_136pending = v176_136ReviewPending(e); /* V176_136_STAFF_REVIEW_2026_12_14 */
-          body += '<div class="portal-drawer-section" id="est-confirm-block"><h3>' + (v176_136pending ? 'Staff review' : 'Guest confirmation') + '</h3>' +
+          body += '<div class="portal-drawer-section" id="est-confirm-block"><h3>' + (v176_136pending ? 'Staff review' : 'Awaiting acceptance') + '</h3>' +
             '<p class="portal-muted portal-small">' + (v176_136pending ? 'The guest signed up and got an automatic email confirming we received their request — no accept link yet. Review it, fix the amount below if needed, then press Confirm — we will take it: the guest is emailed their itemized estimate with the accept link automatically. When they accept, the ticket lands in the Service Queue on its own and their documents file to their account. ' : (e.source && e.source !== 'check-in' ? 'Staff confirmed we will take this on, so the guest was emailed their itemized estimate and accept link automatically. When they accept, the ticket lands in the Service Queue on its own — you do not need to send anything. Resend below is only a fallback if they ask or never got it. ' : 'Staff-entered estimate: send the guest their estimate email below, or copy their link. ')) + 'Only the guest can accept this estimate — from the link in their estimate email, or from My Services in their account. If the guest is on the phone and says yes, staff can record that spoken yes here: it creates the ticket exactly as a guest confirmation does, and the record names the staff member who heard it. The three documents are already in their account under Documents, ready to sign.</p>' + /* V176_113_STAFF_VERBAL_YES_2026_12_08 (sweep D-P3; ordered by Austin, Dec 6, 2026): narrow staff-recorded verbal-yes path — not a return of the removed staff-confirm checkbox (see V176_61 in acceptEstimate). */
             '<div class="p2-actions">' +
             (v176_136pending ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-staff-confirm-btn"><i class="fas fa-check"></i> Confirm — we will take it</button>' : '') +
@@ -4708,7 +4722,7 @@ function showLogin(errorMsg) {
   function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
   var v176142CallCount=null;
   var v176160EstimateCount=null;
-  function v176160PendingEstimates(rows){return (rows||[]).filter(function(e){return e&&e.status==='Awaiting Estimate';}).length;}
+  function v176160PendingEstimates(rows){return (rows||[]).filter(v176_170NeedsStaffReview).length;} /* V176_170: home Estimates = awaiting staff review only; Awaiting acceptance is the guest's move, not counted */
   /* V176_164_HOME_BOXES_HOME_ONLY_2026_12_21 (Austin, Dec 21, 2026): the six home boxes live ONLY on Associate Hub Home (portal-home-overview). My Tickets / Service Queue keeps its own filters, search, and Tasks/Calls tabs, with no home boxes repeated there. */
   function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML='';v176142WireWqTabs();}
   function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
@@ -4731,7 +4745,7 @@ function showLogin(errorMsg) {
       var c=v176142Counts(res.error?[]:(res.data||[]));
       client.from('leads').select('*').limit(500).then(function(lr){
         v176142CallCount=v176142CallRows(lr.error?[]:(lr.data||[])).length;
-        client.from('estimates').select('status').limit(500).then(function(er){
+        client.from('estimates').select('status,estimate_note').limit(500).then(function(er){
           v176160EstimateCount=er.error?null:v176160PendingEstimates(er.data||[]);
           box.innerHTML=v176142Cards(c,v176142CallCount,v176160EstimateCount);v176162RenderQueuePreview();v176160WireEstimates();v176162WireCards();
         }).catch(function(){box.innerHTML=v176142Cards(c,v176142CallCount,null);v176160WireEstimates();v176162WireCards();});

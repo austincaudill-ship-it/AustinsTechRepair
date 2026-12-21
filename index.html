@@ -6491,7 +6491,7 @@
         var v175EstTax = atrTaxEstimate(estFloor(e.estimate_amount, e.issue), v176_20FeeFor(e), e.service_address, v176_114KnownPart(e));
         var cls = e.status === 'Accepted' ? 'acct-st-done' : 'acct-st-waiting';
         return '<div class="acct-ticket-card" style="cursor:default">' +
-          '<span class="acct-ticket-top"><strong>' + escX(estDeviceLabel(e)) + '</strong><span class="acct-status ' + cls + '">' + escX(v176_136pending ? 'Under review' : (e.status || '')) + '</span></span>' +
+          '<span class="acct-ticket-top"><strong>' + escX(estDeviceLabel(e)) + '</strong><span class="acct-status ' + cls + '">' + escX(v176_136pending ? 'Under review' : (awaiting ? 'Awaiting acceptance' : (e.status || ''))) /* V176_170_ESTIMATE_AWAITING_ACCEPTANCE_2026_12_21 */ + '</span></span>' +
           '<span class="acct-ticket-issue">' + escX(e.issue || '') + '</span>' +
           (function () { var vl = v176_30VisitLine(e); return vl ? '<span class="acct-ticket-meta">' + escX(vl) + '</span>' : ''; })() +
           '<span class="acct-ticket-meta">' + escX(estMoney(estFloor(e.estimate_amount, e.issue))) /* V173_PRICING_FLOOR_2026_11_18 */ + (v176_136pending ? ' · we are reviewing your request' : (awaiting ? ' · waiting for your answer' : '')) + (v175EstTax ? ' · + ' + escX(estMoney(v175EstTax.amount)) + ' est. tax (' + escX(v175EstTax.county) + ' County, ' + escX(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</span>' +
