@@ -49,9 +49,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-195" />
+  <!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-196" />
   <link rel="stylesheet" href="atr-forms.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- V176_196_PERFORMANCE_2026_12_21: Leaflet CSS/JS lazy-load on first service-map use (contact/address checker), not on every page load. -->
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -80,7 +80,7 @@
          full-frame from the approved badge artwork, so the blue
          badge sits directly on the black bar. -->
     <a href="#home" class="brand" data-page="home" aria-label="Go to home page">
-      <div class="brand-mark"><img id="brand-logo-img" src="logo-duo.png" alt="ATR logo" style="width:80px;height:80px;border-radius:14px;object-fit:cover;"></div>
+      <div class="brand-mark"><img decoding="async" id="brand-logo-img" src="logo-duo.png" alt="ATR logo" style="width:80px;height:80px;border-radius:14px;object-fit:cover;"></div>
     </a>
         <!-- NAV_SEARCH_CLEANUP_2026_11_06 (addenda 5, 7, 8, 9, 10, 11):
          FINAL desktop nav = What We Service, Store, Prices, About,
@@ -313,7 +313,7 @@
                 <a class="btn btn-outline btn-lg" href="#contact" data-page="contact"><i class="fas fa-gift"></i> Gift cards</a>
               </div>
               <div class="hero-photo holiday-photo">
-                <img id="holiday-img" src="images/holiday-services.webp" alt="Wrapped gifts &mdash; a laptop with a blue ribbon and a phone-size gift with an orange ribbon &mdash; with a blank gift card, under string lights" loading="eager" />
+                <img decoding="async" id="holiday-img" src="images/holiday-services.webp" alt="Wrapped gifts &mdash; a laptop with a blue ribbon and a phone-size gift with an orange ribbon &mdash; with a blank gift card, under string lights" loading="eager" />
                 <p class="holiday-photo-text" id="holiday-photo-text">Happy Holidays from all of us at Austin&rsquo;s Tech Repair Group</p>
               </div>
             </div>
@@ -326,7 +326,7 @@
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
-                <img src="images/work/phone-repair.jpg" alt="Technician repairing a smartphone" loading="eager" />
+                <img decoding="async" src="images/work/phone-repair.jpg" alt="Technician repairing a smartphone" loading="eager" />
               </div>
             </div>
             <!-- ONE_ON_ONE_CAROUSEL_2026_11_06: one-on-one tech support slide — $24.99/hr, we come to you (owner, Nov 6, 2026) -->
@@ -338,7 +338,7 @@
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
-                <img src="images/values/values-education-code.webp" alt="Learning new tech one on one, guide in hand" loading="lazy" />
+                <img decoding="async" src="images/values/values-education-code.webp" alt="Learning new tech one on one, guide in hand" loading="lazy" />
               </div>
             </div>
             <div class="hero-slide">
@@ -349,7 +349,7 @@
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
-                <img src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" />
+                <img decoding="async" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" />
               </div>
             </div>
             <div class="hero-slide">
@@ -361,7 +361,7 @@
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
-                <img src="images/work/hp-laptop-board.jpg" alt="Laptop on a repair bench" loading="lazy" />
+                <img decoding="async" src="images/work/hp-laptop-board.jpg" alt="Laptop on a repair bench" loading="lazy" />
               </div>
             </div>
             <div class="hero-slide">
@@ -372,7 +372,7 @@
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo">
-                <img src="images/work/ps4-teardown.jpg" alt="Game console opened for repair on a bench" loading="lazy" />
+                <img decoding="async" src="images/work/ps4-teardown.jpg" alt="Game console opened for repair on a bench" loading="lazy" />
               </div>
             </div>
           </div>
@@ -572,7 +572,7 @@
           <a class="btn btn-primary" href="#whatwedo" data-page="whatwedo">See Transparent Pricing <i class="fas fa-arrow-right"></i></a>
         </div>
         <div class="feature-media">
-          <img src="images/work/phone-repair.jpg" alt="Phone repair on a bench" loading="lazy" />
+          <img decoding="async" src="images/work/phone-repair.jpg" alt="Phone repair on a bench" loading="lazy" />
         </div>
       </div>
 
@@ -584,7 +584,7 @@
           <a class="btn btn-primary" href="#about" data-page="about">Meet Austin <i class="fas fa-arrow-right"></i></a>
         </div>
         <div class="feature-media">
-          <img src="images/work/xbox-disc-drive.jpg" alt="Technician at work" loading="lazy" />
+          <img decoding="async" src="images/work/xbox-disc-drive.jpg" alt="Technician at work" loading="lazy" />
         </div>
       </div>
 
@@ -597,7 +597,7 @@
             <p>Mail-in repair means days without your phone. Shop drop-off means two trips across town. We bring the bench and the expertise to your driveway. Once your part is in hand, most repairs are finished in a single visit.</p>
           </div>
           <div class="feature-media">
-            <img src="images/work/iphone-battery.jpg" alt="Smartphone in hand" loading="lazy" />
+            <img decoding="async" src="images/work/iphone-battery.jpg" alt="Smartphone in hand" loading="lazy" />
           </div>
         </div>
       </div>
@@ -627,11 +627,11 @@
           </div>
           <div class="work-grid">
             <div class="work-card">
-              <img src="images/work/phone-screen-replacement.webp" alt="Phone opened up with its new screen being fitted" loading="lazy" />
+              <img decoding="async" src="images/work/phone-screen-replacement.webp" alt="Phone opened up with its new screen being fitted" loading="lazy" />
               <div class="work-caption"><strong>Phone Screen Replacement</strong>A new display going in &mdash; opened, fitted, and tested by hand.</div>
             </div>
             <div class="work-card">
-              <img src="images/work/phone-open-repair.webp" alt="Phone with its back open, showing the battery and cameras during repair" loading="lazy" />
+              <img decoding="async" src="images/work/phone-open-repair.webp" alt="Phone with its back open, showing the battery and cameras during repair" loading="lazy" />
               <div class="work-caption"><strong>Inside a Phone Repair</strong>Back open for battery and board work &mdash; every screw accounted for.</div>
             </div>
           </div>
@@ -880,14 +880,14 @@
           <h2 class="section-title" style="text-align:center;">Services we offer</h2>
           <div class="card-grid" id="svc-services">
             <!-- SITE_REAL_PHOTOS_2026_10_30: every photo on this site is Austin's own; AI/stock images removed, icon treatment where no photo of his fits -->
-            <a class="service-card" href="#phones" data-page="phones" data-guest="1"><img class="service-card-img" src="images/work/phone-repair.jpg" alt="Phone opened for screen repair on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-mobile-screen"></i></div><h3>Phones</h3><p>Cracked screens, battery swaps, charging ports, cameras, and water damage recovery.</p></a>
-            <a class="service-card" href="#tablets" data-page="tablets" data-guest="1"><img class="service-card-img" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" /><div class="service-icon"><i class="fas fa-tablet-screen-button"></i></div><h3>Tablets</h3><p>Display replacement, charging port repair, touch issues, and battery service.</p></a>
-            <a class="service-card" href="#computers" data-page="computers" data-guest="1"><img class="service-card-img" src="images/work/hp-laptop-board.jpg" alt="Laptop computer on a repair bench" loading="lazy" /><div class="service-icon"><i class="fas fa-laptop"></i></div><h3>Computers</h3><p>SSD upgrades, RAM installs, virus cleanup, display repair, and data rescue.</p></a>
-            <a class="service-card" href="#consoles" data-page="consoles" data-guest="1"><img class="service-card-img" src="images/work/ps4-teardown.jpg" alt="Game console opened for teardown on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-gamepad"></i></div><h3>Game Consoles</h3><p>HDMI port repair, cooling fans, storage upgrades, and overheating fixes.</p></a>
-            <a class="service-card" href="#smartwatches" data-page="smartwatches" data-guest="1"><img class="service-card-img" src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" /><div class="service-icon"><i class="fas fa-clock"></i></div><h3>Smartwatches</h3><p>Screen and battery service for smartwatches of all kinds.</p></a>
-            <a class="service-card" href="#websites" data-page="websites" data-guest="1"><img class="service-card-img" src="images/values/values-hero-workbench.webp" alt="The workbench where websites are built and handled" loading="lazy" /><div class="service-icon"><i class="fas fa-globe"></i></div><h3>Websites for Guests</h3><p>A professional website, built and handled for you &mdash; design, setup, and launch, without the agency price tag.</p></a>
-            <a class="service-card" href="#network" data-page="network" data-guest="1"><img class="service-card-img svc-media-contain" src="images/work/cable-tester.jpg" alt="Cable tester used to verify network wiring" loading="lazy" /><div class="service-icon"><i class="fas fa-network-wired"></i></div><h3>In-Home Networking</h3><p>Routers, switches, and Wi-Fi access points hooked up and configured &mdash; verified working end to end at your home.</p></a>
-            <a class="service-card" href="#classes" data-page="classes" data-guest="1"><img class="service-card-img" src="images/values/values-education-code.webp" alt="Learning a repair from the printed guide at the bench" loading="lazy" /><div class="service-icon"><i class="fas fa-graduation-cap"></i></div><h3>One-on-One Guest Classes</h3><p>We teach you at your home &mdash; hands-on lessons on your own phone, tablet, or computer, at your pace.</p></a>
+            <a class="service-card" href="#phones" data-page="phones" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/phone-repair.jpg" alt="Phone opened for screen repair on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-mobile-screen"></i></div><h3>Phones</h3><p>Cracked screens, battery swaps, charging ports, cameras, and water damage recovery.</p></a>
+            <a class="service-card" href="#tablets" data-page="tablets" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" /><div class="service-icon"><i class="fas fa-tablet-screen-button"></i></div><h3>Tablets</h3><p>Display replacement, charging port repair, touch issues, and battery service.</p></a>
+            <a class="service-card" href="#computers" data-page="computers" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/hp-laptop-board.jpg" alt="Laptop computer on a repair bench" loading="lazy" /><div class="service-icon"><i class="fas fa-laptop"></i></div><h3>Computers</h3><p>SSD upgrades, RAM installs, virus cleanup, display repair, and data rescue.</p></a>
+            <a class="service-card" href="#consoles" data-page="consoles" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/ps4-teardown.jpg" alt="Game console opened for teardown on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-gamepad"></i></div><h3>Game Consoles</h3><p>HDMI port repair, cooling fans, storage upgrades, and overheating fixes.</p></a>
+            <a class="service-card" href="#smartwatches" data-page="smartwatches" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" /><div class="service-icon"><i class="fas fa-clock"></i></div><h3>Smartwatches</h3><p>Screen and battery service for smartwatches of all kinds.</p></a>
+            <a class="service-card" href="#websites" data-page="websites" data-guest="1"><img decoding="async" class="service-card-img" src="images/values/values-hero-workbench.webp" alt="The workbench where websites are built and handled" loading="lazy" /><div class="service-icon"><i class="fas fa-globe"></i></div><h3>Websites for Guests</h3><p>A professional website, built and handled for you &mdash; design, setup, and launch, without the agency price tag.</p></a>
+            <a class="service-card" href="#network" data-page="network" data-guest="1"><img decoding="async" class="service-card-img svc-media-contain" src="images/work/cable-tester.jpg" alt="Cable tester used to verify network wiring" loading="lazy" /><div class="service-icon"><i class="fas fa-network-wired"></i></div><h3>In-Home Networking</h3><p>Routers, switches, and Wi-Fi access points hooked up and configured &mdash; verified working end to end at your home.</p></a>
+            <a class="service-card" href="#classes" data-page="classes" data-guest="1"><img decoding="async" class="service-card-img" src="images/values/values-education-code.webp" alt="Learning a repair from the printed guide at the bench" loading="lazy" /><div class="service-icon"><i class="fas fa-graduation-cap"></i></div><h3>One-on-One Guest Classes</h3><p>We teach you at your home &mdash; hands-on lessons on your own phone, tablet, or computer, at your pace.</p></a>
           </div>
                     <div class="cat-why">
             <h3>Why we should fix it</h3>
@@ -1748,7 +1748,7 @@
           <p>A repair runs on trust, so here is how I work: you get a written estimate before anything starts, you sign off before I open your device, and every repair I do is backed by a 1-year warranty. If I wouldn't put my name on it, I don't hand it back.</p>
         </div>
         <div class="feature-media">
-          <img class="photo-whole" src="images/work/austin-real.jpg" alt="Austin Caudill, founder of Austin's Tech Repair Group" loading="lazy" />
+          <img decoding="async" class="photo-whole" src="images/work/austin-real.jpg" alt="Austin Caudill, founder of Austin's Tech Repair Group" loading="lazy" />
         </div>
       </div>
       <!-- WHY_MOBILE_MOVED_2026_11_04: the Why mobile block (Your time is worth more than a waiting room + the iPhone photo) moved to the Home page at Austin's direction (Nov 4, 2026). About is about Austin and the business he built, nothing else. -->
@@ -1768,7 +1768,7 @@
             <p class="section-copy">Austin's Tech Repair Group has run on the same values since the first phone was fixed in 2010. They decide how we quote, how we repair, and how we treat the people &mdash; and the community &mdash; who trust us with their devices.</p>
           </div>
           <div class="values-hero">
-            <img src="images/values/values-hero-workbench.webp" alt="The original workbench: a tidy bench with a large work mat, a magnifier lamp, a September calendar whiteboard, and a hand-printed Quality Control sign" />
+            <img loading="lazy" decoding="async" src="images/values/values-hero-workbench.webp" alt="The original workbench: a tidy bench with a large work mat, a magnifier lamp, a September calendar whiteboard, and a hand-printed Quality Control sign" />
           </div>
         </div>
       </div>
@@ -1781,7 +1781,7 @@
             <p>Every job runs on paper the guest can keep: a written estimate first, a signed repair authorization before work begins, and a receipt with the guest's own signature when the job is done. Repairs are backed by a 1-year warranty on parts and labor, and the whole file stays with the guest's record, ready to pull up any time.</p>
           </div>
           <div class="feature-media">
-            <img src="images/values/values-trust-motherboard.webp" alt="The original shop door: welcome sign, posted processing-area rules, opening times, and the signed company notice" loading="lazy" />
+            <img decoding="async" src="images/values/values-trust-motherboard.webp" alt="The original shop door: welcome sign, posted processing-area rules, opening times, and the signed company notice" loading="lazy" />
           </div>
         </div>
       </div>
@@ -1795,7 +1795,7 @@
               <p>When a part needs ordering, the guest receives the order number and the tracking link, and both are filed with their repair. The quote is built from the same supplier figures we see ourselves: one set of numbers, shared with the person paying the bill.</p>
             </div>
             <div class="feature-media">
-              <img src="images/values/values-transparency-parts.webp" alt="The original parts wall: cables, phone parts and music-player parts sorted into hand-labeled sections, every part accounted for" loading="lazy" />
+              <img decoding="async" src="images/values/values-transparency-parts.webp" alt="The original parts wall: cables, phone parts and music-player parts sorted into hand-labeled sections, every part accounted for" loading="lazy" />
             </div>
           </div>
         </div>
@@ -1809,7 +1809,7 @@
             <p>Parts removed during a repair come back with us and are recycled through proper channels, so batteries and circuit boards stay out of the household trash. Some original parts return to their manufacturer under core and return programs. Either way, every take-off part is accounted for and handled responsibly.</p>
           </div>
           <div class="feature-media">
-            <img src="images/values/values-environment-shattered.webp" alt="Shattered phones and spare parts, kept, bagged and labeled for repair and reuse instead of the trash" loading="lazy" />
+            <img decoding="async" src="images/values/values-environment-shattered.webp" alt="Shattered phones and spare parts, kept, bagged and labeled for repair and reuse instead of the trash" loading="lazy" />
           </div>
         </div>
       </div>
@@ -1824,7 +1824,7 @@
               <p>That is why we champion students learning to code and to repair. The next technician, programmer, or shop owner is sitting in a classroom today, and a skill picked up young can turn into a livelihood &mdash; that is exactly what happened here.</p><!-- V176_64_AUDIT_FIX_2026_11_28: duplicated sentence removed (it appeared twice in a row); sentence now appears once. -->
             </div>
             <div class="feature-media">
-              <img src="images/values/values-education-code.webp" alt="Learning the trade at the bench: a phone open mid-repair beside the printed guide and precision drivers" loading="lazy" />
+              <img decoding="async" src="images/values/values-education-code.webp" alt="Learning the trade at the bench: a phone open mid-repair beside the printed guide and precision drivers" loading="lazy" />
             </div>
           </div>
         </div>
@@ -1838,7 +1838,7 @@
             <p>We support the right to repair: parts, manuals, and diagnostic information available to owners and independent shops alike. When people can fix what they own, devices last longer, local skills run deeper, and money stays in the owner's pocket. Your device &mdash; your choice of who fixes it.</p>
           </div>
           <div class="feature-media">
-            <img src="images/values/values-right-console.webp" alt="The original parts wall under the flag: devices and parts kept ready to be repaired, not replaced" loading="lazy" />
+            <img decoding="async" src="images/values/values-right-console.webp" alt="The original parts wall under the flag: devices and parts kept ready to be repaired, not replaced" loading="lazy" />
           </div>
         </div>
       </div>
@@ -1852,13 +1852,13 @@
               <p>So we keep local businesses running: commercial IT support, network installs, and websites built for the shops, crews, and offices around us. Doing business locally keeps the money, the skills, and the trust circulating right here in Spring Valley and across the Miami Valley.</p>
             </div>
             <div class="feature-media">
-              <img src="images/values/values-small-business-cable-tester.webp" alt="The original stockroom shelves, hand-labeled Boxes and Parts — one small business keeping what other small businesses need on hand" loading="lazy" />
+              <img decoding="async" src="images/values/values-small-business-cable-tester.webp" alt="The original stockroom shelves, hand-labeled Boxes and Parts — one small business keeping what other small businesses need on hand" loading="lazy" />
             </div>
           </div>
         </div>
         <div class="values-closing">
           <div class="feature-media">
-            <img src="images/values/values-closing-flag.webp" alt="The flag that hung over the original parts wall" loading="lazy" />
+            <img decoding="async" src="images/values/values-closing-flag.webp" alt="The flag that hung over the original parts wall" loading="lazy" />
           </div>
           <p class="values-closing-line">That flag hung over the first parts wall. It still stands for how this business runs: proudly American owned and operated in the United States. No outsourcing.</p>
         </div>
@@ -1999,7 +1999,7 @@
         <button class="cart-close" id="product-detail-close" aria-label="Close product details"><i class="fas fa-times"></i></button>
       </div>
       <div class="product-detail-body">
-        <div class="product-detail-media"><img id="product-detail-img" src="" alt=""><div class="product-detail-media-icon" id="product-detail-icon" hidden><i class="fas fa-box-open" aria-hidden="true"></i></div></div>
+        <div class="product-detail-media"><img decoding="async" id="product-detail-img" src="" alt=""><div class="product-detail-media-icon" id="product-detail-icon" hidden><i class="fas fa-box-open" aria-hidden="true"></i></div></div>
         <span class="product-cat" id="product-detail-cat"></span>
         <h4 class="product-detail-name" id="product-detail-name"></h4>
         <p class="product-detail-price" id="product-detail-price"></p>
@@ -2442,7 +2442,7 @@
     <div class="acct-qr-overlay" id="acct-qr-overlay" hidden></div>
     <div class="acct-qr-modal" id="acct-qr-modal" role="dialog" aria-modal="true" aria-label="Show this code to your technician" hidden>
       <button class="acct-qr-close" id="acct-qr-close" type="button" aria-label="Close QR code"><i class="fas fa-times"></i></button>
-      <div class="acct-qr-brand"><img src="logo-duo.png" alt="Austin's Tech Repair Group" class="acct-qr-logo"><div class="acct-qr-brandname">Austin's Tech Repair Group</div></div>
+      <div class="acct-qr-brand"><img loading="lazy" decoding="async" src="logo-duo.png" alt="Austin's Tech Repair Group" class="acct-qr-logo"><div class="acct-qr-brandname">Austin's Tech Repair Group</div></div>
       <div class="acct-qr-big" id="acct-qr-big"></div>
       <div class="acct-qr-mname" id="acct-qr-mname"></div>
       <div class="acct-qr-mtier" id="acct-qr-mtier"></div>
@@ -2529,14 +2529,14 @@
           <p class="svc-subhead">We come to your business. Built for shops, offices, and crews &mdash; the tech a small business runs on, repaired and set up on site.</p>
           <h2 class="section-title" style="text-align:center;">Services we offer</h2>
           <div class="card-grid" id="b2b-services">
-            <a class="service-card" href="#phones" data-page="phones" data-business="1"><img class="service-card-img" src="images/work/phone-repair.jpg" alt="Phone opened for screen repair on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-mobile-screen"></i></div><h3>Phones for Business</h3><p>Staff phones repaired on site &mdash; screens, batteries, charging ports, and cameras, with a written estimate first.</p></a>
-            <a class="service-card" href="#tablets" data-page="tablets" data-business="1"><img class="service-card-img" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" /><div class="service-icon"><i class="fas fa-tablet-screen-button"></i></div><h3>Tablets for Business</h3><p>Staff tablets repaired on site &mdash; displays, charging ports, touch issues, and batteries.</p></a>
-            <a class="service-card" href="#computers" data-page="computers" data-business="1"><img class="service-card-img" src="images/work/hp-laptop-board.jpg" alt="Laptop computer on a repair bench" loading="lazy" /><div class="service-icon"><i class="fas fa-laptop"></i></div><h3>Computers for Business</h3><p>Office computers repaired and set up on site &mdash; SSDs, RAM, displays, and cleanup.</p></a>
-            <a class="service-card" href="#consoles" data-page="consoles" data-business="1"><img class="service-card-img" src="images/work/ps4-teardown.jpg" alt="Game console opened for teardown on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-gamepad"></i></div><h3>Game Consoles for Business</h3><p>Consoles for your break room or business &mdash; HDMI, fans, storage, and overheating fixes.</p></a>
-            <a class="service-card" href="#smartwatches" data-page="smartwatches" data-business="1"><img class="service-card-img" src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" /><div class="service-icon"><i class="fas fa-clock"></i></div><h3>Smartwatches for Business</h3><p>Staff smartwatches &mdash; screen and battery service on site.</p></a>
-            <a class="service-card" href="#websites" data-page="websites" data-business="1"><img class="service-card-img" src="images/values/values-hero-workbench.webp" alt="The workbench where websites are built and handled" loading="lazy" /><div class="service-icon"><i class="fas fa-globe"></i></div><h3>Websites for Business</h3><p>A professional website for your business, built and handled for you &mdash; design, setup, and launch, without the agency price tag.</p></a>
-            <a class="service-card" href="#business-setup" data-page="business-setup" data-business="1"><img class="service-card-img" src="images/work/network-install.webp" alt="Network installed and cabled at a business — router, switch, and Wi-Fi access point on the shelf" loading="lazy" /><div class="service-icon"><i class="fas fa-cash-register"></i></div><h3>Business Setup</h3><p>We come to your business and set up your tech &mdash; your point of sale, Square, cash drawers, and your systems &mdash; so you can take payments and run the day. We help with the setup; we do not process payments.</p></a>
-            <a class="service-card" href="#classes" data-page="classes" data-business="1"><img class="service-card-img" src="images/values/values-education-code.webp" alt="Learning a repair from the printed guide at the bench" loading="lazy" /><div class="service-icon"><i class="fas fa-graduation-cap"></i></div><h3>One-on-One Business Classes</h3><p>We teach your team at your business &mdash; hands-on lessons on your own devices, at your pace.</p></a>
+            <a class="service-card" href="#phones" data-page="phones" data-business="1"><img decoding="async" class="service-card-img" src="images/work/phone-repair.jpg" alt="Phone opened for screen repair on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-mobile-screen"></i></div><h3>Phones for Business</h3><p>Staff phones repaired on site &mdash; screens, batteries, charging ports, and cameras, with a written estimate first.</p></a>
+            <a class="service-card" href="#tablets" data-page="tablets" data-business="1"><img decoding="async" class="service-card-img" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" /><div class="service-icon"><i class="fas fa-tablet-screen-button"></i></div><h3>Tablets for Business</h3><p>Staff tablets repaired on site &mdash; displays, charging ports, touch issues, and batteries.</p></a>
+            <a class="service-card" href="#computers" data-page="computers" data-business="1"><img decoding="async" class="service-card-img" src="images/work/hp-laptop-board.jpg" alt="Laptop computer on a repair bench" loading="lazy" /><div class="service-icon"><i class="fas fa-laptop"></i></div><h3>Computers for Business</h3><p>Office computers repaired and set up on site &mdash; SSDs, RAM, displays, and cleanup.</p></a>
+            <a class="service-card" href="#consoles" data-page="consoles" data-business="1"><img decoding="async" class="service-card-img" src="images/work/ps4-teardown.jpg" alt="Game console opened for teardown on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-gamepad"></i></div><h3>Game Consoles for Business</h3><p>Consoles for your break room or business &mdash; HDMI, fans, storage, and overheating fixes.</p></a>
+            <a class="service-card" href="#smartwatches" data-page="smartwatches" data-business="1"><img decoding="async" class="service-card-img" src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" /><div class="service-icon"><i class="fas fa-clock"></i></div><h3>Smartwatches for Business</h3><p>Staff smartwatches &mdash; screen and battery service on site.</p></a>
+            <a class="service-card" href="#websites" data-page="websites" data-business="1"><img decoding="async" class="service-card-img" src="images/values/values-hero-workbench.webp" alt="The workbench where websites are built and handled" loading="lazy" /><div class="service-icon"><i class="fas fa-globe"></i></div><h3>Websites for Business</h3><p>A professional website for your business, built and handled for you &mdash; design, setup, and launch, without the agency price tag.</p></a>
+            <a class="service-card" href="#business-setup" data-page="business-setup" data-business="1"><img decoding="async" class="service-card-img" src="images/work/network-install.webp" alt="Network installed and cabled at a business — router, switch, and Wi-Fi access point on the shelf" loading="lazy" /><div class="service-icon"><i class="fas fa-cash-register"></i></div><h3>Business Setup</h3><p>We come to your business and set up your tech &mdash; your point of sale, Square, cash drawers, and your systems &mdash; so you can take payments and run the day. We help with the setup; we do not process payments.</p></a>
+            <a class="service-card" href="#classes" data-page="classes" data-business="1"><img decoding="async" class="service-card-img" src="images/values/values-education-code.webp" alt="Learning a repair from the printed guide at the bench" loading="lazy" /><div class="service-icon"><i class="fas fa-graduation-cap"></i></div><h3>One-on-One Business Classes</h3><p>We teach your team at your business &mdash; hands-on lessons on your own devices, at your pace.</p></a>
           </div>
                     <div class="cat-why">
             <h3>Why we should fix it</h3>
@@ -3245,10 +3245,10 @@
           <h2 class="qa-subhead">Choose a product to get service on.</h2>
           <p class="qa-subcopy">Find out about service options and repairs, and see what you expect to pay.</p>
           <div class="card-grid qa-products">
-            <a class="service-card" href="#phones" data-page="phones" data-guest="1"><img class="service-card-img" src="images/work/phone-repair.jpg" alt="Phone opened for screen repair on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-mobile-screen"></i></div><h3>Phones</h3><p>Cracked screens, battery swaps, charging ports, cameras, and water damage recovery.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
-            <a class="service-card" href="#computers" data-page="computers" data-guest="1"><img class="service-card-img" src="images/work/hp-laptop-board.jpg" alt="Laptop computer on a repair bench" loading="lazy" /><div class="service-icon"><i class="fas fa-laptop"></i></div><h3>Computers</h3><p>SSD upgrades, RAM installs, virus cleanup, display repair, and data rescue.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
-            <a class="service-card" href="#tablets" data-page="tablets" data-guest="1"><img class="service-card-img" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" /><div class="service-icon"><i class="fas fa-tablet-screen-button"></i></div><h3>Tablets</h3><p>Display replacement, charging port repair, touch issues, and battery service.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
-            <a class="service-card" href="#smartwatches" data-page="smartwatches" data-guest="1"><img class="service-card-img" src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" /><div class="service-icon"><i class="fas fa-clock"></i></div><h3>Watches</h3><p>Screen and battery service for smartwatches of all kinds.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
+            <a class="service-card" href="#phones" data-page="phones" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/phone-repair.jpg" alt="Phone opened for screen repair on a bench" loading="lazy" /><div class="service-icon"><i class="fas fa-mobile-screen"></i></div><h3>Phones</h3><p>Cracked screens, battery swaps, charging ports, cameras, and water damage recovery.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
+            <a class="service-card" href="#computers" data-page="computers" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/hp-laptop-board.jpg" alt="Laptop computer on a repair bench" loading="lazy" /><div class="service-icon"><i class="fas fa-laptop"></i></div><h3>Computers</h3><p>SSD upgrades, RAM installs, virus cleanup, display repair, and data rescue.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
+            <a class="service-card" href="#tablets" data-page="tablets" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" /><div class="service-icon"><i class="fas fa-tablet-screen-button"></i></div><h3>Tablets</h3><p>Display replacement, charging port repair, touch issues, and battery service.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
+            <a class="service-card" href="#smartwatches" data-page="smartwatches" data-guest="1"><img decoding="async" class="service-card-img" src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" /><div class="service-icon"><i class="fas fa-clock"></i></div><h3>Watches</h3><p>Screen and battery service for smartwatches of all kinds.</p></a><!-- V173_PRICING_FLOOR_2026_11_18 -->
           </div>
           <h2 class="qa-subhead">Questions? Answers.</h2>
           <div class="qa-list">
@@ -3937,7 +3937,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Phones</h2>
           </div>
-          <img src="images/work/phone-repair.jpg" alt="Phone repair work" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/work/phone-repair.jpg" alt="Phone repair work" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede">Phones are the device most people live on, so a phone repair is about getting you back to normal without losing your photos, your apps, or your day. We come to you, diagnose the phone in person, and tell you plainly what is wrong before any part is ordered.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>Cracked and dead screens, including touch and display problems</li><li>Batteries that drain fast, shut off early, or swell</li><li>Charging ports that only work at an angle or not at all</li><li>Cameras, speakers, microphones, and buttons</li><li>Back glass and water damage checks</li><li>Circuit board faults — the deeper problems a part swap will not fix</li></ul>
@@ -3961,7 +3961,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Tablets</h2>
           </div>
-          <img src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/work/tablet-teardown-real.webp" alt="Tablet opened for repair on a work mat" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede">Tablets break differently than phones. The glass is bigger, the adhesive holds more, and a tablet screen job takes real time &mdash; about 3 hours. We tape cracked glass first so it does not spread, check whether the tablet powers on and is backed up, and confirm the fault before ordering anything.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>Cracked glass and touch-screen replacement</li><li>Display replacement and touch problems</li><li>Batteries and charging port repair</li><li>Buttons and speakers</li><li>Diagnosis when a tablet will not power on or charge</li></ul>
@@ -3985,7 +3985,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Computers</h2>
           </div>
-          <img src="images/work/hp-laptop-board.jpg" alt="Laptop on a repair bench" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/work/hp-laptop-board.jpg" alt="Laptop on a repair bench" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede">Computers are where a slow machine, a dead screen, or a lost file turns into a work problem. We fix laptops and desktops of all kinds, at your place. We start by finding whether the fault is hardware, software, or both, because replacing a part will not fix a software problem, and reinstalling software will not fix a failing drive.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>Laptop and desktop screen replacement</li><li>SSD upgrades and RAM installs for slow machines</li><li>Battery and keyboard replacement</li><li>Virus cleanup and software problems</li><li>Data rescue when a drive is failing or a machine will not boot</li><li>Circuit board repair when the fault is on the board itself</li></ul>
@@ -4009,7 +4009,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Game Consoles</h2>
           </div>
-          <img src="images/work/ps4-teardown.jpg" alt="Game console opened for service" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/work/ps4-teardown.jpg" alt="Game console opened for service" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede">Game consoles fail in ways that look like a software problem but are usually hardware: overheating, a disc drive that will not read, or an HDMI port that has been knocked loose. We diagnose the console properly first, because a console that overheats needs a fan and cleaning, not a new hard drive.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>HDMI port repair</li><li>Disc drive repair and replacement</li><li>Cooling fans, cleaning, and overheating fixes</li><li>Storage upgrades</li><li>Controller repair</li><li>Circuit board faults on consoles that will not power on</li></ul>
@@ -4033,7 +4033,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Smartwatches</h2>
           </div>
-          <img src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/work/smartwatch-real.webp" alt="Cracked smartwatch on a wrist" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede">Smartwatches are small, and every repair on one is fiddly. Screens crack, batteries stop holding a charge, and charging stops working when the contacts wear. We handle smartwatches of all kinds, and we are honest up front when a watch is too small or too sealed to repair well.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>Cracked watch screens</li><li>Batteries that will not hold a charge</li><li>Charging problems</li><li>Buttons and bands</li><li>Pairing and software checks</li></ul>
@@ -4057,7 +4057,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title"><span class="aud-g">Websites for Guests</span><span class="aud-b">Websites for Businesses</span></h2>
           </div>
-          <img src="images/values/values-hero-workbench.webp" alt="The workbench where websites are built and handled" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/values/values-hero-workbench.webp" alt="The workbench where websites are built and handled" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede aud-g">A website is how people find you and reach you. We build small websites, from a simple site up to a site with booking and contact forms and an online store, and we handle design, setup, and launch for you. You do not have to learn a builder, chase a domain, or figure out why a form is not sending.</p>
           <p class="cat-lede aud-b">A website for a business is not a brochure, it is how guests find you, call you, and book you. We build small business websites, from a simple site up to a site with booking and contact forms and an online store, and we handle design, setup, and launch for you. You do not have to learn a builder, chase a domain, or figure out why a form is not sending.</p>
           <h3 class="cat-subhead">Services</h3>
@@ -4082,7 +4082,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Network Installs</h2>
           </div>
-          <div class="page-photo-contain"><img src="images/work/cable-tester.jpg" alt="Cable tester used to verify network wiring" loading="lazy" /></div>
+          <div class="page-photo-contain"><img decoding="async" src="images/work/cable-tester.jpg" alt="Cable tester used to verify network wiring" loading="lazy" /></div>
           <p class="cat-lede">Network installs are about making Wi-Fi and wired internet work everywhere, not just next to the router. We hook up and configure routers, switches, and Wi-Fi access points, and we verify everything working end to end before we leave.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>Routers, hooked up and configured</li><li>Switches, hooked up and configured</li><li>Wi-Fi access points, including whole-home Wi-Fi</li><li>Verification that every room and device works</li></ul>
@@ -4093,8 +4093,8 @@
           </div>
           <!-- CABLING_DOOR_2026_11_08: the Internet Cabling page had zero inbound links anywhere on the site — search was its only door. Exactly one door, from its parent topic, in the What We Service grid's service-card markup; photo, alt text, and card line are the Cabling page's own. -->
           <div class="card-grid">
-            <a class="service-card aud-g" href="#cabling" data-guest="1" data-page="cabling"><img class="service-card-img" src="images/values/values-transparency-parts.webp" alt="Cables and parts organized on the shop wall" loading="lazy" /><div class="service-icon"><i class="fas fa-plug"></i></div><h3>Internet Cabling</h3><p>Ethernet cable runs to a room, terminated and tested.</p></a>
-            <a class="service-card aud-b" href="#cabling" data-page="cabling" data-business="1"><img class="service-card-img" src="images/values/values-transparency-parts.webp" alt="Cables and parts organized on the shop wall" loading="lazy" /><div class="service-icon"><i class="fas fa-plug"></i></div><h3>Internet Cabling</h3><p>Ethernet cable runs to a room, terminated and tested.</p></a>
+            <a class="service-card aud-g" href="#cabling" data-guest="1" data-page="cabling"><img decoding="async" class="service-card-img" src="images/values/values-transparency-parts.webp" alt="Cables and parts organized on the shop wall" loading="lazy" /><div class="service-icon"><i class="fas fa-plug"></i></div><h3>Internet Cabling</h3><p>Ethernet cable runs to a room, terminated and tested.</p></a>
+            <a class="service-card aud-b" href="#cabling" data-page="cabling" data-business="1"><img decoding="async" class="service-card-img" src="images/values/values-transparency-parts.webp" alt="Cables and parts organized on the shop wall" loading="lazy" /><div class="service-icon"><i class="fas fa-plug"></i></div><h3>Internet Cabling</h3><p>Ethernet cable runs to a room, terminated and tested.</p></a>
           </div>
           <a class="btn btn-primary aud-g" href="#repair" data-guest="1" data-page="repair" data-wizard-device="Networking"><i class="fas fa-wrench"></i> Request an estimate</a>
           <a class="btn btn-primary aud-b" href="#repair" data-page="repair" data-wizard-device="Networking" data-business="1"><i class="fas fa-wrench"></i> Request an estimate</a>
@@ -4111,7 +4111,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Internet Cabling</h2>
           </div>
-          <img src="images/values/values-transparency-parts.webp" alt="Cables and parts organized on the shop wall" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/values/values-transparency-parts.webp" alt="Cables and parts organized on the shop wall" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede">Internet cabling is the physical work behind a reliable connection: running Ethernet cable through a home or small business, terminating it properly, and testing it. Wired connections do not drop the way Wi-Fi does, which is why offices, gaming setups, and home offices still need them.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>Ethernet cable runs to a room, terminated and tested</li><li>Wall plates, installed and terminated</li><li>Attic and crawl space runs</li><li>Homes and small businesses</li></ul>
@@ -4136,7 +4136,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">Business Setup</h2>
           </div>
-          <img src="images/work/network-install.webp" alt="Network installed and cabled at a business — router, switch, and Wi-Fi access point on the shelf" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/work/network-install.webp" alt="Network installed and cabled at a business — router, switch, and Wi-Fi access point on the shelf" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="cat-lede">We come to your business and set up your tech &mdash; your point of sale, Square, cash drawers, and your systems &mdash; so you can take payments and run the day. We help with the setup; we do not process payments.</p>
           <h3 class="cat-subhead">Services</h3>
           <ul class="cat-services"><li>Point of sale, including Square</li><li>Cash drawers and receipt printers</li><li>The computers your systems run on</li><li>Wi-Fi and networks, set up and working</li></ul>
@@ -4159,7 +4159,7 @@
             <p class="eyebrow">Services We Offer</p>
             <h2 class="section-title">One-on-One Classes</h2>
           </div>
-          <img src="images/values/values-education-code.webp" alt="Learning a repair from the printed guide at the bench" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
+          <img decoding="async" src="images/values/values-education-code.webp" alt="Learning a repair from the printed guide at the bench" loading="lazy" style="width:100%; max-width:720px; border-radius:12px; display:block; margin:0 auto 1.5rem;" />
           <p class="aud-g">Some technology does not need fixing &mdash; it needs explaining. Our one-on-one classes happen right at your home, on your own devices. We sit down with you, hands on, and show you how your tech works, one question at a time.</p>
           <p class="aud-b">Some technology does not need fixing &mdash; it needs explaining. Our one-on-one classes happen right at your business, with your team, on their own devices. We sit down with them, hands on, and show them how your tech works, one question at a time.</p>
           <h3>What we can help with</h3>
@@ -4494,7 +4494,7 @@
         </div>
       </div>
 
-      <div class="footer-payments"><span class="footer-payments-label">We accept</span><div class="footer-payments-badges"><span class="pay-badge pay-mark-wrap" title="Visa"><img class="pay-mark-img" src="images/visa-mark.png" alt="Visa" /></span><span class="pay-badge pay-mark-wrap" title="Mastercard"><img class="pay-mark-img" src="images/mastercard-symbol.svg" alt="Mastercard" /></span><span class="pay-badge pay-mark-wrap" title="American Express"><img class="pay-mark-img" src="images/amex-mark.svg" alt="American Express" /></span><span class="pay-badge pay-mark-wrap" title="Discover"><img class="pay-mark-img" src="images/discover-mark.png" alt="Discover" /></span><img class="apple-pay-mark" src="images/apple-pay-mark.svg" alt="Apple Pay" title="Apple Pay" /><span class="pay-badge pay-mark-wrap" title="Google Pay"><img class="google-pay-mark" src="images/google-pay-mark.svg" alt="Google Pay" /></span><span class="pay-badge pay-mark-wrap" title="Samsung Pay"><img class="pay-mark-img" src="images/samsung-pay-mark.png" alt="Samsung Pay" /></span><span class="pay-badge pay-mark-wrap" title="PayPal"><img class="pay-mark-img" src="images/paypal-mark.svg" alt="PayPal" /></span><span class="pay-badge pay-mark-wrap" title="Venmo"><img class="pay-mark-img" src="images/venmo-mark.svg" alt="Venmo" /></span><span class="pay-badge pay-mark-wrap" title="Cash App Pay"><img class="pay-mark-img" src="images/cash-app-pay.svg" alt="Cash App Pay" /></span><span class="pay-badge pay-mark-wrap" title="Square"><img class="pay-mark-img" src="images/square.svg" alt="Square" /></span><span class="pay-badge pay-text" title="Cash"><i class="fas fa-money-bill-wave"></i> Cash</span></div></div><!-- WARRANTY_FORM_2026_11_03: the warranty sentence in the disclaimer below links to the new Warranty Request form -->
+      <div class="footer-payments"><span class="footer-payments-label">We accept</span><div class="footer-payments-badges"><span class="pay-badge pay-mark-wrap" title="Visa"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/visa-mark.png" alt="Visa" /></span><span class="pay-badge pay-mark-wrap" title="Mastercard"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/mastercard-symbol.svg" alt="Mastercard" /></span><span class="pay-badge pay-mark-wrap" title="American Express"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/amex-mark.svg" alt="American Express" /></span><span class="pay-badge pay-mark-wrap" title="Discover"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/discover-mark.png" alt="Discover" /></span><img loading="lazy" decoding="async" class="apple-pay-mark" src="images/apple-pay-mark.svg" alt="Apple Pay" title="Apple Pay" /><span class="pay-badge pay-mark-wrap" title="Google Pay"><img loading="lazy" decoding="async" class="google-pay-mark" src="images/google-pay-mark.svg" alt="Google Pay" /></span><span class="pay-badge pay-mark-wrap" title="Samsung Pay"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/samsung-pay-mark.png" alt="Samsung Pay" /></span><span class="pay-badge pay-mark-wrap" title="PayPal"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/paypal-mark.svg" alt="PayPal" /></span><span class="pay-badge pay-mark-wrap" title="Venmo"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/venmo-mark.svg" alt="Venmo" /></span><span class="pay-badge pay-mark-wrap" title="Cash App Pay"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/cash-app-pay.svg" alt="Cash App Pay" /></span><span class="pay-badge pay-mark-wrap" title="Square"><img loading="lazy" decoding="async" class="pay-mark-img" src="images/square.svg" alt="Square" /></span><span class="pay-badge pay-text" title="Cash"><i class="fas fa-money-bill-wave"></i> Cash</span></div></div><!-- WARRANTY_FORM_2026_11_03: the warranty sentence in the disclaimer below links to the new Warranty Request form -->
       <!-- DISCLAIMER_BRANDS_2026_11_06: trademark disclaimer rewritten to name every brand used on the site, nominative informational use only, no affiliation (owner, Nov 6, 2026) -->
       <div class="footer-fineprint">
       <!-- FOOTER_FINEPRINT_ONE_BLOCK_2026_11_10 (owner, Nov 10, 2026): all footer fine print gathered into ONE block. FOOTER_NUMBERING_2026_11_10 (owner, Nov 10, 2026): the block's three passages are numbered 1, 2, 3 in reading order — 1 = the Disclaimer, 2 = the ATR One membership note, 3 = the estimates / visit-fee note — and the in-page superscript markers match: the ATR One section lead carries 2; the Visit Fee and Diagnostics cards under "How pricing works" carry 3; the Disclaimer (1) carries no in-page marker. The Cloudflare line and badge sit at the very bottom of the page (see .footer-cf below the copyright row). -->
@@ -4527,7 +4527,7 @@
       </div>
       <!-- FOOTER_CLOUDFLARE_BOTTOM_2026_11_10 (owner, Nov 10, 2026): the Cloudflare line and the official "Protected by Cloudflare" badge sit at the very bottom of the page, below the copyright row - small, muted, tucked in the bottom corner, out of the way. V176_42_NO_HUMAN_CHECKS_2026_11_26: the sentence is gone outright with the human check; the badge alone sits at the very bottom. CLOUDFLARE_BADGE_LINK_2026_11_10 (owner, Nov 10, 2026): the badge is a link to cloudflare.com, so a guest can tap it and see the badge is legitimate. -->
       <div class="footer-cf">
-        <a href="https://www.cloudflare.com" target="_blank" rel="noopener"><img class="cf-badge-img" src="images/protected-by-cloudflare.jpg" alt="Protected by Cloudflare" width="761" height="264" loading="lazy"></a>
+        <a href="https://www.cloudflare.com" target="_blank" rel="noopener"><img decoding="async" class="cf-badge-img" src="images/protected-by-cloudflare.jpg" alt="Protected by Cloudflare" width="761" height="264" loading="lazy"></a>
       </div>
     </div>
   </footer>
@@ -4547,7 +4547,7 @@
     <!-- V176_77_NAV_SLIDER_PILL_2026_11_30 (Austin, Nov 30, 2026): decorative sliding pill behind the active thumb-nav item. Positioned and moved by script.js; aria-hidden, never focusable, changes no link or button. -->
     <span class="bottom-nav-pill" aria-hidden="true"></span>
     <!-- SERVICES_SINGLE_DOOR_2026_11_09 (owner, Nov 9, 2026): slot 1 is the logo itself — the badge is the home button. -->
-    <a href="#home" class="bottom-nav-item bottom-nav-logo active" data-page="home" aria-label="Home"><img class="bottom-nav-logo-img" src="logo-duo.png" alt=""><span class="sr-only">Home</span></a>
+    <a href="#home" class="bottom-nav-item bottom-nav-logo active" data-page="home" aria-label="Home"><img decoding="async" class="bottom-nav-logo-img" src="logo-duo.png" alt=""><span class="sr-only">Home</span></a>
     <a href="#whatwedo" class="bottom-nav-item" data-page="whatwedo" data-services-route><i class="fa-solid fa-screwdriver-wrench"></i><span>Services</span></a>
     <a href="#shop" class="bottom-nav-item" data-page="shop"><i class="fa-solid fa-store"></i><span>Store</span><span class="cart-count bottom-store-count" id="bottom-store-count" hidden>0</span></a><!-- V176_128_THUMB_NAV_2026_12_13: bag merged into Store, count rides the Store item -->
     <button class="bottom-nav-item" id="bottom-account-btn" type="button" aria-label="Your account"><i class="fa-solid fa-circle-user"></i><span>Account</span></button><!-- V176_128_THUMB_NAV_2026_12_13 (Austin, Dec 13, 2026): Account takes the Support slot; Support lives in the Search panel -->
@@ -4573,7 +4573,7 @@
   <!-- ADD TO HOME SCREEN PROMPT -->
   <div class="install-prompt" id="install-prompt" hidden>
     <button class="install-close" id="install-close" type="button" aria-label="Not now">&times;</button>
-    <img class="install-icon" src="images/atr-logo.png" alt="" width="44" height="44" />
+    <img decoding="async" class="install-icon" src="images/atr-logo.png" alt="" width="44" height="44" />
     <div class="install-main">
       <strong>Add ATRG to your Home Screen</strong>
       <span>One tap to book repairs, check prices, and reach us fast &mdash; like an app, no download.</span>
@@ -8219,7 +8219,7 @@
     /* V173_SIGNATURE_ON_LINE_2026_11_18 (Austin, Nov 18, 2026): the signature sits ON the bottom line — the stored drawing when there is one (signature_image column, or this session's pad), otherwise the typed name rendered in a script hand automatically. The line is the border under the signature; the "Signed by name, date" text stays alongside it. */
     var sigImg = (row && row.signature_image) || img || '';
     var sigHtml = sigImg
-      ? '<img src="' + e(sigImg) + '" alt="Signature" style="max-width:280px;height:auto;display:block;margin:0 0 2px;border-bottom:2px solid #1c1c1e;padding-bottom:2px;">'
+      ? '<img decoding="async" src="' + e(sigImg) + '" alt="Signature" style="max-width:280px;height:auto;display:block;margin:0 0 2px;border-bottom:2px solid #1c1c1e;padding-bottom:2px;">'
       : '<div style="font-family:\'Snell Roundhand\',\'Brush Script MT\',\'Segoe Script\',cursive;font-size:32px;line-height:1.2;display:inline-block;min-width:280px;border-bottom:2px solid #1c1c1e;padding:0 8px;">' + e(row.signer_name) + '</div>';
     return '<section class="atr-signed-block" style="margin-top:32px;padding-top:16px;border-top:2px solid #1c1c1e;">'
       + sigHtml
@@ -10729,7 +10729,6 @@
   });
 })();
 </script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ===== ATRG: service-area map + travel fee checker (Contact page) ===== */
 (function () {
@@ -10737,9 +10736,28 @@
   var INCLUDED_MILES = 25; /* V176_112_ADDRESS_CHECKER_2026_12_08: 25 included miles, matching the ZIP checker, the estimate flow, and the settled rule (was 25, which misclassified 26-30 road miles as outside). */
   var map = null, routeLayer = null, custMarker = null;
   function $(id) { return document.getElementById(id); }
+  /* V176_196_PERFORMANCE_2026_12_21: Leaflet (~150KB JS+CSS from unpkg)
+     loads once, only when the map is first needed. */
+  var v196LeafletPromise = null;
+  function v196LoadLeaflet() {
+    if (typeof L !== 'undefined') return Promise.resolve();
+    if (v196LeafletPromise) return v196LeafletPromise;
+    v196LeafletPromise = new Promise(function (resolve, reject) {
+      var css = document.createElement('link');
+      css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      document.head.appendChild(css);
+      var js = document.createElement('script');
+      js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      js.onload = function () { resolve(); };
+      js.onerror = function () { v196LeafletPromise = null; reject(new Error('leaflet')); };
+      document.head.appendChild(js);
+    });
+    return v196LeafletPromise;
+  }
   function ensureMap() {
     var el = $('service-map');
-    if (!el || typeof L === 'undefined') return;
+    if (!el) return;
+    if (typeof L === 'undefined') { v196LoadLeaflet().then(ensureMap).catch(function () {}); return; }
     if (!map) {
       map = L.map('service-map').setView(ORIGIN, 9); if (map.attributionControl) map.attributionControl.setPrefix(false);
       /* ACCOUNT_FIX_PASS_3_2026_11_06 (owner add-on 10, Nov 6, 2026):
@@ -10808,12 +10826,14 @@
         if (!d || !d.routes || !d.routes.length) throw new Error('no route');
         var route = d.routes[0];
         var miles = route.distance / 1609.344;
-        if (custMarker) { map.removeLayer(custMarker); }
-        custMarker = L.marker([lat, lng]).addTo(map).bindPopup(label);
-        if (routeLayer) { map.removeLayer(routeLayer); }
-        routeLayer = L.geoJSON(route.geometry, { style: { color: '#c2510a', weight: 4 } }).addTo(map);
-        map.fitBounds(routeLayer.getBounds().pad(0.15));
-        custMarker.openPopup();
+        if (map && typeof L !== 'undefined') {
+          if (custMarker) { map.removeLayer(custMarker); }
+          custMarker = L.marker([lat, lng]).addTo(map).bindPopup(label);
+          if (routeLayer) { map.removeLayer(routeLayer); }
+          routeLayer = L.geoJSON(route.geometry, { style: { color: '#c2510a', weight: 4 } }).addTo(map);
+          map.fitBounds(routeLayer.getBounds().pad(0.15));
+          custMarker.openPopup();
+        }
         show(miles, label, false);
       })
       .catch(function () {
@@ -13561,7 +13581,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
     /* V169_GUEST_GREETING_2026_11_18: the greeting line lives outside every pane, so it
        stays put — but its clock would freeze at the load time without a
        tick. Same 30-second tick as the Associate Hub. */
-    if (!window.__ghubGreetTimer) window.__ghubGreetTimer = setInterval(function () { try { paintHome(); } catch (e) {} }, 30000);
+    if (!window.__ghubGreetTimer) window.__ghubGreetTimer = setInterval(function () { /* V176_196_PERFORMANCE_2026_12_21: no repaint while tab hidden or hub closed */ if (document.hidden) return; var gg = document.getElementById('ghub-greet'); if (!gg || !gg.offsetParent) return; try { paintHome(); } catch (e) {} }, 30000);
   });
 })();
 

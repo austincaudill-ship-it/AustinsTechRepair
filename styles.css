@@ -4900,3 +4900,14 @@ body::before,.cta-band::after{animation:none;background-position:var(--atr-shimm
    body.atr-printing #atr-print-area .page has higher specificity. */
 .page:not(.active){display:none!important}
 .acct-glance[hidden],.thumb-glance[hidden]{display:none!important}
+
+/* V176_196_PERFORMANCE_2026_12_21 (Austin, Dec 21, 2026: "The website
+   seems to lag a whole lot"): same look, cheaper paint. The fixed
+   shimmer curtain and CTA sheen are paint-contained so scroll-driven
+   background-position/transform updates cannot invalidate the page
+   behind them; off-screen pages already display:none (v195 guard).
+   Design, colors, and scroll-only shimmer unchanged. */
+body::before{contain:strict}
+.cta-band{contain:paint}
+.cta-band::after{contain:strict}
+@media (prefers-reduced-motion:reduce){body::before{will-change:auto}}

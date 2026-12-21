@@ -21,6 +21,25 @@
 (function () {
   'use strict';
 
+  /* V176_196_PERFORMANCE_2026_12_21 (Austin, Dec 21, 2026: "The website
+     seems to lag a whole lot"): heavy on-demand libraries (html2pdf
+     bundle, qrcodejs) load once on first use instead of blocking every
+     portal load; polling skips hidden tabs; badge observer coalesces. */
+  var v196ScriptPromises = {};
+  function v196LoadScript(src) {
+    if (v196ScriptPromises[src]) return v196ScriptPromises[src];
+    v196ScriptPromises[src] = new Promise(function (resolve, reject) {
+      var el = document.createElement('script');
+      el.src = src;
+      el.onload = function () { resolve(); };
+      el.onerror = function () { delete v196ScriptPromises[src]; reject(new Error(src)); };
+      document.head.appendChild(el);
+    });
+    return v196ScriptPromises[src];
+  }
+  function v196EnsureHtml2Pdf() {
+    return window.html2pdf ? Promise.resolve() : v196LoadScript('html2pdf.bundle.min.js');
+  }
   var SUPABASE_URL = 'https://lyujxpuicarblpkdzuuc.supabase.co';
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dWp4cHVpY2FyYmxwa2R6dXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNjAxMjQsImV4cCI6MjEwNzczNjEyNH0.io4qD7pw878Xx97yoS6xzclO33aa4QYKENpwIyZ06xg';
   var SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
@@ -2709,7 +2728,12 @@ function showLogin(errorMsg) {
     });
     v176_193SumBadges();
     if (window.MutationObserver) {
-      var mo = new MutationObserver(function () { v176_193SumBadges(); });
+      var v196BadgeQueued = false;
+      var mo = new MutationObserver(function () { /* V176_196_PERFORMANCE_2026_12_21: coalesce badge bursts */
+        if (v196BadgeQueued) return; v196BadgeQueued = true;
+        var run = function () { v196BadgeQueued = false; v176_193SumBadges(); };
+        if (window.requestAnimationFrame) window.requestAnimationFrame(run); else setTimeout(run, 50);
+      });
       nav.querySelectorAll('.portal-count').forEach(function (c) {
         if (String(c.id || '').indexOf('portal-count-parent-') !== 0) {
           mo.observe(c, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
@@ -9707,7 +9731,7 @@ function loadTicketThread(client, ticketId) {
      and carries Download PDF, rendered client-side with the vendored
      html2pdf bundle on a clean paper-white copy. */
   function svcDocPdfBlob(title, text, done, fail) {
-    if (!window.html2pdf) { fail('The PDF maker did not load — try again.'); return; }
+    if (!window.html2pdf) { v196EnsureHtml2Pdf().then(function () { svcDocPdfBlob(title, text, done, fail); }).catch(function () { fail('The PDF maker did not load — try again.'); }); return; }
     var box = document.createElement('div');
     box.setAttribute('style', 'position:fixed;left:-10000px;top:0;width:650px;background:#ffffff;color:#12303A;padding:36px;font-family:Georgia,serif;');
     box.innerHTML = '<div style="text-align:center;border-bottom:3px solid #C96A1E;padding-bottom:12px;margin-bottom:18px;"><div style="font-size:24px;font-weight:bold;">Austin&rsquo;s Tech Repair Group</div><div>(937) 280-6243</div></div>' +
@@ -10847,7 +10871,7 @@ function loadTicketThread(client, ticketId) {
    * cross-origin image, and the receipt must never ship with the
    * signature missing. Any failure calls fail(). */
   function buildReceiptPdfBlob(t, auth, fail, done) {
-    if (!window.html2pdf) { fail('The PDF maker did not load \u2014 use Print receipt and Save as PDF instead.'); return; }
+    if (!window.html2pdf) { v196EnsureHtml2Pdf().then(function () { buildReceiptPdfBlob(t, auth, fail, done); }).catch(function () { fail('The PDF maker did not load \u2014 use Print receipt and Save as PDF instead.'); }); return; }
     var finish = function (authNow) {
       var style = document.createElement('style');
       style.textContent = RECEIPT_DOC_CSS;
@@ -12239,13 +12263,17 @@ function loadTicketThread(client, ticketId) {
       '<div class="lbl-meta">Ticket #' + shortCode(t) + ' \u00b7 ' + esc(t.customer_name || '') + '</div>' +
       '<div class="lbl-meta">' + esc(deviceLabel(t)) + ' \u00b7 ' + esc(fmtDate(p.ordered_at || p.created_at)) + '</div>' +
       '</div><div class="lbl-qr" id="p3-label-qr"></div></div></div>';
-    printArea(html, 'label');
-    var qrBox = document.getElementById('p3-label-qr');
-    if (qrBox && window.QRCode) {
-      try {
-        new window.QRCode(qrBox, { text: partUrl, width: 72, height: 72, correctLevel: window.QRCode.CorrectLevel.M });
-      } catch (e) { /* the label still prints its text if the QR library is unavailable */ }
-    }
+    var v196PrintLabel = function () {
+      printArea(html, 'label');
+      var qrBox = document.getElementById('p3-label-qr');
+      if (qrBox && window.QRCode) {
+        try {
+          new window.QRCode(qrBox, { text: partUrl, width: 72, height: 72, correctLevel: window.QRCode.CorrectLevel.M });
+        } catch (e) { /* the label still prints its text if the QR library is unavailable */ }
+      }
+    };
+    if (window.QRCode) v196PrintLabel();
+    else v196LoadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(v196PrintLabel).catch(v196PrintLabel);
   }
 
   /* V154_TICKET_FORM_2026_11_16: ticket-detail wiring — the three
@@ -21022,6 +21050,7 @@ function loadTicketThread(client, ticketId) {
   function startTeamChatPoll() {
     if (teamChatTimer) return;
     teamChatTimer = setInterval(function () {
+      if (document.hidden) return; /* V176_196_PERFORMANCE_2026_12_21 */
       var panel = $('portal-panel-teamchat');
       if (!panel || panel.hidden) { stopTeamChatPoll(); return; }
       fetchTeamChannels();
@@ -21661,6 +21690,7 @@ function loadTicketThread(client, ticketId) {
   function startGuestChatPoll() {
     if (guestChatTimer) return;
     guestChatTimer = setInterval(function () {
+      if (document.hidden) return; /* V176_196_PERFORMANCE_2026_12_21 */
       var panel = $('portal-panel-guestchat');
       if (!panel || panel.hidden) { stopGuestChatPoll(); return; }
       fetchGuestChat();
@@ -22150,6 +22180,7 @@ function loadTicketThread(client, ticketId) {
     escBubbleCustId = null;
   }
   function checkEscalations() {
+    if (document.hidden) return; /* V176_196_PERFORMANCE_2026_12_21: no network poll in a hidden tab */
     var dash = $('portal-dash-view');
     if (!escWatchClient || !state.user || (dash && dash.hidden)) { hideEscBubble(); return; }
     var client = escWatchClient;
