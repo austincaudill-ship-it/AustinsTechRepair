@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_200_EDIT_DETAILS_SCROLL_2026_12_21 (Austin, Dec 21, 2026): Edit details scrolls down to the form with a heading flash, so the tap never looks like nothing happened. --><!-- V176_199_BUSINESS_PREVIEW_BACK_TO_SITE_2026_12_21 (Austin, Dec 21, 2026): Back to site works in Guest, Business, and Associate Hub; Business Preview carries to the site. --><!-- V176_198_ATR_ONE_RENAME_2026_12_21 (Austin, Dec 21, 2026): just ATR One, no Plus. Tiers Individual, Family, ATR One Business, ATR One Business Pro. --><!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-200" />
+  <!-- V176_201_PREFERRED_WINDOW_PLAIN_2026_12_21 (Austin, Dec 21, 2026): the estimate form asks plainly what day and two-hour window works; it is a preference, staff still confirm before anything is booked. --><!-- V176_200_EDIT_DETAILS_SCROLL_2026_12_21 (Austin, Dec 21, 2026): Edit details scrolls down to the form with a heading flash, so the tap never looks like nothing happened. --><!-- V176_199_BUSINESS_PREVIEW_BACK_TO_SITE_2026_12_21 (Austin, Dec 21, 2026): Back to site works in Guest, Business, and Associate Hub; Business Preview carries to the site. --><!-- V176_198_ATR_ONE_RENAME_2026_12_21 (Austin, Dec 21, 2026): just ATR One, no Plus. Tiers Individual, Family, ATR One Business, ATR One Business Pro. --><!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-201" />
   <link rel="stylesheet" href="atr-forms.css" />
   <!-- V176_196_PERFORMANCE_2026_12_21: Leaflet CSS/JS lazy-load on first service-map use (contact/address checker), not on every page load. -->
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -967,7 +967,7 @@
                   <li><span id="rf-sum-estimate-label">Estimate</span><strong id="rf-sum-estimate">&mdash;</strong><button type="button" class="rf-change" data-rf-change="3">Change</button></li>
                   <li><span>ATR One</span><strong id="rf-sum-atrone">Not answered yet</strong><button type="button" class="rf-change" data-rf-change="2">Change</button></li>
                   <li><span>Visit &mdash; where</span><strong id="rf-sum-location">&mdash;</strong><button type="button" class="rf-change" data-rf-change="4">Change</button></li>
-                  <li><span>Visit &mdash; when</span><strong id="rf-sum-visit">&mdash;</strong><button type="button" class="rf-change" data-rf-change="4">Change</button></li>
+                  <li><span>Your preferred day and window</span><strong id="rf-sum-visit">&mdash;</strong><button type="button" class="rf-change" data-rf-change="4">Change</button></li>
                   <li><span>Contact</span><strong id="rf-sum-contact">&mdash;</strong><button type="button" class="rf-change" data-rf-change="4">Change</button></li>
                 </ul>
                 <p class="rf-summary-note" id="rf-summary-note">Estimates are always free. Your exact price is confirmed once we have checked your device.</p>
@@ -1244,13 +1244,14 @@
         <!-- REPAIR_FLOW_UPDATE_2026_11_05: a visit is a date plus an arrival window — appointments
              are never booked to an exact time. atr-forms.js derives the stored
              appointment_at from the window start so the portal keeps working. -->
-        <label class="field-label" for="sr-visit-date">Preferred visit date</label>
+        <label class="field-label" for="sr-visit-date">What day works for you?</label>
         <input class="form-field" type="date" id="sr-visit-date" name="visit_date">
+        <span class="atr-field-error" data-error-for="visit_date"></span>
       </div>
       <div class="atr-field">
-        <label class="field-label" for="sr-arrival-window">Arrival window <span class="atr-optional">(we arrive within this window)</span></label>
+        <label class="field-label" for="sr-arrival-window">What two-hour window works?</label>
         <select class="form-field" id="sr-arrival-window" name="arrival_window">
-          <option value="">Choose a window&hellip;</option>
+          <option value="">Pick a two-hour window&hellip;</option>
           <option value="8:00 AM &ndash; 10:00 AM">8:00 AM &ndash; 10:00 AM</option>
           <option value="10:00 AM &ndash; 12:00 PM">10:00 AM &ndash; 12:00 PM</option>
           <option value="12:00 PM &ndash; 2:00 PM">12:00 PM &ndash; 2:00 PM</option>
@@ -1258,6 +1259,8 @@
           <option value="4:00 PM &ndash; 6:00 PM">4:00 PM &ndash; 6:00 PM</option>
           <option value="6:00 PM &ndash; 8:00 PM">6:00 PM &ndash; 8:00 PM</option>
         </select>
+        <span class="atr-field-error" data-error-for="arrival_window"></span>
+        <p class="atr-help">We arrive inside this two-hour window. This is your preference &mdash; we confirm the day and window with you before anything is booked.</p>
       </div>
     </div>
 
@@ -4601,11 +4604,11 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-200"></script>
+  <script src="script.js?v=176-201"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
-  <script src="atr-forms.js?v=176-147"></script>
+  <script src="atr-forms.js?v=176-201"></script>
   <!-- V176_21_MILEAGE_GATE_FIX_2026_11_22 -->
 
   <!-- SITE_ACCT_FIX_2026_10_30 / SITE_CART_BADGE_2026_10_30 — account-box

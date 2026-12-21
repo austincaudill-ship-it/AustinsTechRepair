@@ -1901,11 +1901,13 @@
         dispSpan.innerHTML = srDispatchAckHtml(virtual, g.mode);
       }
       var dateLbl = document.querySelector('label[for="sr-visit-date"]');
-      if (dateLbl) dateLbl.innerHTML = virtual ? 'Session date' : 'Preferred visit date';
+      if (dateLbl) dateLbl.innerHTML = virtual ? 'What day works for you?' : 'What day works for you?';
+      var dateInp = document.getElementById('sr-visit-date');
+      if (dateInp && !dateInp.min) { var t201 = new Date(); dateInp.min = t201.getFullYear() + '-' + String(t201.getMonth() + 1).padStart(2, '0') + '-' + String(t201.getDate()).padStart(2, '0'); } /* V176_201_PREFERRED_WINDOW_PLAIN_2026_12_21: no past preferred days */
       var winLbl = document.querySelector('label[for="sr-arrival-window"]');
       if (winLbl) winLbl.innerHTML = virtual
-        ? 'Session start time <span class="atr-optional">(we start your session inside this 2-hour window)</span>'
-        : 'Arrival window <span class="atr-optional">(we arrive within this 2-hour window)</span>';
+        ? 'What two-hour window works? <span class="atr-optional">(we start your session inside this window)</span>'
+        : 'What two-hour window works?';
     }
     window.atrApplyVirtualFormEffects = applyVirtualFormEffects;
 

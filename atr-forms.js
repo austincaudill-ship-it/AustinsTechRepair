@@ -315,6 +315,19 @@
   }
   function trim(v) { return String(v == null ? '' : v).trim(); }
 
+  /* V176_201_PREFERRED_WINDOW_PLAIN_2026_12_21: pure check, wired
+     into the service-request submit below. Both blank is fine (staff
+     confirm a time with the guest); half a preference or a past day
+     is not stored silently. */
+  function v176_201WindowError(visitDate, arrivalWindow, todayStr) {
+    var d = String(visitDate || '').trim(), w = String(arrivalWindow || '').trim();
+    if (!d && !w) return null;
+    if (d && !w) return { field: 'arrival_window', message: 'Pick a two-hour window for that day, or clear the day and we will confirm a time with you.' };
+    if (!d && w) return { field: 'visit_date', message: 'Pick a day for that window, or clear the window and we will confirm a time with you.' };
+    var today = todayStr || (function () { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); })();
+    if (d < today) return { field: 'visit_date', message: 'That day has already passed. Pick a day coming up, or clear it and we will confirm a time with you.' };
+    return null;
+  }
   function field(form, name) {
     var el = form.elements[name];
     if (!el) return '';
@@ -1044,6 +1057,14 @@
       if (isOO && !guidedEarly.serviceKind) errors.problem = 'Please go back to step 2 and pick the kind of one-on-one help you need.';
       /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: the terms and dispatch-acknowledgment gates are gone too — they blocked every mode, one-on-one included. The fee facts are stated in the plain notice on the form; agreement to terms and work authorization are settled at Confirm and in Documents. */
       /* V176_109_NO_AGREEMENT_BEFORE_AGREE_2026_12_07: no agreement gates on the request form — the work-authorization checkbox and the signature requirement are gone. The estimate comes first; terms and work authorization are settled at Confirm and in Documents. */
+      /* V176_201_PREFERRED_WINDOW_PLAIN_2026_12_21 (Austin, Dec 21,
+         2026): the form asks plainly what day and two-hour window
+         works. It stays a preference — staff confirm before anything
+         is booked — so leaving both blank never blocks the estimate.
+         Picking one without the other, or a day already past, gets a
+         plain error instead of silently storing half a preference. */
+      var v201WinErr = v176_201WindowError(field(form, 'visit_date'), field(form, 'arrival_window'));
+      if (v201WinErr) errors[v201WinErr.field] = v201WinErr.message;
       if (applyErrors(form, errors)) return;
 
       var address = composeAddress(form, 'address');
