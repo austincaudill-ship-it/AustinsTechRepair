@@ -3330,20 +3330,18 @@ function showLogin(errorMsg) {
       return;
     }
     list.innerHTML = view.map(function (t) {
-      var qchip = posMap[t.id] ? '<span class="q-chip">Queue #' + posMap[t.id] + '</span>' : '';
+      var qchip = posMap[t.id] ? '<span class="q-chip" aria-label="Queue number ' + posMap[t.id] + '">#' + posMap[t.id] + '</span>' : ''; /* V176_177_CLEAN_CARD_LABELS_2026_12_21 (Austin, Dec 21, 2026): plain queue number, one status pill per card. */
       var appt = t.appointment_at ? '<p class="portal-card-meta"><i class="fas fa-calendar-check"></i> Appointment: ' + esc(fmtDateTime(t.appointment_at)) + '</p>' : '';
-      var src = t.source ? ' <span class="portal-badge portal-badge-source">' + esc(t.source) + '</span>' : '';
       var phone = trim(t.customer_phone);
       var phoneHtml = phone ? ' · <a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>' : '';
       var email = trim(t.customer_email);
       var emailHtml = email ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(email) + '</p>' : '';
       return '<article class="portal-card ' + (QCLASS[t.status] || '') + '" data-view-ticket="' + esc(t.id) + '" style="cursor:pointer">' +
         '<div class="portal-card-top"><p class="portal-card-title">' + esc(ticketTitle(t)) + '</p><span class="portal-card-topright">' + qchip + badge(t.status) + '</span></div>' +
-        '<p class="portal-card-meta"><i class="fas fa-user"></i> ' + esc(t.customer_name || 'No name given') + phoneHtml + src + (isServiceTicket(t) ? serviceBadgeHtml() : '') + '</p>' +
+        '<p class="portal-card-meta"><i class="fas fa-user"></i> ' + esc(t.customer_name || 'No name given') + phoneHtml + '</p>' +
         emailHtml + appt +
-        '<p class="portal-card-issue">' + esc(t.issue || '') + '</p>' +
+        '<p class="portal-card-issue">' + esc(String(t.issue || '').replace(/^\[SERVICE\] /, '')) + '</p>' +
         '<p class="portal-card-meta">Received ' + esc(fmtDateTime(t.created_at)) + '</p>' +
-        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-ticket="' + esc(t.id) + '"><i class="fas fa-eye"></i> View details</button></div>' +
         '</article>';
     }).join('');
   }
@@ -3892,7 +3890,7 @@ function showLogin(errorMsg) {
     var v176_20fl = v176_20FeeLine(e);
     var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address, v176_114KnownPart(e));
     var amt = '<p class="portal-card-meta"><strong>Estimate: ' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong> &middot; visit fee ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' (' + esc(v176_20fl.text) + ')' : '') + ' due only when confirmed' + (v175EstTax ? ' &middot; est. sales tax ' + esc(estimateMoney(v175EstTax.amount)) + ' (' + esc(v175EstTax.county) + ' County, ' + esc(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</p>';
-    var who = esc(e.name || 'No name given') + (e.audience === 'business' && e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + (e.audience === 'business' ? ' <span class="portal-badge portal-badge-source">Business</span>' : '');
+    var who = esc(e.name || 'No name given') + (e.audience === 'business' && e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + (e.audience === 'business' ? ' &middot; Business' : '');
     var phone = trim(e.phone);
     var phoneHtml = phone ? ' &middot; <a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>' : '';
     var v176_103copy = e.public_token ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-copylink="' + esc(e.id) + '" data-est-token="' + esc(e.public_token) + '"><i class="fas fa-link"></i> Copy link</button>' : ''; /* V176_103_ESTIMATE_COPY_LINK_2026_12_05: no token, no control. */
@@ -3902,13 +3900,13 @@ function showLogin(errorMsg) {
         (v176_136ReviewPending(e) ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-est-confirm="' + esc(e.id) + '"><i class="fas fa-check"></i> Review — confirm we will take it</button>' : '') + /* V176_170: no Confirm button once Awaiting acceptance — guest's move */
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-decline="' + esc(e.id) + '"><i class="fas fa-xmark"></i> Deny</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-delete="' + esc(e.id) + '"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: unconfirmed estimates only — the Accepted/Declined branches below get no Delete button. */
-        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-estimate="' + esc(e.id) + '"><i class="fas fa-eye"></i> View details</button></div>';
+'</div>';
     } else if (e.status === 'Accepted' && e.ticket_id) {
       actions = '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-ticket="' + esc(e.ticket_id) + '"><i class="fas fa-eye"></i> View ticket</button></div>';
     } else {
-      actions = '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-estimate="' + esc(e.id) + '"><i class="fas fa-eye"></i> View details</button></div>';
+      actions = ''; /* V176_177: whole card opens, no View details button */
     }
-    if (v176_103copy) actions = actions.replace('</div>', v176_103copy + '</div>');
+    if (v176_103copy) actions = actions ? actions.replace('</div>', v176_103copy + '</div>') : '<div class="portal-card-actions">' + v176_103copy + '</div>';
     return '<article class="portal-card" data-view-estimate="' + esc(e.id) + '" style="cursor:pointer">' +
       '<div class="portal-card-top"><p class="portal-card-title">' + esc(estimateDeviceLabel(e)) + '</p><span class="portal-card-topright">' + pill + '</span></div>' +
       '<p class="portal-card-meta"><i class="fas fa-user"></i> ' + who + phoneHtml + '</p>' +
@@ -3931,9 +3929,8 @@ function showLogin(errorMsg) {
   function renderCombinedLeadCard(r) {
     var st = leadStatusOf(r);
     return '<article class="portal-card">' +
-      '<div class="portal-card-top"><p class="portal-card-title">' + esc(r.name || 'Lead') + '</p><span class="portal-card-topright"><span class="portal-badge">Lead</span> ' + badge(st) + '</span></div>' +
+      '<div class="portal-card-top"><p class="portal-card-title">' + esc(r.name || 'Lead') + '</p><span class="portal-card-topright">' + badge(st) + '</span></div>' +
       (trim(r.phone) ? '<p class="portal-card-meta"><i class="fas fa-phone"></i> ' + esc(r.phone) + '</p>' : '') +
-      (trim(r.source) ? '<p class="portal-card-meta"><span class="portal-badge portal-st-reviewed">' + esc(r.source) + '</span></p>' : '') +
       (trim(r.need) ? '<p class="portal-card-issue">' + esc(r.need).replace(/\n/g, '<br>') + '</p>' : '') +
       '<p class="portal-card-meta">First heard from ' + esc(fmtDateTime(r.created_at)) + '</p>' +
       '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-combined-lead="1">Open in Leads</button></div></article>';
@@ -4064,7 +4061,7 @@ function showLogin(errorMsg) {
         '<p class="portal-card-meta"><i class="fas fa-user"></i> ' + who + phoneHtml + '</p>' +
         '<p class="portal-card-meta">Ticket #' + esc(shortCode(t)) + ' &middot; ' + esc(t.status || '') + '</p>' +
         amt +
-        '<p class="portal-card-issue">' + esc(t.issue || '') + '</p>' +
+        '<p class="portal-card-issue">' + esc(String(t.issue || '').replace(/^\[SERVICE\] /, '')) + '</p>' +
         '<p class="portal-card-meta">Invoice filed ' + esc(fmtDateTime(r.doc.created_at)) + '</p>' +
         '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-invoice="' + esc(t.id) + '"><i class="fas fa-eye"></i> View invoice</button></div></article>';
     }).join('');
@@ -23621,6 +23618,7 @@ function loadTicketThread(client, ticketId) {
        * carry their own data attributes and are still handled by
        * their branches as the walk passes them. */
       if (e.target && e.target.closest && e.target.closest('.assoc-detail input, .assoc-detail select, .assoc-detail textarea')) return;
+      if (e.target && e.target.closest && e.target.closest('a[href^="tel:"]')) return; /* V176_177: phone tap calls, whole-card tap opens */
       var t = e.target;
       while (t && t !== document) {
         if (t.getAttribute) {
