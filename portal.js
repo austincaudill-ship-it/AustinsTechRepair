@@ -5730,10 +5730,29 @@ function loadTicketThread(client, ticketId) {
            * by default, so there is no second click to edit. */
           '<div class="portal-drawer-section tk-acc" data-acc="details">' + tkAccHead('details', 'Ticket details') + tkAccBodyOpen('details') +
           '<div class="portal-card-top"><p class="portal-card-title">' + esc(ticketTitle(t)) + '</p><span>' + (isServiceTicket(t) ? '<span class="portal-badge portal-badge-service">SERVICE</span> ' : '') + badge(t.status) + '</span></div>' +
+          /* V176_189_REFERENCE_ON_TOP_2026_12_21 (Austin, Dec 21, 2026, Jerry ticket photo): Save details and all reference rows (request type, guest, phone, email, appointment, preferred contact, source, guest account, received, last updated) sit on top of the Ticket details form, right underneath the device title, above the editable fields. Same ids/wiring, moved not duplicated. */
+'<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save">Save details</button> ' +
+          '<p class="portal-muted portal-small" id="p2-edit-msg">' + (function () { var n = p2EditNotice; p2EditNotice = ''; return n ? esc(n) : ''; })() + '</p>' +
+          /* V163_DETAILS_INLINE_2026_11_17: the reference rows above
+           * are the facts the form below does not edit — Issue,
+           * address, window, serial and triage all live in the edit
+           * fields now, so they are not repeated here. */
+          kvRows([
+            ['Request type', isServiceTicket(t) ? 'Service' : 'Repair'],
+            ['Guest', valOrDash(t.customer_name)],
+            ['Phone', valOrDash(t.customer_phone)],
+            ['Email', valOrDash(t.customer_email)],
+            ['Appointment', esc(fmtDateTime(t.appointment_at))],
+            ['Preferred contact', valOrDash(t.contact_method)],
+            ['Source', valOrDash(t.source)],
+            ['Guest account', t.customer_id ? esc(t.customer_id) : 'Web submission — no account'],
+            ['Received', esc(fmtJobDate(t.job_date) || fmtDateTime(t.created_at))],
+            ['Last updated', esc(fmtDateTime(t.updated_at))]
+          ]) +
           /* V163_DETAILS_INLINE_2026_11_17 (Austin, Nov 17, 2026): the
            * edit form lives here now, right under the Ticket details
            * heading — the separate Edit details dropdown is gone. */
-          '<p class="portal-muted portal-small">Edit the ticket details here. Save, and the reference rows below refresh.</p>' +
+          '<p class="portal-muted portal-small">Edit the ticket details below. Save details is up top, and the reference rows above refresh.</p>' +
           /* V163_GUEST_EDIT_2026_11_17 (Austin, Nov 17, 2026): Issue is
            * the first editable field in Ticket Details, and the guest
            * name / phone / email sit right with it. Guest fields write
@@ -5782,25 +5801,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-workauth">Work authorized</label><select id="p2-edit-workauth"><option value="true"' + (t.work_auth_accepted ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.work_auth_accepted ? ' selected' : '') + '>No</option></select></div>' +
           '<div class="portal-field"><label for="p2-edit-marketing">Marketing opt-in</label><select id="p2-edit-marketing"><option value="true"' + (t.marketing_opt_in ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.marketing_opt_in ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="portal-field"><label for="p2-edit-source">Source / how they found us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save">Save details</button> ' +
-          '<p class="portal-muted portal-small" id="p2-edit-msg">' + (function () { var n = p2EditNotice; p2EditNotice = ''; return n ? esc(n) : ''; })() + '</p>' +
-          /* V163_DETAILS_INLINE_2026_11_17: the reference rows below
-           * are the facts the form above does not edit — Issue,
-           * address, window, serial and triage all live in the edit
-           * fields now, so they are not repeated here. */
-          kvRows([
-            ['Request type', isServiceTicket(t) ? 'Service' : 'Repair'],
-            ['Guest', valOrDash(t.customer_name)],
-            ['Phone', valOrDash(t.customer_phone)],
-            ['Email', valOrDash(t.customer_email)],
-            ['Appointment', esc(fmtDateTime(t.appointment_at))],
-            ['Preferred contact', valOrDash(t.contact_method)],
-            ['Source', valOrDash(t.source)],
-            ['Guest account', t.customer_id ? esc(t.customer_id) : 'Web submission — no account'],
-            ['Received', esc(fmtJobDate(t.job_date) || fmtDateTime(t.created_at))],
-            ['Last updated', esc(fmtDateTime(t.updated_at))]
-          ]) +
-          '</div></div>' + /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: close the Ticket details accordion body and section. */
+                    '</div></div>' + /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: close the Ticket details accordion body and section. */
                     /* V176_DOCS_SIGS_2026_11_19 (Austin, Nov 19, 2026): Documents holds
            * the filed documents + the attach controls. Signatures is its own
            * dropdown below - the sign action lives ON the preloaded signature
