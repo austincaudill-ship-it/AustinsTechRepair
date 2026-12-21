@@ -5073,7 +5073,7 @@ function showLogin(errorMsg) {
         if (!r.stopped_at) running = r;
       });
       totalEl.textContent = rows.length ? ('Time on this job: ' + fmtTimer(total) + (running ? ' (timer running)' : '')) : 'No time logged on this job yet.';
-      tkAccSetHint('timer', running ? 'Timer running' : ''); /* PORTAL_TICKET_ACCORDION_2026_11_02: a running timer shows on the closed Job timer header. */
+      tkAccSetHint('statusaction', running ? 'Timer running' : ''); /* V176_181: hint on Quick actions header */ /* PORTAL_TICKET_ACCORDION_2026_11_02: a running timer shows on the closed Job timer header. */
       if (btn) { btn.textContent = running ? 'Stop timer' : 'Start timer'; if (running) btn.setAttribute('data-running', running.id); else btn.removeAttribute('data-running'); }
       listEl.innerHTML = rows.map(function (r) {
         var s = new Date(r.started_at);
@@ -5505,7 +5505,7 @@ function loadTicketThread(client, ticketId) {
    * fed by the section's own loader — balance due, tracking
    * status, an unsigned authorization, a running timer — so
    * closed never means invisible. */
-  var TK_ACC_DEFAULT_OPEN = { details: true }; /* V176_180_TICKET_DETAILS_TOP_2026_12_21 (Austin, Dec 21, 2026: form details should be on top under the device, whole Ticket details block up top incl Save/Delete) Ticket details opens by default; other sections stay closed. */ /* V167_PARTS_COLLAPSE_2026_11_18 (Austin, Nov 18, 2026):
+  var TK_ACC_DEFAULT_OPEN = { details: true, statusaction: true }; /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Quick actions menu open by default under Ticket details. */ /* V176_180_TICKET_DETAILS_TOP_2026_12_21 (Austin, Dec 21, 2026: form details should be on top under the device, whole Ticket details block up top incl Save/Delete) Ticket details opens by default; other sections stay closed. */ /* V167_PARTS_COLLAPSE_2026_11_18 (Austin, Nov 18, 2026):
    * ALL drawer sections start closed by default — his call, back to
    * the Nov 2 reason for the accordion (a drawer stacked open is
    * "very hard to read... very overwhelming for a technician"). Tap a
@@ -5632,6 +5632,79 @@ function loadTicketThread(client, ticketId) {
           ? '<div class="portal-gate"><i class="fas fa-triangle-exclamation"></i> <strong>Parts not on hand yet.</strong> Don&rsquo;t start this repair until the part is in and scanned to the ticket.</div>'
           : '';
         var body = gateBanner + '<div id="p2-doc-gate"></div>' +
+          /* V176_182_QUICK_ACTIONS_UNDER_ALERTS_2026_12_21 (Austin, Dec 21, 2026): the ticket quick action menu sits directly under the alerts (parts gate banner + document gate) at the top of the drawer, above Ticket details. Status, timer, action buttons and Delete ticket stay inside it. */
+          /* V176_STATUS_REWORK_2026_11_19 (Austin, Nov 19, 2026): Status action
+           * holds ONLY what updates the ticket, in this order: Assign to
+           * (auto-saves), Job timer, Ticket status (auto-saves), and the
+           * repair-log note box that appears under every status change. The
+           * duplicate status-choice button row is GONE - the dropdown holds
+           * every status. The document / label / delete buttons moved out:
+           * Receipt / Estimate / Invoice actions + Print device label live
+           * in Charges and Payment now; Delete ticket is the last button in
+           * Ticket details. */
+          '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
+          '<div class="p2-actions p2-qa-row">' +
+          (trim(t.customer_phone || '') ? '<a class="portal-btn portal-btn-outline portal-btn-sm" href="tel:' + esc(String(t.customer_phone).replace(/[^0-9+]/g, '')) + '"><i class="fas fa-phone"></i> Call guest</a>' : '') +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-message"><i class="fas fa-message"></i> Message guest</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-label"><i class="fas fa-barcode"></i> Print device label</button></div>' +
+          /* AVATARS_2026_11_03: who is on this job. The assignee is
+           * the person the customer sees in their repair view —
+           * picture + name as "Your technician" (ticket_technician
+           * in avatars.sql). Options load in loadTicketAssignees.
+           * V176: picking an assignee saves at once — no Save button. */
+          '<div class="portal-status-row"><label for="portal-ticket-assignee">Assign to</label>' +
+          '<select id="portal-ticket-assignee" aria-label="Assigned technician"><option value="">Unassigned</option></select>' +
+          '<span class="portal-muted portal-small" id="portal-ticket-assignee-msg"></span></div>' +
+          /* V176_JOB_TIMER_IN_STATUS_2026_11_19 (Austin, Nov 19, 2026): the job
+           * timer lives here now, right under Assign to - it used to be its
+           * own section at the bottom of the drawer. Same ids, same wiring. */
+          '<p class="portal-muted" id="portal-timer-total">Loading time on this job&hellip;</p>' +
+          '<div class="portal-status-row"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-timer-btn">Start timer</button>' +
+          '<span class="portal-muted portal-small" id="portal-timer-msg"></span></div>' +
+          '<div id="portal-timer-list"></div>' +
+          /* V176_31_STATUS_RENAME_2026_11_23: Ticket status - one dropdown
+           * with the 19 approved labels in flow order. Every option is a
+           * real status that saves at once (after the repair-log note) -
+           * no Save button, no pseudo-choices. Picking Paid & Closed runs
+           * the paid flow instead of opening the note box; picking
+           * Awaiting Payment arms the Square pay link on save. */
+          '<div class="portal-status-row"><label for="portal-ticket-status">Ticket status</label><select id="portal-ticket-status" aria-label="Ticket status">' +
+          ticketStatusOptions(t.status) + '</select>' +
+          '<span class="portal-muted portal-small" id="portal-ticket-status-msg"></span></div>' +
+          /* V174_STATUS_NOTE_2026_11_18 (Austin, Nov 18, 2026): every status change requires a note — the dropdown opens asking for a brief description of the new status; submit, it goes away. No status change without a note.
+           * V176: this box IS the repair log for the change - it asks what is happening with the repair and why the status changed. */
+          '<div id="portal-status-note-box" hidden><div class="portal-field"><label for="portal-status-note-input" id="portal-status-note-label">What is happening with this repair?</label>' +
+          '<input type="text" id="portal-status-note-input" placeholder="e.g. Screen arrived, starting the swap" aria-label="What is happening with this repair?" /></div>' +
+          '<p class="portal-muted portal-small" id="portal-status-note-help">Why did the status change? This note goes on the repair log.</p>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-status-note-submit">Submit</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-status-note-cancel">Cancel</button> ' +
+          '<span class="portal-muted portal-small" id="portal-status-note-msg"></span></div></div>' +
+          /* V176_REPAIR_LOG_IN_STATUS_2026_11_19 (Austin, Nov 19, 2026): the
+           * repair log lives here now, inside Status action - it used to be
+           * its own section below Message guest. The log entries, the
+           * proof-photo strip and Attach a photo all move with it. The
+           * standalone composer is gone: every status change already asks
+           * for its note in the box above, and that note IS the repair-log
+           * entry. */
+          '<p class="portal-muted portal-small"><strong>Notes</strong> — Repair log. Internal notes only, not shown to the guest and never texted.</p>' +
+          '<form id="portal-internal-note-form"><div class="portal-note-row">' +
+          '<textarea id="portal-internal-note-input" placeholder="Add an internal note\u2026" aria-label="Add an internal note"></textarea>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add note</button></div>' +
+          '<p class="portal-error" id="portal-internal-note-error" hidden></p></form>' +
+          (t.status === 'In Repair' ? '<p class="portal-muted"><strong>This repair is in progress. Please log what is happening here.</strong></p>' : '') +
+          '<div class="portal-thread" id="portal-repair-log-list"><p class="portal-muted">Loading repair log&hellip;</p></div>' +
+          '<div id="portal-repair-log-photos"></div>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-repair-log-photo-btn"><i class="fas fa-camera"></i> Attach a photo</button>' +
+          '<span class="portal-muted portal-small" id="portal-repair-log-photo-msg"></span></div>' +
+          '<input type="file" id="portal-repair-log-photo-file" accept="image/*" hidden />' +
+          '<p class="portal-error" id="portal-repair-log-photo-error" hidden></p>' +
+          /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21: Delete ticket moved from Ticket details into Quick actions, last item. Same ids/wiring. */
+          '<div class="p2-actions"><button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete ticket</button>' +
+          '<span class="portal-muted portal-small" id="p2-action-msg"></span>' +
+          '<div id="p2-delete-confirm" hidden><p class="portal-error">Permanently delete this ticket? Its charges and messages go with it. Part orders stay on file but detach from the ticket. This cannot be undone.</p>' +
+          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, delete it</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep ticket</button></div></div>' +
+          '</div></div>' +
           /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: Ticket details
            * is an accordion section that now holds the edit form
            * inline too (V163_DETAILS_INLINE_2026_11_17) and opens
@@ -5708,75 +5781,7 @@ function loadTicketThread(client, ticketId) {
             ['Received', esc(fmtJobDate(t.job_date) || fmtDateTime(t.created_at))],
             ['Last updated', esc(fmtDateTime(t.updated_at))]
           ]) +
-          /* V176_DELETE_IN_DETAILS_2026_11_19 (Austin, Nov 19, 2026): Delete
-           * ticket lives here now, the very last button in Ticket details. */
-          '<div class="p2-actions"><button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete ticket</button>' +
-          '<span class="portal-muted portal-small" id="p2-action-msg"></span>' +
-          '<div id="p2-delete-confirm" hidden><p class="portal-error">Permanently delete this ticket? Its charges and messages go with it. Part orders stay on file but detach from the ticket. This cannot be undone.</p>' +
-          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, delete it</button> ' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep ticket</button></div></div>' +
           '</div></div>' + /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: close the Ticket details accordion body and section. */
-          /* V176_STATUS_REWORK_2026_11_19 (Austin, Nov 19, 2026): Status action
-           * holds ONLY what updates the ticket, in this order: Assign to
-           * (auto-saves), Job timer, Ticket status (auto-saves), and the
-           * repair-log note box that appears under every status change. The
-           * duplicate status-choice button row is GONE - the dropdown holds
-           * every status. The document / label / delete buttons moved out:
-           * Receipt / Estimate / Invoice actions + Print device label live
-           * in Charges and Payment now; Delete ticket is the last button in
-           * Ticket details. */
-          '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Status') /* V176_172_STATUS_COLORS_2026_12_21: plain Status, not Status action */ + tkAccBodyOpen('statusaction') +
-          /* AVATARS_2026_11_03: who is on this job. The assignee is
-           * the person the customer sees in their repair view —
-           * picture + name as "Your technician" (ticket_technician
-           * in avatars.sql). Options load in loadTicketAssignees.
-           * V176: picking an assignee saves at once — no Save button. */
-          '<div class="portal-status-row"><label for="portal-ticket-assignee">Assign to</label>' +
-          '<select id="portal-ticket-assignee" aria-label="Assigned technician"><option value="">Unassigned</option></select>' +
-          '<span class="portal-muted portal-small" id="portal-ticket-assignee-msg"></span></div>' +
-          /* V176_JOB_TIMER_IN_STATUS_2026_11_19 (Austin, Nov 19, 2026): the job
-           * timer lives here now, right under Assign to - it used to be its
-           * own section at the bottom of the drawer. Same ids, same wiring. */
-          '<p class="portal-muted" id="portal-timer-total">Loading time on this job&hellip;</p>' +
-          '<div class="portal-status-row"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-timer-btn">Start timer</button>' +
-          '<span class="portal-muted portal-small" id="portal-timer-msg"></span></div>' +
-          '<div id="portal-timer-list"></div>' +
-          /* V176_31_STATUS_RENAME_2026_11_23: Ticket status - one dropdown
-           * with the 19 approved labels in flow order. Every option is a
-           * real status that saves at once (after the repair-log note) -
-           * no Save button, no pseudo-choices. Picking Paid & Closed runs
-           * the paid flow instead of opening the note box; picking
-           * Awaiting Payment arms the Square pay link on save. */
-          '<div class="portal-status-row"><label for="portal-ticket-status">Ticket status</label><select id="portal-ticket-status" aria-label="Ticket status">' +
-          ticketStatusOptions(t.status) + '</select>' +
-          '<span class="portal-muted portal-small" id="portal-ticket-status-msg"></span></div>' +
-          /* V174_STATUS_NOTE_2026_11_18 (Austin, Nov 18, 2026): every status change requires a note — the dropdown opens asking for a brief description of the new status; submit, it goes away. No status change without a note.
-           * V176: this box IS the repair log for the change - it asks what is happening with the repair and why the status changed. */
-          '<div id="portal-status-note-box" hidden><div class="portal-field"><label for="portal-status-note-input" id="portal-status-note-label">What is happening with this repair?</label>' +
-          '<input type="text" id="portal-status-note-input" placeholder="e.g. Screen arrived, starting the swap" aria-label="What is happening with this repair?" /></div>' +
-          '<p class="portal-muted portal-small" id="portal-status-note-help">Why did the status change? This note goes on the repair log.</p>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-status-note-submit">Submit</button> ' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-status-note-cancel">Cancel</button> ' +
-          '<span class="portal-muted portal-small" id="portal-status-note-msg"></span></div></div>' +
-          /* V176_REPAIR_LOG_IN_STATUS_2026_11_19 (Austin, Nov 19, 2026): the
-           * repair log lives here now, inside Status action - it used to be
-           * its own section below Message guest. The log entries, the
-           * proof-photo strip and Attach a photo all move with it. The
-           * standalone composer is gone: every status change already asks
-           * for its note in the box above, and that note IS the repair-log
-           * entry. */
-          '<p class="portal-muted portal-small"><strong>Notes</strong> — Repair log. Internal notes only, not shown to the guest and never texted.</p>' +
-          '<form id="portal-internal-note-form"><div class="portal-note-row">' +
-          '<textarea id="portal-internal-note-input" placeholder="Add an internal note\u2026" aria-label="Add an internal note"></textarea>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add note</button></div>' +
-          '<p class="portal-error" id="portal-internal-note-error" hidden></p></form>' +
-          (t.status === 'In Repair' ? '<p class="portal-muted"><strong>This repair is in progress. Please log what is happening here.</strong></p>' : '') +
-          '<div class="portal-thread" id="portal-repair-log-list"><p class="portal-muted">Loading repair log&hellip;</p></div>' +
-          '<div id="portal-repair-log-photos"></div>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-repair-log-photo-btn"><i class="fas fa-camera"></i> Attach a photo</button>' +
-          '<span class="portal-muted portal-small" id="portal-repair-log-photo-msg"></span></div>' +
-          '<input type="file" id="portal-repair-log-photo-file" accept="image/*" hidden />' +
-          '<p class="portal-error" id="portal-repair-log-photo-error" hidden></p></div></div>' +
                     /* V176_DOCS_SIGS_2026_11_19 (Austin, Nov 19, 2026): Documents holds
            * the filed documents + the attach controls. Signatures is its own
            * dropdown below - the sign action lives ON the preloaded signature
@@ -12137,6 +12142,17 @@ function loadTicketThread(client, ticketId) {
     var printInvoiceBtn = $('p2-print-invoice-btn');
     if (printInvoiceBtn) printInvoiceBtn.addEventListener('click', function () { printTicketDoc(client, t, 'invoice'); });
 
+    /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21: quick action buttons */
+    var qaMsg = $('p2-qa-message');
+    if (qaMsg) qaMsg.addEventListener('click', function () {
+      var head = document.querySelector('[data-acc-toggle="message"]');
+      if (head && head.getAttribute('aria-expanded') !== 'true') head.click();
+      var box = document.querySelector('[data-acc="message"]');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var inp = $('portal-note-input'); if (inp) setTimeout(function(){ inp.focus(); }, 300);
+    });
+    var qaLabel = $('p2-qa-label');
+    if (qaLabel) qaLabel.addEventListener('click', function () { printDeviceLabel(t); });
     var delBtn = $('p2-delete-btn'), confirmBox = $('p2-delete-confirm');
     if (delBtn && confirmBox) {
       delBtn.addEventListener('click', function () { confirmBox.hidden = false; delBtn.hidden = true; });

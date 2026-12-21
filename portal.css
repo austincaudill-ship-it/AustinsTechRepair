@@ -2759,3 +2759,7 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
 @media (prefers-reduced-motion: reduce){
   #portal-dash-view .portal-nav-edge-strip{transition:none}
 }
+
+/* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 */
+.p2-qa-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}
+.p2-qa-row .portal-btn{text-decoration:none}
