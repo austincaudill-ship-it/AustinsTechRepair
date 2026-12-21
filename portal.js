@@ -4705,12 +4705,11 @@ function showLogin(errorMsg) {
     if(kind==='ready')return ['QC Passed','Awaiting Payment'].indexOf(t.status)>=0;
     if(kind==='due'){var d=t.appointment_at||t.job_date;if(!d)return false;var today=new Date();today.setHours(0,0,0,0);var x=new Date(d);x.setHours(0,0,0,0);return x.getTime()===today.getTime();}
     return true;}
+  /* V176_174_NO_CALLS_TAB_2026_12_21: home boxes open My Open Tickets directly; there is no Calls tab to land on. */
   function v176162OpenCard(kind){v176142WireWqTabs();
-    if(kind==='calls'){v176162CardFilter='';activateTab('tickets');var cb=document.querySelector('[data-wq-tab="calls"]');if(cb)cb.click();return;}
-    v176162CardFilter=(kind==='open')?'':kind;
+    v176162CardFilter=(kind==='open'||kind==='calls')?'':kind;
     var f=$('portal-ticket-filter');if(f)f.value='all';
     activateTab('tickets');
-    var tb=document.querySelector('[data-wq-tab="tasks"]');if(tb&&!tb.classList.contains('active'))tb.click();
     if(state.loaded.tickets)loadTickets(true);}
   function v176162WireCards(){document.querySelectorAll('[data-wq-card]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){v176162OpenCard(b.getAttribute('data-wq-card'));});});}
   function v176162RenderQueuePreview(){var box=$('portal-home-queue-preview');if(!box)return;
@@ -4720,35 +4719,18 @@ function showLogin(errorMsg) {
     box.innerHTML='<p class="wq-preview-head">Service Queue</p><div class="wq-preview-grid">'+rows.map(function(t){
       return '<button type="button" class="wq-preview-card" data-view-ticket="'+esc(t.id)+'"><span class="wq-preview-guest">'+esc(t.customer_name||'No name given')+'</span><span class="wq-preview-device">'+esc(deviceLabel(t)||ticketTitle(t))+'</span><span class="wq-preview-status">'+badge(t.status||'')+'</span></button>';}).join('')+'</div>';}
   function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
-  var v176142CallCount=null;
   var v176160EstimateCount=null;
   function v176160PendingEstimates(rows){return (rows||[]).filter(v176_170NeedsStaffReview).length;} /* V176_170: home Estimates = awaiting staff review only; Awaiting acceptance is the guest's move, not counted */
   /* V176_164_HOME_BOXES_HOME_ONLY_2026_12_21 (Austin, Dec 21, 2026): the six home boxes live ONLY on Associate Hub Home (portal-home-overview). My Tickets / Service Queue keeps its own filters, search, and Tasks/Calls tabs, with no home boxes repeated there. */
   function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML='';v176142WireWqTabs();}
   function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
-  var v176142WqWired=false;
-  function v176142WireWqTabs(){if(v176142WqWired)return;v176142WqWired=true;
-    document.querySelectorAll('[data-wq-tab]').forEach(function(b){b.addEventListener('click',function(){
-      document.querySelectorAll('[data-wq-tab]').forEach(function(x){x.classList.toggle('active',x===b);});
-      var calls=b.getAttribute('data-wq-tab')==='calls';var cb=$('portal-wq-calls');if(cb)cb.hidden=!calls;
-      var list=$('portal-ticket-list');if(list)list.hidden=calls;if(calls)v176142LoadCalls();});});}
-  function v176142CallRows(rows){return (rows||[]).filter(function(r){return trim(r.phone||r.customer_phone);});}
-  function v176142LoadCalls(){withClient(function(client){if(!client)return;
-    client.from('leads').select('*').order('created_at',{ascending:false}).limit(200).then(function(res){
-      var rows=v176142CallRows(res.error?[]:(res.data||[]));v176142CallCount=rows.length;
-      var box=$('portal-wq-calls');if(box)box.innerHTML=rows.length?rows.map(function(r){
-        return '<article class="portal-card"><p class="portal-card-title">'+esc(r.name||r.customer_name||'Caller')+'</p><p class="portal-card-meta">'+esc(r.phone||r.customer_phone)+' · '+esc(r.source||'Call')+' · '+esc(r.status||'New')+'</p><p class="portal-card-issue">'+esc(r.need||r.notes||'')+'</p></article>';}).join('')
-        :'<p class="portal-muted">No calls logged yet. Calls logged as Leads with a phone number show here.</p>';
-      v176142RenderWorkQueue(queueAllRows);}).catch(function(){});});}
+  function v176142WireWqTabs(){var list=$('portal-ticket-list');if(list)list.hidden=false;} /* V176_174: no tabs; ticket list always primary */
   function v176142LoadHomeOverview(client){var box=$('portal-home-overview');if(!box||!client)return;
     client.from('tickets').select('status,appointment_at,job_date').limit(500).then(function(res){
       var c=v176142Counts(res.error?[]:(res.data||[]));
-      client.from('leads').select('*').limit(500).then(function(lr){
-        v176142CallCount=v176142CallRows(lr.error?[]:(lr.data||[])).length;
-        client.from('estimates').select('status,estimate_note').limit(500).then(function(er){
-          v176160EstimateCount=er.error?null:v176160PendingEstimates(er.data||[]);
-          box.innerHTML=v176142Cards(c,v176142CallCount,v176160EstimateCount);v176162RenderQueuePreview();v176160WireEstimates();v176162WireCards();
-        }).catch(function(){box.innerHTML=v176142Cards(c,v176142CallCount,null);v176160WireEstimates();v176162WireCards();});
+      client.from('estimates').select('status,estimate_note').limit(500).then(function(er){
+        v176160EstimateCount=er.error?null:v176160PendingEstimates(er.data||[]);
+        box.innerHTML=v176142Cards(c,null,v176160EstimateCount);v176162RenderQueuePreview();v176160WireEstimates();v176162WireCards();
       }).catch(function(){box.innerHTML=v176142Cards(c,null,null);v176160WireEstimates();v176162WireCards();});
     }).catch(function(){});}
   function v176142NavLabelRows(){return (setupRows||[]).filter(function(r){return r.template==='nav-label'&&r.active!==false&&r.config&&trim(r.config.label);});}
@@ -4967,8 +4949,11 @@ function showLogin(errorMsg) {
 
   /* V176_29_THREAD_DELETE_2026_11_23 (Austin, Nov 23, 2026, voice order): a delete control on EACH entry of this thread — staff drawer ONLY (never Team Chat, never the Repair Log). The control is one small × per entry; tapping it opens an inline confirm strip with the plain wording below. Confirm deletes exactly that one `messages` row and re-renders the thread; Cancel does nothing. Deletion removes the thread copy only — it cannot unsend a text that already went out, and it never touches outbound_texts rows, ticket_notes, or any other table. */
   function v176_29DeleteThreadMessage(client, messageId) {
-    return client.from('messages').delete().eq('id', messageId).then(function (res) {
+    /* V176_173: .select() proves a row went. RLS with no DELETE policy
+       returns success with zero rows — that was the silent failure. */
+    return client.from('messages').delete().eq('id', messageId).select().then(function (res) {
       if (res.error) throw res.error;
+      if (!res.data || !res.data.length) throw new Error('Delete did not remove the message. The database is blocking message deletes.');
       return { ok: true, id: messageId };
     });
   }
@@ -5006,9 +4991,10 @@ function showLogin(errorMsg) {
         getClient(function (client) {
           v176_29DeleteThreadMessage(client, id).then(function () {
             reloadFn(client, ticketId);
-          }).catch(function () {
+          }).catch(function (err) {
             btn.disabled = false;
-            reloadFn(client, ticketId);
+            var strip2 = btn.closest ? btn.closest('[data-thread-del-confirm]') : null;
+            if (strip2) { var m2 = strip2.querySelector('[data-thread-del-error]'); if (m2) { m2.textContent = (err && err.message) || 'Could not delete that message.'; m2.hidden = false; } }
           });
         });
       });
@@ -5032,7 +5018,8 @@ function showLogin(errorMsg) {
         '<div class="portal-msg-del-confirm" data-thread-del-confirm="' + esc(m.id) + '" hidden>' +
         '<p>Delete this message from the thread? It cannot unsend a text that already went out.</p>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-thread-del-yes="' + esc(m.id) + '">Delete</button> ' +
-        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-thread-del-no="' + esc(m.id) + '">Cancel</button></div></div>';
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-thread-del-no="' + esc(m.id) + '">Cancel</button>' +
+        '<p class="portal-error" data-thread-del-error hidden></p></div></div>';
     }).join('');
     v176_29WireThreadDelete(box, ticketId, withClient, loadTicketThread);
     box.scrollTop = box.scrollHeight;
@@ -5047,7 +5034,7 @@ function showLogin(errorMsg) {
     var note = $('portal-gv-text-note');
     var phone = t && t._gvPhone ? t._gvPhone : '';
     if (check) {
-      if (phone) { check.disabled = false; if (!check.getAttribute('data-gv-touched')) check.checked = true; }
+      if (phone) { check.disabled = false; /* V176_173: never auto-check texting */ }
       else { check.disabled = true; check.checked = false; }
     }
     if (note) {
@@ -5773,7 +5760,11 @@ function loadTicketThread(client, ticketId) {
            * standalone composer is gone: every status change already asks
            * for its note in the box above, and that note IS the repair-log
            * entry. */
-          '<p class="portal-muted portal-small">Repair log — internal tech documentation for this repair, not shown to the guest.</p>' +
+          '<p class="portal-muted portal-small"><strong>Notes</strong> — Repair log. Internal notes only, not shown to the guest and never texted.</p>' +
+          '<form id="portal-internal-note-form"><div class="portal-note-row">' +
+          '<textarea id="portal-internal-note-input" placeholder="Add an internal note\u2026" aria-label="Add an internal note"></textarea>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add note</button></div>' +
+          '<p class="portal-error" id="portal-internal-note-error" hidden></p></form>' +
           (t.status === 'In Repair' ? '<p class="portal-muted"><strong>This repair is in progress. Please log what is happening here.</strong></p>' : '') +
           '<div class="portal-thread" id="portal-repair-log-list"><p class="portal-muted">Loading repair log&hellip;</p></div>' +
           '<div id="portal-repair-log-photos"></div>' +
@@ -5846,7 +5837,7 @@ function loadTicketThread(client, ticketId) {
                     '<div class="portal-drawer-section tk-acc" data-acc="message">' + tkAccHead('message', 'Message guest') + tkAccBodyOpen('message') +
           '<div class="portal-thread" id="portal-thread"><p class="portal-muted">Loading messages&hellip;</p></div>' +
           '<form id="portal-note-form"><div class="portal-note-row">' +
-          '<textarea id="portal-note-input" placeholder="Add a note to this ticket&hellip;" aria-label="Add a note to this ticket"></textarea>' +
+          '<textarea id="portal-note-input" placeholder="Message the guest&hellip;" aria-label="Message the guest"></textarea>' +
           '<button class="portal-btn portal-btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button></div>' +
           /* PORTAL_GV_TEXTS_2026_11_02: the texting option. Default
            * ON when the customer has a phone number on file (the
@@ -5854,10 +5845,10 @@ function loadTicketThread(client, ticketId) {
            * here and re-synced from the customer profile by
            * resolveGvPhone / gvSyncTextControls); with no number it
            * renders disabled and the note says why, in plain words. */
-          '<label class="p2-check"><input type="checkbox" id="portal-gv-text-check"' + (trim(t.customer_phone || '') ? ' checked' : ' disabled') + ' /> Also text this to the guest</label>' +
+          '<label class="p2-check"><input type="checkbox" id="portal-gv-text-check"' + (trim(t.customer_phone || '') ? '' : ' disabled') + ' /> Also text this to the guest</label>' +
           '<p class="portal-muted portal-small" id="portal-gv-text-note">' + (trim(t.customer_phone || '') ? 'Texts go from the business number (937) 280-6243 via the Google Voice relay.' : 'No phone number on file for this guest &mdash; texting unavailable.') + '</p>' +
           '<p class="portal-muted portal-small" id="portal-gv-text-msg"></p>' +
-          '<p class="portal-muted portal-small">Notes are saved to this ticket&rsquo;s message thread as Tech.</p>' +
+          '<p class="portal-muted portal-small">This message goes to the guest. Internal notes go under Status, in Notes.</p>' +
           '<p class="portal-error" id="portal-note-error" hidden></p></form></div></div>' +
           '<div class="portal-drawer-section tk-acc" data-acc="charges">' + tkAccHead('charges', 'Charges and Payment') + tkAccBodyOpen('charges') +
           '<div id="p2-charges"><p class="portal-muted">Loading charges&hellip;</p></div>' +
@@ -6344,6 +6335,21 @@ function loadTicketThread(client, ticketId) {
           }).catch(function () { if (msg) msg.textContent = 'Couldn’t save — try again.'; });
         });
 
+        /* V176_173_INTERNAL_NOTES_2026_12_21: add a repair-log note
+           without touching status; ticket_notes only, never messages. */
+        var internalForm = $('portal-internal-note-form');
+        if (internalForm) internalForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text2 = trim($('portal-internal-note-input').value);
+          var err2 = $('portal-internal-note-error');
+          err2.hidden = true;
+          if (!text2) return;
+          client.from('ticket_notes').insert({ ticket_id: t.id, author: (state.profile && state.profile.name) || null, note: text2 }).then(function (res3) {
+            if (res3.error) { err2.textContent = 'Could not save that internal note. Try again.'; err2.hidden = false; return; }
+            $('portal-internal-note-input').value = '';
+            loadRepairLog(client, t.id);
+          }).catch(function () { err2.textContent = 'Could not save that internal note. Try again.'; err2.hidden = false; });
+        });
         $('portal-note-form').addEventListener('submit', function (e) {
           e.preventDefault();
           var text = trim($('portal-note-input').value);
