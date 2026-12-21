@@ -5505,7 +5505,7 @@ function loadTicketThread(client, ticketId) {
    * fed by the section's own loader — balance due, tracking
    * status, an unsigned authorization, a running timer — so
    * closed never means invisible. */
-  var TK_ACC_DEFAULT_OPEN = {}; /* V167_PARTS_COLLAPSE_2026_11_18 (Austin, Nov 18, 2026):
+  var TK_ACC_DEFAULT_OPEN = { details: true }; /* V176_180_TICKET_DETAILS_TOP_2026_12_21 (Austin, Dec 21, 2026: form details should be on top under the device, whole Ticket details block up top incl Save/Delete) Ticket details opens by default; other sections stay closed. */ /* V167_PARTS_COLLAPSE_2026_11_18 (Austin, Nov 18, 2026):
    * ALL drawer sections start closed by default — his call, back to
    * the Nov 2 reason for the accordion (a drawer stacked open is
    * "very hard to read... very overwhelming for a technician"). Tap a
@@ -5651,11 +5651,22 @@ function loadTicketThread(client, ticketId) {
            * 2026): the address shows once, labeled Service address
            * only. The second address field is gone — it showed the
            * same address twice under a second label. */
+          /* V176_180_TICKET_DETAILS_TOP_2026_12_21: every intake form
+           * field lives here at the top in form order, editable, empty
+           * when the form left it blank. Request type / device /
+           * repair were title-or-reference only before. */
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-request-type">Request type</label><select id="p2-edit-request-type"><option value="Repair"' + (!isServiceTicket(t) ? ' selected' : '') + '>Repair</option><option value="Service"' + (isServiceTicket(t) ? ' selected' : '') + '>Service</option></select></div>' +
+          '<div class="portal-field"><label for="p2-edit-device-type">Device category</label><input type="text" id="p2-edit-device-type" value="' + esc(t.device_type === 'Service' ? '' : (t.device_type || '')) + '" placeholder="Game Console" /></div></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-brand">Brand</label><input type="text" id="p2-edit-brand" value="' + esc(t.brand || '') + '" placeholder="PlayStation" /></div>' +
+          '<div class="portal-field"><label for="p2-edit-model">Model</label><input type="text" id="p2-edit-model" value="' + esc(t.model || '') + '" placeholder="PlayStation 5" /></div></div>' +
+          '<div class="portal-field"><label for="p2-edit-repair">Repair needed</label><input type="text" id="p2-edit-repair" value="' + esc(t.issue_reason || '') + '" /></div>' +
           '<div class="portal-field"><label for="p2-edit-issue">Issue</label><textarea id="p2-edit-issue" rows="2">' + esc(t.issue || '') + '</textarea></div>' +
           '<p class="portal-muted portal-small">Guest details — these update the guest&rsquo;s record, not just this ticket.</p>' +
           '<div class="portal-field"><label for="p2-edit-guest-name">Guest name</label><input type="text" id="p2-edit-guest-name" value="' + esc(t.customer_name || '') + '" /></div>' +
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-guest-phone">Guest phone number</label><input type="tel" id="p2-edit-guest-phone" value="' + esc(t.customer_phone || '') + '" /></div>' +
           '<div class="portal-field"><label for="p2-edit-guest-email">Guest email</label><input type="email" id="p2-edit-guest-email" value="' + esc(t.customer_email || '') + '" /></div></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-contact-method">Preferred contact</label><select id="p2-edit-contact-method"><option value="">No preference</option><option value="Call"' + (t.contact_method === 'Call' ? ' selected' : '') + '>Call</option><option value="Text message"' + (t.contact_method === 'Text message' ? ' selected' : '') + '>Text message</option><option value="Email"' + (t.contact_method === 'Email' ? ' selected' : '') + '>Email</option></select></div>' +
+          '<div class="portal-field"><label for="p2-edit-appt-time">Appointment time</label><input type="text" id="p2-edit-appt-time" readonly value="' + esc(t.appointment_at ? fmtDateTime(t.appointment_at) : '') + '" placeholder="No appointment set" /></div></div>' +
           '<div class="portal-field"><label for="p2-edit-jobdate">Job date</label><input type="date" id="p2-edit-jobdate" value="' + esc(v154EditJobDateValue(t)) + '" /></div>' +
           '<div class="portal-field"><label>Arrival window</label><div class="v154-win-row" id="p2-edit-windows" role="group" aria-label="Arrival window">' +
           v154WindowsForDate(t.job_date || v154LocalDateStr()).map(function (w) { return '<button class="portal-btn portal-btn-outline portal-btn-sm v154-win-btn" type="button" data-edit-window="' + w.start + '" aria-pressed="false">' + w.label + '</button>'; }).join('') +
@@ -5678,6 +5689,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="portal-field"><label for="p2-edit-dispatch">Visit fee acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-workauth">Work authorized</label><select id="p2-edit-workauth"><option value="true"' + (t.work_auth_accepted ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.work_auth_accepted ? ' selected' : '') + '>No</option></select></div>' +
           '<div class="portal-field"><label for="p2-edit-marketing">Marketing opt-in</label><select id="p2-edit-marketing"><option value="true"' + (t.marketing_opt_in ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.marketing_opt_in ? ' selected' : '') + '>No</option></select></div></div>' +
+          '<div class="portal-field"><label for="p2-edit-source">Source / how they found us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div>' +
           '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save">Save details</button> ' +
           '<p class="portal-muted portal-small" id="p2-edit-msg">' + (function () { var n = p2EditNotice; p2EditNotice = ''; return n ? esc(n) : ''; })() + '</p>' +
           /* V163_DETAILS_INLINE_2026_11_17: the reference rows below
@@ -6040,6 +6052,12 @@ function loadTicketThread(client, ticketId) {
             customer_phone: $('p2-edit-guest-phone').value.trim() || null,
             customer_email: $('p2-edit-guest-email').value.trim() || null,
             serial_imei: $('p2-edit-serial').value.trim() || null,
+            device_type: ($('p2-edit-request-type').value === 'Service' ? 'Service' : ($('p2-edit-device-type').value.trim() || null)),
+            brand: $('p2-edit-brand').value.trim() || null,
+            model: $('p2-edit-model').value.trim() || null,
+            issue_reason: $('p2-edit-repair').value.trim() || null,
+            contact_method: $('p2-edit-contact-method').value || null,
+            source: $('p2-edit-source').value.trim() || null,
             /* V163_ISSUE_MERGE_2026_11_17: issue_reason is not edited here anymore — the Issue textarea above is the one field. */
             triage_volts: $('p2-edit-volts').value.trim() || null,
             triage_amps: $('p2-edit-amps').value.trim() || null,
@@ -6060,6 +6078,10 @@ function loadTicketThread(client, ticketId) {
            * copies, which is what the form was prefilled from.
            * Only changed fields write, so a stale ticket copy can
            * never overwrite a newer guest record. */
+          /* V176_180: Request type Service keeps the [SERVICE] marker
+           * and device_type Service in sync; Repair strips the marker. */
+          if ($('p2-edit-request-type').value === 'Service') { if (patch.issue && patch.issue.indexOf('[SERVICE] ') !== 0) patch.issue = '[SERVICE] ' + patch.issue; }
+          else if (patch.issue && patch.issue.indexOf('[SERVICE] ') === 0) patch.issue = patch.issue.slice(10) || null;
           var guestChanges = {};
           var _gBefore = p2GuestRow || { name: t.customer_name, phone: t.customer_phone, email: t.customer_email };
           /* V176_108_SERVICE_ADDRESS_ONLY_2026_12_06: name / phone /
