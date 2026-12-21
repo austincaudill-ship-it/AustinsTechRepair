@@ -5610,6 +5610,29 @@ function loadTicketThread(client, ticketId) {
       if (paySel) { try { paySel.focus(); } catch (e) {} }
     }, 350);
   }
+  /* V176_184_CALL_GUEST_FIX_2026_12_21 (Austin, Dec 21, 2026: Call guest
+     does not work): bare tel:9376686457 with no country code and no
+     desktop handler silently did nothing on the laptop. Normalize to
+     +1, show the number on the button, and on a desktop (fine pointer)
+     open Google Voice with the number ready instead of a dead tel:. */
+  function qaPhoneE164(phone) {
+    var digits = String(phone || '').replace(/[^0-9]/g, '');
+    if (digits.length === 10) digits = '1' + digits;
+    return digits ? '+' + digits : '';
+  }
+  function qaIsDesktop() {
+    try { return !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 900); } catch (e) { return false; }
+  }
+  function qaCallClick(e, phone) {
+    var num = qaPhoneE164(phone);
+    if (!num) { if (e) e.preventDefault(); return false; }
+    if (qaIsDesktop()) {
+      if (e) e.preventDefault();
+      window.open('https://voice.google.com/u/0/calls?a=nc,' + encodeURIComponent(num), '_blank', 'noopener');
+      return false;
+    }
+    return true; /* phone/tablet: let the tel: link dial */
+  }
   function openTicket(id, section) {
     drawerLoading('Loading ticket\u2026');
     withClient(function (client) {
@@ -5645,8 +5668,8 @@ function loadTicketThread(client, ticketId) {
           '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
           '<div class="p2-actions p2-qa-row">' +
           /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21 (Austin, Dec 21, 2026: Alfred picks what is in Quick actions under the alerts): Call guest, Text guest, Message guest, Print device label, Scan part, Add part, Add charge, Collect payment up top; Assign, timer, Status, internal note below; Delete ticket last. Jump buttons open their section, nothing duplicated. */
-          (trim(t.customer_phone || '') ? '<a class="portal-btn portal-btn-outline portal-btn-sm" href="tel:' + esc(String(t.customer_phone).replace(/[^0-9+]/g, '')) + '"><i class="fas fa-phone"></i> Call guest</a>' : '') +
-          (trim(t.customer_phone || '') ? '<a class="portal-btn portal-btn-outline portal-btn-sm" href="sms:' + esc(String(t.customer_phone).replace(/[^0-9+]/g, '')) + '"><i class="fas fa-comment-sms"></i> Text guest</a>' : '') +
+          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-call" href="tel:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-phone"></i> Call guest ' + esc(t.customer_phone) + '</a>' : '') +
+          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-text" href="sms:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-comment-sms"></i> Text guest</a>' : '') +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-message"><i class="fas fa-message"></i> Message guest</button>' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-label"><i class="fas fa-barcode"></i> Print device label</button>' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-scan"><i class="fas fa-barcode"></i> Scan part</button>' +
@@ -12149,6 +12172,8 @@ function loadTicketThread(client, ticketId) {
     if (printInvoiceBtn) printInvoiceBtn.addEventListener('click', function () { printTicketDoc(client, t, 'invoice'); });
 
     /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21: quick action buttons */
+    var qaCall = $('p2-qa-call'); if (qaCall) qaCall.addEventListener('click', function (e) { qaCallClick(e, t.customer_phone); });
+    var qaText = $('p2-qa-text'); if (qaText) qaText.addEventListener('click', function (e) { if (qaIsDesktop()) { e.preventDefault(); window.open('https://voice.google.com/u/0/messages?itemId=' + encodeURIComponent(qaPhoneE164(t.customer_phone)), '_blank', 'noopener'); } });
     var qaMsg = $('p2-qa-message');
     if (qaMsg) qaMsg.addEventListener('click', function () {
       var head = document.querySelector('[data-acc-toggle="message"]');
