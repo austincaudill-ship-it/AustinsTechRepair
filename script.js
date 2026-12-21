@@ -662,12 +662,12 @@
        lines ride the guided contract into the intake problem text,
        so they reach the estimate and the ticket as readable lines. */
     var BK_BUILD_FIELDS = [
-      { key: 'buildGpu', id: 'bk-build-gpu', label: 'Graphics card' },
-      { key: 'buildPsu', id: 'bk-build-psu', label: 'Power supply' },
+      { key: 'buildGpu', id: 'bk-build-gpu', label: 'Graphics Card' },
+      { key: 'buildPsu', id: 'bk-build-psu', label: 'Power Supply' },
       { key: 'buildBoard', id: 'bk-build-board', label: 'Motherboard' },
       { key: 'buildCpu', id: 'bk-build-cpu', label: 'Processor' },
       { key: 'buildCooling', id: 'bk-build-cooling', label: 'Cooling' },
-      { key: 'buildOther', id: 'bk-build-other', label: 'Other build details' }
+      { key: 'buildOther', id: 'bk-build-other', label: 'Other Build Details' }
     ];
     function rfBuildLines() {
       var lines = [];
@@ -1650,7 +1650,7 @@
         ? 'A separate visit fee applies to the visit &mdash; $34.99 &mdash; plus a tech bench fee of $64.99 if your device needs a full diagnosis &mdash; due at booking and non-refundable. Estimates are always free. ATR One members pay no visit fee or tech bench fee for devices covered under their subscription.'
         : 'A separate visit fee applies to the visit &mdash; $14.99 &mdash; plus a tech bench fee of $34.99 if your device needs a full diagnosis &mdash; due at booking and non-refundable. Estimates are always free. ATR One members pay no visit fee or tech bench fee for devices covered under their subscription.';
       var t = rfEstimateTotals();
-      if (lbl) lbl.textContent = 'Your estimated repair price';
+      if (lbl) lbl.textContent = 'Your Estimated Repair Price';
       if (t.any && t.unpriced === 0) {
         var combined = rfCombinedText(t);
         repairState.priceRange = combined;
@@ -1669,7 +1669,7 @@
         if (note) note.innerHTML = escapeHtml(pricedNames.join(', ')) + ' for ' + escapeHtml(modelLabel) + ' &mdash; estimated from ' + escapeHtml(partial) + ', parts and labor included. ' + escapeHtml(unpricedNames.join(', ')) + ' ' + (unpricedNames.length > 1 ? 'do' : 'does') + ' not have a set price yet &mdash; we confirm the exact price after diagnostics, before any work starts. ' + feeNote;
       } else {
         repairState.priceRange = 'Confirmed after diagnostics';
-        if (amt) amt.textContent = 'Confirmed after diagnostics';
+        if (amt) amt.textContent = 'Confirmed After Diagnostics';
         if (note) note.innerHTML = 'There is no set price for ' + escapeHtml(allIssues.toLowerCase()) + ' on the ' + escapeHtml(modelLabel) + ' yet. Book the visit and we confirm your exact price after diagnostics, before any work starts. ' + feeNote;
       }
       /* LEARNING_SYSTEM_2026_11_09: exactly one repair picked, with
@@ -2137,8 +2137,8 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
        wall: pay to connect), and it is non-refundable, because it
        pays for our time and effort even if the issue is not solved. */
     var srDispatchOrigHtml = null;
-    var SR_DISPATCH_OO_HTML = 'I understand the <strong>visit fee is $14.99</strong> and my <strong>one-on-one is $24.99</strong>, collected upon arrival. *';
-    var SR_DISPATCH_VIRTUAL_HTML = 'I understand the <strong>virtual one-on-one is $24.99</strong>, due at the time of the connect. It is <strong>non-refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
+    var SR_DISPATCH_OO_HTML = 'I understand the <strong>Visit Fee Is $14.99</strong> and my <strong>One-On-One Is $24.99</strong>, collected upon arrival. *';
+    var SR_DISPATCH_VIRTUAL_HTML = 'I understand the <strong>Virtual One-On-One Is $24.99</strong>, due at the time of the connect. It is <strong>Non-Refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
     /* ATRONE_NO_FEE_2026_11_11 (Austin, Nov 11, 2026, found live on
        his phone): the if-then is his — if the guest answers Yes, this
        device is covered by ATR One, then there is NO visit fee, on a
@@ -2147,22 +2147,22 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
        back the moment it is not. The virtual wording never changes:
        the $24.99 there is the session itself, not a visit fee, and paid
        members already skip that pay wall at the Connect page. */
-    var SR_DISPATCH_OO_MEMBER_HTML = 'I understand my <strong>one-on-one is $24.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>no visit fee</strong>. *';
+    var SR_DISPATCH_OO_MEMBER_HTML = 'I understand my <strong>One-On-One Is $24.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>No Visit Fee</strong>. *';
     /* V145_ONEONONE_2499_2026_11_13: the business faces of the same
        three one-on-one acknowledgments - guest $24.99 + $14.99,
        business $49.99 + $34.99. Repair-mode wording is untouched. */
-    var SR_DISPATCH_OO_BIZ_HTML = 'I understand the <strong>visit fee is $34.99</strong> and my <strong>one-on-one is $49.99</strong>, collected upon arrival. *';
-    var SR_DISPATCH_VIRTUAL_BIZ_HTML = 'I understand the <strong>virtual one-on-one is $49.99</strong>, due at the time of the connect. It is <strong>non-refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
-    var SR_DISPATCH_OO_MEMBER_BIZ_HTML = 'I understand my <strong>one-on-one is $49.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>no visit fee</strong>. *';
-    var SR_DISPATCH_REPAIR_MEMBER_HTML = 'I understand my device is <strong>covered by ATR One</strong>, so there is <strong>no visit fee</strong> for this visit. *';
+    var SR_DISPATCH_OO_BIZ_HTML = 'I understand the <strong>Visit Fee Is $34.99</strong> and my <strong>One-On-One Is $49.99</strong>, collected upon arrival. *';
+    var SR_DISPATCH_VIRTUAL_BIZ_HTML = 'I understand the <strong>Virtual One-On-One Is $49.99</strong>, due at the time of the connect. It is <strong>Non-Refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
+    var SR_DISPATCH_OO_MEMBER_BIZ_HTML = 'I understand my <strong>One-On-One Is $49.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>No Visit Fee</strong>. *';
+    var SR_DISPATCH_REPAIR_MEMBER_HTML = 'I understand my device is <strong>Covered By ATR One</strong>, so there is <strong>No Visit Fee</strong> for this visit. *';
     /* V146_AUDIT_2026_11_13: the repair acknowledgment follows the
        settled fee list — dispatch and diagnostics are separate line
        items now, not the old $15-known / $35-diagnosis split. Guest
        $14.99 + $34.99 diagnostics; business $34.99 + $64.99. The
        business variant is new: Repair mode never had one, so a
        business repair booker used to see the guest numbers. */
-    var SR_DISPATCH_REPAIR_FALLBACK_HTML = 'I understand the <strong>visit fee is $14.99</strong> &mdash; and <strong>tech bench fee is $34.99</strong> if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>non-refundable</strong>. *';
-    var SR_DISPATCH_REPAIR_BIZ_HTML = 'I understand the <strong>visit fee is $34.99</strong> &mdash; and <strong>tech bench fee is $64.99</strong> if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>non-refundable</strong>. *';
+    var SR_DISPATCH_REPAIR_FALLBACK_HTML = 'I understand the <strong>Visit Fee Is $14.99</strong> &mdash; and <strong>tech bench fee is $34.99</strong> if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>Non-Refundable</strong>. *';
+    var SR_DISPATCH_REPAIR_BIZ_HTML = 'I understand the <strong>Visit Fee Is $34.99</strong> &mdash; and <strong>tech bench fee is $64.99</strong> if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>Non-Refundable</strong>. *';
     function srDispatchAckHtml(virtual, mode) {
       var member = repairState.atrOne === 'Yes';
       var biz = repairState.business;
@@ -2733,57 +2733,57 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       { id: 'case-clear-iphone', name: 'Phone Case', cat: 'Phone Cases', block: 'phone', price: 14.99, pts: 2500, featured: true, imageId: 'case-clear-iphone', fit: 'Phone', defaultVariant: 'Clear case',
         desc: 'Choose a clear case for a slim everyday hold, or a rugged shockproof case for harder knocks — then tell us the phone it has to fit.',
         variants: [
-          { label: 'Clear case', price: 14.99, pts: 2500, sku: 'case-clear-iphone', skuByBrand: { Samsung: 'case-clear-samsung' } },
-          { label: 'Rugged case', price: 24.99, pts: 2500, sku: 'case-rugged-iphone' }
+          { label: 'Clear Case', price: 14.99, pts: 2500, sku: 'case-clear-iphone', skuByBrand: { Samsung: 'case-clear-samsung' } },
+          { label: 'Rugged Case', price: 24.99, pts: 2500, sku: 'case-rugged-iphone' }
         ] },
       { id: 'cable-lightning-usbc', name: 'Charging Cable', cat: 'Charging Cables', block: 'phone', price: 14.99, pts: 3500, featured: true, imageId: 'cable-lightning-usbc', defaultVariant: 'Lightning to USB-C — 1.2m',
         desc: 'Pick the connector pair you need. The lengths listed are the ones we stock and stand behind.',
         variants: [
-          { label: 'Lightning to USB-C — 1.2m', price: 14.99, pts: 3500, sku: 'cable-lightning-usbc' },
-          { label: 'Lightning to USB-A — 1.2m', price: 12.99, pts: 3500, sku: 'cable-lightning-usba' },
-          { label: 'USB-C to USB-C — 1m', price: 12.99, pts: 3500, sku: 'cable-usbc-usbc' }
+          { label: 'Lightning To USB-C — 1.2m', price: 14.99, pts: 3500, sku: 'cable-lightning-usbc' },
+          { label: 'Lightning To USB-A — 1.2m', price: 12.99, pts: 3500, sku: 'cable-lightning-usba' },
+          { label: 'USB-C To USB-C — 1m', price: 12.99, pts: 3500, sku: 'cable-usbc-usbc' }
         ] },
       { id: 'wall-pd-20w', name: 'Wall Charging Block', cat: 'Wall Chargers', block: 'phone', price: 17.99, pts: 3500, featured: true, imageId: 'wall-pd-20w', defaultVariant: '20W USB-C fast charge',
         desc: 'Compact 20W wall charging blocks. Go single USB-C for the simplest fast charge, or dual-port to run a USB-C and a USB-A cable at once.',
         variants: [
-          { label: '20W USB-C fast charge', price: 17.99, pts: 3500, sku: 'wall-pd-20w' },
-          { label: '20W dual port — USB-C + USB-A', price: 19.99, pts: 3500, sku: 'wall-dual-20w' }
+          { label: '20W USB-C Fast Charge', price: 17.99, pts: 3500, sku: 'wall-pd-20w' },
+          { label: '20W Dual Port — USB-C + USB-A', price: 19.99, pts: 3500, sku: 'wall-dual-20w' }
         ] },
       { id: 'mag-pad-15w', name: 'MagSafe Wireless Charger', cat: 'Wireless Chargers', block: 'phone', price: 29.99, pts: 3500, imageId: 'mag-pad-15w',
         desc: 'A 15W magnetic wireless charging pad that snaps into place on compatible phones — set the phone down and it charges.' },
       { id: 'tab-glass-ipad-109', name: 'Tempered Glass Screen Protector', cat: 'Tablet Screen Protectors', block: 'tablet', price: 19.99, pts: 1000, featured: true, imageId: 'tab-glass-ipad-109', fit: 'Tablet', defaultVariant: 'iPad fit',
         desc: 'Tempered glass screen protection, matched to the tablet you choose — pick the fit family, then the make and model.',
         variants: [
-          { label: 'iPad fit', price: 19.99, pts: 1000, sku: 'tab-glass-ipad-109', deviceBrands: ['Apple'] },
-          { label: 'Galaxy Tab fit', price: 24.99, pts: 1000, sku: 'tab-glass-galaxy-a9plus', deviceBrands: ['Samsung'] }
+          { label: 'iPad Fit', price: 19.99, pts: 1000, sku: 'tab-glass-ipad-109', deviceBrands: ['Apple'] },
+          { label: 'Galaxy Tab Fit', price: 24.99, pts: 1000, sku: 'tab-glass-galaxy-a9plus', deviceBrands: ['Samsung'] }
         ] },
       { id: 'tab-case-ipad-pro129', name: 'Tablet Case', cat: 'Tablet Cases', block: 'tablet', price: 29.99, pts: 2500, imageId: 'tab-case-ipad-pro129', fit: 'Tablet', defaultVariant: 'iPad folio case',
         desc: 'Cover-style tablet cases that protect the screen in a bag and fold back when you\u2019re using the tablet. Pick the fit family, then the make and model.',
         variants: [
-          { label: 'iPad folio case', price: 29.99, pts: 2500, sku: 'tab-case-ipad-pro129', deviceBrands: ['Apple'] },
-          { label: 'Galaxy Tab book cover', price: 59.99, pts: 2500, sku: 'tab-case-galaxy-a9plus', deviceBrands: ['Samsung'] }
+          { label: 'iPad Folio Case', price: 29.99, pts: 2500, sku: 'tab-case-ipad-pro129', deviceBrands: ['Apple'] },
+          { label: 'Galaxy Tab Book Cover', price: 59.99, pts: 2500, sku: 'tab-case-galaxy-a9plus', deviceBrands: ['Samsung'] }
         ] },
       { id: 'acc-mouse-m510', name: 'Wireless Mouse (Full Size)', cat: 'Computer Accessories', block: 'computer', price: 34.99, pts: 3500, featured: true, imageId: 'acc-mouse-m510', defaultVariant: 'Wireless',
         desc: 'Logitech M510 full-size wireless mouse — the one guests ask for by name. A wired option isn\u2019t a stocked listing yet; ask us and we\u2019ll line one up.',
         variants: [
           { label: 'Wireless', price: 34.99, pts: 3500, sku: 'acc-mouse-m510' },
-          { label: 'Wired — ask us for current options', price: null, pts: null, unavailable: true }
+          { label: 'Wired — Ask Us For Current Options', price: null, pts: null, unavailable: true }
         ] },
       { id: 'acc-hub-usb3-4port', name: '4-Port USB 3.0 Hub', cat: 'Computer Accessories', block: 'computer', price: 19.99, pts: 2500, imageId: 'acc-hub-usb3-4port',
         desc: 'Anker 4-port USB 3.0 hub with 5Gbps data transfer — one port becomes four.' },
       { id: 'dng-usbc-usba-2pk', name: 'Dongles & Adapters', cat: 'Dongles & Adapters', block: 'computer', price: 16.99, pts: 2500, imageId: 'dng-usbc-usba-2pk', defaultVariant: 'USB-C to USB-A Adapter (2-Pack)',
         desc: 'The little adapters that make new and old gear work together — USB-C to USB-A for older USB gear, or USB-C to HDMI for a display, up to 4K.',
         variants: [
-          { label: 'USB-C to USB-A Adapter (2-Pack)', price: 16.99, pts: 2500, sku: 'dng-usbc-usba-2pk' },
-          { label: 'USB-C to HDMI Adapter (4K)', price: 19.99, pts: 2500, sku: 'dng-usbc-hdmi' }
+          { label: 'USB-C To USB-A Adapter (2-Pack)', price: 16.99, pts: 2500, sku: 'dng-usbc-usba-2pk' },
+          { label: 'USB-C To HDMI Adapter (4K)', price: 19.99, pts: 2500, sku: 'dng-usbc-hdmi' }
         ] },
       { id: 'sto-ssd-512', name: 'Storage Drive', cat: 'Storage', block: 'computer', price: 129.99, pts: 3500, featured: true, imageId: 'sto-ssd-512', defaultVariant: 'SSD — 512GB (2.5" SATA)',
         desc: 'Internal upgrade drives. The stocked listings are Apollo 2.5-inch SATA SSDs; hard-drive and M.2 options are not stocked listings, so ask us before ordering those.',
         variants: [
           { label: 'SSD — 512GB (2.5" SATA)', price: 129.99, pts: 3500, sku: 'sto-ssd-512' },
           { label: 'SSD — 1TB (2.5" SATA)', price: 189.99, pts: 3500, sku: 'sto-ssd-1tb' },
-          { label: 'Hard drive — ask us for current options', price: null, pts: null, unavailable: true },
-          { label: 'M.2 SSD — ask us for current options', price: null, pts: null, unavailable: true }
+          { label: 'Hard Drive — Ask Us For Current Options', price: null, pts: null, unavailable: true },
+          { label: 'M.2 SSD — Ask Us For Current Options', price: null, pts: null, unavailable: true }
         ] },
       { id: 'car-dual-usb', name: 'Dual USB Car Charger (Fast Charge)', cat: 'Car Chargers', block: 'other', price: 14.99, pts: 3500, imageId: 'car-dual-usb',
         desc: 'Two USB ports for charging in the car, with fast-charge support for the drive.' },
@@ -2821,8 +2821,8 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       { id: 'game-keyboard', name: 'Gaming Keyboard', cat: 'Gaming Accessories', block: 'gaming', price: 49.99, pts: 3500, icon: 'fa-keyboard', defaultVariant: 'Mechanical \u2014 wired',
         desc: 'A mechanical gaming keyboard with clicky, responsive keys. Go wired for zero lag, or wireless to clear the cables off the desk.',
         variants: [
-          { label: 'Mechanical \u2014 wired', price: 49.99, pts: 3500, sku: 'game-keyboard-wired' },
-          { label: 'Mechanical \u2014 wireless', price: 69.99, pts: 3500, sku: 'game-keyboard-wireless' }
+          { label: 'Mechanical \u2014 Wired', price: 49.99, pts: 3500, sku: 'game-keyboard-wired' },
+          { label: 'Mechanical \u2014 Wireless', price: 69.99, pts: 3500, sku: 'game-keyboard-wireless' }
         ] },
       { id: 'game-ps5-plates', name: 'PlayStation 5 Side Panels', cat: 'Gaming Accessories', block: 'gaming', price: 49.99, pts: 2500, icon: 'fa-layer-group', defaultVariant: 'Disc Edition',
         desc: 'Click-on replacement side panels for the PS5 \u2014 swap the look of the console in minutes, no tools needed. Pick your edition.',
@@ -2845,9 +2845,9 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       { id: 'watch-band', name: 'Apple Watch Band', cat: 'Smartwatch Accessories', block: 'smartwatch', price: 19.99, pts: 2500, icon: 'fa-clock', fit: 'Smartwatch', defaultVariant: 'Sport band',
         desc: 'Fresh bands for Apple Watch \u2014 a soft sport band for every day, a braided band for a dressier look, or a metal link band. Pick your watch model so the fit is right.',
         variants: [
-          { label: 'Sport band', price: 19.99, pts: 2500, sku: 'watch-band-sport', deviceBrands: ['Apple'] },
-          { label: 'Braided band', price: 29.99, pts: 2500, sku: 'watch-band-braided', deviceBrands: ['Apple'] },
-          { label: 'Metal link band', price: 39.99, pts: 2500, sku: 'watch-band-metal', deviceBrands: ['Apple'] }
+          { label: 'Sport Band', price: 19.99, pts: 2500, sku: 'watch-band-sport', deviceBrands: ['Apple'] },
+          { label: 'Braided Band', price: 29.99, pts: 2500, sku: 'watch-band-braided', deviceBrands: ['Apple'] },
+          { label: 'Metal Link Band', price: 39.99, pts: 2500, sku: 'watch-band-metal', deviceBrands: ['Apple'] }
         ] },
       { id: 'watch-charger', name: 'Apple Watch Magnetic Charger', cat: 'Smartwatch Accessories', block: 'smartwatch', price: 24.99, pts: 3500, icon: 'fa-magnet',
         desc: 'The magnetic charging puck for Apple Watch \u2014 snap it on the back of the watch and it charges. A good spare for the nightstand or the car.' }
@@ -3034,19 +3034,19 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
        adding blind — a case or protector is no use without its
        device. */
     var SHOP_BLOCKS = {
-      phone: { title: 'Phone accessories', copy: 'Protectors, cases, cables and charging for your phone.' },
-      computer: { title: 'Computer accessories', copy: 'Mice, hubs, adapters, storage and desktop gear.' },
-      tablet: { title: 'Tablet accessories', copy: 'Cases and screen protection for your tablet.' },
-      gaming: { title: 'Gaming accessories', copy: 'Cooling, charging, controllers, keyboards and console extras.' },
-      smartwatch: { title: 'Smartwatch accessories', copy: 'Screen protection, bands and charging for Apple Watch.' },
+      phone: { title: 'Phone Accessories', copy: 'Protectors, cases, cables and charging for your phone.' },
+      computer: { title: 'Computer Accessories', copy: 'Mice, hubs, adapters, storage and desktop gear.' },
+      tablet: { title: 'Tablet Accessories', copy: 'Cases and screen protection for your tablet.' },
+      gaming: { title: 'Gaming Accessories', copy: 'Cooling, charging, controllers, keyboards and console extras.' },
+      smartwatch: { title: 'Smartwatch Accessories', copy: 'Screen protection, bands and charging for Apple Watch.' },
       other: { title: 'Other', copy: 'Car charging, charging stations, and the rest of the gear shelf.' },
-      refurbished: { title: 'Refurbished phones', special: 'refurbished' },
-      featured: { title: 'Featured deals', copy: 'A short list of shop favorites at their regular fair prices.' },
-      cables: { title: 'Cables and Chargers', copy: 'Cables, wall blocks and wireless chargers for your devices.' },
-      all: { title: 'Shop all accessories', copy: 'Every accessory in one view.' }
+      refurbished: { title: 'Refurbished Phones', special: 'refurbished' },
+      featured: { title: 'Featured Deals', copy: 'A short list of shop favorites at their regular fair prices.' },
+      cables: { title: 'Cables And Chargers', copy: 'Cables, wall blocks and wireless chargers for your devices.' },
+      all: { title: 'Shop All Accessories', copy: 'Every accessory in one view.' }
     };
     var SHOP_SPECIAL_HTML = {
-      refurbished: '<h4>Refurbished phones, when they\u2019re on the shelf</h4><p>We sell pre-owned and refurbished phones — tested, checked over, and ready to use. Stock changes as devices come in, so there\u2019s no fixed list here: <a href="#contact" data-page="contact">ask us what\u2019s in stock</a> and we\u2019ll tell you exactly what we have.</p>',
+      refurbished: '<h4>Refurbished Phones, When They\u2019re On The Shelf</h4><p>We sell pre-owned and refurbished phones — tested, checked over, and ready to use. Stock changes as devices come in, so there\u2019s no fixed list here: <a href="#contact" data-page="contact">ask us what\u2019s in stock</a> and we\u2019ll tell you exactly what we have.</p>',
     };
     var shopTiles = document.getElementById('shop-categories');
     var shopHead = document.getElementById('shop-listing-head');
@@ -3323,10 +3323,10 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       var modelSel = pdEl('pd-device-model');
       if (!brandSel || !modelSel) return;
       var brands = pdAllowedBrands();
-      brandSel.innerHTML = '<option value="">Choose a make</option>' + brands.map(function (b) {
+      brandSel.innerHTML = '<option value="">Choose A Make</option>' + brands.map(function (b) {
         return '<option value="' + b + '">' + b + '</option>';
       }).join('');
-      modelSel.innerHTML = '<option value="">Choose a make first</option>';
+      modelSel.innerHTML = '<option value="">Choose A Make First</option>';
       modelSel.disabled = true;
       if (!brands.length) pdShowError('The device list isn\u2019t available right now — text us at (937) 280-6243 and we\u2019ll get the right fit.');
     }
@@ -3336,7 +3336,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       var data = pdDeviceData();
       if (!brandSel || !modelSel || !data) return;
       var models = brandSel.value && data[brandSel.value] ? Object.keys(data[brandSel.value]) : [];
-      modelSel.innerHTML = '<option value="">Choose a model</option>' + models.map(function (m) {
+      modelSel.innerHTML = '<option value="">Choose A Model</option>' + models.map(function (m) {
         return '<option value="' + m + '">' + m + '</option>';
       }).join('');
       modelSel.disabled = !models.length;
@@ -3556,7 +3556,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
             '<div class="cart-item-name">' + p.name + '</div>' +
             (optionText ? '<div class="cart-item-options">' + optionText + '</div>' : '') +
             '<div class="cart-item-price">' + (payPts ? fmtPts(unitPts * cart[id]) + ' pts' + (cart[id] > 1 ? ' for ' + cart[id] : '') : money(unitPrice) + ' each') + '</div>' +
-            (unitPts ? '<button class="cart-pts-toggle' + (payPts ? ' is-on' : '') + '" data-pts-id="' + id + '" type="button">' + (payPts ? '<i class="fas fa-check"></i> Paying with points' : '<i class="fas fa-star"></i> Pay with points &mdash; ' + fmtPts(unitPts) + ' pts') + '</button>' : '') +
+            (unitPts ? '<button class="cart-pts-toggle' + (payPts ? ' is-on' : '') + '" data-pts-id="' + id + '" type="button">' + (payPts ? '<i class="fas fa-check"></i> Paying With Points' : '<i class="fas fa-star"></i> Pay with points &mdash; ' + fmtPts(unitPts) + ' pts') + '</button>' : '') +
           '</div>' +
           '<div class="cart-qty">' +
             '<button class="qty-btn" data-act="dec" data-id="' + id + '">&minus;</button>' +
@@ -3925,8 +3925,8 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       'iphone':           { screen: 89, battery: 68, backglass: 49, chargeport: 59, label: 'iPhone' },
       'ipad':             { screen: 99, battery: 79, backglass: 99, chargeport: 89, label: 'iPad' },
       'watch':            { screen: 119, battery: 49, backglass: 119, chargeport: 89, label: 'Apple Watch' },
-      'samsung-budget':   { screen: 67, battery: 39, backglass: 45, chargeport: 49, label: 'Samsung Galaxy (A / M / F series)' },
-      'samsung-mid':      { screen: 176, battery: 67, backglass: 49, chargeport: 59, label: 'Samsung Galaxy (S series)' },
+      'samsung-budget':   { screen: 67, battery: 39, backglass: 45, chargeport: 49, label: 'Samsung Galaxy (A / M / F Series)' },
+      'samsung-mid':      { screen: 176, battery: 67, backglass: 49, chargeport: 59, label: 'Samsung Galaxy (S Series)' },
       'samsung-premium':  { screen: 349, battery: 59, backglass: 59, chargeport: 69, label: 'Samsung Galaxy (Fold / Flip)' },
       'pixel':            { screen: 100, battery: 39, backglass: 49, chargeport: 59, label: 'Google Pixel' },
       'motorola':         { screen: 69, battery: 39, backglass: 45, chargeport: 49, label: 'Motorola' }
@@ -4934,7 +4934,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
 
     if (closeBtn) closeBtn.addEventListener('click', function () { dismiss(); hide(); });
     if (actionBtn) {
-      if (isIOS && !deferredPrompt) actionBtn.textContent = 'Show me how';
+      if (isIOS && !deferredPrompt) actionBtn.textContent = 'Show Me How';
       actionBtn.addEventListener('click', function () {
         if (deferredPrompt) {
           deferredPrompt.prompt();
@@ -5023,7 +5023,7 @@ if ("serviceWorker" in navigator) {
       var label = btn.querySelector('.share-label');
       if (!label) return;
       var orig = label.textContent;
-      label.textContent = 'Link copied';
+      label.textContent = 'Link Copied';
       btn.setAttribute('aria-label', 'Link copied');
       setTimeout(function () {
         label.textContent = orig;
@@ -5662,7 +5662,7 @@ if ("serviceWorker" in navigator) {
           strip.hidden = false;
           var total = list.reduce(function (n, v) { return n + (v.value_dollars || 0); }, 0);
           var txt = $('acct-voucher-strip-text');
-          if (txt) txt.textContent = 'You have ' + list.length + ' voucher' + (list.length > 1 ? 's' : '') + ' worth $' + total + ' — tap to view';
+          if (txt) txt.textContent = 'You Have ' + list.length + ' voucher' + (list.length > 1 ? 's' : '') + ' worth $' + total + ' — tap to view';
         } else {
           strip.hidden = true;
         }
@@ -5677,7 +5677,7 @@ if ("serviceWorker" in navigator) {
           st = st.charAt(0).toUpperCase() + st.slice(1);
           return '<div class="pts-voucher-card"><div><div class="pts-voucher-code">' + escX(v.code) + '</div>' +
             '<div class="acct-muted" style="text-align:left;padding:0;">Show this code at your visit to use it. Status: ' + escX(st) + '</div>' +
-            '<button type="button" class="pts-voucher-return" data-voucher-return="' + escX(v.id) + '"><i class="fas fa-times" aria-hidden="true"></i> Return to points</button></div>' +
+            '<button type="button" class="pts-voucher-return" data-voucher-return="' + escX(v.id) + '"><i class="fas fa-times" aria-hidden="true"></i> Return To Points</button></div>' +
             '<div class="pts-voucher-value">$' + escX(v.value_dollars) + '</div></div>';
         }).join('') : '<p class="acct-muted">No vouchers yet — exchange points above and they will show up here.</p>';
       }
@@ -5725,7 +5725,7 @@ if ("serviceWorker" in navigator) {
       if (max < 1) { wrap.hidden = true; return; }
       wrap.hidden = false;
       var det = $('acct-t-points-detail');
-      if (det) det.textContent = 'You have ' + fmtPts(bal) + ' points — up to $' + (max * BLOCK_VALUE) + ' off this repair.' + (max > shown ? ' Pick up to $' + (shown * BLOCK_VALUE) + ' here — the rest still counts at your visit.' : '');
+      if (det) det.textContent = 'You Have ' + fmtPts(bal) + ' points — up to $' + (max * BLOCK_VALUE) + ' off this repair.' + (max > shown ? ' Pick up to $' + (shown * BLOCK_VALUE) + ' here — the rest still counts at your visit.' : '');
       var sel = $('acct-t-points-blocks');
       if (sel) {
         var cur = sel.value;
@@ -6307,7 +6307,7 @@ if ("serviceWorker" in navigator) {
       if (!list.length) {
         var none = document.createElement('p');
         none.className = 'site-search-none';
-        none.textContent = 'No matches for \u201C' + q.trim() + '\u201D. Try a shorter word \u2014 a device, a repair, or a page name.';
+        none.textContent = 'No Matches For \u201C' + q.trim() + '\u201D. Try a shorter word \u2014 a device, a repair, or a page name.';
         resultsBox.appendChild(none);
         return;
       }
@@ -7363,9 +7363,9 @@ if ("serviceWorker" in navigator) {
         var svcPanelGrid = document.createElement('div');
         svcPanelGrid.className = 'option-grid';
         svcPanel.appendChild(svcPanelGrid);
-        var svcDeepBtn = tileShell(shared.iconHtml(svcDeep.name) + '<strong>Deep cleaning</strong>' + subSpan(svcDeep.name + ' — ' + shared.fmt(svcDeep.price)));
+        var svcDeepBtn = tileShell(shared.iconHtml(svcDeep.name) + '<strong>Deep Cleaning</strong>' + subSpan(svcDeep.name + ' — ' + shared.fmt(svcDeep.price)));
         svcDeepBtn.setAttribute('data-svc-cleaning-choice', svcDeep.name);
-        var svcBasicBtn = tileShell(shared.iconHtml(svcBasic.name) + '<strong>Basic cleaning</strong>' + subSpan('No thermal material — ' + shared.fmt(svcBasic.price)));
+        var svcBasicBtn = tileShell(shared.iconHtml(svcBasic.name) + '<strong>Basic Cleaning</strong>' + subSpan('No thermal material — ' + shared.fmt(svcBasic.price)));
         svcBasicBtn.setAttribute('data-svc-cleaning-choice', svcBasic.name);
         svcPanelGrid.appendChild(svcDeepBtn);
         svcPanelGrid.appendChild(svcBasicBtn);
@@ -7483,7 +7483,7 @@ if ("serviceWorker" in navigator) {
           ', parts and labor included. ' + esc(unpricedNames.join(', ')) + ' ' + (unpricedNames.length > 1 ? 'do' : 'does') +
           ' not have a set price yet &mdash; we confirm the exact price after diagnostics, before any work starts. ' + feeNoteText();
       } else {
-        amt.textContent = 'Confirmed after diagnostics';
+        amt.textContent = 'Confirmed After Diagnostics';
         note.innerHTML = 'There is no set price for ' + esc(allIssues.toLowerCase()) + ' on the ' + esc(modelLabel) +
           ' yet. Book the visit and we confirm your exact price after diagnostics, before any work starts. ' + feeNoteText();
       }
@@ -7955,11 +7955,11 @@ document.addEventListener('click', function (e) {
     if (keyValue.hidden) {
       keyValue.textContent = myKey;
       keyValue.hidden = false;
-      keyToggle.textContent = 'Hide my key';
+      keyToggle.textContent = 'Hide My Key';
     } else {
       keyValue.textContent = '';
       keyValue.hidden = true;
-      keyToggle.textContent = 'Show my key';
+      keyToggle.textContent = 'Show My Key';
     }
   });
 
@@ -8301,7 +8301,7 @@ document.addEventListener('click', function (e) {
            * read (signing waits for an open service, because a
            * signature belongs to a ticket). */
           list.innerHTML = '<p class="acct-muted">Nothing needs your signature right now — read the standard documents any time:</p>' +
-            '<div class="acct-signdoc-row"><div class="acct-signdoc-title">Repair Authorization and Service Agreement</div><div class="acct-signdoc-btns"><a class="acct-signdoc-btn acct-signdoc-btn--ghost" href="/#service-agreement">Read</a></div></div>' +
+            '<div class="acct-signdoc-row"><div class="acct-signdoc-title">Repair Authorization And Service Agreement</div><div class="acct-signdoc-btns"><a class="acct-signdoc-btn acct-signdoc-btn--ghost" href="/#service-agreement">Read</a></div></div>' +
             '<div class="acct-signdoc-row"><div class="acct-signdoc-title">1-Year Limited Warranty</div><div class="acct-signdoc-btns"><a class="acct-signdoc-btn acct-signdoc-btn--ghost" href="/#warranty">Read</a></div></div>';
           return;
         }
@@ -8388,16 +8388,16 @@ document.addEventListener('click', function (e) {
       '<h3>Sign your ' + esc(label.toLowerCase()) + '</h3>' +
       '<p><strong>' + esc(label) + '</strong> — ' + esc(deviceWording(row.ticket)) + ' (Ticket #' + esc(shortCode(row.ticket.id)) + ')</p>' +
       '<p>By signing, you confirm you have read this document and agree to it. One signature signs all your standard documents. Your signature is recorded with your name and today&rsquo;s date.</p>' +
-      '<label for="atr-signdoc-name">Your full name</label>' +
+      '<label for="atr-signdoc-name">Your Full Name</label>' +
       '<input id="atr-signdoc-name" type="text" autocomplete="name" placeholder="Type your full name">' +
-      '<label>Draw your signature</label>' +
+      '<label>Draw Your Signature</label>' +
       '<div style="position:relative;">' +
       '<canvas id="atr-signdoc-pad" width="520" height="160" style="width:100%;height:160px;border:1px solid #c7c7cc;border-radius:10px;background:#fff;touch-action:none;"></canvas>' +
       '<div id="atr-signdoc-typed" hidden style="position:absolute;left:12px;right:12px;bottom:16px;pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:\'Snell Roundhand\',\'Brush Script MT\',\'Segoe Script\',cursive;font-size:32px;line-height:1.2;color:#1c1c1e;"></div>' +
       '</div>' +
-      '<button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-pad-clear">Clear signature</button>' +
+      '<button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-pad-clear">Clear Signature</button>' +
       '<p class="atr-signmodal-note">Your typed name shows as your signature — drawing is optional.</p>' +
-      '<p class="atr-signmodal-note" id="atr-signdoc-read-hint" style="font-size:18px">Step 1: Tap Preview and scroll to the end. Step 2: Type your name and tap Sign.</p><p><button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-read-fallback" style="min-height:56px;font-size:18px;padding:14px 20px">I read to the end</button></p>' +
+      '<p class="atr-signmodal-note" id="atr-signdoc-read-hint" style="font-size:18px">Step 1: Tap Preview and scroll to the end. Step 2: Type your name and tap Sign.</p><p><button type="button" class="acct-signdoc-btn acct-signdoc-btn--ghost" id="atr-signdoc-read-fallback" style="min-height:56px;font-size:18px;padding:14px 20px">I Read To The End</button></p>' +
       '<p class="atr-signmodal-err" id="atr-signdoc-err" hidden></p>' +
       '<div class="atr-signmodal-btns">' +
       '<button type="button" class="acct-signdoc-btn" id="atr-signdoc-go">Sign</button>' +

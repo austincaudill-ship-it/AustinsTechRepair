@@ -1092,7 +1092,7 @@ function showLogin(errorMsg) {
       note.id = 'scan-ticket-note';
       note.className = 'portal-gate';
       note.style.marginBottom = '12px';
-      note.innerHTML = '<strong>Ticket lookup:</strong> no ticket matches code ' + esc(code) + '. Check the code on the label and try again, or search the Service Queue.';
+      note.innerHTML = '<strong>Ticket Lookup:</strong> no ticket matches code ' + esc(code) + '. Check the code on the label and try again, or search the Service Queue.';
       body.insertBefore(note, body.firstChild);
     }, 200);
   }
@@ -1111,7 +1111,7 @@ function showLogin(errorMsg) {
       note.className = 'portal-gate';
       note.style.marginBottom = '12px';
       note.innerHTML = notFound
-        ? '<strong>Scan lookup:</strong> no guest matches that account code. Check the code and try again, or find them in Guests.'
+        ? '<strong>Scan Lookup:</strong> no guest matches that account code. Check the code and try again, or find them in Guests.'
         : '<strong>Scanned in.</strong> This guest has no open job right now — their account is below, and their repair history is here too.';
       body.insertBefore(note, body.firstChild);
     }, 200);
@@ -3216,7 +3216,7 @@ function showLogin(errorMsg) {
       var reviewed = r.reviewed_at
         ? '<p class="portal-card-meta">Reviewed by ' + esc(r.reviewed_by || 'Admin') + ' &middot; ' + esc(fmtDate(r.reviewed_at)) + '</p>'
         : '';
-      var markBtn = r.reviewed_at ? '' : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-rep-reviewed="' + esc(r.id) + '">Mark reviewed</button>';
+      var markBtn = r.reviewed_at ? '' : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-rep-reviewed="' + esc(r.id) + '">Mark Reviewed</button>';
       var meta = [];
       if (r.submitted_by_name) meta.push('by ' + esc(r.submitted_by_name));
       if (r.created_at) meta.push(esc(fmtDate(r.created_at)));
@@ -3817,10 +3817,10 @@ function showLogin(errorMsg) {
   function v176_103LinkRow(e) {
     if (!e || !e.public_token) return '';
     var url = v176_103EstimateUrl(e.public_token);
-    return '<div class="portal-drawer-section"><h3>Guest estimate link</h3>' +
+    return '<div class="portal-drawer-section"><h3>Guest Estimate Link</h3>' +
       '<p class="portal-muted portal-small">Text or send this link to the guest — it opens their estimate page.</p>' +
       '<p style="word-break:break-all;"><a href="' + esc(url) + '">' + esc(url) + '</a></p>' +
-      '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-copylink-btn" data-est-token="' + esc(e.public_token) + '"><i class="fas fa-link"></i> Copy link</button></div></div>';
+      '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-copylink-btn" data-est-token="' + esc(e.public_token) + '"><i class="fas fa-link"></i> Copy Link</button></div></div>';
   }
   function estimateDeviceLabel(e) {
     return [e.device_type, e.brand, e.model].filter(Boolean).join(' ') || 'Device';
@@ -3991,12 +3991,12 @@ function showLogin(errorMsg) {
    * and are always shown. Picked services are staff-only prebuilt
    * services attaching internally to the ticket — never website links. */
   var V176_30_REASON_TILES_CONSOLE = [
-    { label: 'Disc drive', icon: 'fa-compact-disc' },
-    { label: 'Power supply', icon: 'fa-plug-circle-bolt' },
-    { label: 'Side panels', icon: 'fa-layer-group' },
+    { label: 'Disc Drive', icon: 'fa-compact-disc' },
+    { label: 'Power Supply', icon: 'fa-plug-circle-bolt' },
+    { label: 'Side Panels', icon: 'fa-layer-group' },
     { label: 'Fans', icon: 'fa-fan' },
     { label: 'Storage', icon: 'fa-hard-drive' },
-    { label: 'Software issues', icon: 'fa-bug' }
+    { label: 'Software Issues', icon: 'fa-bug' }
   ];
   var v176_30DefaultReasonTilesHtml = null;
   function v176_30PaintReasonTiles() {
@@ -4045,16 +4045,16 @@ function showLogin(errorMsg) {
     var who = esc(e.name || 'No name given') + (e.audience === 'business' && e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + (e.audience === 'business' ? ' &middot; Business' : '');
     var phone = trim(e.phone);
     var phoneHtml = phone ? ' &middot; <a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>' : '';
-    var v176_103copy = e.public_token ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-copylink="' + esc(e.id) + '" data-est-token="' + esc(e.public_token) + '"><i class="fas fa-link"></i> Copy link</button>' : ''; /* V176_103_ESTIMATE_COPY_LINK_2026_12_05: no token, no control. */
+    var v176_103copy = e.public_token ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-copylink="' + esc(e.id) + '" data-est-token="' + esc(e.public_token) + '"><i class="fas fa-link"></i> Copy Link</button>' : ''; /* V176_103_ESTIMATE_COPY_LINK_2026_12_05: no token, no control. */
     var actions = '';
     if (e.status === 'Awaiting Estimate') {
       actions = '<div class="portal-card-actions">' +
-        (v176_136ReviewPending(e) ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-est-confirm="' + esc(e.id) + '"><i class="fas fa-check"></i> Review — confirm we will take it</button>' : '') + /* V176_170: no Confirm button once Awaiting acceptance — guest's move */
+        (v176_136ReviewPending(e) ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-est-confirm="' + esc(e.id) + '"><i class="fas fa-check"></i> Review — Confirm We Will Take It</button>' : '') + /* V176_170: no Confirm button once Awaiting acceptance — guest's move */
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-decline="' + esc(e.id) + '"><i class="fas fa-xmark"></i> Deny</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-delete="' + esc(e.id) + '"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: unconfirmed estimates only — the Accepted/Declined branches below get no Delete button. */
 '</div>';
     } else if (e.status === 'Accepted' && e.ticket_id) {
-      actions = '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-ticket="' + esc(e.ticket_id) + '"><i class="fas fa-eye"></i> View ticket</button></div>';
+      actions = '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-ticket="' + esc(e.ticket_id) + '"><i class="fas fa-eye"></i> View Ticket</button></div>';
     } else {
       actions = ''; /* V176_177: whole card opens, no View details button */
     }
@@ -4085,7 +4085,7 @@ function showLogin(errorMsg) {
       (trim(r.phone) ? '<p class="portal-card-meta"><i class="fas fa-phone"></i> ' + esc(r.phone) + '</p>' : '') +
       (trim(r.need) ? '<p class="portal-card-issue">' + esc(r.need).replace(/\n/g, '<br>') + '</p>' : '') +
       '<p class="portal-card-meta">First heard from ' + esc(fmtDateTime(r.created_at)) + '</p>' +
-      '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-combined-lead="1">Open in Leads</button></div></article>';
+      '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-combined-lead="1">Open In Leads</button></div></article>';
   }
   function renderEstimates(rows) {
     var list = $('portal-estimates-list');
@@ -4203,7 +4203,7 @@ function showLogin(errorMsg) {
       var t = r.ticket;
       var pill = r.balance == null ? '<span class="portal-badge">Invoice filed</span>'
         : '<span class="portal-badge">Balance due</span>';
-      var amt = r.balance == null ? '<p class="portal-card-meta"><strong>Invoice filed</strong></p>'
+      var amt = r.balance == null ? '<p class="portal-card-meta"><strong>Invoice Filed</strong></p>'
         : '<p class="portal-card-meta"><strong>Balance due: ' + esc(fmtMoney(r.balance)) + '</strong></p>';
       var who = esc(t.customer_name || 'No name given');
       var phone = trim(t.customer_phone);
@@ -4215,7 +4215,7 @@ function showLogin(errorMsg) {
         amt +
         '<p class="portal-card-issue">' + esc(String(t.issue || '').replace(/^\[SERVICE\] /, '')) + '</p>' +
         '<p class="portal-card-meta">Invoice filed ' + esc(fmtDateTime(r.doc.created_at)) + '</p>' +
-        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-invoice="' + esc(t.id) + '"><i class="fas fa-eye"></i> View invoice</button></div></article>';
+        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-invoice="' + esc(t.id) + '"><i class="fas fa-eye"></i> View Invoice</button></div></article>';
     }).join('');
   }
   function loadInvoices(force) {
@@ -4438,7 +4438,7 @@ function showLogin(errorMsg) {
   }
   function recordVerbalConfirm(id, btn) {
     var msg = $('est-msg');
-    function fail(m) { if (msg) msg.textContent = m; if (btn) { btn.disabled = false; btn.removeAttribute('data-armed'); btn.textContent = 'Record verbal yes'; } }
+    function fail(m) { if (msg) msg.textContent = m; if (btn) { btn.disabled = false; btn.removeAttribute('data-armed'); btn.textContent = 'Record Verbal Yes'; } }
     if (msg) msg.textContent = 'Recording verbal confirmation…';
     if (btn) btn.disabled = true;
     withClient(function (client) {
@@ -4634,7 +4634,7 @@ function showLogin(errorMsg) {
         var v176_93items = v176_93ParseItems(e.estimate_note); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: prefill the Part/Labor edit fields from the stored breakdown block. */
         var v176_93money = v176_93built
           ? v176_93LinesHtml(v176_93built, esc) + (v176_20fl.text ? '<p class="portal-muted">' + esc(v176_20fl.text) + '</p>' : '')
-          : '<dl class="portal-kv">' + '<dt>Estimate</dt><dd><strong>' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong></dd>' + '<dt>Visit fee when confirmed</dt><dd>' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' — ' + esc(v176_20fl.text) : (e.atr_one === 'member' ? ' (ATR One member — no visit fee)' : '')) + '</dd>' + '</dl>';
+          : '<dl class="portal-kv">' + '<dt>Estimate</dt><dd><strong>' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong></dd>' + '<dt>Visit Fee When Confirmed</dt><dd>' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' — ' + esc(v176_20fl.text) : (e.atr_one === 'member' ? ' (ATR One member — no visit fee)' : '')) + '</dd>' + '</dl>';
         var v176_103link = v176_103LinkRow(e); /* V176_103_ESTIMATE_COPY_LINK_2026_12_05: guest link row — empty when the row has no token. */
         var body =
           '<div class="portal-drawer-section"><h3>Estimate</h3>' +
@@ -4644,8 +4644,8 @@ function showLogin(errorMsg) {
           '<dt>Phone</dt><dd>' + esc(e.phone || '—') + '</dd>' +
           '<dt>Email</dt><dd>' + esc(e.email || '—') + '</dd>' +
           /* V176_74_HOW_DID_YOU_FIND_US_2026_11_29 (Austin, Nov 29, 2026): the website estimate form's "How did you find us?" answer rides estimates.source (choice first, then ref/utm signals when present). Shown verbatim, staff-only, only when the row carries a real answer — staff-entered check-in estimates (source 'check-in') get no row. */
-          (e.source && e.source !== 'check-in' ? '<dt>How did you find us</dt><dd>' + esc(e.source) + '</dd>' : '') +
-          '<dt>Service address</dt><dd>' + esc(e.service_address || '—') + '</dd>' +
+          (e.source && e.source !== 'check-in' ? '<dt>How Did You Find Us</dt><dd>' + esc(e.source) + '</dd>' : '') +
+          '<dt>Service Address</dt><dd>' + esc(e.service_address || '—') + '</dd>' +
           '<dt>Device</dt><dd>' + esc(estimateDeviceLabel(e)) + '</dd>' +
           '<dt>Issue</dt><dd>' + esc(e.issue || '—') + '</dd>' +
           '</dl>' +
@@ -4660,38 +4660,38 @@ function showLogin(errorMsg) {
           body += '<div class="portal-drawer-section" id="est-confirm-block"><h3>' + (v176_136pending ? 'Staff review' : 'Awaiting acceptance') + '</h3>' +
             '<p class="portal-muted portal-small">' + (v176_136pending ? 'The guest signed up and got an automatic email confirming we received their request — no accept link yet. Review it, fix the amount below if needed, then press Confirm — we will take it: the guest is emailed their itemized estimate with the accept link automatically. When they accept, the ticket lands in the Service Queue on its own and their documents file to their account. ' : (e.source && e.source !== 'check-in' ? 'Staff confirmed we will take this on, so the guest was emailed their itemized estimate and accept link automatically. When they accept, the ticket lands in the Service Queue on its own — you do not need to send anything. Resend below is only a fallback if they ask or never got it. ' : 'Staff-entered estimate: send the guest their estimate email below, or copy their link. ')) + 'Only the guest can accept this estimate — from the link in their estimate email, or from My Services in their account. If the guest is on the phone and says yes, staff can record that spoken yes here: it creates the ticket exactly as a guest confirmation does, and the record names the staff member who heard it. The three documents are already in their account under Documents, ready to sign.</p>' + /* V176_113_STAFF_VERBAL_YES_2026_12_08 (sweep D-P3; ordered by Austin, Dec 6, 2026): narrow staff-recorded verbal-yes path — not a return of the removed staff-confirm checkbox (see V176_61 in acceptEstimate). */
             '<div class="p2-actions">' +
-            (v176_136pending ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-staff-confirm-btn"><i class="fas fa-check"></i> Confirm — we will take it</button>' : '') +
+            (v176_136pending ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-staff-confirm-btn"><i class="fas fa-check"></i> Confirm — We Will Take It</button>' : '') +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-decline-btn">Record Deny</button>' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-delete-btn"><i class="fas fa-trash"></i> Delete</button>' + /* V176_68_ESTIMATE_DELETE_2026_11_29: same deleteEstimate path as the card button — unconfirmed only, no email. */
             (v176_136pending ? '' : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-send-email-btn"><i class="fas fa-envelope"></i> ' + (e.source && e.source !== 'check-in' ? 'Resend estimate email (fallback)' : 'Send estimate email') + '</button>') +
-            (v176_136pending ? '' : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-verbal-btn">Record verbal yes</button>') + /* V176_113_STAFF_VERBAL_YES_2026_12_08 (sweep D-P3): two-tap arm below, same pattern as Record Deny. */
+            (v176_136pending ? '' : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-verbal-btn">Record Verbal Yes</button>') + /* V176_113_STAFF_VERBAL_YES_2026_12_08 (sweep D-P3): two-tap arm below, same pattern as Record Deny. */
             '</div><p class="portal-muted portal-small" id="est-msg"></p></div>';
-          body += '<div class="portal-drawer-section"><h3>Edit estimate</h3>' +
+          body += '<div class="portal-drawer-section"><h3>Edit Estimate</h3>' +
             '<div class="p2-form">' +
             '<div class="portal-field"><label for="est-edit-name">Name</label><input type="text" id="est-edit-name" value="' + esc(e.name || '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-phone">Phone</label><input type="tel" id="est-edit-phone" value="' + esc(e.phone || '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-email">Email</label><input type="email" id="est-edit-email" value="' + esc(e.email || '') + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-address">Service address</label><input type="text" id="est-edit-address" value="' + esc(e.service_address || '') + '" /></div>' +
+            '<div class="portal-field"><label for="est-edit-address">Service Address</label><input type="text" id="est-edit-address" value="' + esc(e.service_address || '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-issue">Issue</label><textarea id="est-edit-issue" rows="2">' + esc(e.issue || '') + '</textarea></div>' +
-            '<div class="portal-field"><label for="est-edit-amount">Estimate amount ($)</label><input type="number" id="est-edit-amount" min="0" step="0.01" value="' + esc(e.estimate_amount == null ? '' : String(e.estimate_amount)) + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-part">Part amount ($) — optional</label><input type="number" id="est-edit-part" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.part != null ? v176_93items.part.toFixed(2) : '') + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-labor">Labor amount ($) — optional</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.labor != null ? v176_93items.labor.toFixed(2) : '') + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-diag">Diagnostics amount ($) — optional</label><input type="number" id="est-edit-diag" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.diag != null ? v176_93items.diag.toFixed(2) : '') + '" /></div>' +
-            '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic needed</button>' + (e.atr_one === 'member' ? '<span class="portal-muted portal-small">Diagnostics are free for ATR One members \u2014 the diagnostics amount stays $0.</span>' : '<span class="portal-muted portal-small">Sets the diagnostics fee for this guest or business. The visit fee still applies in the total.</span>') + '</div>' +
+            '<div class="portal-field"><label for="est-edit-amount">Estimate Amount ($)</label><input type="number" id="est-edit-amount" min="0" step="0.01" value="' + esc(e.estimate_amount == null ? '' : String(e.estimate_amount)) + '" /></div>' +
+            '<div class="portal-field"><label for="est-edit-part">Part Amount ($) — Optional</label><input type="number" id="est-edit-part" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.part != null ? v176_93items.part.toFixed(2) : '') + '" /></div>' +
+            '<div class="portal-field"><label for="est-edit-labor">Labor Amount ($) — Optional</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.labor != null ? v176_93items.labor.toFixed(2) : '') + '" /></div>' +
+            '<div class="portal-field"><label for="est-edit-diag">Diagnostics Amount ($) — Optional</label><input type="number" id="est-edit-diag" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.diag != null ? v176_93items.diag.toFixed(2) : '') + '" /></div>' +
+            '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic Needed</button>' + (e.atr_one === 'member' ? '<span class="portal-muted portal-small">Diagnostics are free for ATR One members \u2014 the diagnostics amount stays $0.</span>' : '<span class="portal-muted portal-small">Sets the diagnostics fee for this guest or business. The visit fee still applies in the total.</span>') + '</div>' +
             '<div class="p2-actions"><button class="portal-btn ' + (v176_107wasDropped ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-dropoff-btn" aria-pressed="' + (v176_107wasDropped ? 'true' : 'false') + '">Drop Off</button><span class="portal-muted portal-small">Waives the visit fee for this estimate and fills the message below with the drop-off meet text. Nothing is sent from here.</span><span class="portal-muted portal-small" id="est-dropoff-status"></span></div>' +
             '<p class="portal-muted portal-small">Part, labor, and diagnostics show as itemized lines on the estimate. Leave all three blank to show the single estimate amount. The part amount includes its tax and shipping.</p>' +
             '<div class="portal-field"><label for="est-edit-miles">Road miles (optional \u2014 blank recalculates from the address)</label><input type="number" id="est-edit-miles" min="0" step="0.1" inputmode="decimal" value="' + esc(v176_20stored ? String(v176_20stored.miles) : '') + '" /></div>' +
-            '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-save-btn">Save changes</button><span class="portal-muted portal-small" id="est-save-msg"></span></div>' +
+            '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-save-btn">Save Changes</button><span class="portal-muted portal-small" id="est-save-msg"></span></div>' +
             '</div></div>';
-          body += '<div class="portal-drawer-section"><h3>Message to guest</h3>' +
+          body += '<div class="portal-drawer-section"><h3>Message To Guest</h3>' +
             '<div class="p2-form">' +
-            '<div class="portal-field"><label for="est-dropoff-text">Message text</label><textarea id="est-dropoff-text" rows="3" placeholder="Press Drop Off to fill the drop-off meet text here. Nothing is sent from here - copy it and send it yourself."></textarea></div>' +
-            '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-dropoff-copy-btn"><i class="fas fa-copy"></i> Copy message</button></div>' +
+            '<div class="portal-field"><label for="est-dropoff-text">Message Text</label><textarea id="est-dropoff-text" rows="3" placeholder="Press Drop Off to fill the drop-off meet text here. Nothing is sent from here - copy it and send it yourself."></textarea></div>' +
+            '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-dropoff-copy-btn"><i class="fas fa-copy"></i> Copy Message</button></div>' +
             '</div></div>';
         } else if (e.status === 'Accepted' && e.ticket_id) {
           body += '<div class="portal-drawer-section"><h3>Confirmed</h3>' +
             '<p class="portal-muted">This estimate became a ticket. Book the date and time on the ticket.</p>' +
-            '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-view-ticket="' + esc(e.ticket_id) + '">View ticket</button></div></div>';
+            '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-view-ticket="' + esc(e.ticket_id) + '">View Ticket</button></div></div>';
         } else {
           body += '<div class="portal-drawer-section"><h3>Declined</h3>' +
             '<p class="portal-muted">No ticket was created for this estimate. The guest got the no-hard-feelings email.</p></div>';
@@ -4702,7 +4702,7 @@ function showLogin(errorMsg) {
         if (db) db.addEventListener('click', function () {
           if (db.getAttribute('data-armed') === '1') { declineEstimate(id); return; }
           db.setAttribute('data-armed', '1');
-          db.textContent = 'Tap again to deny';
+          db.textContent = 'Tap Again To Deny';
         });
         var delb = $('est-delete-btn');
         if (delb) delb.addEventListener('click', function () { deleteEstimate(id, delb); }); /* V176_68_ESTIMATE_DELETE_2026_11_29: two-tap arm lives inside deleteEstimate. */
@@ -4868,7 +4868,7 @@ function showLogin(errorMsg) {
     box.hidden=false;
     box.innerHTML='<p class="wq-preview-head">Service Queue</p><div class="wq-preview-grid">'+rows.map(function(t){
       return '<button type="button" class="wq-preview-card" data-view-ticket="'+esc(t.id)+'"><span class="wq-preview-guest">'+esc(t.customer_name||'No name given')+'</span><span class="wq-preview-device">'+esc(deviceLabel(t)||ticketTitle(t))+'</span><span class="wq-preview-status">'+badge(t.status||'')+'</span></button>';}).join('')+'</div>';}
-  function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
+  function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open Estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
   var v176160EstimateCount=null;
   function v176160PendingEstimates(rows){return (rows||[]).filter(v176_170NeedsStaffReview).length;} /* V176_170: home Estimates = awaiting staff review only; Awaiting acceptance is the guest's move, not counted */
   /* V176_164_HOME_BOXES_HOME_ONLY_2026_12_21 (Austin, Dec 21, 2026): the six home boxes live ONLY on Associate Hub Home (portal-home-overview). My Tickets / Service Queue keeps its own filters, search, and Tasks/Calls tabs, with no home boxes repeated there. */
@@ -5163,7 +5163,7 @@ function showLogin(errorMsg) {
       return '<div class="portal-msg portal-msg-' + (m.sender === 'tech' ? 'tech' : 'customer') + '" data-thread-row="' + esc(m.id) + '">' +
         esc(m.message) + gv +
         '<span class="portal-msg-meta">' + who + ' · ' + esc(fmtDateTime(m.created_at)) + '</span>' +
-        '<button class="portal-msg-del" type="button" data-thread-del="' + esc(m.id) + '" aria-label="Delete this message from the thread">&times;</button>' +
+        '<button class="portal-msg-del" type="button" data-thread-del="' + esc(m.id) + '" aria-label="Delete This Message From The Thread">&times;</button>' +
         '<div class="portal-msg-del-confirm" data-thread-del-confirm="' + esc(m.id) + '" hidden>' +
         '<p>Delete this message from the thread? It cannot unsend a text that already went out.</p>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-thread-del-yes="' + esc(m.id) + '">Delete</button> ' +
@@ -5235,7 +5235,7 @@ function showLogin(errorMsg) {
         var s = new Date(r.started_at);
         var e = r.stopped_at ? new Date(r.stopped_at) : null;
         var mins = e ? Math.max(0, (e.getTime() - s.getTime()) / 60000) : Math.max(0, (now - s.getTime()) / 60000);
-        return '<p class="portal-muted portal-small">' + esc(r.employee_name || 'Tech') + ' &middot; ' + esc(s.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' &rarr; ' + (e ? esc(e.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + ' (' + fmtTimer(mins) + ')' : '<strong>running</strong>') + '</p>';
+        return '<p class="portal-muted portal-small">' + esc(r.employee_name || 'Tech') + ' &middot; ' + esc(s.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' &rarr; ' + (e ? esc(e.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + ' (' + fmtTimer(mins) + ')' : '<strong>Running</strong>') + '</p>';
       }).join('');
     }).catch(function () { totalEl.textContent = 'Time on this job is unavailable right now.'; });
   }
@@ -5813,9 +5813,9 @@ function loadTicketThread(client, ticketId) {
           /* V176_191 (Austin, Dec 21, 2026): Assigned to and Ticket status sit right on top, centered, NOT inside the Quick actions dropdown - Delete ticket right next to Ticket status. Same ids/wiring, moved not duplicated. */
           '<div class="p2-qa-top" style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:end;justify-content:center;text-align:center;margin:0.4rem 0;">' +
           '<div class="portal-status-row"><label for="portal-ticket-assignee">Assign to</label>' +
-          '<select id="portal-ticket-assignee" aria-label="Assigned technician"><option value="">Unassigned</option></select>' +
+          '<select id="portal-ticket-assignee" aria-label="Assigned Technician"><option value="">Unassigned</option></select>' +
           '<span class="portal-muted portal-small" id="portal-ticket-assignee-msg"></span></div>' +
-          '<div class="portal-status-row"><label for="portal-ticket-status">Ticket status</label><select id="portal-ticket-status" aria-label="Ticket status">' +
+          '<div class="portal-status-row"><label for="portal-ticket-status">Ticket Status</label><select id="portal-ticket-status" aria-label="Ticket Status">' +
           ticketStatusOptions(t.status) + '</select>' +
           '<span class="portal-muted portal-small" id="portal-ticket-status-msg"></span></div>' +
           /* V174_STATUS_NOTE_2026_11_18 (Austin, Nov 18, 2026): every status change requires a note — the dropdown opens asking for a brief description of the new status; submit, it goes away. No status change without a note.
@@ -5826,24 +5826,24 @@ function loadTicketThread(client, ticketId) {
           '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-status-note-submit">Submit</button> ' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-status-note-cancel">Cancel</button> ' +
           '<span class="portal-muted portal-small" id="portal-status-note-msg"></span></div></div>' +
-          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete ticket</button></div>' +
+          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete Ticket</button></div>' +
           '<span class="portal-muted portal-small" id="p2-action-msg"></span>' +
           '<div id="p2-delete-confirm" hidden><p class="portal-error">Permanently delete this ticket? Its charges and messages go with it. Part orders stay on file but detach from the ticket. This cannot be undone.</p>' +
-          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, delete it</button> ' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep ticket</button></div>' +
-          '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
+          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, Delete It</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep Ticket</button></div>' +
+          '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick Actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
           '<div class="p2-actions p2-qa-row">' +
           /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21 (Austin, Dec 21, 2026: Alfred picks what is in Quick actions under the alerts): Call guest, Text guest, Message guest, Print device label, Scan part, Add part, Add charge, Collect payment up top; Assign, timer, Status, internal note below; Delete ticket in the button row (v176.187). Jump buttons open their section, nothing duplicated. */
-          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-call" href="tel:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-phone"></i> Call guest ' + esc(t.customer_phone) + '</a>' : '') +
-          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-text" href="sms:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-comment-sms"></i> Text guest</a>' : '') +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-message"><i class="fas fa-message"></i> Message guest</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-label"><i class="fas fa-barcode"></i> Print device label</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-scan"><i class="fas fa-barcode"></i> Scan part</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addpart"><i class="fas fa-plus"></i> Add part</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addcharge"><i class="fas fa-plus"></i> Add charge</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-collect"><i class="fas fa-credit-card"></i> Collect payment</button>' +
+          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-call" href="tel:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-phone"></i> Call Guest ' + esc(t.customer_phone) + '</a>' : '') +
+          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-text" href="sms:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-comment-sms"></i> Text Guest</a>' : '') +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-message"><i class="fas fa-message"></i> Message Guest</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-label"><i class="fas fa-barcode"></i> Print Device Label</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-scan"><i class="fas fa-barcode"></i> Scan Part</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addpart"><i class="fas fa-plus"></i> Add Part</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addcharge"><i class="fas fa-plus"></i> Add Charge</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-collect"><i class="fas fa-credit-card"></i> Collect Payment</button>' +
           /* V176_188_START_TIMER_IN_QUICK_ACTION_BUTTONS_2026_12_21 (Austin, Dec 21, 2026): Start/Stop timer up in the Quick action buttons too, same id/wiring; the timer block below Assign is gone, total + time list stay compact under Assign. */
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-timer-btn"><i class="fas fa-stopwatch"></i> Start timer</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-timer-btn"><i class="fas fa-stopwatch"></i> Start Timer</button>' +
           /* V176_187_DELETE_IN_QUICK_ACTION_BUTTONS_2026_12_21 (Austin, Dec 21, 2026): Delete ticket is in the Quick actions button list; the Delete block at the bottom of Quick actions is gone. Same ids/wiring, confirm box sits right under the button row. */
           '</div>' +
           /* AVATARS_2026_11_03: who is on this job. The assignee is
@@ -5871,22 +5871,22 @@ function loadTicketThread(client, ticketId) {
            * for its note in the box above, and that note IS the repair-log
            * entry. */
           /* V176_191_TERMS_TRUTH_TRIAGE_QA_2026_12_21 (Austin, Dec 21, 2026): voltage/amps/watts, powers on and backed up are repair triage checked on arrival - they live in Quick actions now, removed from the Ticket details breakdown and edit form (no duplicates). Save triage shows only when a triage field changed. */
-          '<div id="p2-triage"><p class="portal-muted portal-small"><strong>Repair triage</strong> — check when you get there.</p>' +
+          '<div id="p2-triage"><p class="portal-muted portal-small"><strong>Repair Triage</strong> — check when you get there.</p>' +
           '<div class="p2-form-row atr-tri3"><div class="portal-field"><label for="p2-triage-volts">Voltage (V)</label><input type="text" id="p2-triage-volts" value="' + esc(t.triage_volts || '') + '" /></div>' +
           '<div class="portal-field"><label for="p2-triage-amps">Amps (A)</label><input type="text" id="p2-triage-amps" value="' + esc(t.triage_amps || '') + '" /></div>' +
           '<div class="portal-field"><label for="p2-triage-watts">Watts (W)</label><input type="text" id="p2-triage-watts" value="' + esc(t.triage_watts || '') + '" /></div></div>' +
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-triage-power">Powers on?</label><select id="p2-triage-power"><option value="">Not checked</option><option value="Yes"' + (t.power_on === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.power_on === 'No' ? ' selected' : '') + '>No</option></select></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-triage-power">Powers on?</label><select id="p2-triage-power"><option value="">Not Checked</option><option value="Yes"' + (t.power_on === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.power_on === 'No' ? ' selected' : '') + '>No</option></select></div>' +
           '<div class="portal-field"><label for="p2-triage-backup">Backed up?</label><select id="p2-triage-backup"><option value="">Unknown</option><option value="Yes"' + (t.backed_up === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.backed_up === 'No' ? ' selected' : '') + '>No</option></select></div></div>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-triage-save" hidden>Save triage</button> <span class="portal-muted portal-small" id="p2-triage-msg"></span></div></div>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-triage-save" hidden>Save Triage</button> <span class="portal-muted portal-small" id="p2-triage-msg"></span></div></div>' +
           '<p class="portal-muted portal-small"><strong>Notes</strong> — Repair log. Internal notes only, not shown to the guest and never texted.</p>' +
           '<form id="portal-internal-note-form"><div class="portal-note-row">' +
-          '<textarea id="portal-internal-note-input" placeholder="Add an internal note\u2026" aria-label="Add an internal note"></textarea>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add note</button></div>' +
+          '<textarea id="portal-internal-note-input" placeholder="Add an internal note\u2026" aria-label="Add An Internal Note"></textarea>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add Note</button></div>' +
           '<p class="portal-error" id="portal-internal-note-error" hidden></p></form>' +
           (t.status === 'In Repair' ? '<p class="portal-muted"><strong>This repair is in progress. Please log what is happening here.</strong></p>' : '') +
           '<div class="portal-thread" id="portal-repair-log-list"><p class="portal-muted">Loading repair log&hellip;</p></div>' +
           '<div id="portal-repair-log-photos"></div>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-repair-log-photo-btn"><i class="fas fa-camera"></i> Attach a photo</button>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-repair-log-photo-btn"><i class="fas fa-camera"></i> Attach A Photo</button>' +
           '<span class="portal-muted portal-small" id="portal-repair-log-photo-msg"></span></div>' +
           '<input type="file" id="portal-repair-log-photo-file" accept="image/*" hidden />' +
           '<p class="portal-error" id="portal-repair-log-photo-error" hidden></p>' +
@@ -5895,10 +5895,10 @@ function loadTicketThread(client, ticketId) {
            * is an accordion section that now holds the edit form
            * inline too (V163_DETAILS_INLINE_2026_11_17) and opens
            * by default, so there is no second click to edit. */
-          '<div class="portal-drawer-section tk-acc" data-acc="details">' + tkAccHead('details', 'Ticket details') + tkAccBodyOpen('details') +
+          '<div class="portal-drawer-section tk-acc" data-acc="details">' + tkAccHead('details', 'Ticket Details') + tkAccBodyOpen('details') +
           '<div class="portal-card-top"><p class="portal-card-title">' + esc(ticketTitle(t)) + '</p><span>' + (isServiceTicket(t) ? '<span class="portal-badge portal-badge-service">SERVICE</span> ' : '') + badge(t.status) + '</span></div>' +
           /* V176_189_REFERENCE_ON_TOP_2026_12_21 (Austin, Dec 21, 2026, Jerry ticket photo): Save details and all reference rows (request type, guest, phone, email, appointment, preferred contact, source, guest account, received, last updated) sit on top of the Ticket details form, right underneath the device title, above the editable fields. Same ids/wiring, moved not duplicated. */
-/* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21 (Austin, Dec 21, 2026): the reference block on top contains EVERY form field for a quick glance; the editable form itself stays closed until Edit details is tapped, and Save details only shows when information has actually changed - it goes away after it is clicked/saved once. */ '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-edit-toggle" aria-expanded="false" aria-controls="p2-edit-form">Edit ticket details</button> <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save" hidden>Save details</button></div>' +
+/* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21 (Austin, Dec 21, 2026): the reference block on top contains EVERY form field for a quick glance; the editable form itself stays closed until Edit details is tapped, and Save details only shows when information has actually changed - it goes away after it is clicked/saved once. */ '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-edit-toggle" aria-expanded="false" aria-controls="p2-edit-form">Edit Ticket Details</button> <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save" hidden>Save Details</button></div>' +
           '<p class="portal-muted portal-small" id="p2-edit-msg">' + (function () { var n = p2EditNotice; p2EditNotice = ''; return n ? esc(n) : ''; })() + '</p>' +
           /* V163_DETAILS_INLINE_2026_11_17: the reference rows above
            * are the facts the form below does not edit — Issue,
@@ -5934,7 +5934,7 @@ function loadTicketThread(client, ticketId) {
           /* V163_DETAILS_INLINE_2026_11_17 (Austin, Nov 17, 2026): the
            * edit form lives here now, right under the Ticket details
            * heading — the separate Edit details dropdown is gone. */
-          /* V176_200_EDIT_DETAILS_SCROLL_2026_12_21 (Austin, Dec 21, 2026: hitting Edit details looked like nothing happened - the form opens below the whole quick-glance breakdown, off screen): the form gets its own heading, and opening it scrolls down to it (wiring below). */ '<div id="p2-edit-form" hidden><p class="portal-card-title" id="p2-edit-form-head" tabindex="-1">Edit ticket details</p><p class="portal-muted portal-small">Change what you need, then tap Save details up top. It only shows once something has changed.</p>' +
+          /* V176_200_EDIT_DETAILS_SCROLL_2026_12_21 (Austin, Dec 21, 2026: hitting Edit details looked like nothing happened - the form opens below the whole quick-glance breakdown, off screen): the form gets its own heading, and opening it scrolls down to it (wiring below). */ '<div id="p2-edit-form" hidden><p class="portal-card-title" id="p2-edit-form-head" tabindex="-1">Edit Ticket Details</p><p class="portal-muted portal-small">Change what you need, then tap Save details up top. It only shows once something has changed.</p>' +
           /* V163_GUEST_EDIT_2026_11_17 (Austin, Nov 17, 2026): Issue is
            * the first editable field in Ticket Details, and the guest
            * name / phone / email sit right with it. Guest fields write
@@ -5948,23 +5948,23 @@ function loadTicketThread(client, ticketId) {
            * field lives here at the top in form order, editable, empty
            * when the form left it blank. Request type / device /
            * repair were title-or-reference only before. */
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-request-type">Request type</label><select id="p2-edit-request-type"><option value="Repair"' + (!isServiceTicket(t) ? ' selected' : '') + '>Repair</option><option value="Service"' + (isServiceTicket(t) ? ' selected' : '') + '>Service</option></select></div>' +
-          '<div class="portal-field"><label for="p2-edit-device-type">Device category</label><input type="text" id="p2-edit-device-type" value="' + esc(t.device_type === 'Service' ? '' : (t.device_type || '')) + '" placeholder="Game Console" /></div></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-request-type">Request Type</label><select id="p2-edit-request-type"><option value="Repair"' + (!isServiceTicket(t) ? ' selected' : '') + '>Repair</option><option value="Service"' + (isServiceTicket(t) ? ' selected' : '') + '>Service</option></select></div>' +
+          '<div class="portal-field"><label for="p2-edit-device-type">Device Category</label><input type="text" id="p2-edit-device-type" value="' + esc(t.device_type === 'Service' ? '' : (t.device_type || '')) + '" placeholder="Game Console" /></div></div>' +
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-brand">Brand</label><input type="text" id="p2-edit-brand" value="' + esc(t.brand || '') + '" placeholder="PlayStation" /></div>' +
           '<div class="portal-field"><label for="p2-edit-model">Model</label><input type="text" id="p2-edit-model" value="' + esc(t.model || '') + '" placeholder="PlayStation 5" /></div></div>' +
-          '<div class="portal-field"><label for="p2-edit-repair">Repair needed</label><input type="text" id="p2-edit-repair" value="' + esc(t.issue_reason || '') + '" /></div>' +
+          '<div class="portal-field"><label for="p2-edit-repair">Repair Needed</label><input type="text" id="p2-edit-repair" value="' + esc(t.issue_reason || '') + '" /></div>' +
           '<div class="portal-field"><label for="p2-edit-issue">Issue</label><textarea id="p2-edit-issue" rows="2">' + esc(t.issue || '') + '</textarea></div>' +
           '<p class="portal-muted portal-small">Guest details — these update the guest&rsquo;s record, not just this ticket.</p>' +
-          '<div class="portal-field"><label for="p2-edit-guest-name">Guest name</label><input type="text" id="p2-edit-guest-name" value="' + esc(t.customer_name || '') + '" /></div>' +
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-guest-phone">Guest phone number</label><input type="tel" id="p2-edit-guest-phone" value="' + esc(t.customer_phone || '') + '" /></div>' +
-          '<div class="portal-field"><label for="p2-edit-guest-email">Guest email</label><input type="email" id="p2-edit-guest-email" value="' + esc(t.customer_email || '') + '" /></div></div>' +
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-contact-method">Preferred contact</label><select id="p2-edit-contact-method"><option value="">No preference</option><option value="Call"' + (t.contact_method === 'Call' ? ' selected' : '') + '>Call</option><option value="Text message"' + (t.contact_method === 'Text message' ? ' selected' : '') + '>Text message</option><option value="Email"' + (t.contact_method === 'Email' ? ' selected' : '') + '>Email</option></select></div>' +
-          '<div class="portal-field"><label for="p2-edit-appt-time">Appointment time</label><input type="text" id="p2-edit-appt-time" readonly value="' + esc(t.appointment_at ? fmtDateTime(t.appointment_at) : '') + '" placeholder="No appointment set" /></div></div>' +
-          '<div class="portal-field"><label for="p2-edit-jobdate">Job date</label><input type="date" id="p2-edit-jobdate" value="' + esc(v154EditJobDateValue(t)) + '" /></div>' +
-          '<div class="portal-field"><label>Arrival window</label><div class="v154-win-row" id="p2-edit-windows" role="group" aria-label="Arrival window">' +
+          '<div class="portal-field"><label for="p2-edit-guest-name">Guest Name</label><input type="text" id="p2-edit-guest-name" value="' + esc(t.customer_name || '') + '" /></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-guest-phone">Guest Phone Number</label><input type="tel" id="p2-edit-guest-phone" value="' + esc(t.customer_phone || '') + '" /></div>' +
+          '<div class="portal-field"><label for="p2-edit-guest-email">Guest Email</label><input type="email" id="p2-edit-guest-email" value="' + esc(t.customer_email || '') + '" /></div></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-contact-method">Preferred Contact</label><select id="p2-edit-contact-method"><option value="">No Preference</option><option value="Call"' + (t.contact_method === 'Call' ? ' selected' : '') + '>Call</option><option value="Text message"' + (t.contact_method === 'Text message' ? ' selected' : '') + '>Text Message</option><option value="Email"' + (t.contact_method === 'Email' ? ' selected' : '') + '>Email</option></select></div>' +
+          '<div class="portal-field"><label for="p2-edit-appt-time">Appointment Time</label><input type="text" id="p2-edit-appt-time" readonly value="' + esc(t.appointment_at ? fmtDateTime(t.appointment_at) : '') + '" placeholder="No appointment set" /></div></div>' +
+          '<div class="portal-field"><label for="p2-edit-jobdate">Job Date</label><input type="date" id="p2-edit-jobdate" value="' + esc(v154EditJobDateValue(t)) + '" /></div>' +
+          '<div class="portal-field"><label>Arrival Window</label><div class="v154-win-row" id="p2-edit-windows" role="group" aria-label="Arrival Window">' +
           v154WindowsForDate(t.job_date || v154LocalDateStr()).map(function (w) { return '<button class="portal-btn portal-btn-outline portal-btn-sm v154-win-btn" type="button" data-edit-window="' + w.start + '" aria-pressed="false">' + w.label + '</button>'; }).join('') +
           '</div><p class="portal-muted portal-small">Pick a window to set the appointment time for the job date above. Leave it alone and the appointment stays as it is.</p><p class="portal-error portal-small" id="p2-edit-window-warn" hidden></p></div>' +
-          '<div class="portal-field"><label for="p2-edit-address">Service address</label><input type="text" id="p2-edit-address" value="' + esc(t.service_address || '') + '" /></div>' +
+          '<div class="portal-field"><label for="p2-edit-address">Service Address</label><input type="text" id="p2-edit-address" value="' + esc(t.service_address || '') + '" /></div>' +
           '<div class="v154-map" id="p2-edit-map" hidden><iframe id="p2-edit-map-frame" title="Map of the service address" loading="lazy" src=""></iframe><p class="portal-muted portal-small" id="p2-edit-map-note"></p></div>' +
           '<div class="portal-field"><label for="p2-edit-serial">Serial / IMEI</label><input type="text" id="p2-edit-serial" value="' + esc(t.serial_imei || '') + '" /></div>' +
           /* V163_ISSUE_MERGE_2026_11_17: the Reason field is gone — Issue and Reason are the same thing, and the Issue textarea above is the one field. issue_reason keeps its creation-time value for the one-on-one kind label; nothing on the ticket page edits it anymore. */
@@ -5975,9 +5975,9 @@ function loadTicketThread(client, ticketId) {
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-prior">Repaired before?</label><select id="p2-edit-prior"><option value="">Unknown</option><option value="Yes"' + (t.prior_repair === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.prior_repair === 'No' ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="portal-field"><label for="p2-edit-warranty">Under manufacturer warranty?</label><select id="p2-edit-warranty"><option value="">Unknown</option><option value="Yes &mdash; guest told our work may void it"' + (t.warranty_status && t.warranty_status.indexOf('Yes') === 0 ? ' selected' : '') + '>Yes &mdash; guest told our work may void it</option><option value="No"' + (t.warranty_status === 'No' ? ' selected' : '') + '>No</option></select></div>' +
           /* V176_191: Terms accepted / Work authorized are not staff toggles - they read from the actual signatures in the breakdown above. */
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-dispatch">Visit fee acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div>' +
-          '<div class="portal-field"><label for="p2-edit-marketing">Marketing opt-in</label><select id="p2-edit-marketing"><option value="true"' + (t.marketing_opt_in ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.marketing_opt_in ? ' selected' : '') + '>No</option></select></div></div>' +
-          '<div class="portal-field"><label for="p2-edit-source">Source / how they found us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-dispatch">Visit Fee Acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div>' +
+          '<div class="portal-field"><label for="p2-edit-marketing">Marketing Opt-In</label><select id="p2-edit-marketing"><option value="true"' + (t.marketing_opt_in ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.marketing_opt_in ? ' selected' : '') + '>No</option></select></div></div>' +
+          '<div class="portal-field"><label for="p2-edit-source">Source / How They Found Us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div></div>' +
                     '</div></div>' + /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: close the Ticket details accordion body and section. */
                     /* V176_DOCS_SIGS_2026_11_19 (Austin, Nov 19, 2026): Documents holds
            * the filed documents + the attach controls. Signatures is its own
@@ -5986,10 +5986,10 @@ function loadTicketThread(client, ticketId) {
 '<div class="portal-drawer-section tk-acc" data-acc="documents">' + tkAccHead('documents', 'Documents') + tkAccBodyOpen('documents') +
           '<div id="p4-docs"><p class="portal-muted">Loading documents&hellip;</p></div>' +
           '<div class="p2-actions">' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-attach-btn"><i class="fas fa-paperclip"></i> Attach document</button>' +
-          '<select id="p4-attach-type" aria-label="Attach as document type" style="padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"><option value="receipt">Receipt</option><option value="part_order">Part order</option><option value="repair_authorization">Signed authorization</option><option value="other">Other</option></select>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-attach-btn"><i class="fas fa-paperclip"></i> Attach Document</button>' +
+          '<select id="p4-attach-type" aria-label="Attach As Document Type" style="padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"><option value="receipt">Receipt</option><option value="part_order">Part Order</option><option value="repair_authorization">Signed Authorization</option><option value="other">Other</option></select>' +
           '<input type="file" id="p4-attach-file" accept="image/*,application/pdf" hidden />' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-existing-btn"><i class="fas fa-link"></i> Attach an existing document</button></div>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-existing-btn"><i class="fas fa-link"></i> Attach An Existing Document</button></div>' +
           '<div class="p2-form" id="p4-existing-picker" hidden>' +
           '<div id="p4-existing-list"><p class="portal-muted portal-small">Loading documents&hellip;</p></div></div>' +
           '<p class="portal-muted portal-small">Documents file themselves on this ticket. Signed copies live under Signatures below. The media release is separate: sign it only when the guest agrees to photos or clips of the device and the repair work.</p>' +
@@ -6008,43 +6008,43 @@ function loadTicketThread(client, ticketId) {
            * hint (renderParts calls tkAccSetHint('parts', ...) with
            * the freshest tracking word, a count, or the empty state),
            * so it starts working here. */
-          '<div class="portal-drawer-section tk-acc" id="p2-parts-section" data-acc="parts">' + tkAccHead('parts', 'Parts on this ticket') + tkAccBodyOpen('parts') +
+          '<div class="portal-drawer-section tk-acc" id="p2-parts-section" data-acc="parts">' + tkAccHead('parts', 'Parts On This Ticket') + tkAccBodyOpen('parts') +
           '<div id="p2-parts"><p class="portal-muted">Loading parts&hellip;</p></div>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-scan-btn"><i class="fas fa-barcode"></i> Scan barcode</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-part-upload-invoice-btn"><i class="fas fa-upload"></i> Upload invoice</button>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-scan-btn"><i class="fas fa-barcode"></i> Scan Barcode</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-part-upload-invoice-btn"><i class="fas fa-upload"></i> Upload Invoice</button>' +
           '<span class="portal-muted portal-small" id="p2-scan-msg"></span></div>' +
           '<div id="p2-scan-box" hidden><video id="p2-scan-video" playsinline muted style="width:100%;max-width:420px;border-radius:12px;background:#000"></video>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-scan-stop">Stop camera</button>' +
-          '<input id="p2-scan-manual" type="text" placeholder="Or type the code" aria-label="Barcode code" />' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-scan-use">Use code</button></div>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-scan-stop">Stop Camera</button>' +
+          '<input id="p2-scan-manual" type="text" placeholder="Or type the code" aria-label="Barcode Code" />' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-scan-use">Use Code</button></div>' +
           '<p class="portal-muted portal-small" id="p2-scan-status">Point the camera at the barcode on the Sentrix packaging. If the camera cannot read it, type the code instead.</p></div>' +
           '<input id="p2-part-invoice-existing-file" type="file" accept="application/pdf,image/*,.txt" hidden />' +
           '<form id="p2-part-form" class="p2-form">' +
-          '<select id="p2-part-stock" aria-label="Pull a part from stock"><option value="">Loading stock\u2026</option></select>' +
-          '<input id="p2-part-desc" type="text" placeholder="Part description (e.g. iPhone 13 Pro Max battery — OEM)" maxlength="200" aria-label="Part description" />' +
+          '<select id="p2-part-stock" aria-label="Pull A Part From Stock"><option value="">Loading Stock\u2026</option></select>' +
+          '<input id="p2-part-desc" type="text" placeholder="Part description (e.g. iPhone 13 Pro Max battery — OEM)" maxlength="200" aria-label="Part Description" />' +
           '<div class="p2-form-row"><input id="p2-part-supplier" type="text" placeholder="Supplier" maxlength="80" aria-label="Supplier" />' +
           '<input id="p2-part-sku" type="text" placeholder="Supplier SKU" maxlength="80" aria-label="Supplier SKU" /></div>' +
-          '<div class="p2-form-row"><input id="p2-part-cost" type="number" step="0.01" min="0" placeholder="Our cost $" aria-label="Our cost" />' +
+          '<div class="p2-form-row"><input id="p2-part-cost" type="number" step="0.01" min="0" placeholder="Our cost $" aria-label="Our Cost" />' +
           /* V167_PART_SHIPPING_2026_11_18 (Austin, Nov 18, 2026): a spot for the
            * shipping cost on a part order — our cost, never added to
            * the guest charge. Sits between Our cost and Guest price,
            * the two money fields it belongs with. */
-          '<input id="p2-part-shipping" type="number" step="0.01" min="0" placeholder="Shipping $" aria-label="Shipping cost" />' +
-          '<input id="p2-part-retail" type="number" step="0.01" min="0" placeholder="Guest price $" aria-label="Guest price" />' +
+          '<input id="p2-part-shipping" type="number" step="0.01" min="0" placeholder="Shipping $" aria-label="Shipping Cost" />' +
+          '<input id="p2-part-retail" type="number" step="0.01" min="0" placeholder="Guest price $" aria-label="Guest Price" />' +
           '<input id="p2-part-qty" type="number" step="1" min="1" value="1" aria-label="Quantity" /></div>' +
           '<div class="p2-form-row"><select id="p2-part-carrier" aria-label="Carrier"><option value="">Carrier</option><option value="FedEx">FedEx</option><option value="UPS">UPS</option><option value="USPS">USPS</option><option value="Other">Other</option></select>' +
-          '<input id="p2-part-tracking" type="text" placeholder="Tracking number" maxlength="80" aria-label="Tracking number" />' +
-          '<input id="p2-part-ordernum" type="text" placeholder="Order number" maxlength="80" aria-label="Order number" /></div>' +
+          '<input id="p2-part-tracking" type="text" placeholder="Tracking number" maxlength="80" aria-label="Tracking Number" />' +
+          '<input id="p2-part-ordernum" type="text" placeholder="Order number" maxlength="80" aria-label="Order Number" /></div>' +
           '<input id="p2-part-invoice-file" type="file" accept="application/pdf,image/*,.txt" hidden />' +
           '<div class="p2-form-row"><span class="portal-muted portal-small" id="p2-part-invoice-name">No invoice attached \u2014 PDF or photo.</span></div>' +
           '<p class="portal-muted portal-small" id="p2-part-invoice-msg" hidden></p>' +
           '<label class="p2-check"><input type="checkbox" id="p2-part-addcharge" checked /> Add the guest price to Charges as a part line</label>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add part order</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add Part Order</button>' +
           '<p class="portal-error" id="p2-part-error" hidden></p></form></div></div>' + /* V167_PARTS_COLLAPSE_2026_11_18: close the Parts accordion body and section. */
-                    '<div class="portal-drawer-section tk-acc" data-acc="message">' + tkAccHead('message', 'Message guest') + tkAccBodyOpen('message') +
+                    '<div class="portal-drawer-section tk-acc" data-acc="message">' + tkAccHead('message', 'Message Guest') + tkAccBodyOpen('message') +
           '<div class="portal-thread" id="portal-thread"><p class="portal-muted">Loading messages&hellip;</p></div>' +
           '<form id="portal-note-form"><div class="portal-note-row">' +
-          '<textarea id="portal-note-input" placeholder="Message the guest&hellip;" aria-label="Message the guest"></textarea>' +
+          '<textarea id="portal-note-input" placeholder="Message the guest&hellip;" aria-label="Message The Guest"></textarea>' +
           '<button class="portal-btn portal-btn-primary" type="submit"><i class="fas fa-paper-plane"></i></button></div>' +
           /* PORTAL_GV_TEXTS_2026_11_02: the texting option. Default
            * ON when the customer has a phone number on file (the
@@ -6052,12 +6052,12 @@ function loadTicketThread(client, ticketId) {
            * here and re-synced from the customer profile by
            * resolveGvPhone / gvSyncTextControls); with no number it
            * renders disabled and the note says why, in plain words. */
-          '<label class="p2-check"><input type="checkbox" id="portal-gv-text-check"' + (trim(t.customer_phone || '') ? '' : ' disabled') + ' /> Also text this to the guest</label>' +
+          '<label class="p2-check"><input type="checkbox" id="portal-gv-text-check"' + (trim(t.customer_phone || '') ? '' : ' disabled') + ' /> Also Text This To The Guest</label>' +
           '<p class="portal-muted portal-small" id="portal-gv-text-note">' + (trim(t.customer_phone || '') ? 'Texts go from the business number (937) 280-6243 via the Google Voice relay.' : 'No phone number on file for this guest &mdash; texting unavailable.') + '</p>' +
           '<p class="portal-muted portal-small" id="portal-gv-text-msg"></p>' +
           '<p class="portal-muted portal-small">This message goes to the guest. Internal notes go under Status, in Notes.</p>' +
           '<p class="portal-error" id="portal-note-error" hidden></p></form></div></div>' +
-          '<div class="portal-drawer-section tk-acc" data-acc="charges">' + tkAccHead('charges', 'Charges and Payment') + tkAccBodyOpen('charges') +
+          '<div class="portal-drawer-section tk-acc" data-acc="charges">' + tkAccHead('charges', 'Charges And Payment') + tkAccBodyOpen('charges') +
           '<div id="p2-charges"><p class="portal-muted">Loading charges&hellip;</p></div>' +
           /* V176_3_PAYMENT_BUTTONS_2026_11_19 (Austin, Nov 19, 2026): the four
            * payment buttons moved up to sit DIRECTLY under Balance due — the
@@ -6071,12 +6071,12 @@ function loadTicketThread(client, ticketId) {
            * actions + Print device label moved down here from Status action. */
           (canMoveMoney()
             ? '<div class="p2-actions"><label class="portal-muted portal-small" for="p3-pay-method">How was it paid?</label> ' +
-              '<select id="p3-pay-method" aria-label="How was it paid"><option value="">How was it paid?</option><option value="cash">Cash</option><option value="card">Card \u2014 tapped or dipped</option><option value="squareapp">Square app</option><option value="link">Square link \u2014 send to guest</option></select> ' +
+              '<select id="p3-pay-method" aria-label="How Was It Paid"><option value="">How was it paid?</option><option value="cash">Cash</option><option value="card">Card \u2014 Tapped Or Dipped</option><option value="squareapp">Square App</option><option value="link">Square Link \u2014 Send To Guest</option></select> ' +
               '<span class="portal-muted portal-small" id="p3-pay-msg"></span></div>' +
               /* V176_83_TAX_OVERRIDE_2026_12_01: per-ticket tax-rate override, staff-only under the same money gate as the payment dropdown above. */
-              '<div class="p2-actions"><label class="portal-muted portal-small" for="p3-tax-override">Tax rate override (%)</label> ' +
-              '<input id="p3-tax-override" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" aria-label="Tax rate override percent" style="width:5.5rem;" /> ' +
-              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-tax-override-set">Set override</button> ' +
+              '<div class="p2-actions"><label class="portal-muted portal-small" for="p3-tax-override">Tax Rate Override (%)</label> ' +
+              '<input id="p3-tax-override" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" aria-label="Tax Rate Override Percent" style="width:5.5rem;" /> ' +
+              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-tax-override-set">Set Override</button> ' +
               '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-tax-override-clear">Clear</button> ' +
               '<span class="portal-muted portal-small" id="p3-tax-override-note"></span></div>'
             : '<p class="portal-muted portal-small">Payments on this ticket are handled by Austin or Alfred.</p>') +
@@ -6088,7 +6088,7 @@ function loadTicketThread(client, ticketId) {
            * Add charges panel as subsections below the charge form.
            * Markup move only: every id, handler, and money rule is
            * unchanged. */
-          '<div class="portal-drawer-section tk-acc" data-acc="addcharges">' + tkAccHead('addcharges', 'Add charges') + tkAccBodyOpen('addcharges') +
+          '<div class="portal-drawer-section tk-acc" data-acc="addcharges">' + tkAccHead('addcharges', 'Add Charges') + tkAccBodyOpen('addcharges') +
           '<form id="p2-charge-form" class="p2-form">' +
           /* PORTAL_TIP_2026_11_02 (Austin, Nov 2, 2026): "Add a tip
            * button" — Tip is a first-class charge kind in this select
@@ -6102,29 +6102,29 @@ function loadTicketThread(client, ticketId) {
            * kind === 'deposit_credit', so a tip counts into the
            * subtotal and balance due, lands in Financials as revenue,
            * and prints on the receipt from its description, "Tip". */
-          '<select id="p2-charge-kind" aria-label="Charge type"><option value="part">Part</option><option value="labor">Labor</option><option value="one_off">Other charge</option><option value="dispatch">Diagnostics</option><option value="visit">Visit fee &mdash; no diagnostics</option><option value="tip">Tip</option>' +
+          '<select id="p2-charge-kind" aria-label="Charge Type"><option value="part">Part</option><option value="labor">Labor</option><option value="one_off">Other Charge</option><option value="dispatch">Diagnostics</option><option value="visit">Visit fee &mdash; no diagnostics</option><option value="tip">Tip</option>' +
           /* PORTAL_ROLE_LADDER_2026_11_04: "Deposit received"
            * records money IN — an Admin session never sees the
            * kind (her money line is transactional: canMoveMoney).
            * Waiving a charge stays for everyone: a waiver moves
            * no money, it records that none is owed. */
-          (canMoveMoney() ? '<option value="deposit_credit">Deposit received (credit)</option>' : '') + '</select>' +
-          '<input id="p2-charge-desc" type="text" placeholder="Description" maxlength="200" aria-label="Charge description" />' +
+          (canMoveMoney() ? '<option value="deposit_credit">Deposit Received (Credit)</option>' : '') + '</select>' +
+          '<input id="p2-charge-desc" type="text" placeholder="Description" maxlength="200" aria-label="Charge Description" />' +
           '<div class="p2-form-row"><label for="p2-charge-qty" class="portal-muted portal-small">Quantity</label><input id="p2-charge-qty" type="number" step="0.5" min="0" value="1" aria-label="Quantity" />' +
-          '<input id="p2-charge-price" type="number" step="0.01" min="0" placeholder="Price $" aria-label="Unit price" />' +
-          '<input id="p2-charge-cost" type="number" step="0.01" min="0" placeholder="Our cost $ (optional)" aria-label="Unit cost" /></div>' +
+          '<input id="p2-charge-price" type="number" step="0.01" min="0" placeholder="Price $" aria-label="Unit Price" />' +
+          '<input id="p2-charge-cost" type="number" step="0.01" min="0" placeholder="Our cost $ (optional)" aria-label="Unit Cost" /></div>' +
           /* PORTAL_CHARGE_DEDUCTOR_2026_11_02: one control that deducts — waive the charge being added instead of adding a second credit line. */
           '<label class="p2-check"><input type="checkbox" id="p2-charge-waive" /> Waive this charge &mdash; show it as waived, counting $0</label>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add charge</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="submit">Add Charge</button>' +
           '<p class="portal-error" id="p2-charge-error" hidden></p></form>' +
           /* V154_TICKET_FORM_2026_11_16: mileage calculator — type the
            * one-way miles and it works out the $1-a-mile extra over
            * the 25 miles the visit fee already covers. */
           '<p style="margin:0.9rem 0 0.4rem;"><strong>Mileage</strong></p>' +
           '<div class="v154-mileage"><p style="margin:0 0 0.4rem;"><span class="portal-muted portal-small" id="p2-mileage-fee-note">The $14.99 visit fee covers the first 25 miles. Over 25 miles is $1 a mile.</span></p>' +
-          '<div class="p2-form-row"><label for="p2-mileage-miles" class="portal-muted portal-small">Miles from home (one way)</label>' +
-          '<input id="p2-mileage-miles" type="number" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 35" aria-label="Miles from home" />' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-mileage-add">Add mileage to charges</button></div>' +
+          '<div class="p2-form-row"><label for="p2-mileage-miles" class="portal-muted portal-small">Miles From Home (One Way)</label>' +
+          '<input id="p2-mileage-miles" type="number" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 35" aria-label="Miles From Home" />' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-mileage-add">Add Mileage To Charges</button></div>' +
           '<label class="p2-check" id="p2-mileage-waive-wrap" hidden><input type="checkbox" id="p2-mileage-waive" /> Internal only: waive mileage extra at staff discretion (trips up to 30 miles)</label>' +
           '<p class="portal-muted portal-small" id="p2-mileage-breakdown">Type the miles to see the extra.</p>' +
           '<p class="portal-error" id="p2-mileage-msg" hidden></p></div>' +
@@ -6137,35 +6137,35 @@ function loadTicketThread(client, ticketId) {
            * Every discount is kind 'discount' at a negative price. */
           '<p style="margin:0.9rem 0 0.4rem;"><strong>Discounts &amp; vouchers</strong></p>' +
           '<div class="v162-discount"><p style="margin:0 0 0.4rem;"><span class="portal-muted portal-small">ATR One member discount, a $5 voucher, or a fixed amount / percent off the repair charges.</span></p>' +
-          '<div class="p2-form-row"><select id="p2-disc-kind" aria-label="Discount type"><option value="member">ATR One member discount</option><option value="voucher">Voucher \u2014 $5 off</option><option value="fixed">Fixed amount off</option><option value="percent">Percent off repair charges</option></select>' +
-          '<select id="p2-disc-tier" aria-label="Membership tier"><option value="" selected>Not a member \u2014 no tier</option><option value="single">Individual \u2014 20% off repairs</option><option value="family">Family \u2014 25% off repairs</option><option value="business_plus">Business \u2014 35% off repairs</option><option value="business_pro">Business Pro \u2014 45% off repairs</option></select></div>' +
+          '<div class="p2-form-row"><select id="p2-disc-kind" aria-label="Discount Type"><option value="member">ATR One Member Discount</option><option value="voucher">Voucher \u2014 $5 Off</option><option value="fixed">Fixed Amount Off</option><option value="percent">Percent Off Repair Charges</option></select>' +
+          '<select id="p2-disc-tier" aria-label="Membership Tier"><option value="" selected>Not A Member \u2014 No Tier</option><option value="single">Individual \u2014 20% Off Repairs</option><option value="family">Family \u2014 25% Off Repairs</option><option value="business_plus">Business \u2014 35% Off Repairs</option><option value="business_pro">Business Pro \u2014 45% Off Repairs</option></select></div>' +
           '<p class="portal-muted portal-small" id="p2-disc-member-note" hidden>This guest is not an ATR One member, so the member discount is not available on this ticket.</p>' +
-          '<div class="p2-form-row"><input id="p2-disc-value" type="text" placeholder="Voucher code or amount" aria-label="Voucher code or amount" />' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-disc-add">Add to ticket</button></div>' +
+          '<div class="p2-form-row"><input id="p2-disc-value" type="text" placeholder="Voucher code or amount" aria-label="Voucher Code Or Amount" />' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-disc-add">Add To Ticket</button></div>' +
           '<p class="portal-muted portal-small" id="p2-disc-hint">Member discount: a percent off part + labor only, one line per ticket \u2014 re-applying updates it.</p>' +
           '<p class="portal-error" id="p2-disc-msg" hidden></p></div></div></div>' + /* V176_130: close Add charges body + section */
           '<div class="p2-actions">' +
-          '<div class="p2-doc-menu"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-menu-receipt-btn" aria-haspopup="true" aria-expanded="false"><i class="fas fa-receipt"></i> Receipt actions</button>' +
+          '<div class="p2-doc-menu"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-menu-receipt-btn" aria-haspopup="true" aria-expanded="false"><i class="fas fa-receipt"></i> Receipt Actions</button>' +
           '<div class="p2-doc-menu-list" role="menu">' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-receipt-btn"><i class="fas fa-receipt"></i> Print receipt</button>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-gen-receipt-btn"><i class="fas fa-file"></i> Generate receipt</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-download-receipt-btn"><i class="fas fa-download"></i> Download receipt</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-email-receipt-btn"><i class="fas fa-envelope"></i> Email receipt</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-receipt-btn"><i class="fas fa-receipt"></i> Print Receipt</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-gen-receipt-btn"><i class="fas fa-file"></i> Generate Receipt</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-download-receipt-btn"><i class="fas fa-download"></i> Download Receipt</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-email-receipt-btn"><i class="fas fa-envelope"></i> Email Receipt</button>' +
           '<span class="portal-muted portal-small" id="p2-gen-receipt-msg"></span></div></div>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-device-label-btn"><i class="fas fa-barcode"></i> Print device label</button>' +
-          '<div class="p2-doc-menu"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-menu-estimate-btn" aria-haspopup="true" aria-expanded="false"><i class="fas fa-file"></i> Estimate actions</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-device-label-btn"><i class="fas fa-barcode"></i> Print Device Label</button>' +
+          '<div class="p2-doc-menu"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-menu-estimate-btn" aria-haspopup="true" aria-expanded="false"><i class="fas fa-file"></i> Estimate Actions</button>' +
           '<div class="p2-doc-menu-list" role="menu">' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-print-estimate-btn"><i class="fas fa-print"></i> Print estimate</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-gen-estimate-btn"><i class="fas fa-file"></i> Generate estimate</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-download-estimate-btn"><i class="fas fa-download"></i> Download estimate</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-email-estimate-btn"><i class="fas fa-envelope"></i> Email estimate</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-print-estimate-btn"><i class="fas fa-print"></i> Print Estimate</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-gen-estimate-btn"><i class="fas fa-file"></i> Generate Estimate</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-download-estimate-btn"><i class="fas fa-download"></i> Download Estimate</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-email-estimate-btn"><i class="fas fa-envelope"></i> Email Estimate</button>' +
           '<span class="portal-muted portal-small" id="p2-doc-estimate-msg"></span></div></div>' +
-          '<div class="p2-doc-menu"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-menu-invoice-btn" aria-haspopup="true" aria-expanded="false"><i class="fas fa-file"></i> Invoice actions</button>' +
+          '<div class="p2-doc-menu"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-menu-invoice-btn" aria-haspopup="true" aria-expanded="false"><i class="fas fa-file"></i> Invoice Actions</button>' +
           '<div class="p2-doc-menu-list" role="menu">' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-print-invoice-btn"><i class="fas fa-print"></i> Print invoice</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-gen-invoice-btn"><i class="fas fa-file"></i> Generate invoice</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-download-invoice-btn"><i class="fas fa-download"></i> Download invoice</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-email-invoice-btn"><i class="fas fa-envelope"></i> Email invoice</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-print-invoice-btn"><i class="fas fa-print"></i> Print Invoice</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-gen-invoice-btn"><i class="fas fa-file"></i> Generate Invoice</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-download-invoice-btn"><i class="fas fa-download"></i> Download Invoice</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-email-invoice-btn"><i class="fas fa-envelope"></i> Email Invoice</button>' +
           '<span class="portal-muted portal-small" id="p2-doc-invoice-msg"></span></div></div></div>' +
           '<p class="portal-muted portal-small">Generate receipt files a receipt built from these charges into Documents. If the charges change afterwards, generate again and it replaces the filed copy. Download receipt saves that same receipt as a PDF file. Email receipt sends the PDF to the guest&rsquo;s email on file &mdash; the fallback when a portal message or text does not reach them. The Estimate and Invoice buttons above work the same way, built from these same charges &mdash; the estimate for after a diagnosis, before the guest approves; the invoice when a balance is due.</p></div></div>';
           
@@ -6311,7 +6311,7 @@ function loadTicketThread(client, ticketId) {
         if (editToggle && editForm) editToggle.addEventListener('click', function () {
           var open = editForm.hidden;
           editForm.hidden = !open;
-          editToggle.textContent = open ? 'Close details' : 'Edit ticket details';
+          editToggle.textContent = open ? 'Close Details' : 'Edit Ticket Details';
           editToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
           if (open) {
             var head = $('p2-edit-form-head');
@@ -6587,7 +6587,7 @@ function loadTicketThread(client, ticketId) {
           var sel = $('portal-ticket-status');
           var tot = chargeTotals(t._charges || []);
           if (tot.balance > 0) {
-            if (msg) msg.textContent = 'There is still ' + fmtMoney(tot.balance) + ' due — record the payment in Charges and Payment first, then pick Paid & Closed.';
+            if (msg) msg.textContent = 'There Is Still ' + fmtMoney(tot.balance) + ' due — record the payment in Charges and Payment first, then pick Paid & Closed.';
             if (sel) sel.value = t.status;
             return;
           }
@@ -6803,7 +6803,7 @@ function loadTicketThread(client, ticketId) {
     var info = null;
     try { info = atrTaxCompute(rows || [], t.service_address); } catch (e) { info = null; }
     if (info) note.textContent = 'Tax rate: ' + v17683PctLabel(info.rate) + '% (' + info.county + ' County' + (info.fallback ? ', fallback' : '') + ')';
-    else note.textContent = 'Tax rate: county rate';
+    else note.textContent = 'Tax Rate: County Rate';
   }
   function atrTaxCompute(rows, address, overridePct) {
     var base = atrTaxBaseOf(rows);
@@ -6927,10 +6927,10 @@ function loadTicketThread(client, ticketId) {
       lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
     }
     var feeNum = Number(fee || 0);
-    lines.push({ label: 'Dispatch (visit fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
+    lines.push({ label: 'Dispatch (Visit Fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
     if (tax) {
-      lines.push({ label: 'Estimated sales tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
-      lines.push({ label: 'Estimated total', amount: tax.total, note: '', total: true });
+      lines.push({ label: 'Estimated Sales Tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+      lines.push({ label: 'Estimated Total', amount: tax.total, note: '', total: true });
     }
     var mismatch = null;
     if (items) {
@@ -7006,20 +7006,20 @@ function loadTicketThread(client, ticketId) {
     var diagVal = items ? items.diag : null;
     if (diagVal != null && partVal == null && laborVal == null) {
       lines.push({ label: 'Estimate', amount: 0, note: '', total: false, free: true });
-      lines.push({ label: 'Diagnostics (tech bench fee)', amount: diagVal, note: '', total: false });
+      lines.push({ label: 'Diagnostics (Tech Bench Fee)', amount: diagVal, note: '', total: false });
     } else if (partVal != null || laborVal != null) {
       if (diagVal != null) lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
       if (partVal != null) lines.push({ label: 'Part', amount: partVal, note: 'Tax and shipping included', total: false });
       if (laborVal != null) lines.push({ label: 'Labor', amount: laborVal, note: '', total: false });
-      if (diagVal != null) lines.push({ label: 'Diagnostics (tech bench fee)', amount: diagVal, note: '', total: false });
+      if (diagVal != null) lines.push({ label: 'Diagnostics (Tech Bench Fee)', amount: diagVal, note: '', total: false });
     } else {
       lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
     }
     var feeNum = Number(fee || 0);
-    lines.push({ label: 'Dispatch (visit fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
+    lines.push({ label: 'Dispatch (Visit Fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
     if (tax) {
-      lines.push({ label: 'Estimated sales tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
-      lines.push({ label: 'Estimated total', amount: tax.total, note: '', total: true });
+      lines.push({ label: 'Estimated Sales Tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+      lines.push({ label: 'Estimated Total', amount: tax.total, note: '', total: true });
     }
     var mismatch = null;
     if (items) {
@@ -7487,7 +7487,7 @@ function loadTicketThread(client, ticketId) {
     var on = !!(t && t.warranty_exempt);
     return '<div class="warranty-exempt-bar' + (on ? ' on' : '') + '">' +
       (on ? '<p class="warranty-exempt-note"><i class="fas fa-shield-halved"></i> <strong>Warranty &mdash; exempt.</strong> The charges below stay on record, but the guest owes $0.00 on this ticket.</p>' : '') +
-      '<div class="portal-status-row"><button class="portal-btn ' + (on ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="p2-warranty-exempt-btn" aria-pressed="' + (on ? 'true' : 'false') + '"><i class="fas fa-shield-halved"></i> Warranty exemption</button>' +
+      '<div class="portal-status-row"><button class="portal-btn ' + (on ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="p2-warranty-exempt-btn" aria-pressed="' + (on ? 'true' : 'false') + '"><i class="fas fa-shield-halved"></i> Warranty Exemption</button>' +
       '<span class="portal-muted portal-small" id="p2-warranty-exempt-msg">' + (on ? 'Exemption is on. Press the button again to remove it and restore the balance.' : 'Covered warranty rework? Press to bring this ticket&rsquo;s balance due to $0.') + '</span></div></div>';
   }
 
@@ -7608,7 +7608,7 @@ function loadTicketThread(client, ticketId) {
             '<span class="portal-muted portal-small"> &times;' + esc(c.qty) + ' &mdash; was ' + fmtMoney(face) + ' &mdash; waived' +
             (c.unit_cost != null ? ' (our cost ' + fmtMoney(c.unit_cost) + ')' : '') + '</span></div>' +
             '<div class="p2-line-amt"><s class="p2-waived-face">' + fmtMoney(face) + '</s> ' + fmtMoney(0) + '</div>' +
-            '<button class="p2-x" type="button" data-charge-del="' + esc(c.id) + '" aria-label="Remove charge">&times;</button></div>';
+            '<button class="p2-x" type="button" data-charge-del="' + esc(c.id) + '" aria-label="Remove Charge">&times;</button></div>';
         }
         /* V176_29_PART_PAID_2026_11_23: the Paid marker + Paid via supplier button, part lines only. The description shown is the clean name (the " [part paid]" and " [supplier: ...]" markers never print). V176_115_PAID_VIA_SUPPLIER_2026_12_09: the supplier rides beside the Paid mark so staff can see at a glance where the part came from. */
         var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? '<span class="p2-paid-mark">Paid</span>' : '';
@@ -7626,7 +7626,7 @@ function loadTicketThread(client, ticketId) {
           '<span class="portal-muted portal-small"> &times;' + esc(c.qty) + ' @ ' + fmtMoney(c.unit_price) +
           (c.unit_cost != null ? ' (our cost ' + fmtMoney(c.unit_cost) + ')' : '') + '</span></div>' +
           '<div class="p2-line-amt">' + sign + fmtMoney(Math.abs(amt)) + '</div>' + v176PaidBtn + v176RefundBtn +
-          '<button class="p2-x" type="button" data-charge-del="' + esc(c.id) + '" aria-label="Remove charge">&times;</button></div>';
+          '<button class="p2-x" type="button" data-charge-del="' + esc(c.id) + '" aria-label="Remove Charge">&times;</button></div>';
       }).join('');
       /* V175_COUNTY_TAX_2026_11_19: no synced row yet (the sync runs on drawer open, so this is the failed-save path) - show the computed tax line so the drawer never hides the tax. */
       if (!v175TaxView.hasSynced && v175TaxView.amount > 0 && v175TaxView.info) {
@@ -7661,7 +7661,7 @@ function loadTicketThread(client, ticketId) {
         if (btn.getAttribute('data-confirm') !== '1') {
           if (btn.getAttribute('data-orig-html') == null) btn.setAttribute('data-orig-html', btn.innerHTML);
           btn.setAttribute('data-confirm', '1');
-          btn.textContent = 'Tap again';
+          btn.textContent = 'Tap Again';
           btn.setAttribute('aria-label', 'Tap again to remove this charge');
           return;
         }
@@ -7671,9 +7671,9 @@ function loadTicketThread(client, ticketId) {
         var line = null;
         (rows || []).forEach(function (c) { if (String(c.id) === String(chargeId)) line = c; });
         withClient(function (client) {
-          if (!client) { v176_108ResetDelBtn(btn); btn.textContent = 'Try again'; return; }
+          if (!client) { v176_108ResetDelBtn(btn); btn.textContent = 'Try Again'; return; }
           v176_108DeleteChargeRow(client, t, chargeId, line, function (ok) {
-            if (!ok) { v176_108ResetDelBtn(btn); btn.textContent = 'Try again'; return; }
+            if (!ok) { v176_108ResetDelBtn(btn); btn.textContent = 'Try Again'; return; }
             loadCharges(client, t);
           });
         });
@@ -7695,8 +7695,8 @@ function loadTicketThread(client, ticketId) {
         var amt = Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0));
         var arm = document.createElement('span');
         arm.className = 'p2-refund-arm';
-        arm.innerHTML = '<input type="number" inputmode="decimal" min="0.01" step="0.01" value="' + amt.toFixed(2) + '" aria-label="Refund amount" style="width:6.5rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"> ' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button">Record refund</button> ' +
+        arm.innerHTML = '<input type="number" inputmode="decimal" min="0.01" step="0.01" value="' + amt.toFixed(2) + '" aria-label="Refund Amount" style="width:6.5rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"> ' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button">Record Refund</button> ' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button">Cancel</button>' +
           '<span class="portal-error portal-small" hidden></span>';
         var input = arm.querySelector('input');
@@ -7851,7 +7851,7 @@ function loadTicketThread(client, ticketId) {
       if (isPaid) {
         if (btn.getAttribute('data-confirm') !== '1') {
           btn.setAttribute('data-confirm', '1');
-          btn.textContent = 'Confirm — mark unpaid ' + fmtMoney(amount) + '?';
+          btn.textContent = 'Confirm — Mark Unpaid ' + fmtMoney(amount) + '?';
           return;
         }
         btn.removeAttribute('data-confirm');
@@ -7880,7 +7880,7 @@ function loadTicketThread(client, ticketId) {
         '<option value="">Supplier</option>' +
         V176_115_SUPPLIERS.map(function (s) { return '<option value="' + s + '"' + (defSel === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') +
         '<option value="Other"' + (defSel === 'Other' ? ' selected' : '') + '>Other</option></select> ' +
-        '<input type="text" placeholder="Supplier name" maxlength="80" aria-label="Supplier name" value="' + esc(defOther) + '"' + (defSel === 'Other' ? '' : ' hidden') + ' style="width:8rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"> ' +
+        '<input type="text" placeholder="Supplier name" maxlength="80" aria-label="Supplier Name" value="' + esc(defOther) + '"' + (defSel === 'Other' ? '' : ' hidden') + ' style="width:8rem;padding:0.4rem;border:2px solid var(--line, #d8cbb6);border-radius:8px;background:var(--bg, #fff);color:var(--ink, #12303A);"> ' +
         '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button">Confirm — paid ' + fmtMoney(amount) + ' via supplier?</button> ' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button">Cancel</button>' +
         '<span class="portal-error portal-small" hidden></span>';
@@ -7949,7 +7949,7 @@ function loadTicketThread(client, ticketId) {
     if (p.tracking_eta) meta.push('Arriving ' + esc(fmtDate(p.tracking_eta)));
     if (p.tracking_checked_at) meta.push('Updated ' + esc(fmtDateTime(p.tracking_checked_at)));
     return '<div class="p2-live-track" data-live-track="' + esc(p.id) + '">' +
-      '<div class="p2-lt-head"><span class="p2-lt-dot" aria-hidden="true"></span><span class="p2-lt-title">Live tracking</span>' +
+      '<div class="p2-lt-head"><span class="p2-lt-dot" aria-hidden="true"></span><span class="p2-lt-title">Live Tracking</span>' +
       '</div>' +
       '<div class="p2-lt-status" data-lt-status>' + status + '</div>' +
       '<div class="portal-muted portal-small" data-lt-meta>' + meta.join(' &middot; ') + '</div></div>';
@@ -8039,7 +8039,7 @@ function loadTicketThread(client, ticketId) {
   function v176_29PartPaidBtnHtml(t, p) {
     if (!canMoveMoney()) return '';
     var line = v176_29ChargeLineForPart(t._charges || [], p);
-    if (!line) return '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" disabled title="Add this part\u2019s guest price to Charges first \u2014 there is no charge line to mark paid via supplier.">Paid via supplier</button>';
+    if (!line) return '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" disabled title="Add this part\u2019s guest price to Charges first \u2014 there is no charge line to mark paid via supplier.">Paid Via Supplier</button>';
     var total = Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0));
     if (!(total > 0)) return '';
     return '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-paid-order="' + esc(p.id) + '" data-part-paid-charge="' + esc(line.id) + '">' + (partPaidFlag(line) ? 'Mark unpaid' : 'Paid via supplier') + '</button>';
@@ -8106,19 +8106,19 @@ function loadTicketThread(client, ticketId) {
         (p.carrier ? ' · ' + esc(p.carrier) : '') +
         (p.order_number ? ' · order #' + esc(p.order_number) : '') +
         (p.received_at ? ' · received ' + esc(fmtDate(p.received_at)) : '') + '</span>' + trackingHtml(p) + '</div>' +
-        '<select class="p2-part-status" data-part-id="' + esc(p.id) + '" aria-label="Part status">' + statusOpts + '</select>' +
+        '<select class="p2-part-status" data-part-id="' + esc(p.id) + '" aria-label="Part Status">' + statusOpts + '</select>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-label="' + esc(p.id) + '"><i class="fas fa-tag"></i> Label</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-track="' + esc(p.id) + '"><i class="fas fa-truck"></i> Tracking</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-part-invoice="' + esc(p.id) + '"><i class="fas fa-paperclip"></i> Invoice</button>' +
         v176_29PartPaidBtnHtml(t, p) +
         /* PORTAL_PARTS_TO_INVENTORY_2026_11_02 */ partReorderHtml(t, p) +
-        '<button class="p2-x" type="button" data-part-del="' + esc(p.id) + '" aria-label="Remove part order">&times;</button></div>' +
+        '<button class="p2-x" type="button" data-part-del="' + esc(p.id) + '" aria-label="Remove Part Order">&times;</button></div>' +
         liveTrackHtml(p) +
         '<div class="p2-track-edit" data-part-track-edit="' + esc(p.id) + '" hidden>' +
         '<div class="p2-form-row"><select data-track-carrier aria-label="Carrier">' + carrierOptions(p.carrier) + '</select>' +
-        '<input type="text" data-track-number placeholder="Tracking number" maxlength="80" aria-label="Tracking number" value="' + esc(p.tracking_number || '') + '" />' +
-        '<input type="text" data-track-order placeholder="Order number" maxlength="80" aria-label="Order number" value="' + esc(p.order_number || '') + '" /></div>' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-part-track-save="' + esc(p.id) + '">Save tracking</button> ' +
+        '<input type="text" data-track-number placeholder="Tracking number" maxlength="80" aria-label="Tracking Number" value="' + esc(p.tracking_number || '') + '" />' +
+        '<input type="text" data-track-order placeholder="Order number" maxlength="80" aria-label="Order Number" value="' + esc(p.order_number || '') + '" /></div>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-part-track-save="' + esc(p.id) + '">Save Tracking</button> ' +
         '<span class="portal-muted portal-small" data-track-msg></span></div>' +
         p2PartInvoicesHtml(t, p);
     }).join('');
@@ -8680,7 +8680,7 @@ function loadTicketThread(client, ticketId) {
       if (!cur) return;
       if (window.atrCurrentTicketId && window.atrCurrentTicketId !== v176_61DocTicket) return;
       cur.innerHTML = '<p class="portal-muted">Documents are taking too long to load — check the connection and try again.</p>' +
-        '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try again</button></div>';
+        '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try Again</button></div>';
       var retry = $('p4-docs-retry');
       if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); });
     }, 12000);
@@ -8692,7 +8692,7 @@ function loadTicketThread(client, ticketId) {
       box = $('p4-docs');
       if (!box) return;
       if (window.atrCurrentTicketId && window.atrCurrentTicketId !== v176_61DocTicket) return;
-      if (res.error) { box.innerHTML = '<p class="portal-muted">Documents are not set up for this portal yet.</p>' + '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try again</button></div>'; var retry = $('p4-docs-retry'); if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); }); return; }
+      if (res.error) { box.innerHTML = '<p class="portal-muted">Documents are not set up for this portal yet.</p>' + '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try Again</button></div>'; var retry = $('p4-docs-retry'); if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); }); return; }
       var rows = res.data || [];
       p4DocRows = rows;
       /* V176_DOC_ORDER_2026_11_19 (Austin, Nov 19, 2026): estimate first,
@@ -8728,7 +8728,7 @@ function loadTicketThread(client, ticketId) {
        * authorization flags itself on the closed Documents header. */
       tkAccSetHint('documents', rows.some(function (d) { return d.doc_type === 'repair_authorization'; }) ? '' : 'Authorization not signed');
       renderTicketSignatures(client, t, rows);
-    }).catch(function () { v176_61DocSettled = true; var curBox = $('p4-docs'); if (!curBox) return; if (window.atrCurrentTicketId && window.atrCurrentTicketId !== v176_61DocTicket) return; curBox.innerHTML = '<p class="portal-muted">Documents could not be loaded.</p>' + '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try again</button></div>'; var retry = $('p4-docs-retry'); if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); }); });
+    }).catch(function () { v176_61DocSettled = true; var curBox = $('p4-docs'); if (!curBox) return; if (window.atrCurrentTicketId && window.atrCurrentTicketId !== v176_61DocTicket) return; curBox.innerHTML = '<p class="portal-muted">Documents could not be loaded.</p>' + '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-docs-retry">Try Again</button></div>'; var retry = $('p4-docs-retry'); if (retry) retry.addEventListener('click', function () { loadDocuments(client, t); }); });
   }
 
   /* PORTAL_DOCVIEW_2026_10_30 (Austin, Oct 30, 2026): HTML documents
@@ -8802,7 +8802,7 @@ function loadTicketThread(client, ticketId) {
       '<div class="p2-actions" style="margin:0 0 0.75rem;">' +
       '<span class="p2-kind" style="margin-right:auto;">Document</span>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-pdf" disabled><i class="fas fa-file-pdf"></i> Download PDF</button> ' +
-      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open" disabled>Open in new tab</button> ' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open" disabled>Open In New Tab</button> ' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="doc-preview-close">Close</button></div>' +
       '<div id="doc-preview-loading" class="portal-muted" style="flex:1;display:flex;align-items:center;justify-content:center;">Loading&hellip;</div>' +
       '<iframe id="doc-preview-frame" title="Document preview" sandbox="" style="flex:1;width:100%;border:1px solid var(--line,#C9E6DF);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
@@ -8884,7 +8884,7 @@ function loadTicketThread(client, ticketId) {
     wrap.innerHTML = '<div style="background:var(--pvc-surface,#FFFFFF);color:var(--ink,#12303A);border-radius:14px;max-width:860px;width:100%;height:92vh;display:flex;flex-direction:column;padding:1rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
       '<div class="p2-actions" style="margin:0 0 0.75rem;">' +
       '<span class="p2-kind" style="margin-right:auto;">Document</span>' +
-      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open">Open in new tab</button> ' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="doc-preview-open">Open In New Tab</button> ' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="doc-preview-close">Close</button></div>' +
       '<div id="doc-preview-loading" class="portal-muted" style="flex:1;display:flex;align-items:center;justify-content:center;">Loading&hellip;</div>' +
       '<iframe id="doc-preview-frame" title="Document preview" sandbox="allow-scripts allow-same-origin" src="' + esc(url) + '" style="flex:1;width:100%;border:1px solid var(--line,#C9E6DF);border-radius:8px;background:var(--pvc-surface,#fff);display:none;"></iframe>' +
@@ -8971,21 +8971,21 @@ function loadTicketThread(client, ticketId) {
     if (attachBtn) { attachBtn.disabled = true; attachBtn.textContent = 'Attaching…'; }
     var path = t.id + '/' + type + '-' + docStamp() + '-' + safeFileName(file.name);
     client.storage.from(DOC_BUCKET).upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false }).then(function (up) {
-      if (up.error) { if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach document'; } docMsg('Upload failed — check the connection and try again.'); return; }
+      if (up.error) { if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach Document'; } docMsg('Upload failed — check the connection and try again.'); return; }
       var row = {
         ticket_id: t.id, doc_type: type, storage_path: path, file_name: file.name,
         signed_at: type === 'repair_authorization' ? new Date().toISOString() : null
       };
       client.from('ticket_documents').insert(row).then(function (res) {
-        if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach document'; }
+        if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach Document'; }
         if (res.error) { docMsg('The file uploaded but could not be filed on the ticket — try again.'); return; }
         if (type === 'repair_authorization') {
           markAuthorizationAccepted(client, t).then(function () { openTicket(t.id); }).catch(function () { openTicket(t.id); });
         } else {
           loadDocuments(client, t);
         }
-      }).catch(function () { if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach document'; } docMsg('The file uploaded but could not be filed on the ticket — try again.'); });
-    }).catch(function () { if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach document'; } docMsg('Upload failed — check the connection and try again.'); });
+      }).catch(function () { if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach Document'; } docMsg('The file uploaded but could not be filed on the ticket — try again.'); });
+    }).catch(function () { if (attachBtn) { attachBtn.disabled = false; attachBtn.textContent = 'Attach Document'; } docMsg('Upload failed — check the connection and try again.'); });
   }
 
   /* PORTAL_ATTACH_EXISTING_2026_10_30 (Austin, Oct 30, 2026): from
@@ -9021,7 +9021,7 @@ function loadTicketThread(client, ticketId) {
     loadUnattachedDocuments(client, function (rows) {
       if (!rows) {
         list.innerHTML = '<p class="portal-error">Documents could not be loaded \u2014 check the connection and try again.</p>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-existing-retry">Try again</button></div>';
+          '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-existing-retry">Try Again</button></div>';
         var retry = $('p4-existing-retry');
         if (retry) retry.addEventListener('click', function () { loadExistingList(client, t); });
         return;
@@ -9171,7 +9171,7 @@ function loadTicketThread(client, ticketId) {
       '<h3 style="margin:0 0 0.5rem;">' + esc(sigTitle) + '</h3>' +
       '<p class="portal-muted portal-small" style="margin:0 0 0.75rem;">' + esc(sigIntro) + '</p>' +
       '<div style="max-height:36vh;overflow:auto;border:1px solid #C9E6DF;border-radius:8px;padding:0.75rem;background:#FFFFFF;white-space:pre-wrap;font-size:0.85rem;line-height:1.45;">' + esc(sigDocText) + '</div>' +
-      '<div class="portal-field" style="margin-top:0.75rem;"><label for="p4-sign-name">Printed name</label><input type="text" id="p4-sign-name" maxlength="120" value="' + esc(initialName || '') + '" /></div>' +
+      '<div class="portal-field" style="margin-top:0.75rem;"><label for="p4-sign-name">Printed Name</label><input type="text" id="p4-sign-name" maxlength="120" value="' + esc(initialName || '') + '" /></div>' +
       '<div class="portal-field"><label for="p4-pad">Signature</label>' +
       '<canvas id="p4-pad" width="560" height="200" style="width:100%;height:auto;display:block;background:#fff;border:2px solid #d8cbb6;border-radius:8px;touch-action:none;"></canvas></div>' +
       '<div class="p2-actions" style="margin-top:0.75rem;">' +
@@ -9563,11 +9563,11 @@ function loadTicketThread(client, ticketId) {
       var sel = wrap.querySelector('#p4-doc-pick-select');
       client.from('tickets').select('id, customer_name, customer_phone, customer_email, device_type, brand, model, status').order('created_at', { ascending: false }).limit(200).then(function (res) {
         tickets = res.error ? [] : (res.data || []);
-        if (!tickets.length) { sel.innerHTML = '<option value="">No tickets found</option>'; return; }
+        if (!tickets.length) { sel.innerHTML = '<option value="">No Tickets Found</option>'; return; }
         sel.innerHTML = tickets.map(function (tk) {
           return '<option value="' + esc(tk.id) + '">' + esc((tk.customer_name || 'No name') + ' \u00B7 ' + deviceLabel(tk) + ' \u00B7 ' + (tk.status || '')) + '</option>';
         }).join('');
-      }).catch(function () { sel.innerHTML = '<option value="">Could not load tickets</option>'; });
+      }).catch(function () { sel.innerHTML = '<option value="">Could Not Load Tickets</option>'; });
       wrap.querySelector('#p4-doc-pick-go').addEventListener('click', function () {
         var msg = wrap.querySelector('#p4-doc-pick-msg');
         var chosen = null;
@@ -9699,7 +9699,7 @@ function loadTicketThread(client, ticketId) {
       pickTitle: 'Sign the terms of service',
       pickBlurb: 'Pick the repair these terms belong to. The guest signs on the next screen, and the signed terms file themselves on that ticket.',
       opts: {
-        title: 'Terms & Conditions of Service',
+        title: 'Terms & Conditions Of Service',
         intro: 'Read the terms, type your name, and sign in the box. Signing files this signed copy of the terms on the ticket.',
         docText: TERMS_CONDITIONS_TEXT,
         saveLabel: 'Sign & save'
@@ -9796,7 +9796,7 @@ function loadTicketThread(client, ticketId) {
       '<div style="max-height:62vh;overflow:auto;border:1px solid ' + line + ';border-radius:8px;padding:0.75rem;background:' + surf + ';color:' + ink + ';font-size:0.92rem;line-height:1.55;">' + bodyHtml + '</div>' +
       '<div class="p2-actions" style="margin-top:0.75rem;">' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-text-pdf"><i class="fas fa-file-pdf"></i> Download PDF</button> ' +
-      (fileDoc && fileDoc.file_path ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-text-file">Open uploaded form</button> ' : '') +
+      (fileDoc && fileDoc.file_path ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p4-text-file">Open Uploaded Form</button> ' : '') +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p4-text-close">Close</button>' +
       '<span class="portal-muted portal-small" id="p4-text-msg"></span></div></div>';
     document.body.appendChild(wrap);
@@ -10065,7 +10065,7 @@ function loadTicketThread(client, ticketId) {
     box.innerHTML = BLANK_DOCS.map(function (d, i) { if (d.active === false) return '';
       return '<div class="p2-line p2-blank-doc"><div class="p2-line-main"><span class="p2-line-amt">' + esc(d.title) + '</span></div><div class="p2-blank-actions">' +
         (d.signer ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-blank-sign="' + i + '"><i class="fas fa-pen-nib"></i> Sign</button>' : '') +
-        (d.signer ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-send="' + i + '"><i class="fas fa-paper-plane"></i> Send to guest to sign</button>' : '') + /* V173_SEND_ALL_DOCS_2026_11_18 (Austin, Nov 18, 2026): the !d.mediaRelease condition is gone — the flag only keeps a document out of the check-in popup; Send now renders on all 7 blank rows that have a signer. */
+        (d.signer ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-send="' + i + '"><i class="fas fa-paper-plane"></i> Send To Guest To Sign</button>' : '') + /* V173_SEND_ALL_DOCS_2026_11_18 (Austin, Nov 18, 2026): the !d.mediaRelease condition is gone — the flag only keeps a document out of the check-in popup; Send now renders on all 7 blank rows that have a signer. */
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-blank-doc="' + i + '"><i class="fas fa-eye"></i> View</button></div></div>';
     }).join('');
     var btns = box.querySelectorAll('[data-blank-doc]');
@@ -10290,7 +10290,7 @@ function loadTicketThread(client, ticketId) {
     picker.hidden = false;
     var sel = picker.querySelector('select');
     function fill(tickets) {
-      if (!tickets.length) { sel.innerHTML = '<option value="">No tickets found</option>'; return; }
+      if (!tickets.length) { sel.innerHTML = '<option value="">No Tickets Found</option>'; return; }
       sel.innerHTML = tickets.map(function (tk) {
         return '<option value="' + esc(tk.id) + '">' + esc((tk.customer_name || 'No name') + ' · ' + deviceLabel(tk) + ' · ' + (tk.status || '')) + '</option>';
       }).join('');
@@ -10372,17 +10372,17 @@ function loadTicketThread(client, ticketId) {
     wrap.id = 'p2-track-popup';
     wrap.setAttribute('style', 'position:fixed;inset:0;background:rgba(7,34,46,0.55);z-index:3000;display:flex;align-items:center;justify-content:center;padding:1rem;');
     var card = '<div style="background:#FFFFFF;color:#12303A;border-radius:14px;max-width:430px;width:100%;padding:1.25rem;box-shadow:0 18px 50px rgba(0,0,0,0.35);">' +
-      '<h3 style="margin:0 0 0.5rem;">Part tracking</h3>';
+      '<h3 style="margin:0 0 0.5rem;">Part Tracking</h3>';
     if (part) {
       card += '<p class="portal-muted portal-small" style="margin:0 0 0.75rem;">This ticket is now Parts Ordered. Add the shipping details for <strong>' + esc(part.description) + '</strong> and the guest can follow the package. No tracking yet? Tap N.A. and add it later from the part&rsquo;s Tracking button.</p>' +
         '<div class="portal-field"><label for="p2-pop-carrier">Carrier</label><select id="p2-pop-carrier">' + carrierOptions(part.carrier) + '</select></div>' +
-        '<div class="portal-field"><label for="p2-pop-number">Tracking number</label><input type="text" id="p2-pop-number" maxlength="80" value="' + esc(part.tracking_number || '') + '" /></div>' +
-        '<div class="portal-field"><label for="p2-pop-order">Order number</label><input type="text" id="p2-pop-order" maxlength="80" value="' + esc(part.order_number || '') + '" /></div>';
+        '<div class="portal-field"><label for="p2-pop-number">Tracking Number</label><input type="text" id="p2-pop-number" maxlength="80" value="' + esc(part.tracking_number || '') + '" /></div>' +
+        '<div class="portal-field"><label for="p2-pop-order">Order Number</label><input type="text" id="p2-pop-order" maxlength="80" value="' + esc(part.order_number || '') + '" /></div>';
     } else {
       card += '<p class="portal-muted portal-small" style="margin:0 0 0.75rem;">This ticket is now Parts Ordered, but no part has been added to it yet. Add the part in the Parts section, then use its Tracking button to enter the carrier, tracking number, and order number when you have them.</p>';
     }
     card += '<div class="p2-actions" style="margin-top:0.75rem;">' +
-      (part ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-pop-save">Save tracking</button> ' : '') +
+      (part ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-pop-save">Save Tracking</button> ' : '') +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-pop-na">' + (part ? 'N.A.' : 'N.A. &mdash; add the part first') + '</button>' +
       '<span class="portal-muted portal-small" id="p2-pop-msg"></span></div></div>';
     wrap.innerHTML = card;
@@ -10679,19 +10679,19 @@ function loadTicketThread(client, ticketId) {
        * shown only when a code exists) and the "What you signed"
        * summary of the authorization itself, directly under the
        * signature block. */
-      var signedHtml = '<div class="rc-signed"><p class="rc-signed-head">What you signed</p>' +
+      var signedHtml = '<div class="rc-signed"><p class="rc-signed-head">What You Signed</p>' +
         '<p class="rc-signed-intro">A plain summary of the Repair Authorization &amp; Service Agreement your signature accepted.</p><ul>' +
         RECEIPT_SIGNED_SUMMARY.map(function (line) { return '<li>' + line + '</li>'; }).join('') +
         '</ul></div>';
       sigHtml = '<div class="rc-sig">' +
-        (auth.sigSrc ? '<p class="rc-sig-head">Guest signature</p><img class="rc-sig-img" src="' + esc(auth.sigSrc) + '" alt="Guest signature"/>' : '') +
+        (auth.sigSrc ? '<p class="rc-sig-head">Guest Signature</p><img class="rc-sig-img" src="' + esc(auth.sigSrc) + '" alt="Guest signature"/>' : '') +
         (auth.signerName || auth.signedAt ? '<p class="rc-sig-cap">Signed by ' + esc(auth.signerName) + (auth.signedAt ? ' &middot; ' + esc(fmtDateTime(auth.signedAt)) : '') + '</p>' : '') +
         (auth.viewerUrl ? '<p class="rc-auth"><a href="' + esc(auth.viewerUrl) + '">View your signed Repair Authorization</a></p>' : '') +
         (auth.viewerUrl && auth.docCode ? '<p class="rc-auth-short">To open it later, go to <strong>' + esc(DOC_SHORT_PATH) + '</strong> and enter code <strong>' + esc(fmtDocCode(auth.docCode)) + '</strong></p>' : '') +
         signedHtml +
         '</div>';
     }
-    var termsHtml = '<div class="rc-terms"><p class="rc-terms-head">Basic terms</p><ul>' +
+    var termsHtml = '<div class="rc-terms"><p class="rc-terms-head">Basic Terms</p><ul>' +
       RECEIPT_TERMS_SUMMARY.map(function (line) { return '<li>' + line + '</li>'; }).join('') +
       '</ul></div>';
     /* V176_79_REFUND_BUTTONS_2026_11_30: a cancelled ticket never shows a Balance due row or a PAID IN FULL banner — the receipt states the refund (when one was recorded) and that nothing is due. */
@@ -10706,12 +10706,12 @@ function loadTicketThread(client, ticketId) {
       '<p class="rc-meta"><strong>' + esc(t.customer_name || '') + '</strong><br/>' + esc(deviceLabel(t)) + '<br/>' + esc(t.issue || '') + '</p>' +
       '<table class="rc-table"><thead><tr><th>Description</th><th class="rc-num">Qty</th><th class="rc-num">Amount</th></tr></thead><tbody>' + lines + '</tbody></table>' +
       '<table class="rc-table rc-totals"><tbody>' +
-      (tot.part ? '<tr><td>Part total</td><td class="rc-num">' + fmtMoney(tot.part) + '</td></tr>' : '') +
-      (tot.labor ? '<tr><td>Labor total</td><td class="rc-num">' + fmtMoney(tot.labor) + '</td></tr>' : '') +
+      (tot.part ? '<tr><td>Part Total</td><td class="rc-num">' + fmtMoney(tot.part) + '</td></tr>' : '') +
+      (tot.labor ? '<tr><td>Labor Total</td><td class="rc-num">' + fmtMoney(tot.labor) + '</td></tr>' : '') +
       '<tr><td>Subtotal</td><td class="rc-num">' + fmtMoney(tot.subtotal) + '</td></tr>' +
-      (tot.deposits ? '<tr><td>Deposits received</td><td class="rc-num">&minus;' + fmtMoney(tot.deposits) + '</td></tr>' : '') +
-      (tot.refunds ? '<tr><td>Refunds recorded</td><td class="rc-num">&minus;' + fmtMoney(tot.refunds) + '</td></tr>' : '') +
-      (v176Cancelled ? '' : '<tr class="rc-grand"><td>Balance due</td><td class="rc-num">' + fmtMoney(tot.balance) + '</td></tr>') +
+      (tot.deposits ? '<tr><td>Deposits Received</td><td class="rc-num">&minus;' + fmtMoney(tot.deposits) + '</td></tr>' : '') +
+      (tot.refunds ? '<tr><td>Refunds Recorded</td><td class="rc-num">&minus;' + fmtMoney(tot.refunds) + '</td></tr>' : '') +
+      (v176Cancelled ? '' : '<tr class="rc-grand"><td>Balance Due</td><td class="rc-num">' + fmtMoney(tot.balance) + '</td></tr>') +
       '</tbody></table>' +
       (v176Cancelled ? v176CancelledNote : (tot.balance <= 0 && tot.subtotal > 0 ? '<p class="rc-paid">PAID IN FULL — thank you!</p>' : '')) +
       sigHtml +
@@ -11181,7 +11181,7 @@ function loadTicketThread(client, ticketId) {
           if (out && out.ok) {
             __v17684AutoSent[t.id] = true;
             v17684MarkReceiptSent(client, t);
-            if (msg) msg.textContent = 'Receipt sent automatically to ' + (out.recipient || to) + '.';
+            if (msg) msg.textContent = 'Receipt Sent Automatically To ' + (out.recipient || to) + '.';
           } else if (out && out.deduped) {
             __v17684AutoSent[t.id] = true;
           } else {
@@ -11260,7 +11260,7 @@ function loadTicketThread(client, ticketId) {
       });
       var row = {
         template: 'setting',
-        label: 'Auto-print receipts',
+        label: 'Auto-Print Receipts',
         icon: 'fas fa-print',
         url: null,
         config: { setting: 'auto_print_receipts', enabled: !!enabled },
@@ -11640,7 +11640,7 @@ function loadTicketThread(client, ticketId) {
     var tot = chargeTotals(rows);
     var noteHtml = '';
     if (kind === 'estimate') {
-      noteHtml = '<div class="rc-terms"><p class="rc-terms-head">About this estimate</p><ul>' +
+      noteHtml = '<div class="rc-terms"><p class="rc-terms-head">About This Estimate</p><ul>' +
         '<li>This estimate is free. The price above is the price we confirm with you before any work begins.</li>' +
         '<li>If we find hidden damage or extra failures during the repair, we stop and get your approval before doing anything more.</li>' +
         '<li>Parts are paid upfront before we order them. The visit fee ($14.99 for guests, $34.99 for business) is charged separately at scheduling and is non-refundable; diagnostics is $34.99 for guests, $64.99 for business, only when the cause is unknown; Paid ATR One members pay no visit fee on covered devices.</li>' +
@@ -11666,8 +11666,8 @@ function loadTicketThread(client, ticketId) {
       '<table class="rc-table"><thead><tr><th>Description</th><th class="rc-num">Qty</th><th class="rc-num">Amount</th></tr></thead><tbody>' + ticketDocChargeLines(rows) + '</tbody></table>' +
       '<table class="rc-table rc-totals"><tbody>' +
       '<tr><td>Subtotal</td><td class="rc-num">' + fmtMoney(tot.subtotal) + '</td></tr>' +
-      (tot.deposits ? '<tr><td>Deposits received</td><td class="rc-num">&minus;' + fmtMoney(tot.deposits) + '</td></tr>' : '') +
-      (tot.refunds ? '<tr><td>Refunds recorded</td><td class="rc-num">&minus;' + fmtMoney(tot.refunds) + '</td></tr>' : '') +
+      (tot.deposits ? '<tr><td>Deposits Received</td><td class="rc-num">&minus;' + fmtMoney(tot.deposits) + '</td></tr>' : '') +
+      (tot.refunds ? '<tr><td>Refunds Recorded</td><td class="rc-num">&minus;' + fmtMoney(tot.refunds) + '</td></tr>' : '') +
       (v176DocCancelled ? '' : '<tr class="rc-grand"><td>' + (kind === 'estimate' ? 'Estimated total' : 'Balance due') + '</td><td class="rc-num">' + fmtMoney(tot.balance) + '</td></tr>') + /* V176_28_FLOOR_REMOVAL_2026_11_22: the Estimated total shows the real balance — the $60 floor is removed. */
       '</tbody></table>' +
       (v176DocCancelled ? v176DocCancelledNote : (kind === 'invoice' && tot.balance <= 0 && tot.subtotal > 0 ? '<p class="rc-paid">PAID IN FULL — thank you!</p>' : '')) +
@@ -12044,7 +12044,7 @@ function loadTicketThread(client, ticketId) {
         x += n; mods += n;
       }
     });
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + mods + ' 10" preserveAspectRatio="none" fill="#000" role="img" aria-label="Ticket barcode">' + rects + '</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + mods + ' 10" preserveAspectRatio="none" fill="#000" role="img" aria-label="Ticket Barcode">' + rects + '</svg>';
   }
 
   /* Compact QR generator: byte mode, error level M, versions 1-6
@@ -12800,7 +12800,7 @@ function loadTicketThread(client, ticketId) {
           msg.textContent = 'No match on file for ' + code + ' — code and supplier are filled in, add the description and price, then tap Add part order. It will match next time.';
         }
       }).catch(function () {
-        if (msg) msg.textContent = 'Code filled in as ' + code + ' — add the description and price, then tap Add part order.';
+        if (msg) msg.textContent = 'Code Filled In As ' + code + ' — add the description and price, then tap Add part order.';
       });
     }
     var scanBtn = $('p2-scan-btn');
@@ -13075,7 +13075,7 @@ function loadTicketThread(client, ticketId) {
     client.from('inventory').select('*').gt('stock_qty', 0).order('product_name', { ascending: true }).then(function (res) {
       if (res.error) return;
       t._stockItems = res.data || [];
-      sel.innerHTML = '<option value="">\u2014 New part order (not from stock) \u2014</option>' + t._stockItems.map(function (it) {
+      sel.innerHTML = '<option value="">\u2014 New Part Order (Not From Stock) \u2014</option>' + t._stockItems.map(function (it) {
         return '<option value="' + esc(it.id) + '">' + esc(it.product_name) + ' \u2014 ' + esc(it.stock_qty) + ' in stock (' + esc(it.location || 'van') + ')</option>';
       }).join('');
     }).catch(function () {});
@@ -13152,7 +13152,7 @@ function loadTicketThread(client, ticketId) {
               msg.textContent = (out2.data && out2.data.error) ? out2.data.error : 'Couldn\u2019t create the payment link.';
               return;
             }
-            msg.textContent = 'Payment link ready \u2014 ' + fmtMoney(out2.data.amount_cents / 100) + (out2.data.fee_cents ? ' (includes ' + fmtMoney(out2.data.fee_cents / 100) + ' card processing fee).' : '.');
+            msg.textContent = 'Payment Link Ready \u2014 ' + fmtMoney(out2.data.amount_cents / 100) + (out2.data.fee_cents ? ' (includes ' + fmtMoney(out2.data.fee_cents / 100) + ' card processing fee).' : '.');
             if (linkBox) {
               linkBox.innerHTML = '<p class="portal-card-meta"><a href="' + esc(out2.data.url) + '" target="_blank" rel="noopener">' + esc(out2.data.url) + '</a></p>' +
                 '<p class="portal-muted portal-small">Send this link to the guest. When they pay, Square tells us automatically and the payment lands in Financials and zeroes the balance — no hand entry needed.</p>';
@@ -13181,9 +13181,9 @@ function loadTicketThread(client, ticketId) {
     }
     function v176_81CashArm(balance, rawValue, errorText) {
       var val = (rawValue === undefined || rawValue === null || rawValue === '') ? balance.toFixed(2) : rawValue;
-      msg.innerHTML = '<label class="portal-muted portal-small" for="p3-cash-amount">Cash received</label> ' +
-        '<input id="p3-cash-amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + esc(String(val)) + '" aria-label="Cash received" style="width:7rem;" /> ' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-cash-record">Record cash payment</button> ' +
+      msg.innerHTML = '<label class="portal-muted portal-small" for="p3-cash-amount">Cash Received</label> ' +
+        '<input id="p3-cash-amount" type="number" min="0.01" step="0.01" inputmode="decimal" value="' + esc(String(val)) + '" aria-label="Cash Received" style="width:7rem;" /> ' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-cash-record">Record Cash Payment</button> ' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-cash-cancel">Cancel</button>' +
         (errorText ? '<span class="portal-error portal-small"> ' + esc(errorText) + '</span>' : '');
       var amountEl = $('p3-cash-amount');
@@ -13202,8 +13202,8 @@ function loadTicketThread(client, ticketId) {
     }
     function v176_81CashAskTip(split, balance) {
       msg.innerHTML = '<span class="portal-small">Cash received ' + fmtMoney(split.deposit) + ' is ' + fmtMoney(split.tip) + ' more than the ' + fmtMoney(balance) + ' balance. Is the extra a tip?</span> ' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-cash-tip-yes">Yes, it is a tip</button> ' +
-        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-cash-tip-no">No, just the payment</button>';
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-cash-tip-yes">Yes, It Is A Tip</button> ' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p3-cash-tip-no">No, Just The Payment</button>';
       var yesBtn = $('p3-cash-tip-yes');
       if (yesBtn) yesBtn.addEventListener('click', function () { v176_81CashRecord(split, true, balance); });
       var noBtn = $('p3-cash-tip-no');
@@ -13312,7 +13312,7 @@ function loadTicketThread(client, ticketId) {
         }).then(function (res) {
           if (paySel) { paySel.disabled = false; paySel.value = ''; }
           if (res.error) { msg.textContent = 'Couldn\u2019t record that payment. Try again.'; return; }
-          msg.textContent = 'Marked paid \u2014 ' + desc.toLowerCase() + '. Balance is now $0.00.';
+          msg.textContent = 'Marked Paid \u2014 ' + desc.toLowerCase() + '. Balance is now $0.00.';
           v17684MarkJustPaid(t);
           loadCharges(client, t);
           generateReceipt(client, t);
@@ -13472,7 +13472,7 @@ function loadTicketThread(client, ticketId) {
         return '<button type="button" class="portal-btn portal-btn-outline p17684-pay-row" data-v17684-pay-ticket="' + esc(t.id) + '">' +
           '<span class="p17684-pay-main">' + esc(t.customer_name || 'No name given') + ' &middot; ' + esc(deviceLabel(t)) + '</span>' +
           '<span class="portal-muted portal-small">Ticket #' + esc(shortCode(t)) + (t.code ? ' &middot; ' + esc(String(t.code)) : '') + ' &middot; ' + esc(t.status || '') + '</span>' +
-          '<span class="portal-btn portal-btn-primary portal-btn-sm">Take payment</span>' +
+          '<span class="portal-btn portal-btn-primary portal-btn-sm">Take Payment</span>' +
           '</button>';
       }).join('');
     });
@@ -13578,13 +13578,13 @@ function loadTicketThread(client, ticketId) {
       var cashIn = (!res.error) ? v17684CashIn(res.data || [], session.opened_at, null) : 0;
       var expected = Math.round((starting + cashIn) * 100) / 100;
       box.innerHTML =
-        '<p><strong>Drawer open</strong> — opened by ' + esc(session.opened_by_name || 'staff') + ' at ' + esc(fmtDateTime(session.opened_at)) + '.</p>' +
+        '<p><strong>Drawer Open</strong> — opened by ' + esc(session.opened_by_name || 'staff') + ' at ' + esc(fmtDateTime(session.opened_at)) + '.</p>' +
         '<p class="portal-muted">Starting cash ' + fmtMoney(starting) + ' &middot; Cash taken since opening ' + fmtMoney(cashIn) + ' &middot; Expected in drawer ' + fmtMoney(expected) + '.</p>' +
-        '<div class="portal-field"><label for="p17684-cash-counted">Counted cash in the drawer ($)</label>' +
-        '<input type="number" id="p17684-cash-counted" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Counted cash" /></div>' +
-        '<div class="portal-field"><label for="p17684-cash-safe">Cash safe balance ($)</label>' +
-        '<input type="number" id="p17684-cash-safe" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Cash safe balance" /></div>' +
-        '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p17684-cash-close">Close drawer</button> ' +
+        '<div class="portal-field"><label for="p17684-cash-counted">Counted Cash In The Drawer ($)</label>' +
+        '<input type="number" id="p17684-cash-counted" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Counted Cash" /></div>' +
+        '<div class="portal-field"><label for="p17684-cash-safe">Cash Safe Balance ($)</label>' +
+        '<input type="number" id="p17684-cash-safe" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Cash Safe Balance" /></div>' +
+        '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p17684-cash-close">Close Drawer</button> ' +
         '<span class="portal-muted portal-small" id="p17684-cash-msg"></span></p>';
       var closeBtn = $('p17684-cash-close');
       if (closeBtn) closeBtn.addEventListener('click', function () { v17684CashClose(box, client, session, expected); });
@@ -13625,9 +13625,9 @@ function loadTicketThread(client, ticketId) {
     }
     box.innerHTML = summary +
       '<p>No drawer is open.</p>' +
-      '<div class="portal-field"><label for="p17684-cash-start">Starting cash ($)</label>' +
-      '<input type="number" id="p17684-cash-start" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Starting cash" /></div>' +
-      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p17684-cash-open">Open drawer</button> ' +
+      '<div class="portal-field"><label for="p17684-cash-start">Starting Cash ($)</label>' +
+      '<input type="number" id="p17684-cash-start" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Starting Cash" /></div>' +
+      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p17684-cash-open">Open Drawer</button> ' +
       '<span class="portal-muted portal-small" id="p17684-cash-msg"></span></p>';
     var openBtn = $('p17684-cash-open');
     if (openBtn) openBtn.addEventListener('click', function () { v17684CashOpen(box, client); });
@@ -13672,7 +13672,7 @@ function loadTicketThread(client, ticketId) {
       client.from('cash_drawer_sessions').select('*').order('opened_at', { ascending: false }).limit(1).then(function (res) {
         if (res.error || !res.data || !res.data.length) return;
         var s = res.data[0];
-        var html = '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Cash drawer</h3></div>';
+        var html = '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Cash Drawer</h3></div>';
         if (s.status === 'open') {
           html += '<p class="portal-muted portal-small">Drawer open — opened by ' + esc(s.opened_by_name || 'staff') + ' at ' + esc(fmtDateTime(s.opened_at)) + ', starting cash ' + fmtMoney(s.starting_cash) + '. Close it in Payment.</p>';
         } else {
@@ -13704,7 +13704,7 @@ function loadTicketThread(client, ticketId) {
         '<div class="portal-card-top"><p class="portal-card-title">' + esc(a.full_name || 'Applicant') + '</p>' + badge(a.status) + '</div>' +
         '<p class="portal-card-meta">' + bits.join(' · ') + '</p>' +
         '<p class="portal-card-meta">Applied ' + esc(fmtDateTime(a.created_at)) + '</p>' +
-        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-application="' + esc(a.id) + '"><i class="fas fa-eye"></i> Open application</button>' +
+        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-application="' + esc(a.id) + '"><i class="fas fa-eye"></i> Open Application</button>' +
         (isAdminOrAbove() ? ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-app-del="' + esc(a.id) + '"><i class="fas fa-trash"></i> Delete</button> <span class="portal-muted portal-small" data-app-del-msg="' + esc(a.id) + '"></span>' : '') +
         '</div>' +
         '</article>';
@@ -13775,7 +13775,7 @@ function loadTicketThread(client, ticketId) {
         }
         var a = res.data;
         var resumeBtn = a.resume_url
-          ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-resume-btn"><i class="fas fa-file-arrow-down"></i> View résumé</button> <span class="portal-muted portal-small" id="portal-resume-msg"></span>'
+          ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-resume-btn"><i class="fas fa-file-arrow-down"></i> View RéSumé</button> <span class="portal-muted portal-small" id="portal-resume-msg"></span>'
           : 'No résumé uploaded';
         var body =
           '<div class="portal-card-top"><p class="portal-card-title">' + esc(a.full_name || 'Applicant') + '</p>' + badge(a.status) + '</div>' +
@@ -13794,9 +13794,9 @@ function loadTicketThread(client, ticketId) {
             ['Applied', esc(fmtDateTime(a.created_at))]
           ]) +
           '<div class="portal-drawer-section"><h3>Status</h3>' +
-          '<div class="portal-status-row"><select id="portal-application-status" aria-label="Application status">' +
+          '<div class="portal-status-row"><select id="portal-application-status" aria-label="Application Status">' +
           statusOptions(APPLICATION_STATUSES, a.status) + '</select>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-application-status-save">Save status</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-application-status-save">Save Status</button>' +
           '<span class="portal-muted portal-small" id="portal-application-status-msg"></span></div></div>';
         $('portal-drawer-body').innerHTML = body;
 
@@ -13856,7 +13856,7 @@ function loadTicketThread(client, ticketId) {
         '<div class="portal-card-top"><p class="portal-card-title">' + esc(v.full_name || 'Investor') + '</p>' + badge(v.status) + '</div>' +
         '<p class="portal-card-meta">' + bits.join(' · ') + '</p>' +
         '<p class="portal-card-meta">' + esc(v.email || '') + ' · Received ' + esc(fmtDateTime(v.created_at)) + '</p>' +
-        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-investor="' + esc(v.id) + '"><i class="fas fa-eye"></i> Open investor</button>' +
+        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-investor="' + esc(v.id) + '"><i class="fas fa-eye"></i> Open Investor</button>' +
         (isAdminOrAbove() ? ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-inv-del="' + esc(v.id) + '"><i class="fas fa-trash"></i> Delete</button> <span class="portal-muted portal-small" data-inv-del-msg="' + esc(v.id) + '"></span>' : '') +
         '</div>' +
         '</article>';
@@ -13936,9 +13936,9 @@ function loadTicketThread(client, ticketId) {
             ['Received', esc(fmtDateTime(v.created_at))]
           ]) +
           '<div class="portal-drawer-section"><h3>Status</h3>' +
-          '<div class="portal-status-row"><select id="portal-investor-status" aria-label="Investor inquiry status">' +
+          '<div class="portal-status-row"><select id="portal-investor-status" aria-label="Investor Inquiry Status">' +
           statusOptions(INVESTOR_STATUSES, v.status) + '</select>' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-investor-status-save">Save status</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-investor-status-save">Save Status</button>' +
           '<span class="portal-muted portal-small" id="portal-investor-status-msg"></span></div></div>';
         $('portal-drawer-body').innerHTML = body;
 
@@ -14258,10 +14258,10 @@ function loadTicketThread(client, ticketId) {
       var confirmText = (warrantyConfirm && String(warrantyConfirm.id) === String(r.id)) ? warrantyConfirm.text : '';
       var action = r.ticket_id
         ? '<div class="portal-status-row warranty-action-row"><span class="portal-small"><i class="fas fa-link"></i> Linked to ticket <strong>#' + esc(warrantyNormalizeRef(r.ticket_ref) || shortCode({ id: r.ticket_id })) + '</strong> &middot; ' + esc(r.customer_name || 'Guest') + '</span>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-warranty-open="' + esc(r.ticket_id) + '">Open ticket</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-warranty-open="' + esc(r.ticket_id) + '">Open Ticket</button>' +
           '<span class="portal-muted portal-small" data-warranty-rmsg="' + esc(r.id) + '">' + esc(confirmText) + '</span></div>'
         : '<div class="portal-status-row warranty-action-row">' +
-          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-warranty-rework="' + esc(r.id) + '"><i class="fas fa-screwdriver-wrench"></i> Start rework</button>' +
+          '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-warranty-rework="' + esc(r.id) + '"><i class="fas fa-screwdriver-wrench"></i> Start Rework</button>' +
           '<span class="portal-muted portal-small" data-warranty-rmsg="' + esc(r.id) + '">' + esc(confirmText) + '</span></div>' +
           '<div data-warranty-picker="' + esc(r.id) + '" hidden></div>';
       return '<article class="portal-card">' +
@@ -14275,9 +14275,9 @@ function loadTicketThread(client, ticketId) {
         '<p class="portal-card-meta">Preferred contact: ' + valOrDash(r.contact_pref) + ' &middot; Submitted ' + esc(fmtDateTime(r.created_at)) + '</p>' +
         action +
         '<div class="portal-status-row warranty-status-row"><label class="portal-small" for="portal-warranty-status-' + esc(r.id) + '">Status</label>' +
-        '<select id="portal-warranty-status-' + esc(r.id) + '" data-warranty-status="' + esc(r.id) + '" aria-label="Warranty request status">' +
+        '<select id="portal-warranty-status-' + esc(r.id) + '" data-warranty-status="' + esc(r.id) + '" aria-label="Warranty Request Status">' +
         statusOptions(WARRANTY_STATUSES, st) + '</select>' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-warranty-save="' + esc(r.id) + '">Save status</button>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-warranty-save="' + esc(r.id) + '">Save Status</button>' +
         /* WARRANTY_DELETE_2026_11_04: Delete on every card, rendered
          * for Admin-or-above only (the panel is worked by all staff;
          * warrantyDeleteRequest re-checks the tier on every tap). */
@@ -14351,7 +14351,7 @@ function loadTicketThread(client, ticketId) {
     (preset || []).forEach(function (t) {
       html += '<div class="portal-status-row"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-warranty-pick="' + esc(t.id) + '">' + esc(warrantyTicketLine(t)) + '</button></div>';
     });
-    html += '<div class="portal-status-row"><input type="search" data-warranty-pick-q="' + esc(row.id) + '" placeholder="Search repairs by guest name or phone" aria-label="Search repairs by guest name or phone" />' +
+    html += '<div class="portal-status-row"><input type="search" data-warranty-pick-q="' + esc(row.id) + '" placeholder="Search repairs by guest name or phone" aria-label="Search Repairs By Guest Name Or Phone" />' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-warranty-pick-go="' + esc(row.id) + '">Search</button></div>' +
       '<div data-warranty-pick-results="' + esc(row.id) + '"></div>';
     box.innerHTML = html;
@@ -14540,7 +14540,7 @@ function loadTicketThread(client, ticketId) {
         .then(function (res) {
           var tickets = res.error ? [] : (res.data || []);
           tickets.forEach(function (t) { warrantyTicketById[t.id] = t; });
-          if (!tickets.length) { sel.innerHTML = '<option value="">No repairs on file for this guest</option>'; return; }
+          if (!tickets.length) { sel.innerHTML = '<option value="">No Repairs On File For This Guest</option>'; return; }
           sel.innerHTML = tickets.map(function (t) {
             return '<option value="' + esc(t.id) + '">' + esc(warrantyTicketLine(t)) + '</option>';
           }).join('');
@@ -14679,9 +14679,9 @@ function loadTicketThread(client, ticketId) {
         (trim(r.notes) ? '<p class="portal-card-meta">' + esc(r.notes).replace(/\n/g, '<br>') + '</p>' : '') +
         '<p class="portal-card-meta">First heard from ' + esc(fmtDateTime(r.created_at)) + '</p>' +
         '<div class="portal-status-row lead-status-row"><label class="portal-small" for="portal-lead-status-' + esc(r.id) + '">Status</label>' +
-        '<select id="portal-lead-status-' + esc(r.id) + '" data-lead-status="' + esc(r.id) + '" aria-label="Lead status">' +
+        '<select id="portal-lead-status-' + esc(r.id) + '" data-lead-status="' + esc(r.id) + '" aria-label="Lead Status">' +
         statusOptions(LEAD_STATUSES, st) + '</select>' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-lead-save="' + esc(r.id) + '">Save status</button>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-lead-save="' + esc(r.id) + '">Save Status</button>' +
         /* LEADS_2026_11_15: Delete on every card, rendered for
          * Admin-or-above only (the panel is worked by all staff;
          * leadDelete re-checks the tier on every tap). */
@@ -14924,19 +14924,19 @@ function loadTicketThread(client, ticketId) {
     var ev = [];
     (data.leads || []).forEach(function (l) {
       if ((person.leadId && String(l.id) === String(person.leadId)) || crmSamePerson(person.email, person.phone, l.email, l.phone)) {
-        ev.push({ t: l.created_at, kind: 'Lead', title: 'Lead came in' + (l.source ? ' — ' + l.source : ''), body: l.need || '' });
+        ev.push({ t: l.created_at, kind: 'Lead', title: 'Lead Came In' + (l.source ? ' — ' + l.source : ''), body: l.need || '' });
         if (l.updated_at && l.updated_at !== l.created_at) ev.push({ t: l.updated_at, kind: 'Lead', title: 'Stage: ' + crmStageOf(l, data.ests), body: l.lost_reason || '' });
       }
     });
     (data.ests || []).forEach(function (e) {
       if ((person.guestId && String(e.customer_id || '') === String(person.guestId)) || crmSamePerson(person.email, person.phone, e.email, e.phone)) {
         ev.push({ t: e.created_at, kind: 'Estimate', title: 'Estimate — ' + (e.status || ''), body: [e.device_type, e.brand, e.model].filter(Boolean).join(' ') });
-        if (e.decided_at) ev.push({ t: e.decided_at, kind: 'Estimate', title: 'Estimate decided — ' + (e.status || ''), body: '' });
+        if (e.decided_at) ev.push({ t: e.decided_at, kind: 'Estimate', title: 'Estimate Decided — ' + (e.status || ''), body: '' });
       }
     });
     (data.tickets || []).forEach(function (t) {
       if ((person.guestId && String(t.customer_id || '') === String(person.guestId)) || crmSamePerson(person.email, person.phone, t.customer_email, t.customer_phone)) {
-        ev.push({ t: t.created_at, kind: 'Ticket', title: 'Service ticket — ' + (t.status || ''), body: [t.device_type, t.brand, t.model].filter(Boolean).join(' ') || t.issue || '' });
+        ev.push({ t: t.created_at, kind: 'Ticket', title: 'Service Ticket — ' + (t.status || ''), body: [t.device_type, t.brand, t.model].filter(Boolean).join(' ') || t.issue || '' });
       }
     });
     (data.acts || []).forEach(function (a) {
@@ -15093,7 +15093,7 @@ function loadTicketThread(client, ticketId) {
       '<div class="crm-card-actions">' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(l.id) + '">Open</button>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="convert" data-crm-id="' + esc(l.id) + '">Estimate</button>' +
-      '<label class="portal-small">Move <select data-crm-move="' + esc(l.id) + '" aria-label="Move stage">' + statusOptions(CRM_STAGES, st) + '</select></label>' +
+      '<label class="portal-small">Move <select data-crm-move="' + esc(l.id) + '" aria-label="Move Stage">' + statusOptions(CRM_STAGES, st) + '</select></label>' +
       '</div></article>';
   }
 
@@ -15145,9 +15145,9 @@ function loadTicketThread(client, ticketId) {
         '<p class="portal-card-meta"><i class="fas fa-bell"></i> ' + esc(crmWhen(it.t)) + '</p>' +
         '<div class="crm-card-actions">' +
         (it.act ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="done-act" data-crm-id="' + esc(it.act.id) + '">Done</button>' : '') +
-        (it.lead ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(it.lead.id) + '">Open lead</button>' : '') +
-        (it.act && it.act.lead_id ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(it.act.lead_id) + '">Open lead</button>' : '') +
-        (it.act && it.act.customer_id ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(it.act.customer_id) + '">Open guest</button>' : '') +
+        (it.lead ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(it.lead.id) + '">Open Lead</button>' : '') +
+        (it.act && it.act.lead_id ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-lead" data-crm-id="' + esc(it.act.lead_id) + '">Open Lead</button>' : '') +
+        (it.act && it.act.customer_id ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(it.act.customer_id) + '">Open Guest</button>' : '') +
         '</div></article>';
     }).join('');
   }
@@ -15164,7 +15164,7 @@ function loadTicketThread(client, ticketId) {
         '<span class="portal-badge">' + tix + ' ticket' + (tix === 1 ? '' : 's') + '</span></div>' +
         (trim(g.phone) ? '<p class="portal-card-meta"><i class="fas fa-phone"></i> ' + esc(g.phone) + '</p>' : '') +
         (trim(g.email) ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(g.email) + '</p>' : '') +
-        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open timeline</button></div></article>';
+        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open Timeline</button></div></article>';
     }).join('');
   }
 
@@ -15182,7 +15182,7 @@ function loadTicketThread(client, ticketId) {
     crmData.guests.filter(function (g) { return crmMatches(q, [g.name, g.phone, g.email]); }).slice(0, 20).forEach(function (g) {
       out += '<article class="portal-card crm-card"><p class="portal-card-title">' + esc(g.name || 'Guest') + ' <span class="portal-badge">Guest</span></p>' +
         '<p class="portal-card-meta">' + esc(g.phone || '') + ' ' + esc(g.email || '') + '</p>' +
-        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open timeline</button></div></article>';
+        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open Timeline</button></div></article>';
     });
     crmData.ests.filter(function (e) { return crmMatches(q, [e.name, e.phone, e.email, e.device_type, e.brand, e.model]); }).slice(0, 20).forEach(function (e) {
       out += '<article class="portal-card crm-card"><p class="portal-card-title">' + esc(e.name || 'Estimate') + ' <span class="portal-badge">Estimate · ' + esc(e.status || '') + '</span></p>' +
@@ -15212,7 +15212,7 @@ function loadTicketThread(client, ticketId) {
     return out;
   }
   function crmActivityForm(ownerId) {
-    return '<div class="portal-card crm-act-form"><p class="portal-card-title">Add follow-up or note</p>' +
+    return '<div class="portal-card crm-act-form"><p class="portal-card-title">Add Follow-Up Or Note</p>' +
       '<div class="portal-field"><label for="portal-crm-act-kind">Kind</label><select id="portal-crm-act-kind">' +
       '<option value="call">Call</option><option value="text">Text</option><option value="email">Email</option>' +
       '<option value="visit">Visit</option><option value="task">Task</option><option value="note">Note</option></select></div>' +
@@ -15220,7 +15220,7 @@ function loadTicketThread(client, ticketId) {
       '<textarea id="portal-crm-act-body" rows="2" placeholder="e.g. Call back about the screen price"></textarea></div>' +
       '<div class="portal-field"><label for="portal-crm-act-due">Due</label>' +
       '<input type="datetime-local" id="portal-crm-act-due" /></div>' +
-      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="add-act" data-crm-id="' + esc(ownerId) + '">Save follow-up</button></div>';
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="add-act" data-crm-id="' + esc(ownerId) + '">Save Follow-Up</button></div>';
   }
 
   function renderCrmDetail() {
@@ -15241,17 +15241,17 @@ function loadTicketThread(client, ticketId) {
         '<p class="portal-card-meta">' + esc(l.phone || '') + (l.source ? ' · ' + esc(l.source) : '') + ' · first heard ' + esc(crmWhen(l.created_at)) + '</p>' +
         (trim(l.need) ? '<p class="portal-card-issue">' + esc(l.need) + '</p>' : '') +
         '<div class="crm-card-actions">' + crmContactBtns(l.phone, l.email) +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="convert" data-crm-id="' + esc(l.id) + '">Convert to estimate</button>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="convert" data-crm-id="' + esc(l.id) + '">Convert To Estimate</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="close-detail">Close</button></div>' +
         '<div class="crm-field-grid">' +
         '<div class="portal-field"><label for="portal-crm-f-email">Email</label><input type="email" id="portal-crm-f-email" value="' + esc(l.email || '') + '" autocomplete="off" /></div>' +
         '<div class="portal-field"><label for="portal-crm-f-device">Device</label><input type="text" id="portal-crm-f-device" value="' + esc(l.device || '') + '" placeholder="e.g. iPhone 15 Pro" autocomplete="off" /></div>' +
-        '<div class="portal-field"><label for="portal-crm-f-owner">Owner (associate)</label><select id="portal-crm-f-owner">' + ownerOpts + '</select></div>' +
-        '<div class="portal-field"><label for="portal-crm-f-follow">Next follow-up</label><input type="datetime-local" id="portal-crm-f-follow" value="' + esc(dueVal) + '" /></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-owner">Owner (Associate)</label><select id="portal-crm-f-owner">' + ownerOpts + '</select></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-follow">Next Follow-Up</label><input type="datetime-local" id="portal-crm-f-follow" value="' + esc(dueVal) + '" /></div>' +
         '<div class="portal-field"><label for="portal-crm-f-stage">Stage</label><select id="portal-crm-f-stage">' + statusOptions(CRM_STAGES, st) + '</select></div>' +
-        '<div class="portal-field"><label for="portal-crm-f-lost">Lost reason</label><input type="text" id="portal-crm-f-lost" value="' + esc(l.lost_reason || '') + '" placeholder="Only if lost" autocomplete="off" /></div>' +
+        '<div class="portal-field"><label for="portal-crm-f-lost">Lost Reason</label><input type="text" id="portal-crm-f-lost" value="' + esc(l.lost_reason || '') + '" placeholder="Only if lost" autocomplete="off" /></div>' +
         '</div>' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="save-lead" data-crm-id="' + esc(l.id) + '">Save lead</button>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="save-lead" data-crm-id="' + esc(l.id) + '">Save Lead</button>' +
         '<h3 class="crm-subhead">Timeline</h3>' + crmTimelineHtml({ leadId: l.id, guestId: l.customer_id, email: l.email, phone: l.phone }) +
         '</div>' + crmActivityForm('lead:' + l.id);
     } else {
@@ -15429,8 +15429,8 @@ function loadTicketThread(client, ticketId) {
     { v: 'fas fa-star', n: 'Star' }
   ];
   var SETUP_DEVICE_KINDS = {
-    receipt_printer: { label: 'Receipt printer', icon: 'fas fa-print', printer: true },
-    label_printer: { label: 'Label printer', icon: 'fas fa-tag', printer: true },
+    receipt_printer: { label: 'Receipt Printer', icon: 'fas fa-print', printer: true },
+    label_printer: { label: 'Label Printer', icon: 'fas fa-tag', printer: true },
     ipad: { label: 'iPad', icon: 'fas fa-tablet-screen-button', printer: false },
     phone: { label: 'Phone', icon: 'fas fa-mobile-screen', printer: false },
     computer: { label: 'Computer', icon: 'fas fa-computer', printer: false },
@@ -15578,7 +15578,7 @@ function loadTicketThread(client, ticketId) {
       '<button class="portal-btn portal-btn-outline" type="button" data-gate-cancel>Cancel</button></p>' +
       '</div>' +
       '<p data-gate-alt hidden><button class="portal-btn portal-btn-outline" type="button" data-gate-setup hidden>Open Setup</button> ' +
-      '<button class="portal-btn portal-btn-outline" type="button" data-gate-retry hidden>Try again</button></p>' +
+      '<button class="portal-btn portal-btn-outline" type="button" data-gate-retry hidden>Try Again</button></p>' +
       '</div></div>';
   }
   function cabRowById(id) {
@@ -15943,7 +15943,7 @@ function loadTicketThread(client, ticketId) {
     var html = '<p class="portal-muted">Work through each topic in order: read the lessons, tap Done on each one, then pass the short quiz at the end of the topic. Your progress is yours — it saves as you go. ' + doneTopics + ' of ' + p.topics.length + ' topics complete.</p>' + cards;
     var gates = Array.isArray(p.promotions) ? p.promotions : [];
     if (gates.length) {
-      html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Promotion tests</h3></div>' +
+      html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Promotion Tests</h3></div>' +
         '<p class="portal-muted portal-small">Each step of the ladder has a test: scenario questions where you pick the best response, plus a few written questions you answer in your own words and a person reads. A test opens once the owner activates it, and turning one in never promotes anybody on its own.</p>' +
         gates.map(function (g) { return trainingGateCardHtml(r, g); }).join('');
     }
@@ -15958,7 +15958,7 @@ function loadTicketThread(client, ticketId) {
     }
     if (isAdminOrAbove()) trainingEnsureAll(r.id); /* OWN_ACCOUNT_TRAINING_2026_11_11 */
     if (isAdminOrAbove() && trainingAnySubmissions(r)) {
-      html += '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">Promotion submissions</p>' +
+      html += '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">Promotion Submissions</p>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-review="1">Review</button></div>' +
         '<p class="portal-card-meta">Promotion tests turned in and waiting on a person\u2019s read. Admin and above.</p></article>';
     }
@@ -15974,7 +15974,7 @@ function loadTicketThread(client, ticketId) {
         '<p class="portal-card-meta">' + esc(l.intro || '') + '</p></article>';
     }).join('');
     var allDone = st.done === st.total;
-    var quizCard = '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">Topic quiz</p>' +
+    var quizCard = '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">Topic Quiz</p>' +
       (allDone
         ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-quiz="1">' + (st.quiz ? 'Retake quiz' : 'Take the quiz') + '</button>'
         : '<span class="portal-muted portal-small">Finish every lesson to unlock</span>') +
@@ -15983,7 +15983,7 @@ function loadTicketThread(client, ticketId) {
         ? (st.quiz.passed ? 'Passed — best score ' + st.quiz.best + '%.' : 'Best score so far ' + st.quiz.best + '% — ' + TRAINING_PASS_PCT + '% passes.')
         : (t.quiz ? t.quiz.length : 0) + ' questions, drawn from the lessons above. ' + TRAINING_PASS_PCT + '% passes.') +
       '</p></article>';
-    return '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All topics</button></p>' +
+    return '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All Topics</button></p>' +
       '<div class="portal-panel-head"><h3 class="portal-h3">' + esc(t.title) + '</h3></div>' +
       trainingBar(st.pct) +
       '<p class="portal-card-meta">' + st.done + ' of ' + st.total + ' lessons done</p>' +
@@ -16012,8 +16012,8 @@ function loadTicketThread(client, ticketId) {
         '</div></div>';
     }
     var next = idx + 1 < t.lessons.length
-      ? '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-lesson="' + (idx + 1) + '">Next lesson</button>'
-      : '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topic">Back to the topic</button>';
+      ? '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-lesson="' + (idx + 1) + '">Next Lesson</button>'
+      : '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topic">Back To The Topic</button>';
     return '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topic"><i class="fas fa-arrow-left"></i> ' + esc(t.title) + '</button></p>' +
       '<div class="portal-panel-head"><h3 class="portal-h3">Lesson ' + (idx + 1) + ' of ' + t.lessons.length + ' \u2014 ' + esc(l.title) + '</h3></div>' +
       (l.intro ? '<p class="portal-muted">' + esc(l.intro) + '</p>' : '') +
@@ -16022,7 +16022,7 @@ function loadTicketThread(client, ticketId) {
       '<p style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">' +
       (doneIt
         ? '<span class="portal-muted"><i class="fas fa-check"></i> Lesson done</span>'
-        : '<button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-done="' + idx + '"><i class="fas fa-check"></i> Done \u2014 I read this lesson</button>') +
+        : '<button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-done="' + idx + '"><i class="fas fa-check"></i> Done \u2014 I Read This Lesson</button>') +
       next + '</p>' + trainingMsg(r.id);
   }
   function trainingQuizHtml(r, t, view) {
@@ -16041,7 +16041,7 @@ function loadTicketThread(client, ticketId) {
         '<p class="portal-muted">You scored ' + res.pct + '% (' + res.score + ' of ' + res.total + '). ' +
         (res.passed ? 'That passes — this topic\u2019s quiz is recorded as passed.' : 'Passing is ' + TRAINING_PASS_PCT + '% — re-read the lessons and retake it when you are ready.') + '</p>' +
         review +
-        '<p><button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-quiz="1">Retake quiz</button></p>' +
+        '<p><button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-quiz="1">Retake Quiz</button></p>' +
         trainingMsg(r.id);
     }
     var body = quiz.map(function (q, qi) {
@@ -16052,7 +16052,7 @@ function loadTicketThread(client, ticketId) {
       return '<article class="portal-card"><p class="portal-card-title">' + (qi + 1) + '. ' + esc(q.question) + '</p>' + opts + '</article>';
     }).join('');
     return head + '<p class="portal-muted">' + quiz.length + ' questions from the lessons. ' + TRAINING_PASS_PCT + '% passes.</p>' + body +
-      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-grade="1">Grade my quiz</button></p>' +
+      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-grade="1">Grade My Quiz</button></p>' +
       trainingMsg(r.id);
   }
   function trainingRender(id) {
@@ -16266,7 +16266,7 @@ function loadTicketThread(client, ticketId) {
     return '<article class="portal-card">' + top + btn + '</div><p class="portal-card-meta">' + meta + '</p></article>';
   }
   function trainingPromoHtml(r, g, view) {
-    var head = '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All topics</button></p>' +
+    var head = '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All Topics</button></p>' +
       '<div class="portal-panel-head"><h3 class="portal-h3">Promotion test \u2014 ' + esc(g.from) + ' \u2192 ' + esc(g.to) + '</h3></div>';
     var qs = Array.isArray(g.questions) ? g.questions : [];
     if (view.promoResult) {
@@ -16287,7 +16287,7 @@ function loadTicketThread(client, ticketId) {
         (res.passed ? 'That clears the ' + TRAINING_PASS_PCT + '% mark. ' : 'Passing is ' + TRAINING_PASS_PCT + '% \u2014 you can retake the test when you are ready. ') +
         'Your test is turned in and under review: a person reads the written answers, and a promotion is decided by a person, never by this screen.</p>' +
         review +
-        (res.passed ? '' : '<p><button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-promo="' + esc(g.id) + '">Retake the test</button></p>') +
+        (res.passed ? '' : '<p><button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-promo="' + esc(g.id) + '">Retake The Test</button></p>') +
         trainingMsg(r.id);
     }
     var choiceN = 0, extN = 0;
@@ -16307,7 +16307,7 @@ function loadTicketThread(client, ticketId) {
     return head +
       '<p class="portal-muted">' + choiceN + ' scenario questions \u2014 pick the best response; ' + TRAINING_PASS_PCT + '% passes that part. Then ' + extN + ' written questions \u2014 answer every one, in your own words, with no length limit. Turning it in puts it under review; nothing here promotes anybody on its own.</p>' +
       body +
-      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-promo-submit="' + esc(g.id) + '">Turn in my test</button></p>' +
+      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-promo-submit="' + esc(g.id) + '">Turn In My Test</button></p>' +
       trainingMsg(r.id);
   }
   function trainingPromoSubmit(id, g) {
@@ -16357,8 +16357,8 @@ function loadTicketThread(client, ticketId) {
     trainingRender(id);
   }
   function trainingFeedbackHtml(r, view) {
-    var head = '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All topics</button></p>' +
-      '<div class="portal-panel-head"><h3 class="portal-h3">Training feedback</h3></div>';
+    var head = '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All Topics</button></p>' +
+      '<div class="portal-panel-head"><h3 class="portal-h3">Training Feedback</h3></div>';
     if (view.feedbackDone) {
       return head + '<p class="portal-muted">Thank you \u2014 your feedback is in. It lands in the same feedback list the team reads, with your name on it.</p>' + trainingMsg(r.id);
     }
@@ -16372,7 +16372,7 @@ function loadTicketThread(client, ticketId) {
       box('worked', 'What worked?', 'The parts of the training that actually helped you learn the job.') +
       box('change', 'What should change?', 'Anything unclear, missing, or in the wrong order.') +
       box('else', 'Anything else?', 'Whatever is on your mind \u2014 about the training, the Hub, or the job.') +
-      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-feedback-submit="1">Send feedback</button></p>' +
+      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-feedback-submit="1">Send Feedback</button></p>' +
       trainingMsg(r.id);
   }
   function trainingFeedbackSubmit(id) {
@@ -16435,8 +16435,8 @@ function loadTicketThread(client, ticketId) {
     return false;
   }
   function trainingPromoReviewHtml(r) {
-    var head = '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All topics</button></p>' +
-      '<div class="portal-panel-head"><h3 class="portal-h3">Promotion submissions</h3></div>' +
+    var head = '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics"><i class="fas fa-arrow-left"></i> All Topics</button></p>' +
+      '<div class="portal-panel-head"><h3 class="portal-h3">Promotion Submissions</h3></div>' +
       '<p class="portal-muted">Newest first. The scenario part is scored; the written answers are each associate\u2019s own words, shown exactly as written. Reading them is the review \u2014 nothing here changes anybody\u2019s role.</p>';
     trainingEnsureAll(r.id); /* OWN_ACCOUNT_TRAINING_2026_11_11 */
     if (trainingAllState !== 'ready') {
@@ -16584,14 +16584,14 @@ function loadTicketThread(client, ticketId) {
   function practiceChecklist(run) {
     var f = run.fields;
     return [
-      { label: 'Guest name', ok: !!String(f.name).trim() },
+      { label: 'Guest Name', ok: !!String(f.name).trim() },
       { label: 'Email', ok: !!String(f.email).trim() },
       { label: 'Phone', ok: !!String(f.phone).trim() },
-      { label: 'Device type', ok: !!f.type },
+      { label: 'Device Type', ok: !!f.type },
       { label: 'Make', ok: !!String(f.brand).trim() },
       { label: 'Model', ok: !!String(f.model).trim() },
-      { label: 'What they need help with', ok: !!String(f.need).trim() },
-      { label: 'Member or not', ok: !!run.member,
+      { label: 'What They Need Help With', ok: !!String(f.need).trim() },
+      { label: 'Member Or Not', ok: !!run.member,
         note: run.member === 'member' ? 'Paid ATR One member \u2014 connects free.'
           : run.member === 'not' ? 'Not a paid member \u2014 the $24.99 first hour applies before the session ($49.99 for business).'
           : 'Pick one below.' }
@@ -16609,11 +16609,11 @@ function loadTicketThread(client, ticketId) {
     return run.charges.reduce(function (sum, c) { return sum + (Number(c.amount) || 0); }, 0);
   }
   function practiceDiscardBtn(id) {
-    return '<p style="margin-top:1rem;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(id) + '" data-training-practice="discard">Throw this run away</button></p>';
+    return '<p style="margin-top:1rem;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(id) + '" data-training-practice="discard">Throw This Run Away</button></p>';
   }
   function practiceTopicCardHtml(r) {
     var run = practiceRuns[r.id];
-    return '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">Practice it \u2014 a full run, start to finish</p>' +
+    return '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">Practice It \u2014 A Full Run, Start To Finish</p>' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="start">' + (run ? 'Continue your practice ticket' : 'Start a practice ticket') + '</button></div>' +
       '<p class="portal-card-meta">' + (run
         ? 'Your practice run is still here \u2014 pick it up where you left off. It never touches the real queue.'
@@ -16638,21 +16638,21 @@ function loadTicketThread(client, ticketId) {
       return '<li>' + (f[2] ? '\u2713' : '\u2717') + ' <strong>' + esc(f[0]) + ':</strong> ' + esc(f[1]) + '</li>';
     }).join('');
     var html = practiceBannerHtml() +
-      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topic"><i class="fas fa-arrow-left"></i> Practice Ticket topic</button></p>' +
-      '<div class="portal-panel-head"><h3 class="portal-h3">Practice ticket \u2014 step 1 of 3: read the message</h3></div>' +
-      '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">A new guest message</p>' +
+      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topic"><i class="fas fa-arrow-left"></i> Practice Ticket Topic</button></p>' +
+      '<div class="portal-panel-head"><h3 class="portal-h3">Practice Ticket \u2014 Step 1 Of 3: Read The Message</h3></div>' +
+      '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">A New Guest Message</p>' +
       '<span class="portal-badge portal-badge-service">Practice guest \u2014 made up</span></div>' +
       '<p style="white-space:pre-wrap;">' + esc(PRACTICE_SCENARIO.message) + '</p></article>' +
-      '<article class="portal-card"><p class="portal-card-title">Find the facts first</p>' +
+      '<article class="portal-card"><p class="portal-card-title">Find The Facts First</p>' +
       '<ul class="practice-check">' + factRows + '</ul>';
     if (!run.askedModel) {
       html += '<p class="portal-card-meta">The model is missing. Lesson one: ask for just that one thing, in a short, friendly reply \u2014 never guess a model.</p>' +
         '<p class="portal-card-meta">Your reply: \u201C' + esc(PRACTICE_SCENARIO.askReply) + '\u201D</p>' +
-        '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="ask-model">Send the reply and ask for the model</button></p>';
+        '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="ask-model">Send The Reply And Ask For The Model</button></p>';
     } else {
       html += '<p class="portal-card-meta">You asked for the one missing thing. She wrote back:</p>' +
         '<p style="white-space:pre-wrap;">\u201C' + esc(PRACTICE_SCENARIO.guestReply) + '\u201D</p>' +
-        '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="to-intake">Start the ticket <i class="fas fa-arrow-right"></i></button></p>';
+        '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="to-intake">Start The Ticket <i class="fas fa-arrow-right"></i></button></p>';
     }
     return html + '</article>' + practiceDiscardBtn(r.id) + trainingMsg(r.id);
   }
@@ -16662,23 +16662,23 @@ function loadTicketThread(client, ticketId) {
       return '<option value="' + esc(v) + '"' + (v === f.type ? ' selected' : '') + '>' + esc(v) + '</option>';
     }).join('');
     return practiceBannerHtml() +
-      '<div class="portal-panel-head"><h3 class="portal-h3">Practice ticket \u2014 step 2 of 3: make the ticket</h3></div>' +
+      '<div class="portal-panel-head"><h3 class="portal-h3">Practice Ticket \u2014 Step 2 Of 3: Make The Ticket</h3></div>' +
       '<p class="portal-muted">Same fields, same order as New Service Request. Fill them from the message \u2014 everything the guest told you goes on the ticket.</p>' +
-      '<article class="portal-card"><p class="portal-card-title">Her message, for reference</p>' +
+      '<article class="portal-card"><p class="portal-card-title">Her Message, For Reference</p>' +
       '<p class="portal-card-meta" style="white-space:pre-wrap;">' + esc(PRACTICE_SCENARIO.message) + '</p>' +
       (run.askedModel ? '<p class="portal-card-meta" style="white-space:pre-wrap;">Her reply: \u201C' + esc(PRACTICE_SCENARIO.guestReply) + '\u201D</p>' : '') +
       '</article>' +
-      '<div class="portal-field"><label for="pr-name">Guest name</label><input type="text" id="pr-name" value="' + esc(f.name) + '" autocomplete="off" /></div>' +
+      '<div class="portal-field"><label for="pr-name">Guest Name</label><input type="text" id="pr-name" value="' + esc(f.name) + '" autocomplete="off" /></div>' +
       '<div class="portal-field"><label for="pr-email">Email</label><input type="text" id="pr-email" value="' + esc(f.email) + '" autocomplete="off" /></div>' +
       '<div class="portal-field"><label for="pr-phone">Phone</label><input type="text" id="pr-phone" value="' + esc(f.phone) + '" autocomplete="off" /></div>' +
-      '<div class="portal-field"><label for="pr-address">Service address</label><input type="text" id="pr-address" value="' + esc(f.address) + '" autocomplete="off" /></div>' +
-      '<div class="portal-field"><label for="pr-type">Device type</label><select id="pr-type">' + typeOpts + '</select></div>' +
+      '<div class="portal-field"><label for="pr-address">Service Address</label><input type="text" id="pr-address" value="' + esc(f.address) + '" autocomplete="off" /></div>' +
+      '<div class="portal-field"><label for="pr-type">Device Type</label><select id="pr-type">' + typeOpts + '</select></div>' +
       '<div class="portal-field"><label for="pr-brand">Make</label><input type="text" id="pr-brand" value="' + esc(f.brand) + '" autocomplete="off" /></div>' +
       '<div class="portal-field"><label for="pr-model">Model</label><input type="text" id="pr-model" value="' + esc(f.model) + '" autocomplete="off" /></div>' +
-      '<div class="portal-field"><label for="pr-need">What they need help with</label><textarea id="pr-need" rows="3" style="width:100%;">' + esc(f.need) + '</textarea></div>' +
+      '<div class="portal-field"><label for="pr-need">What They Need Help With</label><textarea id="pr-need" rows="3" style="width:100%;">' + esc(f.need) + '</textarea></div>' +
       (run.err ? '<p class="portal-error">' + esc(run.err) + '</p>' : '') +
-      '<p style="display:flex;gap:0.6rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="create">Create the practice ticket</button>' +
-      '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="to-message">Back to the message</button></p>' +
+      '<p style="display:flex;gap:0.6rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="create">Create The Practice Ticket</button>' +
+      '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="to-message">Back To The Message</button></p>' +
       practiceDiscardBtn(r.id) + trainingMsg(r.id);
   }
   function practiceTicketHtml(r, run) {
@@ -16715,33 +16715,33 @@ function loadTicketThread(client, ticketId) {
       '<p class="portal-card-meta">Device: ' + esc(f.type) + ' \u00b7 ' + esc(f.brand) + ' \u00b7 ' + esc(f.model) + '</p>' +
       '<p class="portal-card-meta">What they need: ' + esc(f.need) + '</p></article>' +
       '<div class="portal-drawer-section"><h3>Status</h3>' +
-      '<div class="portal-status-row"><select id="pr-status" aria-label="Practice ticket status">' +
+      '<div class="portal-status-row"><select id="pr-status" aria-label="Practice Ticket Status">' +
       statusOptions(TICKET_DB_STATUSES, run.statusSel || run.status) + '</select>' +
-      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="save-status">Save status</button></div>' +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="save-status">Save Status</button></div>' +
       '<p class="portal-muted portal-small">Same status list as a real ticket. A virtual job still moves \u2014 move this one at least once.</p></div>' +
       '<div class="portal-drawer-section"><h3>Notes</h3>' + notesHtml +
-      '<div class="portal-field"><label for="pr-note">Add a note</label><textarea id="pr-note" rows="3" style="width:100%;" placeholder="Write what you did or found, like you would on a real ticket">' + esc(run.noteDraft) + '</textarea></div>' +
-      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="add-note">Add note</button></p></div>' +
-      '<div class="portal-drawer-section"><h3>Charges (practice)</h3>' + chargesHtml +
-      '<div class="portal-field"><label for="pr-charge-label">Charge label</label><input type="text" id="pr-charge-label" value="' + esc(run.chargeLabel) + '" placeholder="e.g. One-on-One first hour" autocomplete="off" /></div>' +
+      '<div class="portal-field"><label for="pr-note">Add A Note</label><textarea id="pr-note" rows="3" style="width:100%;" placeholder="Write what you did or found, like you would on a real ticket">' + esc(run.noteDraft) + '</textarea></div>' +
+      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="add-note">Add Note</button></p></div>' +
+      '<div class="portal-drawer-section"><h3>Charges (Practice)</h3>' + chargesHtml +
+      '<div class="portal-field"><label for="pr-charge-label">Charge Label</label><input type="text" id="pr-charge-label" value="' + esc(run.chargeLabel) + '" placeholder="e.g. One-on-One first hour" autocomplete="off" /></div>' +
       '<div class="portal-field"><label for="pr-charge-amount">Amount ($)</label><input type="text" id="pr-charge-amount" value="' + esc(run.chargeAmount) + '" placeholder="25" autocomplete="off" /></div>' +
-      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="add-charge">Add charge line</button></p>' +
+      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="add-charge">Add Charge Line</button></p>' +
       '<p class="portal-muted portal-small">Practice charges live on this screen only. They are never saved and never touch a real ticket, a receipt, or the money pages.</p></div>' +
-      '<div class="portal-drawer-section"><h3>Connect handoff checklist</h3>' +
+      '<div class="portal-drawer-section"><h3>Connect Handoff Checklist</h3>' +
       '<p class="portal-muted portal-small">All eight, every time, before Alfred can send the Connect link. Read the ticket back against the list:</p>' +
       '<ul class="practice-check">' + checkRows + '</ul>' +
-      '<div class="portal-field"><label for="pr-member">Member or not</label><select id="pr-member">' +
-      '<option value=""' + (run.member === '' ? ' selected' : '') + '>Pick one</option>' +
-      '<option value="member"' + (run.member === 'member' ? ' selected' : '') + '>Paid ATR One member</option>' +
-      '<option value="not"' + (run.member === 'not' ? ' selected' : '') + '>Not a paid member</option></select></div>' +
+      '<div class="portal-field"><label for="pr-member">Member Or Not</label><select id="pr-member">' +
+      '<option value=""' + (run.member === '' ? ' selected' : '') + '>Pick One</option>' +
+      '<option value="member"' + (run.member === 'member' ? ' selected' : '') + '>Paid ATR One Member</option>' +
+      '<option value="not"' + (run.member === 'not' ? ' selected' : '') + '>Not A Paid Member</option></select></div>' +
       (run.handedOff
         ? '<div class="portal-gate"><strong>Handed off.</strong> In Team Chat you posted: \u201CPractice ticket #' + esc(run.number) + ' is ready for its Connect link.\u201D And you told the guest, in plain words: \u201CAlfred will send your Connect link \u2014 open ATRG Connect in your account and type the code to start.\u201D</div>'
-        : '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="handoff">Hand off to Alfred</button></p>') +
+        : '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="handoff">Hand Off To Alfred</button></p>') +
       '</div>' +
-      '<div class="portal-drawer-section"><h3>Before you can finish</h3>' +
+      '<div class="portal-drawer-section"><h3>Before You Can Finish</h3>' +
       '<ul class="practice-check">' + progressRows + '</ul>' +
       (run.msg ? '<p class="portal-muted">' + esc(run.msg) + '</p>' : '') +
-      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="complete">Mark practice complete</button></p></div>' +
+      '<p><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="complete">Mark Practice Complete</button></p></div>' +
       practiceDiscardBtn(r.id) + trainingMsg(r.id);
     return html;
   }
@@ -16749,7 +16749,7 @@ function loadTicketThread(client, ticketId) {
     var d = practiceDone[r.id];
     if (!d) return trainingTopicsHtml(r, trainingProgram(r));
     return practiceBannerHtml() +
-      '<div class="portal-panel-head"><h3 class="portal-h3"><i class="fas fa-check"></i> Practice complete</h3></div>' +
+      '<div class="portal-panel-head"><h3 class="portal-h3"><i class="fas fa-check"></i> Practice Complete</h3></div>' +
       '<article class="portal-card"><p class="portal-card-title">You ran practice ticket #' + esc(d.number) + ' start to finish</p>' +
       '<ul class="practice-check">' +
       '<li>\u2713 Read the guest\u2019s message and asked for the one missing fact</li>' +
@@ -16759,8 +16759,8 @@ function loadTicketThread(client, ticketId) {
       '<li>\u2713 Added ' + d.charges + ' practice charge line' + (d.charges === 1 ? '' : 's') + ' ($' + Number(d.total || 0).toFixed(2) + ' \u2014 never saved)</li>' +
       '<li>\u2713 Finished the Connect handoff to Alfred</li></ul>' +
       '<p class="portal-card-meta">The run is cleared \u2014 every trace of it is gone, and the real queue never saw it. That is the whole point of the sandbox.</p></article>' +
-      '<p style="display:flex;gap:0.6rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics">Back to Tech Hub</button>' +
-      '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="start">Start another practice run</button></p>' +
+      '<p style="display:flex;gap:0.6rem;flex-wrap:wrap;"><button class="portal-btn portal-btn-primary" type="button" data-training-btn="' + esc(r.id) + '" data-training-back="topics">Back To Tech Hub</button>' +
+      '<button class="portal-btn portal-btn-outline" type="button" data-training-btn="' + esc(r.id) + '" data-training-practice="start">Start Another Practice Run</button></p>' +
       trainingMsg(r.id);
   }
   function practiceClick(id, btn) {
@@ -16895,8 +16895,8 @@ function loadTicketThread(client, ticketId) {
         (cfg.notes ? '<p class="portal-card-meta">' + esc(cfg.notes) + '</p>' : '');
       if (kind.printer) {
         html += '<p style="margin-top:0.5rem;">' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-setup-test="receipt"><i class="fas fa-print"></i> Print test receipt</button> ' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-setup-test="label"><i class="fas fa-tag"></i> Print test label</button></p>';
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-setup-test="receipt"><i class="fas fa-print"></i> Print Test Receipt</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-setup-test="label"><i class="fas fa-tag"></i> Print Test Label</button></p>';
       }
       return html + '</article>';
     }).join('');
@@ -16964,10 +16964,10 @@ function loadTicketThread(client, ticketId) {
   function cabLinkRowHtml(l) {
     l = l || {};
     return '<div class="portal-card" data-cab-link-row style="margin-bottom:0.5rem;">' +
-      '<div class="portal-field"><label>Box title *</label><input type="text" data-cab-link-title placeholder="e.g. FedEx" autocomplete="off" value="' + esc(l.title || '') + '"></div>' +
-      '<div class="portal-field"><label>Subtitle (optional)</label><input type="text" data-cab-link-sub placeholder="The small second line on the box" autocomplete="off" value="' + esc(l.sub || '') + '"></div>' +
-      '<div class="portal-field"><label>Web address (URL) *</label><input type="text" data-cab-link-url placeholder="e.g. https://www.fedex.com" autocomplete="off" value="' + esc(l.url || '') + '"></div>' +
-      '<p style="margin:0;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cab-link-remove><i class="fas fa-trash"></i> Remove box</button></p></div>';
+      '<div class="portal-field"><label>Box Title *</label><input type="text" data-cab-link-title placeholder="e.g. FedEx" autocomplete="off" value="' + esc(l.title || '') + '"></div>' +
+      '<div class="portal-field"><label>Subtitle (Optional)</label><input type="text" data-cab-link-sub placeholder="The small second line on the box" autocomplete="off" value="' + esc(l.sub || '') + '"></div>' +
+      '<div class="portal-field"><label>Web Address (URL) *</label><input type="text" data-cab-link-url placeholder="e.g. https://www.fedex.com" autocomplete="off" value="' + esc(l.url || '') + '"></div>' +
+      '<p style="margin:0;"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cab-link-remove><i class="fas fa-trash"></i> Remove Box</button></p></div>';
   }
   function cabFillLinkRows(links) {
     var box = $('portal-setup-cab-link-rows'); if (!box) return;
@@ -17479,7 +17479,7 @@ function loadTicketThread(client, ticketId) {
      * and (admin-or-above) the send / mark-verified controls.
      * Other tiers show nothing. */
     if (bvIsBusinessTier(m.tier)) {
-      html += '<div class="portal-drawer-section"><h3>Business verification</h3>' +
+      html += '<div class="portal-drawer-section"><h3>Business Verification</h3>' +
         '<p class="cust-prof-mem">Status: ' + bvChipHtml(m.businessVerified, m.verificationRequestedAt) + '</p>' +
         (m.verificationRequestedAt ? '<p class="portal-muted portal-small">Documents requested ' + esc(fmtDateTime(m.verificationRequestedAt)) + '.</p>' : '') +
         (m.businessVerified && m.businessVerifiedAt ? '<p class="portal-muted portal-small">Verified ' + esc(fmtDateTime(m.businessVerifiedAt)) + '.</p>' : '') +
@@ -17489,7 +17489,7 @@ function loadTicketThread(client, ticketId) {
     }
 
     if (pending.length) {
-      html += '<div class="portal-drawer-section"><h3>Changes waiting for approval</h3>' + pending.map(function (r) {
+      html += '<div class="portal-drawer-section"><h3>Changes Waiting For Approval</h3>' + pending.map(function (r) {
         return '<div class="cust-req-row">' + custChangeLines(r, null) +
           '<p class="portal-muted portal-small">Submitted by ' + esc(empNameCache[r.submitted_by] || 'an associate') + ' &middot; ' + esc(fmtDateTime(r.created_at)) + '</p>' +
           (owner
@@ -17506,9 +17506,9 @@ function loadTicketThread(client, ticketId) {
         return '<option value="' + k + '"' + (k === m.tier ? ' selected' : '') + '>' + esc(tr.name) + ' — ' + fmtMoney(tr.price) + '/mo</option>';
       }).join('');
       if (!atroneDisplayTier(m.tier)) opts = '<option value="' + esc(m.tier) + '" selected>' + esc(atroneDisplayName(m.tier)) + '</option>' + opts;
-      html += '<div class="portal-field"><label for="mem-edit-tier">Tier (correct it if it was recorded wrong)</label>' +
+      html += '<div class="portal-field"><label for="mem-edit-tier">Tier (Correct It If It Was Recorded Wrong)</label>' +
         '<select id="mem-edit-tier">' + opts + '</select></div>' +
-        '<p><button class="portal-btn portal-btn-outline" type="button" data-mem-tier-save="' + esc(m.id) + '">Save tier correction</button></p>';
+        '<p><button class="portal-btn portal-btn-outline" type="button" data-mem-tier-save="' + esc(m.id) + '">Save Tier Correction</button></p>';
     } else {
       html += '<p class="portal-muted portal-small">Tier: <strong>' + esc(tierText) + '</strong> — tier corrections are owner-only.</p>';
     }
@@ -17646,7 +17646,7 @@ function loadTicketThread(client, ticketId) {
 
   function bvButtonsHtml(membershipId, verified) {
     return '<p class="bv-actions">' +
-      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-bv-send="' + esc(membershipId) + '"><i class="fas fa-envelope"></i> Send verification email</button> ' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-bv-send="' + esc(membershipId) + '"><i class="fas fa-envelope"></i> Send Verification Email</button> ' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-bv-flip="' + esc(membershipId) + '">' + (verified ? 'Remove verification' : 'Mark verified') + '</button> ' +
       '<span class="portal-muted portal-small" id="bv-msg"></span></p>';
   }
@@ -17773,7 +17773,7 @@ function loadTicketThread(client, ticketId) {
     return '<div class="acct-form"><div class="portal-field"><label for="assoc-name-' + esc(a.id) + '">Name</label>' +
       '<input type="text" id="assoc-name-' + esc(a.id) + '" value="' + esc(a.name || '') + '" maxlength="60" autocomplete="off" /></div>' +
       '<div class="portal-card-actions">' +
-      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-assoc-name-save="' + esc(a.id) + '">Save name</button>' +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-assoc-name-save="' + esc(a.id) + '">Save Name</button>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-name-cancel="1">Cancel</button>' +
       '</div></div>';
   }
@@ -18130,7 +18130,7 @@ function loadTicketThread(client, ticketId) {
     }
     var sqRows = (finCache.squarePayments || []).filter(function (p) { return finInPeriod(finSquareDate(p, finCache.jobByTicket)); });
     if (sqRows.length) {
-      html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Square payments in this period</h3></div>' +
+      html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Square Payments In This Period</h3></div>' +
         '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Date</th><th>Guest</th><th>Kind</th><th>Gross</th><th>Tax</th><th>Fee</th><th>Landed</th></tr></thead><tbody>' +
         sqRows.slice(0, 25).map(function (p) {
           var d = new Date(p.paid_at);
@@ -18141,17 +18141,17 @@ function loadTicketThread(client, ticketId) {
         '</tbody></table></div>' +
         '<p class="portal-muted portal-small">Landed is gross minus the Square fee. Tax sits inside gross and is owed to the state, not revenue. Showing ' + Math.min(25, sqRows.length) + ' of ' + sqRows.length + ' payments.</p>';
     }
-    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Reconcile Square payments</h3></div>' +
+    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Reconcile Square Payments</h3></div>' +
       '<p class="portal-muted portal-small">Square payments made outside the portal — a link made by hand in the Square Dashboard, an ATR One subscription payment — do not reach Financials by themselves. Check Square for the ones we have not recorded yet, pick the ticket or membership, and record them. Amounts always come from Square, never from this screen.</p>' +
-      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-fin-reconcile><i class="fas fa-sync-alt"></i> Check Square for unrecorded payments</button></p>' +
+      '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-fin-reconcile><i class="fas fa-sync-alt"></i> Check Square For Unrecorded Payments</button></p>' +
       '<div data-fin-reconcile-box></div>';
     /* V174_FIN_MANUAL_ADD_2026_11_18 (Austin, Nov 18, 2026): Financials is editable — record a payment by hand. The ticket picker lists every ticket, completed ones included; the method writes the standard description string into ticket_charges.description (no payment_method column exists — see payment-method-strings.md). The record is a deposit_credit, the same kind the drawer cash / card / Square-app buttons write, so it lands in Financials and on the ticket the same way. */
-    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Record a payment manually</h3></div>' +
+    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Record A Payment Manually</h3></div>' +
       '<p class="portal-muted portal-small">A payment that came in outside the portal — cash in hand, a card run through the reader, the Square app — record it here against the ticket. It shows in Financials and on the ticket, and the receipt can be generated from the ticket afterwards.</p>' +
-      '<div class="portal-field"><label for="fin-manual-ticket">Ticket</label><select id="fin-manual-ticket" aria-label="Ticket"><option value="">Loading tickets\u2026</option></select></div>' +
-      '<div class="portal-field"><label for="fin-manual-amount">Amount received ($)</label><input type="number" id="fin-manual-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amount received" /></div>' +
-      '<div class="portal-field"><label for="fin-manual-method">How was it paid?</label><select id="fin-manual-method" aria-label="How was it paid?"><option value="Paid in cash">Paid in cash</option><option value="Paid by card">Paid by card</option><option value="Paid by Square app">Paid by Square app</option><option value="Paid in Venmo">Paid in Venmo</option></select></div>' +
-      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="fin-manual-go">Record payment</button> <span class="portal-muted portal-small" id="fin-manual-msg"></span></p>';
+      '<div class="portal-field"><label for="fin-manual-ticket">Ticket</label><select id="fin-manual-ticket" aria-label="Ticket"><option value="">Loading Tickets\u2026</option></select></div>' +
+      '<div class="portal-field"><label for="fin-manual-amount">Amount Received ($)</label><input type="number" id="fin-manual-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amount Received" /></div>' +
+      '<div class="portal-field"><label for="fin-manual-method">How was it paid?</label><select id="fin-manual-method" aria-label="How was it paid?"><option value="Paid in cash">Paid In Cash</option><option value="Paid by card">Paid By Card</option><option value="Paid by Square app">Paid By Square App</option><option value="Paid in Venmo">Paid In Venmo</option></select></div>' +
+      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="fin-manual-go">Record Payment</button> <span class="portal-muted portal-small" id="fin-manual-msg"></span></p>';
     /* V176_80_VENMO_LINK_2026_12_01 (Austin, Dec 1, 2026): the business Venmo profile link in Financials, next to manual payment recording — opens in a new tab. Staff-only view via the Financials gate above; no payment data passes through the link. */
     html += '<p><a class="portal-btn portal-btn-outline portal-btn-sm" href="https://www.venmo.com/u/austinstechrepairgroup" target="_blank" rel="noopener noreferrer"><i class="fas fa-money-bill-wave"></i> Venmo — @austinstechrepairgroup</a> <span class="portal-muted portal-small">Opens the business Venmo profile in a new tab.</span></p>';
     html += '<div id="fin-cash-drawer"></div>';
@@ -18164,8 +18164,8 @@ function loadTicketThread(client, ticketId) {
       '<p class="portal-muted portal-small">Collected so far: ' + esc(fmtMoney(t.collected)) + ' of ' + esc(fmtMoney(t.revenue)) + ' billed.</p>' +
       '</div></div>';
     var months = finMonths(finCache.charges, finCache.parts, finCache.jobByTicket);
-    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Last 6 months</h3></div>' +
-      '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Month</th><th>Revenue</th><th>Parts cost</th><th>Gross profit</th></tr></thead><tbody>' +
+    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Last 6 Months</h3></div>' +
+      '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Month</th><th>Revenue</th><th>Parts Cost</th><th>Gross Profit</th></tr></thead><tbody>' +
       months.map(function (m) {
         return '<tr><td>' + esc(m.label) + '</td><td>' + esc(fmtMoney(m.revenue)) + '</td><td>' + esc(fmtMoney(m.partsCost)) + '</td><td>' + esc(fmtMoney(m.revenue - m.partsCost)) + '</td></tr>';
       }).join('') +
@@ -18196,7 +18196,7 @@ function loadTicketThread(client, ticketId) {
     var owed = finTaxStillOwed(c.total, remitted);
     var vend = finTaxVendorStatus(finCache.businessFiles || null);
     var html = '';
-    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Sales tax — Ohio</h3></div>' +
+    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Sales Tax — Ohio</h3></div>' +
       '<p class="portal-muted portal-small">Business sales tax, from your own records. Collected is the sales-tax line on tickets; remitted is what you have sent to Ohio. What is still owed is collected minus remitted. All-time running totals — the period buttons above do not change these.</p>';
     html += '<div class="fin-cards">' +
       finCard('Sales tax collected', c.total) +
@@ -18204,7 +18204,7 @@ function loadTicketThread(client, ticketId) {
       '<div class="fin-card fin-card-owed"><p class="fin-card-label">Still owed to Ohio</p><p class="fin-card-value">' + esc(fmtMoney(owed)) + '</p></div>' +
       '</div>';
     if (c.rows.length) {
-      html += '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Ticket</th><th>Date</th><th>Tax line</th><th>Amount</th></tr></thead><tbody>' +
+      html += '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Ticket</th><th>Date</th><th>Tax Line</th><th>Amount</th></tr></thead><tbody>' +
         c.rows.map(function (r) {
           var code = String(r.ticket_id || '').slice(0, 8).toUpperCase();
           var jd = finCache.jobByTicket && finCache.jobByTicket[r.ticket_id];
@@ -18219,23 +18219,23 @@ function loadTicketThread(client, ticketId) {
     html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Vendor&rsquo;s license</h3></div>' +
       '<p>Status: <strong>' + esc(vend.status) + '</strong>' + (vend.number ? ' &mdash; ' + esc(vend.number) : ' &mdash; Austin will get the Ohio vendor&rsquo;s license.') + '</p>' +
       '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-fin-tax-goto-files>' + (vend.number ? 'Edit the license number in Business Files' : 'Add the license number in Business Files') + '</button></p>';
-    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Record sales tax remitted</h3></div>' +
+    html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Record Sales Tax Remitted</h3></div>' +
       '<p class="portal-muted portal-small">When you send sales tax to Ohio, record it here with the date and the confirmation or reference from the state. It lowers what is still owed above.</p>';
     if (finCache.taxRemitMissing) {
       html += '<p class="portal-error">Remittance records need the database step first (tax-business-files.sql) &mdash; nothing is saved yet.</p>';
     }
-    html += '<div class="portal-field"><label for="fin-tax-remit-amount">Amount remitted ($)</label><input type="number" id="fin-tax-remit-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amount remitted"' + (finCache.taxRemitMissing ? ' disabled' : '') + ' /></div>' +
-      '<div class="portal-field"><label for="fin-tax-remit-date">Date remitted</label><input type="date" id="fin-tax-remit-date" aria-label="Date remitted"' + (finCache.taxRemitMissing ? ' disabled' : '') + ' /></div>' +
-      '<div class="portal-field"><label for="fin-tax-remit-confirm">Confirmation / reference</label><input type="text" id="fin-tax-remit-confirm" placeholder="e.g. Ohio confirmation number" aria-label="Confirmation or reference"' + (finCache.taxRemitMissing ? ' disabled' : '') + ' /></div>' +
+    html += '<div class="portal-field"><label for="fin-tax-remit-amount">Amount Remitted ($)</label><input type="number" id="fin-tax-remit-amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amount Remitted"' + (finCache.taxRemitMissing ? ' disabled' : '') + ' /></div>' +
+      '<div class="portal-field"><label for="fin-tax-remit-date">Date Remitted</label><input type="date" id="fin-tax-remit-date" aria-label="Date Remitted"' + (finCache.taxRemitMissing ? ' disabled' : '') + ' /></div>' +
+      '<div class="portal-field"><label for="fin-tax-remit-confirm">Confirmation / Reference</label><input type="text" id="fin-tax-remit-confirm" placeholder="e.g. Ohio confirmation number" aria-label="Confirmation Or Reference"' + (finCache.taxRemitMissing ? ' disabled' : '') + ' /></div>' +
       '<div class="portal-field"><label for="fin-tax-remit-note">Note</label><input type="text" id="fin-tax-remit-note" placeholder="Optional note" aria-label="Note"' + (finCache.taxRemitMissing ? ' disabled' : '') + ' /></div>' +
-      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="fin-tax-remit-go"' + (finCache.taxRemitMissing ? ' disabled' : '') + '>Record remittance</button> <span class="portal-muted portal-small" id="fin-tax-remit-msg"></span></p>';
+      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="fin-tax-remit-go"' + (finCache.taxRemitMissing ? ' disabled' : '') + '>Record Remittance</button> <span class="portal-muted portal-small" id="fin-tax-remit-msg"></span></p>';
     var remits = finCache.taxRemittances || [];
     if (remits.length) {
-      html += '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Date</th><th>Amount</th><th>Confirmation / reference</th><th>Note</th><th></th></tr></thead><tbody>' +
+      html += '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Date</th><th>Amount</th><th>Confirmation / Reference</th><th>Note</th><th></th></tr></thead><tbody>' +
         remits.map(function (e) {
           var d = e.remitted_on ? new Date(String(e.remitted_on).slice(0, 10) + 'T12:00:00') : null;
           var when = (d && !isNaN(d.getTime())) ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-          return '<tr><td>' + esc(when) + '</td><td>' + esc(fmtMoney(e.amount)) + '</td><td>' + esc(e.confirmation || '') + '</td><td>' + esc(e.note || '') + '</td><td><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-fin-tax-del="' + esc(e.id) + '" aria-label="Remove this remittance">Remove</button></td></tr>';
+          return '<tr><td>' + esc(when) + '</td><td>' + esc(fmtMoney(e.amount)) + '</td><td>' + esc(e.confirmation || '') + '</td><td>' + esc(e.note || '') + '</td><td><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-fin-tax-del="' + esc(e.id) + '" aria-label="Remove This Remittance">Remove</button></td></tr>';
         }).join('') +
         '</tbody></table></div>' +
         '<p class="portal-muted portal-small">Remove takes a remittance back out — use it when a record was entered wrong, then record it again with the right figures.</p>';
@@ -18373,7 +18373,7 @@ function loadTicketThread(client, ticketId) {
       start += f;
       return s;
     }).join('');
-    return '<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="Donut chart of shop expenses by category">' +
+    return '<svg viewBox="0 0 200 200" width="190" height="190" role="img" aria-label="Donut Chart Of Shop Expenses By Category">' +
       '<circle cx="100" cy="100" r="80" fill="none" stroke="#EFE3CC" stroke-width="34"/>' + slices +
       '<text x="100" y="93" text-anchor="middle" class="fin-donut-label">Shop expenses</text>' +
       '<text x="100" y="119" text-anchor="middle" class="fin-donut-value">' + esc(fmtMoney(total)) + '</text></svg>';
@@ -18502,15 +18502,15 @@ function loadTicketThread(client, ticketId) {
     }
     html += '<div class="portal-field"><label for="bf-ein">EIN (Employer Identification Number)</label><input type="text" id="bf-ein" inputmode="text" autocomplete="off" placeholder="XX-XXXXXXX" value="' + val('ein') + '" aria-label="EIN"' + dis + ' /></div>' +
       '<div class="portal-field"><label for="bf-vendor-license">Ohio vendor&rsquo;s license number</label><input type="text" id="bf-vendor-license" autocomplete="off" placeholder="Not on file yet" value="' + val('vendor_license_number') + '" aria-label="Ohio vendor&rsquo;s license number"' + dis + ' /></div>' +
-      '<div class="portal-field"><label for="bf-tax-account">Ohio sales tax account number</label><input type="text" id="bf-tax-account" autocomplete="off" placeholder="Not on file yet" value="' + val('sales_tax_account_number') + '" aria-label="Ohio sales tax account number"' + dis + ' /></div>' +
-      '<div class="portal-field"><label for="bf-bank-name">Business bank</label><input type="text" id="bf-bank-name" autocomplete="off" value="' + val('bank_name', 'WPCU SimpleChoice Business Checking') + '" aria-label="Business bank"' + dis + ' /></div>' +
-      '<div class="portal-field"><label for="bf-square-account">Square account</label><input type="text" id="bf-square-account" autocomplete="off" placeholder="Not on file yet" value="' + val('square_account') + '" aria-label="Square account"' + dis + ' /></div>' +
-      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="bf-save"' + dis + '>Save business files</button> <span class="portal-muted portal-small" id="bf-msg"></span></p>';
+      '<div class="portal-field"><label for="bf-tax-account">Ohio Sales Tax Account Number</label><input type="text" id="bf-tax-account" autocomplete="off" placeholder="Not on file yet" value="' + val('sales_tax_account_number') + '" aria-label="Ohio Sales Tax Account Number"' + dis + ' /></div>' +
+      '<div class="portal-field"><label for="bf-bank-name">Business Bank</label><input type="text" id="bf-bank-name" autocomplete="off" value="' + val('bank_name', 'WPCU SimpleChoice Business Checking') + '" aria-label="Business Bank"' + dis + ' /></div>' +
+      '<div class="portal-field"><label for="bf-square-account">Square Account</label><input type="text" id="bf-square-account" autocomplete="off" placeholder="Not on file yet" value="' + val('square_account') + '" aria-label="Square Account"' + dis + ' /></div>' +
+      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="bf-save"' + dis + '>Save Business Files</button> <span class="portal-muted portal-small" id="bf-msg"></span></p>';
     html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Files</h3></div>' +
       '<p class="portal-muted portal-small">Attach the EIN letter and the vendor&rsquo;s license once you have them. Files are kept in the private documents store, same as ticket files.</p>';
-    html += '<div class="portal-field"><label for="bf-ein-file">EIN letter</label>' +
-      (r.ein_letter_path ? '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-bf-view="ein_letter_path">View EIN letter</button></p>' : '<p class="portal-muted portal-small">No EIN letter attached yet.</p>') +
-      '<input type="file" id="bf-ein-file" aria-label="EIN letter file"' + dis + ' /><p class="portal-muted portal-small" id="bf-ein-file-msg"></p></div>';
+    html += '<div class="portal-field"><label for="bf-ein-file">EIN Letter</label>' +
+      (r.ein_letter_path ? '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-bf-view="ein_letter_path">View EIN Letter</button></p>' : '<p class="portal-muted portal-small">No EIN letter attached yet.</p>') +
+      '<input type="file" id="bf-ein-file" aria-label="EIN Letter File"' + dis + ' /><p class="portal-muted portal-small" id="bf-ein-file-msg"></p></div>';
     html += '<div class="portal-field"><label for="bf-license-file">Vendor&rsquo;s license</label>' +
       (r.vendor_license_path ? '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-bf-view="vendor_license_path">View vendor&rsquo;s license</button></p>' : '<p class="portal-muted portal-small">No vendor&rsquo;s license attached yet.</p>') +
       '<input type="file" id="bf-license-file" aria-label="Vendor&rsquo;s license file"' + dis + ' /><p class="portal-muted portal-small" id="bf-license-file-msg"></p></div>';
@@ -18668,17 +18668,17 @@ function loadTicketThread(client, ticketId) {
       client.from('tickets').select('id, customer_name, status, created_at').neq('status', 'Completed').neq('status', 'Paid & Closed').order('created_at', { ascending: false }).limit(200)
         .then(function (res) {
           var tickets = res.error ? [] : (res.data || []);
-          var opts = '<option value="">Pick a ticket…</option>' + tickets.map(function (tk) {
+          var opts = '<option value="">Pick A Ticket…</option>' + tickets.map(function (tk) {
             var short = String(tk.id || '').slice(0, 8).toUpperCase();
             return '<option value="' + esc(tk.id) + '">' + esc(short + ' — ' + (tk.customer_name || 'Guest')) + '</option>';
           }).join('');
-          box.innerHTML = '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Date</th><th>Guest</th><th>Gross</th><th>Fee</th><th>Card</th><th>Record on</th><th></th></tr></thead><tbody>' +
+          box.innerHTML = '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Date</th><th>Guest</th><th>Gross</th><th>Fee</th><th>Card</th><th>Record On</th><th></th></tr></thead><tbody>' +
             payments.map(function (p, i) {
               var d = new Date(p.created_at);
               var when = isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
               var card = (p.card_brand || '') + (p.card_last4 ? ' ••' + p.card_last4 : '');
               return '<tr><td>' + esc(when) + '</td><td>' + esc(p.buyer_email || '') + '</td><td>' + esc(fmtMoney(p.gross)) + '</td><td>' + esc(fmtMoney(p.fee)) + '</td><td>' + esc(card) + '</td>' +
-                '<td><select data-fin-rec-kind="' + i + '"><option value="ticket">Ticket</option><option value="membership">ATR One membership</option></select> ' +
+                '<td><select data-fin-rec-kind="' + i + '"><option value="ticket">Ticket</option><option value="membership">ATR One Membership</option></select> ' +
                 '<select data-fin-rec-ticket="' + i + '">' + opts + '</select></td>' +
                 '<td><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-fin-rec-go="' + i + '">Record</button></td></tr>';
             }).join('') +
@@ -18691,7 +18691,7 @@ function loadTicketThread(client, ticketId) {
               var ticketSel = box.querySelector('[data-fin-rec-ticket="' + i + '"]');
               var kind = kindSel ? kindSel.value : 'ticket';
               var ticketId = ticketSel ? ticketSel.value : '';
-              if (kind === 'ticket' && !ticketId) { goBtn.textContent = 'Pick a ticket first'; return; }
+              if (kind === 'ticket' && !ticketId) { goBtn.textContent = 'Pick A Ticket First'; return; }
               goBtn.disabled = true;
               goBtn.textContent = 'Recording…';
               withClient(function (client2) {
@@ -18730,19 +18730,19 @@ function loadTicketThread(client, ticketId) {
     if (!sel || !go || go.getAttribute('data-wired') === '1') return;
     go.setAttribute('data-wired', '1');
     withClient(function (client) {
-      if (!client) { sel.innerHTML = '<option value="">Could not load tickets</option>'; return; }
+      if (!client) { sel.innerHTML = '<option value="">Could Not Load Tickets</option>'; return; }
       client.from('tickets').select('id, customer_name, device_type, brand, model, status').order('created_at', { ascending: false }).limit(200)
         .then(function (res) {
-          if (res.error || !res.data) { sel.innerHTML = '<option value="">Could not load tickets</option>'; return; }
+          if (res.error || !res.data) { sel.innerHTML = '<option value="">Could Not Load Tickets</option>'; return; }
           var rows = res.data || [];
           sel.innerHTML = rows.length
-            ? '<option value="">Pick a ticket\u2026</option>' + rows.map(function (tk) {
+            ? '<option value="">Pick A Ticket\u2026</option>' + rows.map(function (tk) {
                 var code = String(tk.id || '').slice(0, 8).toUpperCase();
                 var dev = [tk.device_type, tk.brand, tk.model].filter(function (x) { return x; }).join(' ') || 'Device';
                 return '<option value="' + esc(tk.id) + '">Ticket #' + esc(code) + ' \u2014 ' + esc(tk.customer_name || 'Guest') + ' \u2014 ' + esc(dev) + ' \u2014 ' + esc(tk.status || '') + '</option>';
               }).join('')
-            : '<option value="">No tickets yet</option>';
-        }).catch(function () { sel.innerHTML = '<option value="">Could not load tickets</option>'; });
+            : '<option value="">No Tickets Yet</option>';
+        }).catch(function () { sel.innerHTML = '<option value="">Could Not Load Tickets</option>'; });
     });
     go.addEventListener('click', function () {
       var ticketId = sel.value || '';
@@ -19074,13 +19074,13 @@ function loadTicketThread(client, ticketId) {
     html += '<p>Payroll — approved (final): <strong>' + esc(fmtMoney(pay.approved)) + '</strong> &middot; Payroll — awaiting approval: <strong>' + esc(fmtMoney(pay.pending)) + '</strong></p>';
     html += '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Processing &amp; bottom line</h3></div>';
     html += '<div class="fin-settings">' +
-      '<label>Card processing fee %<input type="number" id="fin-fee-pct" min="0" step="0.01" inputmode="decimal" placeholder="0" value="' + (pct > 0 ? esc(String(pct)) : '') + '"></label>' +
+      '<label>Card Processing Fee %<input type="number" id="fin-fee-pct" min="0" step="0.01" inputmode="decimal" placeholder="0" value="' + (pct > 0 ? esc(String(pct)) : '') + '"></label>' +
       '</div>' +
       '<p class="portal-muted portal-small">Your rate, kept on this device. Processing is the real Square fee where the payment is recorded in the Square ledger (' + esc(fmtMoney(actualFees)) + ' in this period). The % is only an estimate for card payments with no ledger row (' + esc(fmtMoney(estBase)) + ' of card payments in this period), identified from the payment notes, because the portal records how a payment was described, not a method field. The mileage rate lives in the Payroll panel now, with the rest of payroll.</p>';
     html += '<div class="portal-table-wrap"><table class="portal-table"><tbody>' +
-      '<tr><td>Collected (paid)</td><td>' + esc(fmtMoney(t.collected)) + '</td></tr>' +
-      '<tr><td>Payroll — approved</td><td>&minus;' + esc(fmtMoney(pay.approved)) + '</td></tr>' +
-      '<tr><td>Payroll — awaiting approval</td><td>&minus;' + esc(fmtMoney(pay.pending)) + '</td></tr>' +
+      '<tr><td>Collected (Paid)</td><td>' + esc(fmtMoney(t.collected)) + '</td></tr>' +
+      '<tr><td>Payroll — Approved</td><td>&minus;' + esc(fmtMoney(pay.approved)) + '</td></tr>' +
+      '<tr><td>Payroll — Awaiting Approval</td><td>&minus;' + esc(fmtMoney(pay.pending)) + '</td></tr>' +
       '<tr><td>Processing</td><td>&minus;' + esc(fmtMoney(processing)) + '</td></tr>' +
       '</tbody></table></div>';
     html += '<div class="fin-cards"><div class="fin-card fin-net-card"><p class="fin-card-label">Net for this period</p><p class="fin-card-value fin-net-value">' + esc(fmtMoney(net)) + '</p></div></div>';
@@ -19134,7 +19134,7 @@ function loadTicketThread(client, ticketId) {
     if (!pay.rows.length) {
       html += '<p class="portal-muted">No time logged in this period, so no payroll.</p>';
     } else {
-      html += '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Associate</th><th>Work hours</th><th>Rate</th><th>Work pay</th><th>Driving</th><th>Miles</th><th>Mileage pay</th></tr></thead><tbody>' +
+      html += '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Associate</th><th>Work Hours</th><th>Rate</th><th>Work Pay</th><th>Driving</th><th>Miles</th><th>Mileage Pay</th></tr></thead><tbody>' +
         pay.rows.map(function (g) {
           return '<tr><td>' + esc(g.name) + (g.isOwner ? ' (owner)' : '') + '</td>' +
             '<td>' + esc(fmtHours(g.workMs)) + '</td>' +
@@ -19166,7 +19166,7 @@ function loadTicketThread(client, ticketId) {
       html += '<p class="portal-muted portal-small">Approved payroll is final — ready for Friday pay. The rest is waiting on the Tuesday approval, on the Time cards below.</p>';
     }
     html += '<div class="fin-settings">' +
-      '<label>Mileage rate $ / mi (blank = IRS)<input type="number" id="fin-miles-rate" min="0" step="0.01" inputmode="decimal" placeholder="IRS rate" value="' + (ovr != null ? esc(String(ovr)) : '') + '"></label>' +
+      '<label>Mileage Rate $ / Mi (Blank = IRS)<input type="number" id="fin-miles-rate" min="0" step="0.01" inputmode="decimal" placeholder="IRS rate" value="' + (ovr != null ? esc(String(ovr)) : '') + '"></label>' +
       '</div>' +
       '<p class="portal-muted portal-small">Your mileage rate, kept on this device. It prices the driving entries here, on the time cards, and in the Financials totals.</p>';
     return html;
@@ -19354,7 +19354,7 @@ function loadTicketThread(client, ticketId) {
         seen[p.id] = true;
         html += '<option value="' + esc(p.id) + '"' + (p.id === cur ? ' selected' : '') + '>' + esc(p.name || 'Associate') + '</option>';
       });
-      if (cur && !seen[cur]) html += '<option value="' + esc(cur) + '" selected>Assigned (not in directory)</option>';
+      if (cur && !seen[cur]) html += '<option value="' + esc(cur) + '" selected>Assigned (Not In Directory)</option>';
       sel.innerHTML = html;
     };
     client.from('team_directory').select('id, name').order('name', { ascending: true }).limit(200)
@@ -20004,7 +20004,7 @@ function loadTicketThread(client, ticketId) {
    * no login row — or a login whose list call failed — gets a plain
    * note instead of controls. */
   function assocLoginSection(p) {
-    var out = '<div class="assoc-login-sec"><p class="assoc-login-head"><i class="fas fa-key"></i> Portal login</p>';
+    var out = '<div class="assoc-login-sec"><p class="assoc-login-head"><i class="fas fa-key"></i> Portal Login</p>';
     var s = p.login;
     if (!s) {
       out += '<p class="portal-muted portal-small">' +
@@ -20025,18 +20025,18 @@ function loadTicketThread(client, ticketId) {
     var open = !!(acctExpand && acctExpand.id === s.id);
     var form = '';
     if (open && acctExpand.mode === 'email') {
-      form = '<div class="acct-form"><div class="portal-field"><label for="acct-email-' + esc(s.id) + '">Login email</label>' +
+      form = '<div class="acct-form"><div class="portal-field"><label for="acct-email-' + esc(s.id) + '">Login Email</label>' +
         '<input type="email" id="acct-email-' + esc(s.id) + '" value="' + esc(s.email || '') + '" autocomplete="off" /></div>' +
         '<div class="portal-card-actions">' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-acct-email-save="' + esc(s.id) + '">Save login email</button>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-acct-email-save="' + esc(s.id) + '">Save Login Email</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-cancel="1">Cancel</button>' +
         '</div></div>';
     } else if (open && acctExpand.mode === 'password') {
-      form = '<div class="acct-form"><div class="portal-field"><label for="acct-pass-' + esc(s.id) + '">New password</label>' +
+      form = '<div class="acct-form"><div class="portal-field"><label for="acct-pass-' + esc(s.id) + '">New Password</label>' +
         '<span class="pw-wrap"><input type="password" id="acct-pass-' + esc(s.id) + '" placeholder="At least 8 characters" autocomplete="new-password" />' +
-        '<button class="pw-eye" type="button" data-acct-eye="acct-pass-' + esc(s.id) + '" aria-label="Show password"><i class="fas fa-eye"></i></button></span></div>' +
+        '<button class="pw-eye" type="button" data-acct-eye="acct-pass-' + esc(s.id) + '" aria-label="Show Password"><i class="fas fa-eye"></i></button></span></div>' +
         '<div class="portal-card-actions">' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-acct-pass-save="' + esc(s.id) + '">Set password</button>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-acct-pass-save="' + esc(s.id) + '">Set Password</button>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-cancel="1">Cancel</button>' +
         '</div></div>';
     }
@@ -20044,8 +20044,8 @@ function loadTicketThread(client, ticketId) {
       (s.created_at ? '<p class="portal-card-meta portal-muted">Login created ' + esc(fmtDate(s.created_at)) + '</p>' : '') +
       (canControl
         ? '<div class="portal-card-actions">' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-edit="' + esc(s.id) + '"><i class="fas fa-pen"></i> Edit login</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-pass="' + esc(s.id) + '"><i class="fas fa-key"></i> Set password</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-edit="' + esc(s.id) + '"><i class="fas fa-pen"></i> Edit Login</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-pass="' + esc(s.id) + '"><i class="fas fa-key"></i> Set Password</button>' +
           (isSelf
             ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" disabled title="You cannot deactivate your own account">Deactivate</button>'
             : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-ban="' + esc(s.id) + '"><i class="fas fa-' + (s.banned ? 'circle-check' : 'ban') + '"></i> ' + (s.banned ? 'Activate' : 'Deactivate') + '</button>') +
@@ -20067,18 +20067,18 @@ function loadTicketThread(client, ticketId) {
       } else if (mfaRow && mfaRow.enrolled) {
         out += '<p class="portal-card-meta"><i class="fas fa-circle-check"></i> Set up — a code is asked for after the password.</p>' +
           '<div class="portal-card-actions">' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-mfa-reset="' + esc(s.id) + '"><i class="fas fa-rotate-left"></i> Reset authenticator</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-mfa-reset="' + esc(s.id) + '"><i class="fas fa-rotate-left"></i> Reset Authenticator</button>' +
           '</div>';
       } else if (mfaRow && mfaRow.pending) {
         out += '<p class="portal-card-meta"><i class="fas fa-triangle-exclamation"></i> Setup was started but never finished.</p>' +
           '<div class="portal-card-actions">' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-mfa-reset="' + esc(s.id) + '"><i class="fas fa-rotate-left"></i> Reset authenticator</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-mfa-reset="' + esc(s.id) + '"><i class="fas fa-rotate-left"></i> Reset Authenticator</button>' +
           '</div>';
       } else {
         out += '<p class="portal-card-meta">Not set up.</p>';
         if (isSelf) {
           out += '<div class="portal-card-actions">' +
-            '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-acct-mfa-setup="1"><i class="fas fa-mobile-screen"></i> Set up my authenticator</button>' +
+            '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-acct-mfa-setup="1"><i class="fas fa-mobile-screen"></i> Set Up My Authenticator</button>' +
             '</div>';
         }
       }
@@ -20328,9 +20328,9 @@ function loadTicketThread(client, ticketId) {
    * re-renders so the card shows the new face at once, and
    * renderMyAvatarRow keeps Team Chat's own row in step. */
   function assocSelfPictureSection(a) {
-    return '<div class="assoc-owner-sec"><p class="assoc-owner-head"><i class="fas fa-camera"></i> Your picture</p>' +
+    return '<div class="assoc-owner-sec"><p class="assoc-owner-head"><i class="fas fa-camera"></i> Your Picture</p>' +
       '<div class="assoc-pay-row"><span class="assoc-pay-label">Profile picture<span class="assoc-pay-cur">Shown to the team and to guests</span></span>' +
-      '<span class="assoc-pay-edit"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-selfpic-change="' + esc(a.id) + '">Change my picture</button></span></div>' +
+      '<span class="assoc-pay-edit"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-selfpic-change="' + esc(a.id) + '">Change My Picture</button></span></div>' +
       '<p class="portal-small assoc-pay-msg" data-assoc-selfpic-msg="' + esc(a.id) + '"></p></div>';
   }
 
@@ -20479,7 +20479,7 @@ function loadTicketThread(client, ticketId) {
      * showing it (labeled) and prefilled with it, so pressing Save
      * is what lands it on employee_profiles.birthday for good. */
     var cur = a.birthday ? (fmtJobDate(a.birthday) || fmtDate(a.birthday)) : (gapDob ? (fmtJobDate(gapDob) || fmtDate(gapDob)) : '');
-    return '<div class="assoc-owner-sec"><p class="assoc-owner-head"><i class="fas fa-calendar"></i> Edit birthday</p>' +
+    return '<div class="assoc-owner-sec"><p class="assoc-owner-head"><i class="fas fa-calendar"></i> Edit Birthday</p>' +
       '<div class="assoc-pay-row"><span class="assoc-pay-label">Birthday<span class="assoc-pay-cur">' + (cur ? esc(cur) + (!a.birthday && gapDob ? ' (from onboarding)' : '') : 'Not set') + '</span></span>' +
       '<span class="assoc-pay-edit"><input type="date" aria-label="Birthday" data-assoc-bday-input="' + esc(a.id) + '" value="' + esc(assocBdayValue(a.birthday) || assocBdayValue(gapDob)) + '">' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-assoc-bday-save="' + esc(a.id) + '">Save</button>' +
@@ -20570,7 +20570,7 @@ function loadTicketThread(client, ticketId) {
     var targetRole = normRole(a.role);
     if (isAdminTier() && roleIsAdminOrAbove(targetRole)) return '';
     if (isCoSuperAdmin() && targetRole === 'super_admin') return '';
-    var out = '<div class="assoc-owner-sec"><p class="assoc-owner-head"><i class="fas fa-lock"></i> Management only</p>';
+    var out = '<div class="assoc-owner-sec"><p class="assoc-owner-head"><i class="fas fa-lock"></i> Management Only</p>';
     /* PORTAL_ADMIN_CONTROLS_2026_11_04 (Austin, Nov 4, 2026): the
      * role can be changed right here. It used to be written once,
      * at account creation, and never again — if someone's role
@@ -20592,7 +20592,7 @@ function loadTicketThread(client, ticketId) {
       out += '<div class="assoc-pay-row"><span class="assoc-pay-label">Role<span class="assoc-pay-cur">' + esc(roleLabel(a.role)) + '</span></span>' +
         '<span class="assoc-pay-edit"><select aria-label="Role" data-assoc-role-select="' + esc(a.id) + '">' +
         optHtml + '</select>' +
-        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-assoc-role-save="' + esc(a.id) + '">Save role</button></span></div>' +
+        '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-assoc-role-save="' + esc(a.id) + '">Save Role</button></span></div>' +
         '<p class="portal-small assoc-pay-msg" data-assoc-role-msg="' + esc(a.id) + '"></p>';
     }
     /* AVATARS_2026_11_03: owner moderation for the portrait —
@@ -20610,8 +20610,8 @@ function loadTicketThread(client, ticketId) {
      * account-control ceilings (canControlAccount). */
     if (assocAvatarKnown && canControlAccount(a.role)) {
       out += '<div class="assoc-pay-row"><span class="assoc-pay-label">Profile picture<span class="assoc-pay-cur">Shown to the team and to guests</span></span>' +
-        '<span class="assoc-pay-edit"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-avatar-change="' + esc(a.id) + '">Change picture</button>' +
-        (assocAvatarById[a.id] ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-avatar-remove="' + esc(a.id) + '">Remove picture</button>' : '') + '</span></div>' +
+        '<span class="assoc-pay-edit"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-avatar-change="' + esc(a.id) + '">Change Picture</button>' +
+        (assocAvatarById[a.id] ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-avatar-remove="' + esc(a.id) + '">Remove Picture</button>' : '') + '</span></div>' +
         '<p class="portal-small assoc-pay-msg" data-assoc-avatar-msg="' + esc(a.id) + '"></p>';
     }
     /* PORTAL_ROLE_LADDER_2026_11_04: the pay-rate EDITOR is money
@@ -20629,7 +20629,7 @@ function loadTicketThread(client, ticketId) {
       }
       out += '<div class="assoc-pay-row"><span class="assoc-pay-label">Pay rate' +
         '<span class="assoc-pay-cur">' + payCur + '</span></span>' +
-        '<span class="assoc-pay-edit"><input type="number" min="0" step="0.01" inputmode="decimal" placeholder="$ / hr" aria-label="Pay rate in dollars per hour" data-assoc-pay-input="' + esc(a.id) + '" value="' + (has ? esc(String(Number(a.pay_rate))) : '') + '">' +
+        '<span class="assoc-pay-edit"><input type="number" min="0" step="0.01" inputmode="decimal" placeholder="$ / hr" aria-label="Pay Rate In Dollars Per Hour" data-assoc-pay-input="' + esc(a.id) + '" value="' + (has ? esc(String(Number(a.pay_rate))) : '') + '">' +
         '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-assoc-pay-save="' + esc(a.id) + '">Save</button></span></div>' +
         '<p class="portal-small assoc-pay-msg" data-assoc-pay-msg="' + esc(a.id) + '"></p>';
     }
@@ -20643,14 +20643,14 @@ function loadTicketThread(client, ticketId) {
       var homeCur = homeVal ? esc(homeVal) : 'Not set';
       if (!homeVal && ob && trim(ob.address)) homeCur = esc(trim(ob.address)) + ' <span class="portal-muted">(from onboarding)</span>';
       out += '<div class="assoc-pay-row"><span class="assoc-pay-label">Home address<span class="assoc-pay-cur">' + homeCur + '</span></span>' +
-        '<span class="assoc-pay-edit"><input type="text" placeholder="Street, City, State ZIP" aria-label="Home address" data-assoc-home-input="' + esc(a.id) + '" value="' + esc(homeVal) + '">' +
+        '<span class="assoc-pay-edit"><input type="text" placeholder="Street, City, State ZIP" aria-label="Home Address" data-assoc-home-input="' + esc(a.id) + '" value="' + esc(homeVal) + '">' +
         '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-assoc-home-save="' + esc(a.id) + '">Save</button></span></div>' +
         '<p class="portal-small assoc-pay-msg" data-assoc-home-msg="' + esc(a.id) + '"></p>';
     }
     var t = assocTimeCache[a.id];
     out += '<div class="assoc-time" data-assoc-time="' + esc(a.id) + '">' +
       (t && !t.loading ? assocTimeHtml(t) : '<p class="portal-muted portal-small">Loading time&hellip;</p>') + '</div>';
-    out += '<p class="assoc-timecard-row"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-timecard="' + esc(a.id) + '"><i class="fas fa-clock"></i> View time card</button></p>';
+    out += '<p class="assoc-timecard-row"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-timecard="' + esc(a.id) + '"><i class="fas fa-clock"></i> View Time Card</button></p>';
     out += '</div>';
     return out;
   }
@@ -20658,7 +20658,7 @@ function loadTicketThread(client, ticketId) {
   function assocTimeHtml(t) {
     var line;
     if (t.open) {
-      line = '<p class="assoc-time-line"><strong>On the clock</strong> since ' +
+      line = '<p class="assoc-time-line"><strong>On The Clock</strong> since ' +
         esc(t.open.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' &middot; ' +
         esc(t.open.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '</p>';
     } else {
@@ -20892,7 +20892,7 @@ function loadTicketThread(client, ticketId) {
        * (isAdminOrAbove — super_admin / co_super_admin / admin).
        * The Office channel and DM channels never get one. */
       var del = (ch.kind === 'group' && isAdminOrAbove())
-        ? '<button class="teamchat-chan teamchat-chan-del" type="button" data-tc-del="' + esc(ch.id) + '" title="Delete channel" aria-label="Delete channel"><i class="fas fa-trash"></i></button>'
+        ? '<button class="teamchat-chan teamchat-chan-del" type="button" data-tc-del="' + esc(ch.id) + '" title="Delete channel" aria-label="Delete Channel"><i class="fas fa-trash"></i></button>'
         : '';
       return '<button class="teamchat-chan' + (ch.id === teamChatOpenId ? ' teamchat-chan-active' : '') + '" type="button" data-tc-open="' + esc(ch.id) + '">' +
         '<i class="fas ' + icon + '"></i> ' + esc(ch.label || ch.name || 'Chat') + '</button>' + del;
@@ -21568,7 +21568,7 @@ function loadTicketThread(client, ticketId) {
     box.innerHTML = open.msgs.map(function (m) {
       var who = m.sender === 'tech' ? 'Tech' : (m.sender === 'bot' ? 'Assistant' : (m.sender === 'auto' ? 'Auto-reply' : 'Guest'));
       var msgCls = m.sender === 'tech' ? 'tech' : (m.sender === 'bot' ? 'bot' : (m.sender === 'auto' ? 'auto' : 'customer'));
-      var del = m.id ? '<button class="portal-msg-del" type="button" data-gc-del="' + esc(m.id) + '" aria-label="Delete this message from the thread">&times;</button>' +
+      var del = m.id ? '<button class="portal-msg-del" type="button" data-gc-del="' + esc(m.id) + '" aria-label="Delete This Message From The Thread">&times;</button>' +
         '<div class="portal-msg-del-confirm" data-gc-del-confirm="' + esc(m.id) + '" hidden>' +
         '<p>Delete this message from the thread? It cannot unsend a text that already went out.</p>' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-gc-del-yes="' + esc(m.id) + '">Delete</button> ' +
@@ -21927,7 +21927,7 @@ function loadTicketThread(client, ticketId) {
         q = client.from('portal_setup_items').update({ config: cfg }).eq('id', row.id);
       } else {
         q = client.from('portal_setup_items').insert({
-          template: 'remote-apps', label: 'ATRG Remote toolbox', icon: 'fas fa-toolbox',
+          template: 'remote-apps', label: 'ATRG Remote Toolbox', icon: 'fas fa-toolbox',
           url: null, location: 'associates', active: true, sort: 0, config: { apps: apps }
         });
       }
@@ -22084,7 +22084,7 @@ function loadTicketThread(client, ticketId) {
         var codeEl = $('portal-virtual-code');
         if (codeEl) codeEl.textContent = res.code;
         var expEl = $('portal-virtual-expiry');
-        if (expEl && res.expires_at) expEl.textContent = 'Good until ' + new Date(res.expires_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' today. It works once.';
+        if (expEl && res.expires_at) expEl.textContent = 'Good Until ' + new Date(res.expires_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' today. It works once.';
         renderVirtualList();
       });
     });
@@ -22287,12 +22287,12 @@ function loadTicketThread(client, ticketId) {
         /* PORTAL_TIER_SET_FINISH_2026_11_02: the card affordance reads
          * "View details" — the RepairQ pattern (the ticket card says
          * "View details", and inside, an "Edit details" button). */
-        '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cust-profile="' + esc(c.id) + '"><i class="fas fa-id-card"></i> Open profile</button> ' +
+        '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cust-profile="' + esc(c.id) + '"><i class="fas fa-id-card"></i> Open Profile</button> ' +
         /* PORTAL_CRUD_BATCH_A_2026_11_05: the Delete customer button
          * used to render for EVERY role. Deletes now sit with Admin
          * and above, so only they see it (and deleteCustomer()
          * re-checks the tier before doing anything). */
-        (isAdminOrAbove() ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cust-delete="' + esc(c.id) + '">Delete guest</button> ' : '') +
+        (isAdminOrAbove() ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cust-delete="' + esc(c.id) + '">Delete Guest</button> ' : '') +
         '<span class="portal-muted portal-small" data-cust-delete-msg="' + esc(c.id) + '"></span></p>' +
         '</article>';
     }).join('');
@@ -22387,8 +22387,8 @@ function loadTicketThread(client, ticketId) {
     var mo = months.map(function (m) { return '<option value="' + m + '"' + (m === mm ? ' selected' : '') + '>' + m + '</option>'; }).join('');
     var dy = '';
     for (var d = 1; d <= 31; d++) { var v = d < 10 ? '0' + d : String(d); dy += '<option value="' + v + '"' + (v === dd ? ' selected' : '') + '>' + d + '</option>'; }
-    return '<select data-bday-month="' + esc(c.id) + '" aria-label="Birth month"><option value="">Month</option>' + mo + '</select> ' +
-      '<select data-bday-day="' + esc(c.id) + '" aria-label="Birth day"><option value="">Day</option>' + dy + '</select>';
+    return '<select data-bday-month="' + esc(c.id) + '" aria-label="Birth Month"><option value="">Month</option>' + mo + '</select> ' +
+      '<select data-bday-day="' + esc(c.id) + '" aria-label="Birth Day"><option value="">Day</option>' + dy + '</select>';
   }
 
   function deleteCustomer(customerId) {
@@ -22442,19 +22442,19 @@ function loadTicketThread(client, ticketId) {
     toggle.id = 'portal-cust-add-toggle';
     toggle.className = 'tk-acc-head';
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.innerHTML = '<span class="tk-acc-title"><i class="fas fa-user-plus"></i> Add guest</span><span class="tk-acc-hint"></span><i class="fas fa-chevron-down tk-acc-chev" aria-hidden="true"></i>';
+    toggle.innerHTML = '<span class="tk-acc-title"><i class="fas fa-user-plus"></i> Add Guest</span><span class="tk-acc-hint"></span><i class="fas fa-chevron-down tk-acc-chev" aria-hidden="true"></i>';
     var form = document.createElement('form');
     form.id = 'portal-cust-add-form';
     form.className = 'p2-form';
     form.setAttribute('autocomplete', 'off');
     form.hidden = true; /* V173_ADD_GUEST_COLLAPSED_2026_11_18: closed by default — the guest list is what shows first. */
     form.innerHTML =
-      '<p class="portal-card-title" style="margin:0 0 0.5rem;"><i class="fas fa-user-plus"></i> Add guest</p>' +
+      '<p class="portal-card-title" style="margin:0 0 0.5rem;"><i class="fas fa-user-plus"></i> Add Guest</p>' +
       '<div class="portal-field"><label for="portal-cust-add-name">Name</label><input id="portal-cust-add-name" type="text" placeholder="Guest name" /></div>' +
       '<div class="portal-field"><label for="portal-cust-add-phone">Phone</label><input id="portal-cust-add-phone" type="tel" placeholder="(937) 555-0100" /></div>' +
       '<div class="portal-field"><label for="portal-cust-add-email">Email</label><input id="portal-cust-add-email" type="email" placeholder="name@example.com" /></div>' +
-      '<div class="portal-field"><label for="portal-cust-add-address">Address <span class="portal-muted">(optional)</span></label><input id="portal-cust-add-address" type="text" placeholder="Street, city, ZIP" /></div>' +
-      '<p style="margin:0.5rem 0 0;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="submit"><i class="fas fa-plus"></i> Add guest</button> ' +
+      '<div class="portal-field"><label for="portal-cust-add-address">Address <span class="portal-muted">(Optional)</span></label><input id="portal-cust-add-address" type="text" placeholder="Street, city, ZIP" /></div>' +
+      '<p style="margin:0.5rem 0 0;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="submit"><i class="fas fa-plus"></i> Add Guest</button> ' +
       '<span class="portal-muted portal-small" id="portal-cust-add-msg"></span></p>';
     list.parentNode.insertBefore(toggle, list);
     list.parentNode.insertBefore(form, list);
@@ -22906,7 +22906,7 @@ function loadTicketThread(client, ticketId) {
       ['Address', valOrDash(cust.address)],
       ['Birthday', esc(bdayDisplay(cust.birthday))],
       ['Guest since', esc(fmtDate(cust.created_at))]
-    ]) + '<p style="margin:.5rem 0 0"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="cust-prof-docs-btn"><i class="fas fa-folder-open"></i> View documents in Records</button></p>' + '</div>';
+    ]) + '<p style="margin:.5rem 0 0"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="cust-prof-docs-btn"><i class="fas fa-folder-open"></i> View Documents In Records</button></p>' + '</div>';
 
     /* PORTAL_TIER_SET_FINISH_2026_11_02: ATR One status on the
      * profile (Austin, Nov 2, 2026) — the same customer_memberships
@@ -22943,11 +22943,11 @@ function loadTicketThread(client, ticketId) {
 
     /* Austin's language rule: this total is "Repair investments" —
      * the word for what a customer puts into ATRG is "invested". */
-    html += '<div class="portal-drawer-section"><h3>Repair investments</h3>' +
+    html += '<div class="portal-drawer-section"><h3>Repair Investments</h3>' +
       '<p class="cust-prof-invest">' + esc(fmtMoney(totalInvested)) + '</p>' +
       '<p class="portal-muted portal-small">Total invested with us across ' + tickets.length + ' repair' + (tickets.length === 1 ? '' : 's') + '.</p></div>';
 
-    html += '<div class="portal-drawer-section"><h3>Repair history</h3>';
+    html += '<div class="portal-drawer-section"><h3>Repair History</h3>';
     if (!tickets.length) {
       html += '<p class="portal-muted">No repairs on file yet.</p>';
     } else {
@@ -23004,13 +23004,13 @@ function loadTicketThread(client, ticketId) {
      * the adjustment (public.points_adjustments; the SQL ships staged
      * with this build, NOT run yet). Guests never see this control. */
     if (owner) {
-      html += '<div class="portal-drawer-section"><h3>Add points</h3>' +
+      html += '<div class="portal-drawer-section"><h3>Add Points</h3>' +
         '<p class="portal-muted portal-small">Current balance: <strong id="cust-prof-points-balance">Loading…</strong></p>' +
-        '<div class="portal-field"><label for="cust-prof-points-amount">Points to add</label>' +
+        '<div class="portal-field"><label for="cust-prof-points-amount">Points To Add</label>' +
         '<input type="number" id="cust-prof-points-amount" min="1" step="1" inputmode="numeric" placeholder="e.g. 50" /></div>' +
         '<div class="portal-field"><label for="cust-prof-points-reason">Reason</label>' +
         '<input type="text" id="cust-prof-points-reason" placeholder="e.g. Goodwill — late part" autocomplete="off" /></div>' +
-        '<p><button class="portal-btn" type="button" id="cust-prof-points-save">Save points</button> ' +
+        '<p><button class="portal-btn" type="button" id="cust-prof-points-save">Save Points</button> ' +
         '<span class="portal-muted portal-small" id="cust-prof-points-msg"></span></p>' +
         '<div id="cust-prof-points-log"><p class="portal-muted portal-small">Loading recent adjustments…</p></div>' +
         '</div>';
@@ -23021,7 +23021,7 @@ function loadTicketThread(client, ticketId) {
      * claims staff filed for them by call, text, or email. */
     var wreqs = warrantyReqs || [];
     if (wreqs.length) {
-      html += '<div class="portal-drawer-section"><h3>Warranty requests</h3>';
+      html += '<div class="portal-drawer-section"><h3>Warranty Requests</h3>';
       html += wreqs.map(function (r) {
         var tk = null;
         (tickets || []).forEach(function (t) { if (String(t.id) === String(r.ticket_id)) tk = t; });
@@ -23037,7 +23037,7 @@ function loadTicketThread(client, ticketId) {
     }
 
     if (pending.length) {
-      html += '<div class="portal-drawer-section"><h3>Changes waiting for approval</h3>' + pending.map(function (r) {
+      html += '<div class="portal-drawer-section"><h3>Changes Waiting For Approval</h3>' + pending.map(function (r) {
         return '<div class="cust-req-row">' + custChangeLines(r, cust) +
           '<p class="portal-muted portal-small">Submitted by ' + esc(empNameCache[r.submitted_by] || 'an associate') + ' · ' + esc(fmtDateTime(r.created_at)) + '</p>' +
           /* Austin correction, Nov 2, 2026: no approve/reject here — Requests is the single landing spot for decisions. The profile only shows that a change is waiting. */
@@ -23055,19 +23055,19 @@ function loadTicketThread(client, ticketId) {
      * info, the birthday (folded in here — no separate birthday
      * editor), and the ATR One membership controls. */
     html += '<div class="portal-drawer-section">' +
-      '<p style="margin:0"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="cust-prof-edit-btn"><i class="fas fa-pen"></i> Edit details</button></p>' +
+      '<p style="margin:0"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="cust-prof-edit-btn"><i class="fas fa-pen"></i> Edit Details</button></p>' +
       '<div id="cust-prof-edit-form" hidden>' +
       '<h3>' + (owner ? 'Edit contact info' : 'Suggest a change') + '</h3>' +
       CUST_EDIT_FIELDS.map(function (f) {
         return '<div class="portal-field"><label for="cust-prof-' + f.key + '">' + esc(f.label) + '</label>' +
           '<input type="' + f.type + '" id="cust-prof-' + f.key + '" value="' + esc(cust[f.key] || '') + '" /></div>';
       }).join('') +
-      '<div class="portal-field"><label>Birthday (month and day only)</label><div>' + bdaySelects(cust) + '</div></div>' +
-      '<div class="portal-field"><label for="cust-prof-mem">ATR One member</label>' +
+      '<div class="portal-field"><label>Birthday (Month And Day Only)</label><div>' + bdaySelects(cust) + '</div></div>' +
+      '<div class="portal-field"><label for="cust-prof-mem">ATR One Member</label>' +
       '<select id="cust-prof-mem"><option value="no">No</option><option value="yes">Yes</option></select></div>' +
-      '<div class="portal-field"><label for="cust-prof-mem-tier">ATR One tier</label>' +
+      '<div class="portal-field"><label for="cust-prof-mem-tier">ATR One Tier</label>' +
       '<select id="cust-prof-mem-tier">' +
-      '<option value="" selected>Not a member \u2014 no tier</option>' +
+      '<option value="" selected>Not A Member \u2014 No Tier</option>' +
       Object.keys(ATRONE_TIERS).map(function (k) {
         var tr = ATRONE_TIERS[k];
         return '<option value="' + k + '">' + esc(tr.name) + ' — ' + esc(fmtMoney(tr.price)) + '/mo</option>';
@@ -23484,16 +23484,16 @@ function loadTicketThread(client, ticketId) {
       return '<tr><td>' + esc(p.product_name || '—') + '</td><td>' + esc(p.category || '—') + '</td><td>' +
         esc(p.supplier || '—') + '</td><td>' + esc(p.supplier_sku || '—') + '</td><td>' + esc(fmtMoney(p.cost)) +
         '</td><td>' + esc(fmtMoney(p.retail_price)) + '</td>' +
-        '<td><select class="p3-mini-select" data-inv-loc="' + esc(p.id) + '" aria-label="Stock location">' + locOpts + '</select></td>' +
+        '<td><select class="p3-mini-select" data-inv-loc="' + esc(p.id) + '" aria-label="Stock Location">' + locOpts + '</select></td>' +
         '<td class="' + (low ? 'portal-stock-low' : 'portal-stock-ok') + '">' +
-        '<button class="p3-qty-btn" type="button" data-inv-dec="' + esc(p.id) + '" aria-label="Decrease stock">&minus;</button> ' +
+        '<button class="p3-qty-btn" type="button" data-inv-dec="' + esc(p.id) + '" aria-label="Decrease Stock">&minus;</button> ' +
         esc(String(p.stock_qty == null ? '—' : p.stock_qty)) + (low ? ' (low)' : '') +
-        ' <button class="p3-qty-btn" type="button" data-inv-inc="' + esc(p.id) + '" aria-label="Increase stock">+</button></td>' +
+        ' <button class="p3-qty-btn" type="button" data-inv-inc="' + esc(p.id) + '" aria-label="Increase Stock">+</button></td>' +
         '<td class="p3-inv-actions">' +
         /* PORTAL_PARTS_TO_INVENTORY_2026_11_02: one-tap reorder, only when a link is saved */
         (trim(p.reorder_url || '') ? '<a class="portal-btn portal-btn-outline portal-btn-sm" href="' + esc(p.reorder_url) + '" target="_blank" rel="noopener">Reorder</a> ' : '') +
         /* PORTAL_INV_SCAN_2026_11_02 (attach to repair): disabled at zero — the panel already shows the count at 0 (low) */
-        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-inv-attach="' + esc(p.id) + '"' + ((Number(p.stock_qty) || 0) < 1 ? ' disabled' : '') + '>Attach to repair</button> ' +
+        '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-inv-attach="' + esc(p.id) + '"' + ((Number(p.stock_qty) || 0) < 1 ? ' disabled' : '') + '>Attach To Repair</button> ' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-inv-edit="' + esc(p.id) + '">Edit</button> ' +
         '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-inv-del="' + esc(p.id) + '">Delete</button></td></tr>';
     }).join('');
@@ -23555,7 +23555,7 @@ function loadTicketThread(client, ticketId) {
             if (res.error) { btn.textContent = 'In use — can’t delete'; return; }
             state.loaded.inventory = false;
             loadInventory(true);
-          }).catch(function () { btn.textContent = 'Try again'; });
+          }).catch(function () { btn.textContent = 'Try Again'; });
         });
       });
     });
@@ -23669,7 +23669,7 @@ function loadTicketThread(client, ticketId) {
         resetInventoryForm();
         $('portal-inv-sku').value = code;
         if (!$('portal-inv-supplier').value) $('portal-inv-supplier').value = 'Mobile Sentrix';
-        if (msg) msg.textContent = 'Code filled in as ' + code + ' — add the name and price, then tap Add stock item.';
+        if (msg) msg.textContent = 'Code Filled In As ' + code + ' — add the name and price, then tap Add stock item.';
         focusInvField('portal-inv-name');
         return;
       }
@@ -23711,7 +23711,7 @@ function loadTicketThread(client, ticketId) {
         resetInventoryForm();
         $('portal-inv-sku').value = code;
         if (!$('portal-inv-supplier').value) $('portal-inv-supplier').value = 'Mobile Sentrix';
-        if (msg) msg.textContent = 'Code filled in as ' + code + ' — add the name and price, then tap Add stock item.';
+        if (msg) msg.textContent = 'Code Filled In As ' + code + ' — add the name and price, then tap Add stock item.';
         focusInvField('portal-inv-name');
       });
     });
@@ -23926,9 +23926,9 @@ function loadTicketThread(client, ticketId) {
          * undefined here and every card offers the upload. */
         '<div class="p2-actions">' +
           (po.receipt_path
-            ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-po-receipt-view="' + esc(po.id) + '"><i class="fas fa-eye"></i> View receipt</button>' +
-              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-po-receipt-upload="' + esc(po.id) + '"><i class="fas fa-upload"></i> Replace receipt</button>'
-            : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-po-receipt-upload="' + esc(po.id) + '"><i class="fas fa-upload"></i> Upload receipt</button>') +
+            ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-po-receipt-view="' + esc(po.id) + '"><i class="fas fa-eye"></i> View Receipt</button>' +
+              '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-po-receipt-upload="' + esc(po.id) + '"><i class="fas fa-upload"></i> Replace Receipt</button>'
+            : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-po-receipt-upload="' + esc(po.id) + '"><i class="fas fa-upload"></i> Upload Receipt</button>') +
           '<span class="portal-muted portal-small" data-po-receipt-msg="' + esc(po.id) + '" hidden></span>' +
         '</div>' +
         '</article>';
@@ -24073,7 +24073,7 @@ function loadTicketThread(client, ticketId) {
           if (ed) {
             if (t.getAttribute('data-armed') === '1') { declineEstimate(ed); return; }
             t.setAttribute('data-armed', '1');
-            t.textContent = 'Tap again to deny';
+            t.textContent = 'Tap Again To Deny';
             return;
           }
           /* V176_68_ESTIMATE_DELETE_2026_11_29: Delete is two-tap inside deleteEstimate (Admin and above, unconfirmed only) — the walk reaches the button before the card, so it acts instead of opening the drawer. */
@@ -24445,7 +24445,7 @@ function loadTicketThread(client, ticketId) {
     if (!row) {
       box.innerHTML = '<article class="portal-card"><p class="portal-card-title">' + esc(homeMonthLabel()) + '</p>' +
         '<p class="portal-muted">Nothing here yet — this month&rsquo;s initiatives and goals have not been posted.</p>' +
-        (admin ? '<div class="portal-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-home-month-edit><i class="fas fa-pen"></i> Add this month</button></div>' : '') +
+        (admin ? '<div class="portal-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-home-month-edit><i class="fas fa-pen"></i> Add This Month</button></div>' : '') +
         '</article>';
     } else {
       var html = '<article class="portal-card"><div class="portal-card-top"><p class="portal-card-title">' + esc(row.month_label || homeMonthLabel()) + '</p>' +
@@ -24515,7 +24515,7 @@ function loadTicketThread(client, ticketId) {
     var tools = $('portal-home-feed-tools');
     if (tools) {
       tools.innerHTML = (!homePostsMissing && isAdminOrAbove())
-        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-post-add><i class="fas fa-plus"></i> Add post</button></p>' : '';
+        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-post-add><i class="fas fa-plus"></i> Add Post</button></p>' : '';
       var addBtn = tools.querySelector('[data-home-post-add]');
       if (addBtn) addBtn.addEventListener('click', function () { openHomePostEditor(null); });
     }
@@ -24734,7 +24734,7 @@ function loadTicketThread(client, ticketId) {
     var tools = $('portal-home-holiday-tools');
     if (tools) {
       tools.innerHTML = (!homeHolidaysMissing && isAdminOrAbove())
-        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-holiday-add><i class="fas fa-plus"></i> Add a holiday</button></p>' : '';
+        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-holiday-add><i class="fas fa-plus"></i> Add A Holiday</button></p>' : '';
       var addBtn = tools.querySelector('[data-home-holiday-add]');
       if (addBtn) addBtn.addEventListener('click', function () { openHomeHolidayEditor(null); });
     }
@@ -24997,7 +24997,7 @@ function loadTicketThread(client, ticketId) {
       if (!dayStr && t.job_date) dayStr = String(t.job_date).slice(0, 10);
       if (!dayStr) return;
       var dev = [t.device_type, t.brand, t.model].filter(function (x) { return trim(x); }).join(' ');
-      add(dayStr, { kind: 'job', id: t.id, label: 'Guest job \u2014 ' + hhFirstName(t.customer_name), sub: dev || trim(t.issue) || 'Scheduled visit', time: t.appointment_at ? hhFmtClockTime(t.appointment_at) : '' });
+      add(dayStr, { kind: 'job', id: t.id, label: 'Guest Job \u2014 ' + hhFirstName(t.customer_name), sub: dev || trim(t.issue) || 'Scheduled visit', time: t.appointment_at ? hhFmtClockTime(t.appointment_at) : '' });
     });
     (shifts || []).forEach(function (s) {
       var mine = myId && s.claimed_by && String(s.claimed_by) === String(myId);
@@ -25193,7 +25193,7 @@ function loadTicketThread(client, ticketId) {
     var tools = $('portal-home-shift-tools');
     if (tools) {
       tools.innerHTML = (!hhShiftsMissing && isAdminOrAbove())
-        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-shift-add><i class="fas fa-plus"></i> Post an available shift</button></p>' : '';
+        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-shift-add><i class="fas fa-plus"></i> Post An Available Shift</button></p>' : '';
       var addBtn = tools.querySelector('[data-home-shift-add]');
       if (addBtn) addBtn.addEventListener('click', function () {
         var f = $('portal-home-shift-form');
@@ -25235,7 +25235,7 @@ function loadTicketThread(client, ticketId) {
         var h = '<div class="hh-shift">' + chip(s) + '<div class="hh-shift-what"><b>' + esc(hhFmtTimeOfDay(s.start_time)) + ' &ndash; ' + esc(hhFmtTimeOfDay(s.end_time)) + '</b>' +
           '<span>' + esc(homeFmtDay(s.shift_date)) + (s.role_needed ? ' &middot; ' + esc(s.role_needed) : '') + (s.note ? ' &middot; ' + esc(s.note) : '') + '</span></div>';
         h += isToday ? '<span class="hh-mine">Today</span>' : '<span class="hh-mine">Yours</span>';
-        h += ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-shift-offer="' + esc(s.id) + '">Offer back</button>';
+        h += ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-shift-offer="' + esc(s.id) + '">Offer Back</button>';
         if (admin) h += ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-shift-del="' + esc(s.id) + '"><i class="fas fa-trash"></i> Delete</button>';
         return h + '</div>';
       }).join('');
@@ -25410,9 +25410,9 @@ function loadTicketThread(client, ticketId) {
   var HH_COMING_GROUPS = [
     { key: 'outing', label: 'Outings', kinds: ['event-outing'] },
     { key: 'birthday', label: 'Birthdays', kinds: ['birthday'] },
-    { key: 'job', label: 'Guest jobs', kinds: ['job'] },
+    { key: 'job', label: 'Guest Jobs', kinds: ['job'] },
     { key: 'shift', label: 'Shifts', kinds: ['shift-mine', 'shift-open', 'shift-other'] },
-    { key: 'special', label: 'Special days', kinds: ['event-special'] },
+    { key: 'special', label: 'Special Days', kinds: ['event-special'] },
     { key: 'note', label: 'Notes', kinds: ['event-note'] }
   ];
   var hhCalGroupsWired = false;
@@ -25441,7 +25441,7 @@ function loadTicketThread(client, ticketId) {
     var tools = $('portal-home-cal-tools');
     if (tools) {
       tools.innerHTML = (!hhCalEventsMissing && isAdminOrAbove())
-        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-cal-add><i class="fas fa-plus"></i> Add to the calendar</button></p>' : '';
+        ? '<p><button class="portal-btn portal-btn-primary" type="button" data-home-cal-add><i class="fas fa-plus"></i> Add To The Calendar</button></p>' : '';
       var addBtn = tools.querySelector('[data-home-cal-add]');
       if (addBtn) addBtn.addEventListener('click', function () { openHomeCalEditor(null); });
     }
@@ -25454,9 +25454,9 @@ function loadTicketThread(client, ticketId) {
     var firstDow = new Date(y, m - 1, 1).getDay();
     var daysInMonth = new Date(y, m, 0).getDate();
     var todayStr = homeTodayStr();
-    var html = '<div class="hh-cal-head"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-cal-prev aria-label="Previous month"><i class="fas fa-chevron-left"></i></button>' +
+    var html = '<div class="hh-cal-head"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-cal-prev aria-label="Previous Month"><i class="fas fa-chevron-left"></i></button>' +
       '<span class="hh-cal-mo">' + esc(monthName) + ' <span class="hh-cal-yr">' + y + '</span></span>' +
-      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-cal-next aria-label="Next month"><i class="fas fa-chevron-right"></i></button></div>';
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-cal-next aria-label="Next Month"><i class="fas fa-chevron-right"></i></button></div>';
     html += '<div class="hh-cal-grid"><div class="hh-cal-dow-row">' + HOME_DAYS_SHORT.map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>';
     html += '<div class="hh-cal-week">';
     for (var i = 0; i < firstDow; i++) html += '<span class="hh-cal-cell hh-cal-blank"></span>';
@@ -25662,7 +25662,7 @@ function loadTicketThread(client, ticketId) {
     var tools = $('portal-home-tips-tools');
     if (tools) {
       tools.innerHTML = (!hhTipsMissing && isAdminOrAbove())
-        ? '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-tips-manage><i class="fas fa-list"></i> Manage the tip bank</button></p>' : '';
+        ? '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-home-tips-manage><i class="fas fa-list"></i> Manage The Tip Bank</button></p>' : '';
       var mBtn = tools.querySelector('[data-home-tips-manage]');
       if (mBtn) mBtn.addEventListener('click', function () {
         var mg = $('portal-home-tips-manage');
@@ -25858,7 +25858,7 @@ function loadTicketThread(client, ticketId) {
     var inner = isLabel
       ? '<div style="font-family:monospace;width:2.25in;height:1.25in;border:1px solid #000;padding:4px;font-size:10px">ATRG TEST LABEL<br>Part: TEST-000<br>Not a real part</div>'
       : '<div style="font-family:monospace;width:3in;padding:8px"><h3 style="margin:0">Austin\'s Tech Repair Group</h3><p>TEST RECEIPT &mdash; not a real sale<br>(937) 280-6243<br>austinstechrepairgroup.com</p><p>Printer connection OK &#10003;</p></div>';
-    w.document.write('<html><head><title>Test print</title></head><body>' + inner + '<script>window.print();<\/script></body></html>');
+    w.document.write('<html><head><title>Test Print</title></head><body>' + inner + '<script>window.print();<\/script></body></html>');
     w.document.close();
   }
 
@@ -25908,7 +25908,7 @@ function loadTicketThread(client, ticketId) {
           tcOpenEntry = null;
           rows.forEach(function (r) { if (!r.clock_out) tcOpenEntry = r; });
           if (tcOpenEntry) {
-            if (status) status.innerHTML = 'You are <strong>on the clock</strong> since ' + esc(new Date(tcOpenEntry.clock_in).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '.';
+            if (status) status.innerHTML = 'You are <strong>On The Clock</strong> since ' + esc(new Date(tcOpenEntry.clock_in).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })) + '.';
           } else {
             if (status) status.textContent = 'You are off the clock.';
           }
@@ -26011,7 +26011,7 @@ function loadTicketThread(client, ticketId) {
           if (wins.length) breakLine = '<div class="tc-note-line"><i class="fas fa-mug-hot"></i> ' + esc(wins.join(' \u00b7 ')) + ' <span class="portal-muted">(paid)</span></div>';
         }
         var driveBadge = isDriving ? '<span class="tc-badge"><i class="fas fa-car"></i> Driving</span>' : '';
-        if (!co) return '<div class="tc-row"><span>' + when + '<strong>On the clock</strong></span><span class="tc-row-end">' + driveBadge + editBtn + '</span></div>' + tripLine + breakLine + noteLine;
+        if (!co) return '<div class="tc-row"><span>' + when + '<strong>On The Clock</strong></span><span class="tc-row-end">' + driveBadge + editBtn + '</span></div>' + tripLine + breakLine + noteLine;
         total += (co - ci);
         if (isDriving) {
           g.driveMs += (co - ci);
@@ -26151,7 +26151,7 @@ function loadTicketThread(client, ticketId) {
     }
     if (open && tcOpenEntry.clock_in) {
       var status = $('tc-status');
-      if (status) status.innerHTML = 'You are <strong>on the clock</strong> since ' + esc(tcPeriodTime(tcOpenEntry.clock_in)) + ' &mdash; on ' + (open.type === 'lunch' ? 'lunch' : 'break') + ' since ' + esc(tcPeriodTime(open.start)) + '.';
+      if (status) status.innerHTML = 'You are <strong>On The Clock</strong> since ' + esc(tcPeriodTime(tcOpenEntry.clock_in)) + ' &mdash; on ' + (open.type === 'lunch' ? 'lunch' : 'break') + ' since ' + esc(tcPeriodTime(open.start)) + '.';
     }
   }
   function tcTogglePeriod(type) {
@@ -26296,7 +26296,7 @@ function loadTicketThread(client, ticketId) {
   function tcTypeFieldsHtml(prefix, type, miles, note) {
     if (!tcFieldsKnown) return '';
     return '<label>Type <select id="' + prefix + '-type"><option value="work"' + (type === 'driving' ? '' : ' selected') + '>Work</option><option value="driving"' + (type === 'driving' ? ' selected' : '') + '>Driving</option></select></label>' +
-      '<label>Miles (driving) <input type="number" id="' + prefix + '-miles" min="0" step="0.1" inputmode="decimal" value="' + (miles != null && miles !== '' ? esc(String(Number(miles))) : '') + '"></label>' +
+      '<label>Miles (Driving) <input type="number" id="' + prefix + '-miles" min="0" step="0.1" inputmode="decimal" value="' + (miles != null && miles !== '' ? esc(String(Number(miles))) : '') + '"></label>' +
       '<label>Note <input type="text" id="' + prefix + '-note" value="' + esc(note || '') + '"></label>';
   }
 
@@ -26311,15 +26311,15 @@ function loadTicketThread(client, ticketId) {
     }
     var opts = people.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name || 'Associate') + '</option>'; }).join('');
     var today = tcDateStr(new Date());
-    return '<div class="tc-owner-bar"><p class="assoc-owner-head"><i class="fas fa-lock"></i> Payroll — add a time entry</p>' +
+    return '<div class="tc-owner-bar"><p class="assoc-owner-head"><i class="fas fa-lock"></i> Payroll — Add A Time Entry</p>' +
       '<div class="tc-manual-grid">' +
       '<label>Associate <select id="tc-add-emp">' + opts + '</select></label>' +
-      '<label>Date in <input type="date" id="tc-add-indate" value="' + today + '"></label>' +
-      '<label>Time in <input type="time" id="tc-add-intime"></label>' +
-      '<label>Date out <input type="date" id="tc-add-outdate" value="' + today + '"></label>' +
-      '<label>Time out <input type="time" id="tc-add-outtime"></label>' +
+      '<label>Date In <input type="date" id="tc-add-indate" value="' + today + '"></label>' +
+      '<label>Time In <input type="time" id="tc-add-intime"></label>' +
+      '<label>Date Out <input type="date" id="tc-add-outdate" value="' + today + '"></label>' +
+      '<label>Time Out <input type="time" id="tc-add-outtime"></label>' +
       tcTypeFieldsHtml('tc-add', 'work', '', '') +
-      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-tc-add="1">Add entry</button>' +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-tc-add="1">Add Entry</button>' +
       '</div>' +
       (tcFieldsKnown ? '' : '<p class="portal-muted portal-small">Times only for now — entry type, miles and notes turn on when the staged time-entries update runs.</p>') +
       '<p class="portal-muted portal-small">Approving a week: step to the completed Mon–Sun week on an associate&rsquo;s card and tap Approve week — you do this on Tuesdays, for Friday pay.</p>' +
@@ -26331,16 +26331,16 @@ function loadTicketThread(client, ticketId) {
     var ci = new Date(r.clock_in), co = r.clock_out ? new Date(r.clock_out) : null;
     return '<div class="tc-row"><form class="tc-edit-form" data-tc-editform="' + esc(r.id) + '">' +
       '<div class="tc-manual-grid">' +
-      '<label>Date in <input type="date" data-f="indate" value="' + tcDateStr(ci) + '"></label>' +
-      '<label>Time in <input type="time" data-f="intime" value="' + tcTimeStr(ci) + '"></label>' +
-      '<label>Date out <input type="date" data-f="outdate" value="' + (co ? tcDateStr(co) : '') + '"></label>' +
-      '<label>Time out <input type="time" data-f="outtime" value="' + (co ? tcTimeStr(co) : '') + '"></label>' +
+      '<label>Date In <input type="date" data-f="indate" value="' + tcDateStr(ci) + '"></label>' +
+      '<label>Time In <input type="time" data-f="intime" value="' + tcTimeStr(ci) + '"></label>' +
+      '<label>Date Out <input type="date" data-f="outdate" value="' + (co ? tcDateStr(co) : '') + '"></label>' +
+      '<label>Time Out <input type="time" data-f="outtime" value="' + (co ? tcTimeStr(co) : '') + '"></label>' +
       (tcFieldsKnown ? '<label>Type <select data-f="type"><option value="work"' + (r.entry_type === 'driving' ? '' : ' selected') + '>Work</option><option value="driving"' + (r.entry_type === 'driving' ? ' selected' : '') + '>Driving</option></select></label>' +
-        '<label>Miles (driving) <input type="number" data-f="miles" min="0" step="0.1" inputmode="decimal" value="' + (r.miles != null && r.miles !== '' ? esc(String(Number(r.miles))) : '') + '"></label>' +
+        '<label>Miles (Driving) <input type="number" data-f="miles" min="0" step="0.1" inputmode="decimal" value="' + (r.miles != null && r.miles !== '' ? esc(String(Number(r.miles))) : '') + '"></label>' +
         '<label>Note <input type="text" data-f="note" value="' + esc(r.note || '') + '"></label>' : '') +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-tc-save="' + esc(r.id) + '">Save</button>' +
       '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-tc-cancel="1">Cancel</button>' +
-      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-tc-del="' + esc(r.id) + '">Delete entry</button>' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-tc-del="' + esc(r.id) + '">Delete Entry</button>' +
       '</div>' +
       '<p class="portal-muted portal-small">Leave the out fields empty to keep the shift open. Shortening a shift is just this edit with an earlier out time.</p>' +
       '</form></div>';
@@ -26354,10 +26354,10 @@ function loadTicketThread(client, ticketId) {
       var who = a.approved_by ? tcProfileName(a.approved_by) : 'the owner';
       var when = a.approved_at ? new Date(a.approved_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
       return '<div class="tc-approval"><span class="tc-badge">Week approved</span><span class="portal-muted portal-small">by ' + esc(who) + (when ? ' &middot; ' + esc(when) : '') + ' — ready for Friday pay</span>' +
-        (isAdminOrAbove() ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-tc-unapprove-week="' + esc(g.id) + '">Undo approval</button>' : '') + '</div>';
+        (isAdminOrAbove() ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-tc-unapprove-week="' + esc(g.id) + '">Undo Approval</button>' : '') + '</div>';
     }
     if (isAdminOrAbove()) { /* PORTAL_ROLE_LADDER_2026_11_04: week approvals ride payroll — Admin-or-above */
-      return '<div class="tc-approval"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-tc-approve-week="' + esc(g.id) + '">Approve week</button><span class="portal-muted portal-small">Approving is for the completed Mon–Sun week — Tuesdays, for Friday pay.</span></div>';
+      return '<div class="tc-approval"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-tc-approve-week="' + esc(g.id) + '">Approve Week</button><span class="portal-muted portal-small">Approving is for the completed Mon–Sun week — Tuesdays, for Friday pay.</span></div>';
     }
     return '<div class="tc-approval"><span class="tc-badge tc-badge-pending">Week not yet approved</span></div>';
   }
@@ -26724,7 +26724,7 @@ function loadTicketThread(client, ticketId) {
        * field-less record has no card section to hang this on —
        * see REPORT.md. */
       (isAdminOrAbove()
-        ? '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-ob-del="' + esc(ob.id) + '"><i class="fas fa-trash"></i> Delete onboarding record</button> <span class="portal-muted portal-small" data-assoc-ob-del-msg="' + esc(ob.id) + '"></span></p>'
+        ? '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-assoc-ob-del="' + esc(ob.id) + '"><i class="fas fa-trash"></i> Delete Onboarding Record</button> <span class="portal-muted portal-small" data-assoc-ob-del-msg="' + esc(ob.id) + '"></span></p>'
         : '') +
       '<p class="portal-muted portal-small">From their Associate Onboarding form &mdash; shown here so everything about an associate lives on this one card.</p></div>';
   }
@@ -27088,7 +27088,7 @@ function loadTicketThread(client, ticketId) {
         var canReturn = isAdminOrAbove() || r.employee_id === state.user.id; /* PORTAL_ROLE_LADDER_2026_11_04 */
         var rowHtml = '<div class="tc-row"><span>' + esc(ci.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })) + ' &middot; ' + esc(r.from_location || '?') + ' &rarr; ' + esc(r.to_location || '?') + '</span>' +
           '<span class="tc-row-end"><span>' + mi.toFixed(1) + ' mi &middot; ' + durMin + ' min' + (isOwnerRow ? ' &middot; owner — unpaid' : ' &middot; ' + esc(fmtMoney(amt)) + ' @ ' + fmtRate(rate.rate)) + '</span>' +
-          (canReturn ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-ml-return="' + esc(r.id) + '">Return trip</button>' : '') +
+          (canReturn ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-ml-return="' + esc(r.id) + '">Return Trip</button>' : '') +
           /* PORTAL_CRUD_BATCH_A_2026_11_05: Edit in the Mileage
            * panel itself — trips used to be fixable only by
            * detouring through the Time Clock panel. Admin-or-above
@@ -27098,15 +27098,15 @@ function loadTicketThread(client, ticketId) {
           rowHtml += '<div class="tc-manual" style="margin:0.5rem 0;">' +
             '<div class="tc-manual-grid">' +
             '<label>Date<input type="date" id="ml-edit-date-' + esc(r.id) + '" value="' + esc(tcDateStr(ci)) + '" /></label>' +
-            '<label>Start time<input type="time" id="ml-edit-time-' + esc(r.id) + '" value="' + esc(tcTimeStr(ci)) + '" /></label>' +
+            '<label>Start Time<input type="time" id="ml-edit-time-' + esc(r.id) + '" value="' + esc(tcTimeStr(ci)) + '" /></label>' +
             '<label>From<input type="text" id="ml-edit-from-' + esc(r.id) + '" value="' + esc(r.from_location || '') + '" /></label>' +
             '<label>To<input type="text" id="ml-edit-to-' + esc(r.id) + '" value="' + esc(r.to_location || '') + '" /></label>' +
             '<label>Miles<input type="number" step="0.1" min="0" id="ml-edit-miles-' + esc(r.id) + '" value="' + (Number(r.miles) || 0) + '" /></label>' +
             '<label>Minutes<input type="number" step="1" min="0" id="ml-edit-min-' + esc(r.id) + '" value="' + durMin + '" /></label>' +
             '</div>' +
-            '<p style="margin:0.5rem 0 0;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-ml-edit-save="' + esc(r.id) + '">Save changes</button> ' +
+            '<p style="margin:0.5rem 0 0;"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-ml-edit-save="' + esc(r.id) + '">Save Changes</button> ' +
             '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-ml-edit-cancel="1">Cancel</button> ' +
-            '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-ml-del="' + esc(r.id) + '"><i class="fas fa-trash"></i> Delete trip</button></p>' +
+            '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-ml-del="' + esc(r.id) + '"><i class="fas fa-trash"></i> Delete Trip</button></p>' +
             '</div>';
         }
         return rowHtml;
@@ -27221,7 +27221,7 @@ function loadTicketThread(client, ticketId) {
       };
       mlClientRef.from('time_entries').insert(row).then(function (res) {
         if (res.error) { if (msg) msg.textContent = 'Could not file the return trip. Try again.'; return; }
-        if (msg) msg.textContent = 'Return trip filed — ' + (Number(miles) || 0).toFixed(1) + ' mi back.';
+        if (msg) msg.textContent = 'Return Trip Filed — ' + (Number(miles) || 0).toFixed(1) + ' mi back.';
         mlLoadTrips(mlClientRef);
       }).catch(function () { if (msg) msg.textContent = 'Could not file the return trip. Try again.'; });
     }
@@ -27393,12 +27393,12 @@ function loadTicketThread(client, ticketId) {
     var st = geoConsentState;
     var stateText = st === 'granted' ? 'On' : (st === 'denied' ? 'Off' : 'Not set yet');
     wrap.innerHTML = '<div class="portal-card loc-settings-card">' +
-      '<div class="portal-card-top"><p class="portal-card-title">Location tracking</p>' +
+      '<div class="portal-card-top"><p class="portal-card-title">Location Tracking</p>' +
       '<span class="portal-badge ' + (st === 'granted' ? 'portal-st-ready' : 'portal-badge-role') + '">' + stateText + '</span></div>' +
       '<p class="portal-muted portal-small">With it on, the portal clocks your arrivals and departures at the home base and job sites for you — starting and ending mileage trips automatically. Location is only checked at work moments (signing in, clocking in or out, trip start and end) and only while the portal is open on your device. Never in the background, never off the clock.</p>' +
       '<div class="p2-actions">' +
-      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="geo-loc-on"' + (st === 'granted' ? ' disabled' : '') + '>Turn on location tracking</button>' +
-      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="geo-loc-off"' + (st === 'denied' ? ' disabled' : '') + '>Turn off</button>' +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="geo-loc-on"' + (st === 'granted' ? ' disabled' : '') + '>Turn On Location Tracking</button>' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="geo-loc-off"' + (st === 'denied' ? ' disabled' : '') + '>Turn Off</button>' +
       '</div>' +
       '<p class="portal-small" id="geo-loc-msg" aria-live="polite">' + (msg ? esc(msg) : '') + '</p>' +
       '</div>';
@@ -27725,12 +27725,12 @@ function loadTicketThread(client, ticketId) {
       basePrefill = (ownProf && mlHomeKnown && ownProf.home_address) || ownHomeAddress || '';
     }
     if (geoBaseFence) {
-      html += '<p><strong>Home base:</strong> ' + esc(geoBaseFence.address || geoBaseFence.label) + ' &middot; fence ' + esc(String(geoBaseFence.radius_m || 150)) + ' m</p>';
+      html += '<p><strong>Home Base:</strong> ' + esc(geoBaseFence.address || geoBaseFence.label) + ' &middot; fence ' + esc(String(geoBaseFence.radius_m || 150)) + ' m</p>';
     } else {
       html += '<p class="portal-muted">No home base set yet — set your home address once and trips, arrivals and the quick-pick all key off it.</p>';
     }
     html += '<div class="tc-manual-grid">' +
-      '<label>Home base address <input type="text" id="geo-base-addr" placeholder="Home base address" value="' + (geoBaseFence ? esc(geoBaseFence.address || '') : esc(basePrefill)) + '"></label>' +
+      '<label>Home Base Address <input type="text" id="geo-base-addr" placeholder="Home base address" value="' + (geoBaseFence ? esc(geoBaseFence.address || '') : esc(basePrefill)) + '"></label>' +
       '<label>Radius (m) <input type="number" id="geo-base-radius" min="25" step="25" value="' + (geoBaseFence ? esc(String(geoBaseFence.radius_m || 150)) : '150') + '"></label>' +
       '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="geo-base-save">' + (geoBaseFence ? 'Save home base' : 'Set home base') + '</button></div>' +
       '<p class="portal-small" id="geo-base-msg"></p>';
@@ -27757,7 +27757,7 @@ function loadTicketThread(client, ticketId) {
             geoLoadFences(client, function () { geoRenderOwnerSections(); });
           }).catch(function () { if (msg) msg.textContent = 'Could not save the home base.'; });
       } else {
-        client.from('geofences').insert({ label: 'Home base', address: addr, lat: lat, lng: lng, radius_m: radius, kind: 'base', created_by: state.user.id })
+        client.from('geofences').insert({ label: 'Home Base', address: addr, lat: lat, lng: lng, radius_m: radius, kind: 'base', created_by: state.user.id })
           .then(function (res) {
             if (res.error) { if (msg) msg.textContent = 'Could not save the home base.'; return; }
             geoLoadFences(client, function () { geoRenderOwnerSections(); mlPopulatePicks(client); });
@@ -29101,7 +29101,7 @@ function loadTicketThread(client, ticketId) {
     var inner = '<i class="' + barEsc(meta.icon) + '"></i><span>' + barEsc(meta.label) + '</span>';
     if (editing) inner += '<span class="portal-thumb-x" data-remove="' + barEsc(meta.id) + '" aria-hidden="true">&times;</span>';
     if (meta.id === 'pay') {
-      return '<a class="portal-thumb-item" data-thumb="pay" data-drag-id="pay" href="https://app.squareup.com/dashboard/balance" target="_blank" rel="noopener" aria-label="Pay — open Square">' + inner + '</a>';
+      return '<a class="portal-thumb-item" data-thumb="pay" data-drag-id="pay" href="https://app.squareup.com/dashboard/balance" target="_blank" rel="noopener" aria-label="Pay — Open Square">' + inner + '</a>';
     }
     return '<button class="portal-thumb-item" type="button" data-thumb="' + barEsc(meta.id) + '" data-drag-id="' + barEsc(meta.id) + '" aria-label="' + barEsc(meta.full) + '">' + inner + '</button>';
   }
@@ -29290,7 +29290,7 @@ function loadTicketThread(client, ticketId) {
     }
     list.innerHTML = avail.map(function (m) {
       var onBar = !!inBar[m.id];
-      return '<button type="button" class="portal-bartray-row' + (onBar ? ' in-bar' : '') + '" data-drag-id="' + barEsc(m.id) + '"><i class="' + barEsc(m.icon) + '"></i><span>' + barEsc(m.full || m.label) + '</span>' + (onBar ? '<em class="portal-bartray-onbar">On bar</em>' : '') + '<i class="fas fa-grip-lines portal-bartray-grip" aria-hidden="true"></i></button>';
+      return '<button type="button" class="portal-bartray-row' + (onBar ? ' in-bar' : '') + '" data-drag-id="' + barEsc(m.id) + '"><i class="' + barEsc(m.icon) + '"></i><span>' + barEsc(m.full || m.label) + '</span>' + (onBar ? '<em class="portal-bartray-onbar">On Bar</em>' : '') + '<i class="fas fa-grip-lines portal-bartray-grip" aria-hidden="true"></i></button>';
     }).join('');
   }
   function enterBarEdit() {

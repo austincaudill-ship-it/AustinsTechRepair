@@ -677,7 +677,7 @@
   function v176_112CopyEstimateText(text, btn) {
     var label = 'Copy estimate link';
     function restore() { try { setTimeout(function () { btn.textContent = label; }, 2000); } catch (e) {} }
-    function ok() { btn.textContent = 'Link copied'; restore(); }
+    function ok() { btn.textContent = 'Link Copied'; restore(); }
     function bad() { btn.textContent = 'Copy did not work — use the link below'; restore(); }
     function fallback() {
       try {
@@ -751,7 +751,7 @@
       '<body style="font-family:Georgia,serif;color:#2C231A;margin:0;padding:2rem;">' +
       '<h1 style="font-size:1.4rem;margin:0 0 0.25rem;">Austin&rsquo;s Tech Repair Group</h1>' +
       '<p style="margin:0 0 1.5rem;">(937) 280-6243 &middot; austinstechrepairgroup.com</p>' +
-      '<h2 style="font-size:1.15rem;margin:0 0 0.75rem;">Your estimate request</h2>' +
+      '<h2 style="font-size:1.15rem;margin:0 0 0.75rem;">Your Estimate Request</h2>' +
       line('Name', summary.name) +
       line('Device', summary.device) +
       line("What's wrong", summary.issue) +
@@ -800,9 +800,9 @@
     var ooPayFee = (opts && opts.business) ? 34.99 : 14.99;
     if (opts && opts.virtual) {
       panel.innerHTML =
-        '<h4>Your virtual session is booked</h4>' +
+        '<h4>Your Virtual Session Is Booked</h4>' +
         '<p>There is nothing to pay now. When your session time comes, open your Virtual One-on-One page from the link in your booking email, type the code your associate gives you, and you will pay the <strong>$' + ooPayRate.toFixed(2) + '</strong> first hour there to connect. ' +
-        'It is <strong>non-refundable</strong> &mdash; it pays for our time and effort, even if the issue is not solved. Time after the first hour is $' + ooPayRate.toFixed(2) + ' an hour, and we will always tell you the total first.</p>' +
+        'It is <strong>Non-Refundable</strong> &mdash; it pays for our time and effort, even if the issue is not solved. Time after the first hour is $' + ooPayRate.toFixed(2) + ' an hour, and we will always tell you the total first.</p>' +
         ((opts && opts.business)
           ? '<p class="atr-paystep-note" data-voo-join>ATR One Business members get virtual sessions covered &mdash; no payment needed. Ask us about membership when your session starts.</p>'
           : '<p class="atr-paystep-note" data-voo-join>Or get this session free with ATR One &mdash; join for $9.99 and save $15 today. Remote service is included for members. <a href="' + ATR_ONE_JOIN_LINK + '" target="_blank" rel="noopener">Join ATR One</a></p>') +
@@ -865,7 +865,7 @@
        $49.99/hr — never a flat $15 / $25. */
     if (isOneOnOne) {
       panel.innerHTML =
-        '<h4>One last step to fully book your visit</h4>' +
+        '<h4>One Last Step To Fully Book Your Visit</h4>' +
         '<p>Your visit is fully booked once your $' + ooPayFee.toFixed(2) + ' visit fee is paid. It covers the trip to you, is due at scheduling, and is non-refundable. ' +
         'We will confirm your booking and text you the payment link for that amount &mdash; your one-on-one time ($' + ooPayRate.toFixed(2) + ' an hour) is settled at the visit.</p>' +
         '<p class="atr-paystep-note">If you close this page first, your booking is still saved and we will text you the payment link.</p>';
@@ -873,7 +873,7 @@
       return;
     }
     panel.innerHTML =
-      '<h4>One last step to fully book your appointment</h4>' +
+      '<h4>One Last Step To Fully Book Your Appointment</h4>' +
       '<p>Your appointment is fully booked once your visit fee is paid. ' +
       'The visit fee is $14.99 for guests, $34.99 for business &mdash; it covers the trip to you, is due at scheduling, and is non-refundable. ' +
       'If your device needs a full diagnosis, diagnostics is $34.99 for guests, $64.99 for business &mdash; and only when the cause is unknown; we will tell you first before we assess it. ' +
