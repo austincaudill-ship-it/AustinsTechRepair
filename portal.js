@@ -2592,6 +2592,9 @@ function showLogin(errorMsg) {
   }
 
   function initTabs() {
+    /* V176_165_NO_CRM_BUTTON_2026_12_21: Pipeline & follow-ups entry lives under Guest; no separate CRM button. */
+    var pipeBtn = $('portal-guests-pipeline-btn');
+    if (pipeBtn) pipeBtn.addEventListener('click', function () { activateTab('crm'); });
     document.querySelectorAll('.portal-tab').forEach(function (t) {
       t.addEventListener('click', function () { activateTab(t.getAttribute('data-tab')); });
     });
@@ -14602,9 +14605,9 @@ function loadTicketThread(client, ticketId) {
     var panel = $('portal-panel-crm');
     if (!panel) return;
     wireCrm();
-    if (!force) crmSay('Loading CRM…');
+    if (!force) crmSay('Loading pipeline…');
     withClient(function (client) {
-      if (!client) { crmSay('Could not load CRM — try Refresh.'); return; }
+      if (!client) { crmSay('Could not load pipeline — try Refresh.'); return; }
       var pending = 6;
       function done() {
         pending--;
