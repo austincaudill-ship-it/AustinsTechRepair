@@ -2638,3 +2638,19 @@ html[data-theme="dark"] .crm-overdue{color:#FFB4A2}
    parked still — the 9s crmSheen timer sweep is removed so nothing
    shimmers back and forth while idle. */
 .portal-nav-col::after{animation:none;transform:none}
+
+/* V176_162_HOME_CARDS_TAPPABLE_2026_12_20: whole home boxes tap with the orange ring; desktop-only Service Queue preview under the boxes, hidden on phones to avoid clutter. */
+button.wq-card:active{outline:2px solid #F2603C;border-color:#FFB59A}
+.wq-preview{display:none}
+@media (min-width:900px){
+  .wq-preview{display:block;margin:4px 0 14px}
+  .wq-preview[hidden]{display:none}
+  .wq-preview-head{font-weight:700;margin:0 0 8px;color:#0B3A4A}
+  html[data-theme="dark"] .wq-preview-head{color:#FFF6E0}
+  .wq-preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .wq-preview-card{display:block;width:100%;text-align:left;cursor:pointer;background:linear-gradient(145deg,#FFFFFF,#EAF7F2 60%,#FDF0DC);border:1px solid #BFE3DA;border-radius:14px;padding:12px 14px;color:#0B3A4A;font:inherit}
+  .wq-preview-card:hover,.wq-preview-card:focus-visible,.wq-preview-card:active{outline:2px solid #F2603C;border-color:#FFB59A}
+  .wq-preview-guest{display:block;font-weight:700}
+  .wq-preview-device,.wq-preview-status{display:block;font-size:.88rem;opacity:.85}
+  html[data-theme="dark"] .wq-preview-card{background:linear-gradient(145deg,#0B2F3D,#0E4A4E);color:#FFF6E0;border-color:#1D5A66}
+}

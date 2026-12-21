@@ -3318,11 +3318,12 @@ function showLogin(errorMsg) {
     queueAllRows = rows || [];
     var posMap = {}, n = 0;
     for (var i = queueAllRows.length - 1; i >= 0; i--) { if (!ticketIsClosedStatus(queueAllRows[i].status)) { n++; posMap[queueAllRows[i].id] = n; } }
-    var view = queueSearchTerm ? queueAllRows.filter(function (t) { return queueRowMatches(t, queueSearchTerm); }) : queueAllRows;
+    v176162RenderQueuePreview();
+    var view = queueAllRows.filter(function (t) { return (!v176162CardFilter || v176162CardMatches(v176162CardFilter, t)) && (!queueSearchTerm || queueRowMatches(t, queueSearchTerm)); });
     if (!view.length) {
       emptyState(list, queueSearchTerm
         ? 'No tickets match that search. Clear the search to see the whole queue.'
-        : 'No tickets match. New service requests from the website will show up here.');
+        : (v176162CardFilter ? 'Nothing in this box right now. Tap My Open Tickets to see the whole queue.' : 'No tickets match. New service requests from the website will show up here.'));
       return;
     }
     list.innerHTML = view.map(function (t) {
@@ -4677,14 +4678,35 @@ function showLogin(errorMsg) {
       if(['QC Passed','Awaiting Payment'].indexOf(t.status)>=0)c.ready++;
       var d=t.appointment_at||t.job_date;if(d){var x=new Date(d);x.setHours(0,0,0,0);if(x.getTime()===today.getTime())c.due++;}});return c;}
   /* V176_160_ESTIMATES_HOME_CARD_2026_12_20 (Austin, Dec 20, 2026): Estimates card sits between Calls and Price Book on the Associate Hub home panel and work queue, in his named order, with the live pending count; tapping it opens the Estimates list directly. */
-  function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open],['Needs attention',c.needs],['Waiting on parts',c.parts],['Ready',c.ready],['Due today',c.due],['Calls',calls==null?'—':calls],['Estimates',estimates==null?'—':estimates],['Price Book','Open'],['Associates Parts Inventory and Order','Open']].map(function(x){return x[0]==='Associates Parts Inventory and Order'?'<button type="button" class="wq-card" data-wq-inventory aria-label="Open inventory"><span>Associates Parts Inventory and Order</span><strong>Open</strong></button>':x[0]==='Price Book'?'<button type="button" class="wq-card" data-wq-pricebook><span>Price Book</span><strong>Open</strong></button>':x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open estimates"><span>Estimates</span><strong>'+esc(String(x[1]))+'</strong></button>':'<div class="wq-card"><span>'+esc(x[0])+'</span><strong>'+esc(String(x[1]))+'</strong></div>';}).join('');}
+  /* V176_162_HOME_CARDS_TAPPABLE_2026_12_20 (Austin, Dec 20, 2026): every home box is a whole-card button; Price Book and Associates Parts Inventory and Order Open cards are OFF the home boxes (still reachable elsewhere in the portal). The numbered boxes open the Service Queue filtered to exactly what their count counts (v176162CardMatches mirrors v176142Counts); Calls opens the queue on its Calls tab; Estimates keeps its live count. */
+  var v176162CardFilter='';
+  function v176162CardMatches(kind,t){if(!t||ticketIsClosedStatus(t.status))return false;
+    if(kind==='open')return true;
+    if(kind==='needs')return ['New Request / Estimate','Scheduled','Support Requested','QC Failed','Warranty Claim'].indexOf(t.status)>=0;
+    if(kind==='parts')return ['Parts Ordered','On Hold','Ready for Repair'].indexOf(t.status)>=0;
+    if(kind==='ready')return ['QC Passed','Awaiting Payment'].indexOf(t.status)>=0;
+    if(kind==='due'){var d=t.appointment_at||t.job_date;if(!d)return false;var today=new Date();today.setHours(0,0,0,0);var x=new Date(d);x.setHours(0,0,0,0);return x.getTime()===today.getTime();}
+    return true;}
+  function v176162OpenCard(kind){v176142WireWqTabs();
+    if(kind==='calls'){v176162CardFilter='';activateTab('tickets');var cb=document.querySelector('[data-wq-tab="calls"]');if(cb)cb.click();return;}
+    v176162CardFilter=(kind==='open')?'':kind;
+    var f=$('portal-ticket-filter');if(f)f.value='all';
+    activateTab('tickets');
+    var tb=document.querySelector('[data-wq-tab="tasks"]');if(tb&&!tb.classList.contains('active'))tb.click();
+    if(state.loaded.tickets)loadTickets(true);}
+  function v176162WireCards(){document.querySelectorAll('[data-wq-card]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){v176162OpenCard(b.getAttribute('data-wq-card'));});});}
+  function v176162RenderQueuePreview(){var box=$('portal-home-queue-preview');if(!box)return;
+    var rows=(queueAllRows||[]).filter(function(t){return !ticketIsClosedStatus(t.status);}).slice(0,6);
+    if(!rows.length){box.hidden=true;box.innerHTML='';return;}
+    box.hidden=false;
+    box.innerHTML='<p class="wq-preview-head">Service Queue</p><div class="wq-preview-grid">'+rows.map(function(t){
+      return '<button type="button" class="wq-preview-card" data-view-ticket="'+esc(t.id)+'"><span class="wq-preview-guest">'+esc(t.customer_name||'No name given')+'</span><span class="wq-preview-device">'+esc(deviceLabel(t)||ticketTitle(t))+'</span><span class="wq-preview-status">'+esc(t.status||'')+'</span></button>';}).join('')+'</div>';}
+  function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Calls',calls==null?'—':calls,'calls'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open estimates"><span>Estimates</span><strong>'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong>'+esc(String(x[1]))+'</strong></button>';}).join('');}
   var v176142CallCount=null;
   var v176160EstimateCount=null;
   function v176160PendingEstimates(rows){return (rows||[]).filter(function(e){return e&&e.status==='Awaiting Estimate';}).length;}
-  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML=v176142Cards(v176142Counts(rows),v176142CallCount,v176160EstimateCount);v176142WireWqTabs();v176142WirePriceBook();v176160WireEstimates();v176161WireInventory();}
-  function v176142WirePriceBook(){document.querySelectorAll('[data-wq-pricebook]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('prices');});});}
+  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML=v176142Cards(v176142Counts(rows),v176142CallCount,v176160EstimateCount);v176142WireWqTabs();v176160WireEstimates();v176162WireCards();}
   function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
-  function v176161WireInventory(){document.querySelectorAll('[data-wq-inventory]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('inventory');});});}
   var v176142WqWired=false;
   function v176142WireWqTabs(){if(v176142WqWired)return;v176142WqWired=true;
     document.querySelectorAll('[data-wq-tab]').forEach(function(b){b.addEventListener('click',function(){
@@ -4706,9 +4728,9 @@ function showLogin(errorMsg) {
         v176142CallCount=v176142CallRows(lr.error?[]:(lr.data||[])).length;
         client.from('estimates').select('status').limit(500).then(function(er){
           v176160EstimateCount=er.error?null:v176160PendingEstimates(er.data||[]);
-          box.innerHTML=v176142Cards(c,v176142CallCount,v176160EstimateCount);v176142WirePriceBook();v176160WireEstimates();v176161WireInventory();v176142RenderWorkQueue(queueAllRows);
-        }).catch(function(){box.innerHTML=v176142Cards(c,v176142CallCount,null);v176142WirePriceBook();v176160WireEstimates();v176161WireInventory();});
-      }).catch(function(){box.innerHTML=v176142Cards(c,null,null);v176142WirePriceBook();v176160WireEstimates();v176161WireInventory();});
+          box.innerHTML=v176142Cards(c,v176142CallCount,v176160EstimateCount);v176162RenderQueuePreview();v176160WireEstimates();v176162WireCards();v176142RenderWorkQueue(queueAllRows);
+        }).catch(function(){box.innerHTML=v176142Cards(c,v176142CallCount,null);v176160WireEstimates();v176162WireCards();});
+      }).catch(function(){box.innerHTML=v176142Cards(c,null,null);v176160WireEstimates();v176162WireCards();});
     }).catch(function(){});}
   function v176142NavLabelRows(){return (setupRows||[]).filter(function(r){return r.template==='nav-label'&&r.active!==false&&r.config&&trim(r.config.label);});}
   function v176142ApplyNavLabels(){v176142NavLabelRows().forEach(function(r){var label=trim(r.config.label).slice(0,80);if(!label)return;
@@ -23717,6 +23739,7 @@ function loadTicketThread(client, ticketId) {
     });
 
     $('portal-ticket-filter').addEventListener('change', function () {
+      v176162CardFilter = '';
       state.loaded.tickets = false;
       loadTickets(true);
     });
