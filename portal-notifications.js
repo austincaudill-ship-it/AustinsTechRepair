@@ -1,3 +1,8 @@
+/* V176_167_TICKET_DRAWER_CLEANUP_2026_12_21 (Austin, Dec 21, 2026):
+   the old top-of-drawer card is gone. Call when parts are in is now a
+   drop-down under Parts on this ticket holding the same checkbox and
+   saved marker state; co-owners and backup contacts live under
+   Ticket details. Same ids, same save paths, guest view unchanged. */
 /* V176_153_COOWNER_LIST_2026_12_18 (Austin, Dec 18, 2026): co-owner
    add said success but list stayed empty. Root chain: table insert
    could fail (customer_id/FK/RLS) and silently fall back to a
@@ -379,33 +384,52 @@
     var body = document.getElementById('portal-drawer-body');
     if (!body || !ticketId || body.querySelector('[data-atrg-notify-card="' + ticketId + '"]')) return;
     if (!body.querySelector('.portal-card-top')) return; /* ticket drawer only */
-    var card = document.createElement('div');
-    card.className = 'portal-drawer-section atrg-notify-card';
-    card.setAttribute('data-atrg-notify-card', ticketId);
-    card.innerHTML =
-      '<p class="portal-card-title">Call when parts are in</p>' +
+    /* V176_167: no top card. The call toggle drops down under Parts
+       on this ticket; co-owners live under Ticket details. Both
+       anchors must exist (staff ticket drawer) or nothing renders,
+       so the guest view is unchanged. */
+    var partsBody = body.querySelector('[data-acc="parts"] .tk-acc-body');
+    var detailsBody = body.querySelector('[data-acc="details"] .tk-acc-body');
+    if (!partsBody || !detailsBody) return;
+    var callCard = document.createElement('details');
+    callCard.className = 'atrg-call-dropdown';
+    callCard.setAttribute('data-atrg-notify-card', ticketId);
+    callCard.innerHTML =
+      '<summary>Call when parts are in</summary>' +
       '<label class="atrg-notify-toggle"><input type="checkbox" id="atrg-call-when-in"> ' +
-      '<span>Guest wants a call when parts are in</span></label>' +
-      '<p class="portal-muted portal-small" id="atrg-call-when-in-status">Checking…</p>' +
-      '<p class="portal-card-title" style="margin-top:1rem;">Co-owners and backup contacts</p>' +
-      '<p class="portal-muted portal-small">Add a backup phone or a backup email — either one works. An email gives them sign-in access to this account; phone-only is a backup contact with no sign-in.</p>' +
-      '<div id="atrg-coowners"><p class="portal-muted portal-small">Checking…</p></div>' +
+      '<span>Call when parts are in</span></label>' +
+      '<p class="portal-muted portal-small" id="atrg-call-when-in-status">Checking\u2026</p>';
+    var partsActions = partsBody.querySelector('.p2-actions');
+    if (partsActions) partsBody.insertBefore(callCard, partsActions);
+    else partsBody.appendChild(callCard);
+    var coCard = document.createElement('div');
+    coCard.className = 'atrg-coowners-card';
+    coCard.setAttribute('data-atrg-notify-card', ticketId);
+    coCard.innerHTML =
+      '<p class="portal-card-title">Co-owners and backup contacts</p>' +
+      '<p class="portal-muted portal-small">Add a backup phone or a backup email \u2014 either one works. An email gives them sign-in access to this account; phone-only is a backup contact with no sign-in.</p>' +
+      '<div id="atrg-coowners"><p class="portal-muted portal-small">Checking\u2026</p></div>' +
       '<div class="atrg-co-form">' +
       '<input type="text" id="atrg-co-name" placeholder="Backup contact name" autocomplete="off">' +
-      '<input type="email" id="atrg-co-email" placeholder="Backup email (optional — gives sign-in)" autocomplete="off">' +
+      '<input type="email" id="atrg-co-email" placeholder="Backup email (optional \u2014 gives sign-in)" autocomplete="off">' +
       '<input type="tel" id="atrg-co-phone" placeholder="Backup phone (optional)" autocomplete="off">' +
       '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Add backup contact</button>' +
       '<p class="portal-muted portal-small" id="atrg-co-status"></p></div>';
-    body.insertBefore(card, body.firstChild);
-    wireDrawerCard(ticketId, card);
+    /* Inside Ticket details, above Delete ticket so Delete stays the
+       last button there. */
+    var deleteBtn = detailsBody.querySelector('#p2-delete-btn');
+    var deleteActions = deleteBtn && deleteBtn.closest ? deleteBtn.closest('.p2-actions') : null;
+    if (deleteActions) detailsBody.insertBefore(coCard, deleteActions);
+    else detailsBody.appendChild(coCard);
+    wireDrawerCard(ticketId, callCard, coCard);
   }
   function staffName() {
     var el = document.getElementById('portal-emp-name');
     return (el && el.textContent.trim()) || 'Associate';
   }
-  function wireDrawerCard(ticketId, card) {
-    var box = card.querySelector('#atrg-call-when-in');
-    var status = card.querySelector('#atrg-call-when-in-status');
+  function wireDrawerCard(ticketId, callCard, coCard) {
+    var box = callCard.querySelector('#atrg-call-when-in');
+    var status = callCard.querySelector('#atrg-call-when-in-status');
     withClient(function (client) {
       if (!client) { status.textContent = 'Could not check right now.'; return; }
       client.from('ticket_notes').select('*').eq('ticket_id', ticketId)
@@ -416,7 +440,7 @@
           status.textContent = on ? 'On — staff get a bell and push alert to call the guest when a part is marked Received.'
                                   : 'Off — turn on if the guest asked for a call when parts land.';
         }).catch(function () { status.textContent = 'Could not check right now.'; });
-      loadCoOwners(client, ticketId, card);
+      loadCoOwners(client, ticketId, coCard);
     });
     box.addEventListener('change', function () {
       var on = box.checked;
@@ -436,7 +460,7 @@
         }).catch(function () { status.textContent = 'Could not save — try again.'; box.checked = !on; });
       });
     });
-    card.querySelector('#atrg-co-add').addEventListener('click', function () { addCoOwner(ticketId, card); });
+    coCard.querySelector('#atrg-co-add').addEventListener('click', function () { addCoOwner(ticketId, coCard); });
   }
   function renderCoOwners(card, owners, primaryName) {
     var box = card.querySelector('#atrg-coowners');
@@ -575,6 +599,9 @@
       '.atrg-notify-item strong,.atrg-notify-item span,.atrg-notify-item small{display:block}' +
       '.atrg-notify-item.is-unread strong{color:#0b6e8c}' +
       '.atrg-notify-toggle{display:flex;gap:.6rem;align-items:center;font-weight:600;min-height:44px}' +
+      '.atrg-call-dropdown{margin:.8rem 0;padding:.4rem .8rem;border:1px solid var(--line,#c9e6df);border-radius:12px}' +
+      '.atrg-call-dropdown summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}' +
+      '.atrg-coowners-card{margin-top:1rem}' +
       '.atrg-co-form{display:grid;gap:.5rem;margin-top:.6rem}.atrg-co-form input{min-height:44px;padding:.5rem;border:1px solid var(--line,#c9e6df);border-radius:10px;background:var(--surface,#fff);color:inherit}';
     document.head.appendChild(style);
     var wrap = document.createElement('span');
