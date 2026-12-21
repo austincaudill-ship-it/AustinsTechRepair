@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-177" />
+  <link rel="stylesheet" href="portal.css?v=176-178" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
@@ -229,8 +229,7 @@
         </div>
       </div>
       <div class="portal-dash-head">
-        <!-- V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar slide-out toggle — wide screens only (portal.css shows it above 920px). The sidebar starts hidden on every load (portal-nav-hidden on the dashboard section); this button slides it out and back. A real button with an accessible name and aria-expanded; narrow screens keep the Menu button exactly as before. -->
-        <button class="portal-btn portal-btn-outline portal-nav-collapse-btn" id="portal-nav-collapse-btn" type="button" aria-label="Show action buttons" aria-expanded="false" aria-controls="portal-nav"><i class="fas fa-chevron-right"></i></button>
+        <!-- V176_178_ONE_SLIVER_TOGGLE_2026_12_21 (Austin, Dec 21, 2026): one soft-blue sliver only, no open button and no close button. The edge sliver below toggles the action buttons both ways. -->
         <!-- MERGE_2026_11_03: the brand div + PORTAL_HEADER_CLEANUP_2026_11_02 block below is grafted verbatim from the live portal.html; the staged stack branched before the header cleanup published and still carried the old in-column greeting/clock paragraphs. See MERGE-REPORT.md. -->
         <div class="portal-head-brand">
           <p class="portal-eyebrow">Austin's Tech Repair Group</p>
@@ -260,7 +259,7 @@
       </div>
 
         <!-- V176_71_SIDEBAR_AUTO_HIDE_2026_11_29 (Austin, Nov 29, 2026): the left edge strip — shown only on wide screens while the action-button sidebar is hidden (see the V176_33 collapse rules in portal.css). Hovering it, or tapping it on touch, slides the sidebar back out at once; the collapse button in the dashboard head still toggles it too. A real button with an accessible name; fixed positioning takes it out of the dashboard grid flow. -->
-        <button class="portal-nav-edge-strip" id="portal-nav-edge-strip" type="button" aria-label="Show action buttons" aria-controls="portal-nav"></button>
+        <button class="portal-nav-edge-strip" id="portal-nav-edge-strip" type="button" aria-label="Show action buttons" aria-expanded="false" aria-controls="portal-nav"></button>
 
             <div class="portal-nav-col">
         <!-- PORTAL_ACTION_BUTTON_LABEL_2026_11_02 (Austin, Nov 2, 2026): he named the sidebar buttons "action buttons"; this label sits at the top of the sidebar above every group, styled by the same .portal-nav-group rule as Work / Parts & Tools / Team / Admin. Refined later on Nov 2, 2026 (PORTAL_SIDEBAR_FREESCROLL_2026_11_02): the label moved OUT of the scrolling nav into the .portal-nav-col wrapper so it stays pinned above the buttons at all times — only the buttons below it scroll. -->
@@ -2695,9 +2694,9 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-177"></script>
+  <script src="portal.js?v=176-178"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
-  <script src="portal-notifications.js?v=176-177"></script>
+  <script src="portal-notifications.js?v=176-178"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document

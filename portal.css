@@ -2734,3 +2734,28 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
 @media (min-width:921px) and (pointer:coarse){
   #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip{width:44px;height:88px}
 }
+
+
+/* V176_178_ONE_SLIVER_TOGGLE_2026_12_21 (Austin, Dec 21, 2026): one
+   handle only. The chevron open/close button in the dashboard head is
+   gone; the little sliver is always there on wide screens and toggles
+   the action buttons open and closed. Soft blue so it reads on light
+   and dark, Apple swipe-line style: visually just a 5px rounded bar,
+   transparent 28px tap target. While the sidebar is open the sliver
+   rides its right edge; closed, it sits at the screen edge. */
+.portal-nav-collapse-btn{display:none!important}
+@media (min-width:921px){
+  #portal-dash-view .portal-nav-edge-strip{display:flex;position:fixed;left:232px;top:50%;transform:translateY(-50%);z-index:60;flex:none;align-items:center;justify-content:flex-start;width:28px;height:72px;padding:0 0 0 3px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:left .22s ease}
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip{left:0}
+  #portal-dash-view .portal-nav-edge-strip::after{content:"";display:block;width:5px;height:56px;border-radius:999px;background:rgba(96,165,250,.85)}
+  #portal-dash-view .portal-nav-edge-strip:hover::after,#portal-dash-view .portal-nav-edge-strip:focus-visible::after{background:rgba(59,130,246,1)}
+  #portal-dash-view .portal-nav-edge-strip:focus-visible{outline:2px solid rgba(96,165,250,.9);outline-offset:-2px}
+  html[data-theme="dark"] #portal-dash-view .portal-nav-edge-strip::after{background:rgba(147,197,253,.9)}
+  html[data-theme="dark"] #portal-dash-view .portal-nav-edge-strip:hover::after,html[data-theme="dark"] #portal-dash-view .portal-nav-edge-strip:focus-visible::after{background:rgba(191,219,254,1)}
+}
+@media (min-width:921px) and (pointer:coarse){
+  #portal-dash-view .portal-nav-edge-strip{width:44px;height:88px}
+}
+@media (prefers-reduced-motion: reduce){
+  #portal-dash-view .portal-nav-edge-strip{transition:none}
+}

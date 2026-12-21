@@ -2643,16 +2643,14 @@ function showLogin(errorMsg) {
     });
     /* V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar slide-out toggle — wide screens only (portal.css shows the button above 920px). The dashboard section starts with portal-nav-hidden in the markup, so the sidebar is hidden on every load; this flips it, the accessible name, and the chevron. No persistence, by order. */
     /* V176_71_SIDEBAR_AUTO_HIDE_2026_11_29 (Austin, Nov 29, 2026): the sidebar hides itself after 30 seconds without interaction and comes back when the pointer enters the left side of the screen. REFINED Nov 29, 2026 (voice call): no hovering a little button required — putting the mouse anywhere in the left ~80px of the screen pops the sidebar out at once (entry crossing only, so panel work near the left edge while the sidebar is hidden cannot re-trigger it, and a pointer parked in the zone when the hide fires does not instantly re-show it; the edge-strip button stays as the visible/touch fallback). Once the pointer has LEFT the sidebar, the sidebar hides again 30 seconds later even while the guest works in the panel — the away timer counts from the moment the pointer leaves the sidebar and does not reset on panel activity; coming back over the sidebar (or keyboard focus into it) cancels it. The hide reuses the same portal-nav-hidden class the toggle flips — one writer, setNavHidden, keeps the button's aria state and chevron honest for manual and automatic hides alike. The timers only run on wide screens with the dashboard showing and the sidebar open; they never fire while the pointer is over the sidebar or focus sits inside it, and never touch panels, gates, or drawers — visibility only. Narrow screens keep the Menu-button sidebar exactly as before: no auto-hide there, so a phone or portrait iPad can never strand the menu behind a timer. */
-    var navCollapseBtn = $('portal-nav-collapse-btn');
+    var navEdgeStrip = $('portal-nav-edge-strip'); /* V176_178_ONE_SLIVER_TOGGLE_2026_12_21: one sliver toggles both ways, no separate open/close buttons. */
     function setNavHidden(hidden) {
       var dash = $('portal-dash-view');
       if (!dash) return;
       dash.classList.toggle('portal-nav-hidden', hidden);
-      if (navCollapseBtn) {
-        navCollapseBtn.setAttribute('aria-expanded', hidden ? 'false' : 'true');
-        navCollapseBtn.setAttribute('aria-label', hidden ? 'Show action buttons' : 'Hide action buttons');
-        var navCollapseIcon = navCollapseBtn.querySelector('i');
-        if (navCollapseIcon) navCollapseIcon.setAttribute('class', hidden ? 'fas fa-chevron-right' : 'fas fa-chevron-left');
+      if (navEdgeStrip) {
+        navEdgeStrip.setAttribute('aria-expanded', hidden ? 'false' : 'true');
+        navEdgeStrip.setAttribute('aria-label', hidden ? 'Show action buttons' : 'Hide action buttons');
       }
       if (hidden) { disarmNavIdleTimer(); disarmNavAwayTimer(); } else { disarmNavAwayTimer(); armNavIdleTimer(); }
     }
@@ -2735,15 +2733,13 @@ function showLogin(errorMsg) {
       if (!dash.classList.contains('portal-nav-hidden')) return;
       setNavHidden(false);
     }
-    if (navCollapseBtn) navCollapseBtn.addEventListener('click', function () {
-      var dash = $('portal-dash-view');
-      if (!dash) return;
-      setNavHidden(!dash.classList.contains('portal-nav-hidden'));
-    });
-    var navEdgeStrip = $('portal-nav-edge-strip');
     if (navEdgeStrip) {
       navEdgeStrip.addEventListener('mouseenter', navShowFromEdge);
-      navEdgeStrip.addEventListener('click', function () { navShowFromEdge(); });
+      navEdgeStrip.addEventListener('click', function () {
+        var dash = $('portal-dash-view');
+        if (!dash || dash.hidden) return;
+        setNavHidden(!dash.classList.contains('portal-nav-hidden'));
+      });
       navEdgeStrip.addEventListener('focus', navShowFromEdge);
     }
     /* V176_71 REFINED: leaving/entering the sidebar column itself arms or
