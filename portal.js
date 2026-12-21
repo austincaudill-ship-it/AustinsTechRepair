@@ -4706,7 +4706,8 @@ function showLogin(errorMsg) {
   var v176142CallCount=null;
   var v176160EstimateCount=null;
   function v176160PendingEstimates(rows){return (rows||[]).filter(function(e){return e&&e.status==='Awaiting Estimate';}).length;}
-  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML=v176142Cards(v176142Counts(rows),v176142CallCount,v176160EstimateCount);v176142WireWqTabs();v176160WireEstimates();v176162WireCards();}
+  /* V176_164_HOME_BOXES_HOME_ONLY_2026_12_21 (Austin, Dec 21, 2026): the six home boxes live ONLY on Associate Hub Home (portal-home-overview). My Tickets / Service Queue keeps its own filters, search, and Tasks/Calls tabs, with no home boxes repeated there. */
+  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML='';v176142WireWqTabs();}
   function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
   var v176142WqWired=false;
   function v176142WireWqTabs(){if(v176142WqWired)return;v176142WqWired=true;
@@ -4729,7 +4730,7 @@ function showLogin(errorMsg) {
         v176142CallCount=v176142CallRows(lr.error?[]:(lr.data||[])).length;
         client.from('estimates').select('status').limit(500).then(function(er){
           v176160EstimateCount=er.error?null:v176160PendingEstimates(er.data||[]);
-          box.innerHTML=v176142Cards(c,v176142CallCount,v176160EstimateCount);v176162RenderQueuePreview();v176160WireEstimates();v176162WireCards();v176142RenderWorkQueue(queueAllRows);
+          box.innerHTML=v176142Cards(c,v176142CallCount,v176160EstimateCount);v176162RenderQueuePreview();v176160WireEstimates();v176162WireCards();
         }).catch(function(){box.innerHTML=v176142Cards(c,v176142CallCount,null);v176160WireEstimates();v176162WireCards();});
       }).catch(function(){box.innerHTML=v176142Cards(c,null,null);v176160WireEstimates();v176162WireCards();});
     }).catch(function(){});}
