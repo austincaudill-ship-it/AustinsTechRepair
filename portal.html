@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-197" />
+  <link rel="stylesheet" href="portal.css?v=176-198" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
@@ -1272,7 +1272,7 @@
           <h2 class="portal-h2">ATR One Members</h2>
         </div>
         <!-- ATRONE_POINTS_TIERS_2026_11_06: the intro below states the tiered points rates -->
-        <p class="portal-muted portal-small">Everyone with an ATR One membership on file. Green dot: the membership is on (good standing). Red dot: it is off. Tap a member to turn their membership off or on, or to correct their tier. New memberships are still added from a guest&rsquo;s ticket. Points: ATR One Free earns 1 point per $1 for guests and 5 points per $1 for business on a completed repair; ATR One Plus earns 5 points per $1 (Individual), 10 points per $1 (Family, Business), or 15 points per $1 (Business Pro), credited at Job Complete.</p> <!-- V176_14_POINTS_2026_11_20 --> <!-- V176_14_FREE_BIZ_2026_11_20 -->
+        <p class="portal-muted portal-small">Everyone with an ATR One membership on file. Green dot: the membership is on (good standing). Red dot: it is off. Tap a member to turn their membership off or on, or to correct their tier. New memberships are still added from a guest&rsquo;s ticket. Points: ATR One Free earns 1 point per $1 for guests and 5 points per $1 for business on a completed repair; Paid ATR One earns 5 points per $1 (Individual), 10 points per $1 (Family, Business), or 15 points per $1 (Business Pro), credited at Job Complete.</p> <!-- V176_14_POINTS_2026_11_20 --> <!-- V176_14_FREE_BIZ_2026_11_20 -->
         <div id="portal-members-list"><p class="portal-muted">Loading members&hellip;</p></div>
       </div>
 
@@ -1866,20 +1866,20 @@
           <button type="button" class="ci-acc-head" data-ci-acc-toggle="atrone" aria-expanded="false"><span class="ci-acc-title">ATR One</span><i class="fas fa-chevron-down ci-acc-chev" aria-hidden="true"></i></button>
           <div class="ci-acc-body" data-ci-acc-body="atrone" hidden>
           <div class="portal-field">
-            <label for="ci-atrone" id="ci-atrone-label">Is this guest an ATR One Plus (paid) member?</label>
+            <label for="ci-atrone" id="ci-atrone-label">Is this guest an paid ATR One member?</label>
             <select id="ci-atrone">
               <option value="">No paid plan (ATR One Free)</option>
-              <option value="member">Yes &mdash; ATR One Plus member</option>
-              <option value="signup">Wants to sign up for ATR One Plus</option>
+              <option value="member">Yes &mdash; paid ATR One member</option>
+              <option value="signup">Wants to sign up for a paid ATR One plan</option>
             </select>
           </div>
           <div id="ci-atrone-signup" hidden>
             <p class="portal-muted portal-small">Internal signup &mdash; use these links to sign the guest up on the spot, same signup links as the ATR One panel.</p>
             <div class="link-grid">
-              <a class="link-card" href="https://square.link/u/eFKxDvyo" target="_blank" rel="noopener"><i class="fas fa-user"></i><strong>ATR One Plus &mdash; Individual</strong><span>$9.99/mo signup link</span></a>
-              <a class="link-card" href="https://square.link/u/ZA7502vD" target="_blank" rel="noopener"><i class="fas fa-users"></i><strong>ATR One Plus &mdash; Family</strong><span>$19.99/mo signup link</span></a>
-              <a class="link-card" href="https://square.link/u/HtnQBIG1" target="_blank" rel="noopener"><i class="fas fa-briefcase"></i><strong>ATR One Plus &mdash; Business</strong><span>$49.99/mo signup link</span></a>
-              <a class="link-card" href="https://square.link/u/V8WCkjbW" target="_blank" rel="noopener"><i class="fas fa-building"></i><strong>ATR One Plus &mdash; Business Pro</strong><span>$99.99/mo signup link</span></a>
+              <a class="link-card" href="https://square.link/u/eFKxDvyo" target="_blank" rel="noopener"><i class="fas fa-user"></i><strong>ATR One Individual</strong><span>$9.99/mo signup link</span></a>
+              <a class="link-card" href="https://square.link/u/ZA7502vD" target="_blank" rel="noopener"><i class="fas fa-users"></i><strong>ATR One Family</strong><span>$19.99/mo signup link</span></a>
+              <a class="link-card" href="https://square.link/u/HtnQBIG1" target="_blank" rel="noopener"><i class="fas fa-briefcase"></i><strong>ATR One Business</strong><span>$49.99/mo signup link</span></a>
+              <a class="link-card" href="https://square.link/u/V8WCkjbW" target="_blank" rel="noopener"><i class="fas fa-building"></i><strong>ATR One Business Pro</strong><span>$99.99/mo signup link</span></a>
             </div>
           </div>
           </div>
@@ -2157,7 +2157,7 @@
           <li>Repair prices are shown flat &mdash; parts plus labor for the time the job typically takes: phones about 1 hour, tablets 2 to 3 hours, computers about 3 hours for a complete build, soldering 4 to 5 hours, HDMI repair about 3 hours</li>
           <li>Labor is <strong>$49.99 an hour</strong> for guests, <strong>$99.99 an hour</strong> for business</li>
           <li>The dispatch (visit) fee is added once per job &mdash; <strong>$14.99</strong> for guests, <strong>$34.99</strong> for business &mdash; non-refundable, and it covers the first 25 miles &mdash; over 25 miles is $1 per mile. Diagnostics is separate: <strong>$34.99</strong> for guests, <strong>$64.99</strong> for business, only when the cause is unknown</li>
-          <li>One-on-one is <strong>$24.99 an hour</strong> for guests plus a $14.99 visit fee; <strong>$49.99 an hour</strong> for business plus a $34.99 visit fee. ATR One Plus (paid) members pay no visit fee or diagnostics on covered devices</li>
+          <li>One-on-one is <strong>$24.99 an hour</strong> for guests plus a $14.99 visit fee; <strong>$49.99 an hour</strong> for business plus a $34.99 visit fee. Paid ATR One members pay no visit fee or diagnostics on covered devices</li>
           <li>Service work that is not a repair is billed at <strong>$24.99/hr</strong> for guests, <strong>$49.99/hr</strong> for business, plus the visit fee</li>
           <li>ATR One: Individual <strong>$9.99</strong>, Family <strong>$19.99</strong>, Business <strong>$49.99</strong>, Business Pro <strong>$99.99</strong> a month &mdash; members earn points and save on repairs and accessories</li>
           <li>Member tier discounts apply to the repair price</li>
@@ -2177,10 +2177,10 @@
       <div class="portal-panel" id="portal-panel-atrone" role="tabpanel" hidden>
         <div class="portal-panel-head"><h2 class="portal-h2">ATR One</h2></div>
         <div class="link-grid">
-          <a class="link-card" href="https://square.link/u/eFKxDvyo" target="_blank" rel="noopener"><i class="fas fa-user"></i><strong>ATR One Plus &mdash; Individual</strong><span>$9.99/mo signup link</span></a>
-          <a class="link-card" href="https://square.link/u/ZA7502vD" target="_blank" rel="noopener"><i class="fas fa-users"></i><strong>ATR One Plus &mdash; Family</strong><span>$19.99/mo signup link</span></a>
-          <a class="link-card" href="https://square.link/u/HtnQBIG1" target="_blank" rel="noopener"><i class="fas fa-briefcase"></i><strong>ATR One Plus &mdash; Business</strong><span>$49.99/mo signup link</span></a>
-          <a class="link-card" href="https://square.link/u/V8WCkjbW" target="_blank" rel="noopener"><i class="fas fa-building"></i><strong>ATR One Plus &mdash; Business Pro</strong><span>$99.99/mo signup link</span></a>
+          <a class="link-card" href="https://square.link/u/eFKxDvyo" target="_blank" rel="noopener"><i class="fas fa-user"></i><strong>ATR One Individual</strong><span>$9.99/mo signup link</span></a>
+          <a class="link-card" href="https://square.link/u/ZA7502vD" target="_blank" rel="noopener"><i class="fas fa-users"></i><strong>ATR One Family</strong><span>$19.99/mo signup link</span></a>
+          <a class="link-card" href="https://square.link/u/HtnQBIG1" target="_blank" rel="noopener"><i class="fas fa-briefcase"></i><strong>ATR One Business</strong><span>$49.99/mo signup link</span></a>
+          <a class="link-card" href="https://square.link/u/V8WCkjbW" target="_blank" rel="noopener"><i class="fas fa-building"></i><strong>ATR One Business Pro</strong><span>$99.99/mo signup link</span></a>
         </div>
       </div>
 
@@ -2694,9 +2694,9 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-197"></script>
+  <script src="portal.js?v=176-198"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
-  <script src="portal-notifications.js?v=176-197"></script>
+  <script src="portal-notifications.js?v=176-198"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document

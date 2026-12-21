@@ -10503,7 +10503,7 @@ function loadTicketThread(client, ticketId) {
    *    never prints a code that cannot resolve. */
   var RECEIPT_SIGNED_SUMMARY = [
     'You authorized us to receive, open, disassemble, diagnose, test, and repair your device, and to order and install the replacement parts you approved.',
-    'The visit fee — $14.99 for guests, $34.99 for business — covers travel only; it is non-refundable, due at scheduling, charged separately from the repair price, and never credited toward a repair. ATR One Plus (paid) members pay no visit fee for covered devices.',
+    'The visit fee — $14.99 for guests, $34.99 for business — covers travel only; it is non-refundable, due at scheduling, charged separately from the repair price, and never credited toward a repair. Paid ATR One members pay no visit fee for covered devices.',
     'We confirm your price before work begins, and if hidden damage or extra failures are found, we get your approval before any extra work. Parts are ordered for your job and paid upfront; if you cancel after parts are ordered, we keep the part and refund what you paid for it.',
     'The balance is due on completion, before your device is released. Card payments carry a processing fee at Square&rsquo;s actual rate.',
     'Back up your device before service — diagnostics and repair can cause data loss, and we are not responsible for lost data, files, photos, accounts, or settings.',
@@ -11613,7 +11613,7 @@ function loadTicketThread(client, ticketId) {
       noteHtml = '<div class="rc-terms"><p class="rc-terms-head">About this estimate</p><ul>' +
         '<li>This estimate is free. The price above is the price we confirm with you before any work begins.</li>' +
         '<li>If we find hidden damage or extra failures during the repair, we stop and get your approval before doing anything more.</li>' +
-        '<li>Parts are paid upfront before we order them. The visit fee ($14.99 for guests, $34.99 for business) is charged separately at scheduling and is non-refundable; diagnostics is $34.99 for guests, $64.99 for business, only when the cause is unknown; ATR One Plus (paid) members pay no visit fee on covered devices.</li>' +
+        '<li>Parts are paid upfront before we order them. The visit fee ($14.99 for guests, $34.99 for business) is charged separately at scheduling and is non-refundable; diagnostics is $34.99 for guests, $64.99 for business, only when the cause is unknown; Paid ATR One members pay no visit fee on covered devices.</li>' +
         '</ul></div>' +
         '<p class="rc-auth">To approve this estimate, or if you have any questions, call or text <strong>(937) 280-6243</strong>.</p>';
     } else {
@@ -17202,7 +17202,7 @@ function loadTicketThread(client, ticketId) {
     business_plus: { name: 'Business', price: 49.99, rate: 10, repairPct: 35, accessoryPct: 40 },
     business_pro: { name: 'Business Pro', price: 99.99, rate: 10, repairPct: 45, accessoryPct: 55 }
   };
-  var ATRONE_BENEFIT_LINE = 'Member benefit: ATR One Plus members pay no visit fee for devices covered under their plan. Do not add the visit fee for a covered device.';
+  var ATRONE_BENEFIT_LINE = 'Member benefit: Paid ATR One members pay no visit fee for devices covered under their plan. Do not add the visit fee for a covered device.';
 
   function atroneTierName(key) {
     var tr = ATRONE_TIERS[key];
@@ -17349,7 +17349,7 @@ function loadTicketThread(client, ticketId) {
       return '<article class="portal-card mem-card" data-member-edit="' + esc(m.id) + '" title="Tap to view or edit this membership">' +
         '<div class="portal-card-top"><p class="portal-card-title">' + dot + esc(m.name || 'Guest') + '</p>' +
         (active
-          ? '<span class="portal-badge portal-badge-atrone"><i class="fas fa-star"></i> ATR One Plus &middot; ' + esc(tier ? tier.name : atroneDisplayName(m.tier)) + '</span>'
+          ? '<span class="portal-badge portal-badge-atrone"><i class="fas fa-star"></i> ATR One &middot; ' + esc(tier ? tier.name : atroneDisplayName(m.tier)) + '</span>'
           : '<span class="portal-badge portal-st-cancelled">Cancelled</span>') + '</div>' +
         '<p class="portal-card-meta"><i class="fas fa-star"></i> ' + tierLine + '</p>' +
         '<p class="portal-card-meta">' + statusLine + '</p>' +
@@ -27834,7 +27834,7 @@ function loadTicketThread(client, ticketId) {
     var cw = $('ci-contact-wrap');
     if (cw) cw.hidden = !biz;
     var al = $('ci-atrone-label');
-    if (al) al.textContent = biz ? 'Is this business an ATR One Plus (paid) member?' : 'Is this guest an ATR One Plus (paid) member?';
+    if (al) al.textContent = biz ? 'Is this business an paid ATR One member?' : 'Is this guest an paid ATR One member?';
     var box = $('ci-script');
     if (box) box.textContent = ciConsentScript();
   }

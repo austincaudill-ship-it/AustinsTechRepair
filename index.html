@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-197" />
+  <!-- V176_198_ATR_ONE_RENAME_2026_12_21 (Austin, Dec 21, 2026): just ATR One, no Plus. Tiers Individual, Family, ATR One Business, ATR One Business Pro. --><!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-198" />
   <link rel="stylesheet" href="atr-forms.css" />
   <!-- V176_196_PERFORMANCE_2026_12_21: Leaflet CSS/JS lazy-load on first service-map use (contact/address checker), not on every page load. -->
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -1135,7 +1135,7 @@
                   <label class="rf-radio"><input type="radio" name="bk-atrone" value="No"><span>No</span></label>
                   <label class="rf-radio"><input type="radio" name="bk-atrone" value="Not sure"><span>Not sure</span></label>
                 </div>
-                <p class="atr-help" style="margin-bottom: 1.2rem;">ATR One is our membership. ATR One Plus (paid) members pay no visit fee on covered devices &mdash; ATR One Free is pay per visit.</p>
+                <p class="atr-help" style="margin-bottom: 1.2rem;">ATR One is our membership. Paid ATR One members pay no visit fee on covered devices &mdash; ATR One Free is pay per visit.</p>
               </div>
               <!-- V144_EIN_REMOVAL_2026_11_13 (owner, Nov 13, 2026): the Business EIN field is gone from the booking form. Scheduling uses the EIN on file from business sign-up; the form never asks for one. -->
               <button class="btn btn-primary" type="button" id="bk-continue" disabled><i class="fas fa-arrow-right"></i> Continue</button>
@@ -1158,7 +1158,7 @@
               <div class="estimate-box oo-repair-only">
                 <p class="label" id="estimate-label">Estimated price range</p>
                 <p class="price" id="estimate-price">Pick a service to see your estimate</p><!-- V176_64_AUDIT_FIX_2026_11_28: neutral placeholder (was "$60 – $150"); rfUpdateEstimate in script.js always replaces this text once a repair is picked, and the box is hidden in One-on-One mode. No repair price logic changed. -->
-                <p class="note" id="estimate-note">Final pricing is confirmed once we've inspected the device. Estimates are always free. A non-refundable visit fee secures your mobile appointment &mdash; <span class="aud-g">$14.99</span><span class="aud-b">$34.99</span> &mdash; plus a tech bench fee of <span class="aud-g">$34.99</span><span class="aud-b">$64.99</span>, when one is needed. It covers the trip to you, and it&rsquo;s due when you book. ATR One Plus (paid) members pay no visit fee or tech bench fee for devices covered under their plan.</p>
+                <p class="note" id="estimate-note">Final pricing is confirmed once we've inspected the device. Estimates are always free. A non-refundable visit fee secures your mobile appointment &mdash; <span class="aud-g">$14.99</span><span class="aud-b">$34.99</span> &mdash; plus a tech bench fee of <span class="aud-g">$34.99</span><span class="aud-b">$64.99</span>, when one is needed. It covers the trip to you, and it&rsquo;s due when you book. Paid ATR One members pay no visit fee or tech bench fee for devices covered under their plan.</p>
               </div>
               <!-- REPAIR_WIZARD_ESTIMATE_FIX_2026_11_06: standing estimate
                    disclaimer (owner, Nov 6, 2026) — a proper, visible
@@ -1374,7 +1374,7 @@
         <option value="No">No</option>
         <option value="Not sure">Not sure</option>
       </select>
-      <p class="atr-help">ATR One is our membership. ATR One Plus (paid) members pay no visit fee on covered devices &mdash; ATR One Free is pay per visit.</p>
+      <p class="atr-help">ATR One is our membership. Paid ATR One members pay no visit fee on covered devices &mdash; ATR One Free is pay per visit.</p>
     </div>
 
     <div class="atr-field">
@@ -2573,7 +2573,7 @@
             <h2 class="section-title">One membership. Every perk.</h2>
             <p class="section-copy">ATR One is our membership for people who want their tech handled — priority service, real discounts, and free remote support whenever you need it.<sup class="fnote">2</sup></p>
             <!-- SITE_MEMBERSHIP_COPY_2026_11_02 -->
-            <p class="section-copy">Every guest starts on ATR One Free: earn 1 point for every $1 of a completed repair &mdash; 100 points = $5 toward repairs, accessories, and vouchers. ATR One Plus plans earn faster &mdash; 5 points per $1 on Individual and 10 points per $1 on Family &mdash; and add every perk below, including wholesale pricing on parts.</p> <!-- V176_14_POINTS_2026_11_20 -->
+            <p class="section-copy">Every guest starts on ATR One Free: earn 1 point for every $1 of a completed repair &mdash; 100 points = $5 toward repairs, accessories, and vouchers. Paid ATR One plans earn faster &mdash; 5 points per $1 on Individual and 10 points per $1 on Family &mdash; and add every perk below, including wholesale pricing on parts.</p> <!-- V176_14_POINTS_2026_11_20 -->
           </div>
 
           <!-- HOMEPAGE_SLIM_2026_11_08: plain two-part ATR One summary
@@ -2581,7 +2581,7 @@
                vs Plus in plain words before the detail below. -->
           <div class="section-header center" style="margin-bottom:1.8rem;">
             <p class="section-copy"><strong>ATR One Free</strong> costs nothing. You earn points on every completed repair or service, and you pay the visit fee when we come out.</p>
-            <p class="section-copy"><strong>ATR One Plus</strong> is the paid membership. Members pay no visit fee on covered devices, earn points faster, and save more on repairs and accessories.</p>
+            <p class="section-copy"><strong>Paid ATR One</strong> is the paid membership. Members pay no visit fee on covered devices, earn points faster, and save more on repairs and accessories.</p>
           </div>
 
           <!-- How it works -->
@@ -2592,7 +2592,7 @@
             <div class="step-card">
               <div class="step-num">1</div>
               <h4>Start free, upgrade anytime</h4>
-              <p>Every guest is on ATR One Free automatically &mdash; nothing to join and nothing to pay. Upgrade to ATR One Plus in under a minute with our secure checkout whenever you&rsquo;re ready.</p>
+              <p>Every guest is on ATR One Free automatically &mdash; nothing to join and nothing to pay. Upgrade to a paid ATR One plan in under a minute with our secure checkout whenever you&rsquo;re ready.</p>
             </div>
             <div class="step-card">
               <div class="step-num">2</div>
@@ -2614,13 +2614,13 @@
             <div class="perk-card perk-featured">
               <i class="fas fa-headset"></i>
               <h4>Free Remote Guest Service</h4>
-              <p>Stuck on something? ATR One Plus members get free remote help — troubleshooting, setup, and tech questions answered without a service call.</p>
+              <p>Stuck on something? Paid ATR One members get free remote help — troubleshooting, setup, and tech questions answered without a service call.</p>
               <span class="perk-tag">Most loved</span>
             </div>
             <div class="perk-card">
               <i class="fas fa-shield-halved"></i>
               <h4>Free Screen Protector With Every Repair</h4>
-              <p>Every time we repair your device, ATR One Plus members get a screen protector installed free &mdash; cut to fit your exact device on the spot.</p>
+              <p>Every time we repair your device, Paid ATR One members get a screen protector installed free &mdash; cut to fit your exact device on the spot.</p>
             </div>
             <!-- SITE_ATRONE_TIERS_2026_11_02 -->
             <!-- SITE_ATRONE_NAMES_2026_11_02 -->
@@ -2644,17 +2644,17 @@
             <div class="perk-card">
               <i class="fas fa-bolt"></i>
               <h4>Priority Queue Access</h4>
-              <p>Jump to the front of the line. ATR One Plus members get scheduled first, every time.</p>
+              <p>Jump to the front of the line. Paid ATR One members get scheduled first, every time.</p>
             </div>
             <div class="perk-card">
               <i class="fas fa-truck-fast"></i>
               <h4>Same-Day Diagnostics</h4>
-              <p>When schedule allows, ATR One Plus members get priority same-day diagnostics. We come to you, fast. Repairs follow once parts arrive.</p>
+              <p>When schedule allows, Paid ATR One members get priority same-day diagnostics. We come to you, fast. Repairs follow once parts arrive.</p>
             </div>
             <div class="perk-card">
               <i class="fas fa-house"></i>
               <h4>No Visit Fee or Tech Bench Fee</h4>
-              <p>ATR One Plus members pay no visit fee and no tech bench fee on covered devices &mdash; the visit and the full diagnosis are included with the paid membership.</p>
+              <p>Paid ATR One members pay no visit fee and no tech bench fee on covered devices &mdash; the visit and the full diagnosis are included with the paid membership.</p>
             </div>
           </div>
 
@@ -2676,21 +2676,21 @@
           <div class="section-header center" style="margin:3rem 0 1.8rem;">
             <h3 style="font-family:var(--font-display); font-size:1.5rem;">Pick your plan</h3>
             <!-- SITE_ATRONE_TIERS_2026_11_02 -->
-            <p class="section-copy">Every ATR One Plus plan includes all the paid benefits. Cancel anytime.</p>
+            <p class="section-copy">Every paid ATR One plan includes all the paid benefits. Cancel anytime.</p>
           </div>
           <!-- SITE_ATRONE_NAMES_2026_11_02 -->
           <div class="pricing-grid">
             <div class="pricing-card">
               <h3>Individual — 1 Device</h3>
               <div class="amount">$9.99<small style="font-size:1rem; color: var(--muted);">/mo</small></div>
-              <p class="plan-points"><i class="fas fa-star"></i> ATR One Plus &middot; Earn 5 points per $1 on completed repairs</p>
+              <p class="plan-points"><i class="fas fa-star"></i> ATR One &middot; Earn 5 points per $1 on completed repairs</p>
               <p>Covers 1 device. Perfect if you've got one phone or laptop you depend on. 20% off repairs and 25% off accessories.</p>
               <a href="https://square.link/u/eFKxDvyo" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top:1rem;">Join Individual</a>
             </div>
             <div class="pricing-card" style="border:2px solid var(--brand);">
               <h3>Family — 5 Devices</h3>
               <div class="amount">$19.99<small style="font-size:1rem; color: var(--muted);">/mo</small></div>
-              <p class="plan-points"><i class="fas fa-star"></i> ATR One Plus &middot; Earn 10 points per $1 on completed repairs</p> <!-- V176_14_POINTS_2026_11_20 -->
+              <p class="plan-points"><i class="fas fa-star"></i> ATR One &middot; Earn 10 points per $1 on completed repairs</p> <!-- V176_14_POINTS_2026_11_20 -->
               <p>Covers 5 devices. The whole family — phones, tablets, laptops, all of it. 25% off repairs and 30% off accessories.</p>
               <a href="https://square.link/u/ZA7502vD" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top:1rem;">Join Family</a>
             </div>
@@ -2714,7 +2714,7 @@
             <h2 class="section-title">One membership. Every perk.</h2>
             <p class="section-copy">ATR One is our membership for people who want their tech handled — priority service, real discounts, and free remote support whenever you need it.<sup class="fnote">2</sup></p>
             <!-- SITE_MEMBERSHIP_COPY_2026_11_02 -->
-            <p class="section-copy">Every business starts on ATR One Free: earn 5 points for every $1 of a completed repair &mdash; 100 points = $5 toward repairs, accessories, and vouchers. ATR One Plus plans earn faster &mdash; 10 points per $1 on Business and 15 points per $1 on Business Pro &mdash; and add every perk below, including wholesale pricing on parts. <!-- V176_14_POINTS_2026_11_20 --> <!-- V176_14_FREE_BIZ_2026_11_20 --></p>
+            <p class="section-copy">Every business starts on ATR One Free: earn 5 points for every $1 of a completed repair &mdash; 100 points = $5 toward repairs, accessories, and vouchers. Paid ATR One plans earn faster &mdash; 10 points per $1 on Business and 15 points per $1 on Business Pro &mdash; and add every perk below, including wholesale pricing on parts. <!-- V176_14_POINTS_2026_11_20 --> <!-- V176_14_FREE_BIZ_2026_11_20 --></p>
           </div>
 
           <!-- HOMEPAGE_SLIM_2026_11_08: plain two-part ATR One summary
@@ -2722,7 +2722,7 @@
                vs Plus in plain words before the detail below. -->
           <div class="section-header center" style="margin-bottom:1.8rem;">
             <p class="section-copy"><strong>ATR One Free</strong> costs nothing. You earn points on every completed repair or service, and you pay the visit fee when we come out.</p>
-            <p class="section-copy"><strong>ATR One Plus</strong> is the paid membership. Members pay no visit fee on covered devices, earn points faster, and save more on repairs and accessories.</p>
+            <p class="section-copy"><strong>Paid ATR One</strong> is the paid membership. Members pay no visit fee on covered devices, earn points faster, and save more on repairs and accessories.</p>
           </div>
 
           <!-- How it works -->
@@ -2733,7 +2733,7 @@
             <div class="step-card">
               <div class="step-num">1</div>
               <h4>Start free, upgrade anytime</h4>
-              <p>Every business is on ATR One Free automatically &mdash; nothing to join and nothing to pay. Upgrade to ATR One Plus in under a minute with our secure checkout whenever you&rsquo;re ready.</p>
+              <p>Every business is on ATR One Free automatically &mdash; nothing to join and nothing to pay. Upgrade to a paid ATR One plan in under a minute with our secure checkout whenever you&rsquo;re ready.</p>
             </div>
             <div class="step-card">
               <div class="step-num">2</div>
@@ -2755,13 +2755,13 @@
             <div class="perk-card perk-featured">
               <i class="fas fa-headset"></i>
               <h4>Free Remote Business Service</h4>
-              <p>Stuck on something? ATR One Plus members get free remote help — troubleshooting, setup, and tech questions answered without a service call.</p>
+              <p>Stuck on something? Paid ATR One members get free remote help — troubleshooting, setup, and tech questions answered without a service call.</p>
               <span class="perk-tag">Most loved</span>
             </div>
             <div class="perk-card">
               <i class="fas fa-shield-halved"></i>
               <h4>Free Screen Protector With Every Repair</h4>
-              <p>Every time we repair your device, ATR One Plus members get a screen protector installed free &mdash; cut to fit your exact device on the spot.</p>
+              <p>Every time we repair your device, Paid ATR One members get a screen protector installed free &mdash; cut to fit your exact device on the spot.</p>
             </div>
             <!-- SITE_ATRONE_TIERS_2026_11_02 -->
             <!-- SITE_ATRONE_NAMES_2026_11_02 -->
@@ -2785,17 +2785,17 @@
             <div class="perk-card">
               <i class="fas fa-bolt"></i>
               <h4>Priority Queue Access</h4>
-              <p>Jump to the front of the line. ATR One Plus members get scheduled first, every time.</p>
+              <p>Jump to the front of the line. Paid ATR One members get scheduled first, every time.</p>
             </div>
             <div class="perk-card">
               <i class="fas fa-truck-fast"></i>
               <h4>Same-Day Diagnostics</h4>
-              <p>When schedule allows, ATR One Plus members get priority same-day diagnostics. We come to you, fast. Repairs follow once parts arrive.</p>
+              <p>When schedule allows, Paid ATR One members get priority same-day diagnostics. We come to you, fast. Repairs follow once parts arrive.</p>
             </div>
             <div class="perk-card">
               <i class="fas fa-house"></i>
               <h4>No Visit Fee or Tech Bench Fee</h4>
-              <p>ATR One Plus members pay no visit fee and no tech bench fee on covered devices &mdash; the visit and the full diagnosis are included with the paid membership.</p>
+              <p>Paid ATR One members pay no visit fee and no tech bench fee on covered devices &mdash; the visit and the full diagnosis are included with the paid membership.</p>
             </div>
           </div>
 
@@ -2837,7 +2837,7 @@
           <div class="section-header center" style="margin:3rem 0 1.8rem;">
             <h3 style="font-family:var(--font-display); font-size:1.5rem;">Pick your plan</h3>
             <!-- SITE_ATRONE_TIERS_2026_11_02 -->
-            <p class="section-copy">Every ATR One Plus plan includes all the paid benefits. Cancel anytime.</p>
+            <p class="section-copy">Every paid ATR One plan includes all the paid benefits. Cancel anytime.</p>
           </div>
           <!-- SITE_ATRONE_NAMES_2026_11_02 -->
           <div class="pricing-grid">
@@ -2847,14 +2847,14 @@
             <div class="pricing-card">
               <h3>Business &mdash; 10 Devices</h3>
               <div class="amount">$49.99<small style="font-size:1rem; color: var(--muted);">/mo</small></div>
-              <p class="plan-points"><i class="fas fa-star"></i> ATR One Plus &middot; Earn 10 points per $1 on completed repairs</p>
+              <p class="plan-points"><i class="fas fa-star"></i> ATR One &middot; Earn 10 points per $1 on completed repairs</p>
               <p>Covers up to 10 devices. All your business hardware covered — computers, printers, receipt printers, cash drawers, and more. 35% off repairs and 40% off accessories. We come out and set up your point of sale — Square, cash drawers, and your systems. We help with the setup; we do not process payments. Requires your business EIN at signup.</p>
               <a href="https://square.link/u/HtnQBIG1" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top:1rem;">Join Business</a>
             </div>
             <div class="pricing-card">
               <h3>Business Pro &mdash; 25 Devices</h3>
               <div class="amount">$99.99<small style="font-size:1rem; color: var(--muted);">/mo</small></div>
-              <p class="plan-points"><i class="fas fa-star"></i> ATR One Plus &middot; Earn 15 points per $1 on completed repairs</p> <!-- V176_14_POINTS_2026_11_20 -->
+              <p class="plan-points"><i class="fas fa-star"></i> ATR One &middot; Earn 15 points per $1 on completed repairs</p> <!-- V176_14_POINTS_2026_11_20 -->
               <p>Covers up to 25 devices. We handle all of your IT. Full tech management for your business, including server setup — you focus on running it. 45% off repairs and 55% off accessories. We come out and set up your point of sale — Square, cash drawers, and your systems. We help with the setup; we do not process payments. Requires your business EIN at signup.</p>
               <a href="https://square.link/u/V8WCkjbW" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top:1rem;">Join Business Pro</a>
             </div>
@@ -3742,7 +3742,7 @@
 
             <h3>2. Fees, Parts &amp; Payment</h3>
             <ul>
-              <li><strong>Visit fee:</strong> A visit fee applies to every mobile visit &mdash; $14.99 for guests, $34.99 for business &mdash; covering travel only. It covers the first 25 miles; over 25 miles is $1 per mile. The tech bench fee is separate (see below). It is <strong>non-refundable in all cases</strong>, is due at scheduling, is charged separately from the repair price, and is never credited toward a repair. ATR One Plus (paid) members pay no visit fee for devices covered under their plan.</li>
+              <li><strong>Visit fee:</strong> A visit fee applies to every mobile visit &mdash; $14.99 for guests, $34.99 for business &mdash; covering travel only. It covers the first 25 miles; over 25 miles is $1 per mile. The tech bench fee is separate (see below). It is <strong>non-refundable in all cases</strong>, is due at scheduling, is charged separately from the repair price, and is never credited toward a repair. Paid ATR One members pay no visit fee for devices covered under their plan.</li>
               <li><strong>Tech bench fee:</strong> Estimates are free. A full diagnosis &mdash; including disassembly or deep board-level testing when required &mdash; is $34.99 for guests and $64.99 for business, charged separately from the repair price. Paid ATR One members pay no tech bench fee for covered devices.</li>
               <li><strong>Estimated repairs:</strong> Common repairs (screens, batteries, charging ports, back glass) are quoted as one estimated repair price &mdash; parts and labor included. Repair labor is never billed hourly. One-on-one sessions are billed by the hour ($24.99 per hour for guests, $49.99 per hour for business).</li>
               <li><strong>One-on-one sessions:</strong> One-on-one sessions are billed by the hour: <strong>$24.99 per hour for guests, $49.99 per hour for business.</strong> This is the only service we bill hourly; repair labor is never billed hourly. Sessions run in person at your home or business, or virtually through ATRG Connect. A session covers setup, teaching, and troubleshooting on your own devices, at your pace. If a session runs longer than booked, the extra time is settled at the visit at the same hourly rate. Virtual sessions are paid before the session begins, through our payment provider. One-on-one sessions are for guests and businesses only. We do not teach people to code or to build websites.</li>
@@ -3838,7 +3838,7 @@
             <p><strong>ATR One is a membership &mdash; not insurance and not a warranty.</strong></p>
 
             <h3>1. Membership Plans</h3>
-            <p>ATR One has five plans. Free membership costs nothing. The four paid plans are ATR One Plus:</p>
+            <p>ATR One has five plans. Free membership costs nothing. The four paid plans are:</p>
             <ul>
               <li><strong>ATR One Free</strong> &mdash; $0. Anyone may join free. Covers no device. Free members earn rewards points as described in Section 3. Free membership does not include the paid plan benefits in Section 2.</li>
               <li><strong>ATR One Individual</strong> &mdash; $9.99 per month. Covers 1 device.</li>
@@ -4200,8 +4200,8 @@
                ($14.99 guest, $34.99 business) is stated separately and
                is never blended into a package or hour price. -->
           <h3>Ready-made help</h3>
-          <p class="aud-g">Pick a package and book it like any one-on-one visit &mdash; at your home, on your own device. Time is $24.99 an hour, booked by the hour, and every package starts at $24.99 for the first hour. The $14.99 visit fee covers the trip to you; it is charged once, separately, when you book &mdash; it is never added into the hourly price. ATR One Plus (paid) members pay no visit fee on covered devices.</p>
-          <p class="aud-b">Pick a package and book it like any one-on-one visit &mdash; at your business, on your team's own devices. Time is $49.99 an hour, booked by the hour, and every package starts at $49.99 for the first hour. The $34.99 visit fee covers the trip to you; it is charged once, separately, when you book &mdash; it is never added into the hourly price. ATR One Plus (paid) members pay no visit fee on covered devices.</p>
+          <p class="aud-g">Pick a package and book it like any one-on-one visit &mdash; at your home, on your own device. Time is $24.99 an hour, booked by the hour, and every package starts at $24.99 for the first hour. The $14.99 visit fee covers the trip to you; it is charged once, separately, when you book &mdash; it is never added into the hourly price. Paid ATR One members pay no visit fee on covered devices.</p>
+          <p class="aud-b">Pick a package and book it like any one-on-one visit &mdash; at your business, on your team's own devices. Time is $49.99 an hour, booked by the hour, and every package starts at $49.99 for the first hour. The $34.99 visit fee covers the trip to you; it is charged once, separately, when you book &mdash; it is never added into the hourly price. Paid ATR One members pay no visit fee on covered devices.</p>
           <div class="hg-list classes-pkgs">
           <details class="hg-guide" id="pkg-new-device">
             <summary><i class="fas fa-box-open"></i><h3>New Device Setup</h3><span class="hg-chev" aria-hidden="true"><i class="fas fa-chevron-down"></i></span></summary>
@@ -4601,7 +4601,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-159"></script>
+  <script src="script.js?v=176-198"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
@@ -5571,7 +5571,7 @@
     if (!currentCust || !mmWalletReady || mmPlan === undefined) { box.hidden = true; return; }
     var paid = !!(mmPlan && mmPlan.tier);
     var name = acctCardName || (currentCust && currentCust.name) || 'Account holder';
-    var tierLine = paid ? ('ATR One Plus ' + mmPlan.name + ' · Active') : 'ATR One Free · Active';
+    var tierLine = paid ? ('ATR One ' + mmPlan.name + ' · Active') : 'ATR One Free · Active';
     var sinceLine = acctCardSince || (acctCardCustSince ? 'Member since ' + acctCardCustSince : '');
     var servicesLine = v176_116WalletServicesLine(paid, paid ? mmPlan.tier : null);
     var points = (acctCardPoints != null) ? acctCardPoints : null;
@@ -5755,13 +5755,13 @@
     }
     if (membership && membership.status === 'active') {
       var tierName = TIER_NAMES[membership.tier] || 'ATR One';
-      statusEl.textContent = 'ATR One Plus · Active';
+      statusEl.textContent = 'ATR One · Active';
       statusEl.classList.add('is-active');
-      tierEl.textContent = 'ATR One Plus ' + tierName + ' member';
+      tierEl.textContent = 'ATR One ' + tierName + ' member';
       var since = fmtMemberSince(membership.started_on);
       sinceEl.textContent = since ? 'Member since ' + since : '';
       acctCardSince = sinceEl.textContent;
-      acctCardTierLine = 'ATR One Plus ' + tierName + ' · Active';
+      acctCardTierLine = 'ATR One ' + tierName + ' · Active';
       mmWalletReady = true; /* V176_116: answer landed — wallet block may paint. */
       mmPlan = { tier: membership.tier, name: tierName };
       window.mmPlan = mmPlan; /* V55: mirror for the header greeting */
@@ -5852,7 +5852,7 @@
     } else if (paid) {
       var rate = TIER_POINTS_RATE[mmPlan.tier] || 1;
       var price = TIER_PRICES[mmPlan.tier];
-      planEl.textContent = 'ATR One Plus · ' + mmPlan.name + (price ? ' — $' + price + '/mo' : '');
+      planEl.textContent = 'ATR One · ' + mmPlan.name + (price ? ' — $' + price + '/mo' : '');
       if (rateEl) rateEl.textContent = 'You earn ' + rate + ' points for every $1 of a completed repair.';
     } else {
       planEl.textContent = 'ATR One Free — $0/mo';
@@ -5874,7 +5874,7 @@
     if (!el) return;
     if (mmPlan && mmPlan.tier) {
       var rate = TIER_POINTS_RATE[mmPlan.tier] || 1;
-      el.textContent = 'You earn ' + rate + ' points for every $1 of a completed repair on your ATR One Plus ' + mmPlan.name + ' plan.';
+      el.textContent = 'You earn ' + rate + ' points for every $1 of a completed repair on your ATR One ' + mmPlan.name + ' plan.';
     } else if (mmPlan !== undefined) {
       el.textContent = atrFreeRateLine(); /* V176_14_FREE_BIZ_2026_11_20: Free rate is audience-aware (1 guest / 5 business) */
     }
@@ -5890,7 +5890,7 @@
       if (errEl) errEl.hidden = true;
       if (btn.getAttribute('data-armed') !== '1') {
         btn.setAttribute('data-armed', '1');
-        btn.textContent = 'Tap again to confirm — cancel my ATR One Plus';
+        btn.textContent = 'Tap again to confirm — cancel my paid ATR One plan';
         return;
       }
       btn.disabled = true;
@@ -5932,7 +5932,7 @@
      The customer's own device list, in a drop-down row directly above
      the Services row. They add the devices in their home once (type, brand,
      model, an optional nickname, notes, and an optional serial), edit
-     or delete them, and — on a paid ATR One Plus plan — choose which
+     or delete them, and — on a paid ATR One plan — choose which
      devices their plan covers. The caps are Austin's (Nov 6, 2026):
      exactly 1 on Individual, up to 5 on Family, up to 10 on Business,
      up to 25 on Business Pro. Free members save devices the same way;
@@ -6029,7 +6029,7 @@
     var cap = mdCoverageCap();
     if (note) {
       if (cap === undefined) { note.hidden = false; note.textContent = 'Checking your membership…'; }
-      else if (cap === 0) { note.hidden = false; note.textContent = 'ATR One Plus covers the devices on your plan — Individual covers a single device, Family covers up to 5, Business up to 10, and Business Pro up to 25. Your devices are saved here either way.'; }
+      else if (cap === 0) { note.hidden = false; note.textContent = 'Paid ATR One covers the devices on your plan — Individual covers a single device, Family covers up to 5, Business up to 10, and Business Pro up to 25. Your devices are saved here either way.'; }
       else if (cap === 1) { note.hidden = false; note.textContent = 'Your plan covers a single device — swap it anytime. Mark the one you want covered below.'; }
       else { note.hidden = false; note.textContent = 'Your plan covers up to ' + cap + ' devices. Mark the ones you want covered below — you can change them anytime.'; }
     }
@@ -6076,7 +6076,7 @@
       if (res.error || !data || data.ok !== true) {
         var reason = data && data.reason;
         if (reason === 'cap_reached') mdShowError(d.id, 'That is more than your plan covers — take coverage off another device first.');
-        else if (reason === 'no_paid_plan') mdShowError(d.id, 'Coverage comes with ATR One Plus — see ATR One Membership in your ' + (window.atrAccountType === 'business' ? 'Business' : 'Guest') + ' Hub.');
+        else if (reason === 'no_paid_plan') mdShowError(d.id, 'Coverage comes with a paid ATR One plan — see ATR One Membership in your ' + (window.atrAccountType === 'business' ? 'Business' : 'Guest') + ' Hub.');
         else mdShowError(d.id, 'Coverage could not be updated online just yet — nothing was changed.');
         if (done) done(false);
         return;
@@ -12083,7 +12083,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
               <pre id="mm-wallet-payload" style="text-align:left;white-space:pre-wrap;word-break:break-word;"></pre>
               <button class="btn btn-outline btn-sm" type="button" id="mm-wallet-copy">Copy card details</button>
             </div>
-            <h4 class="acct-detail-h"><i class="fas fa-arrow-up"></i> Upgrade or switch to ATR One Plus</h4>
+            <h4 class="acct-detail-h"><i class="fas fa-arrow-up"></i> Upgrade or switch your ATR One plan</h4>
             <p class="acct-muted" style="text-align:left;padding:0;">Paid plans are billed monthly through Square. Switching plans starts the new plan at checkout &mdash; if you are switching mid-month, text us at (937) 280-6243 and we will make sure you are not double-billed.</p>
             <div class="mm-tier-list">
               <div class="mm-tier-row" data-mm-audience="guest"><div class="mm-tier-info"><strong>Individual &mdash; 1 Device</strong><span>$9.99/mo &middot; Earn 5 points per $1</span></div><a class="btn btn-outline btn-sm mm-join" data-mm-tier="single" href="https://square.link/u/eFKxDvyo" target="_blank" rel="noopener">Join</a></div>
@@ -12092,7 +12092,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
               <div class="mm-tier-row" data-mm-audience="business"><div class="mm-tier-info"><strong>Business Pro &mdash; 25 Devices</strong><span>$99.99/mo &middot; Earn 15 points per $1</span></div><a class="btn btn-outline btn-sm mm-join" data-mm-tier="business_pro" href="https://square.link/u/V8WCkjbW" target="_blank" rel="noopener">Join</a></div> <!-- V176_14_POINTS_2026_11_20 -->
             </div>
             <div id="mm-cancel-wrap" hidden>
-              <h4 class="acct-detail-h"><i class="fas fa-ban"></i> Cancel ATR One Plus</h4>
+              <h4 class="acct-detail-h"><i class="fas fa-ban"></i> Cancel your paid ATR One plan</h4>
               <p class="acct-muted" style="text-align:left;padding:0;">You can cancel anytime, right here &mdash; no call, text, or email to us, ever. Cancel at least 3 days before your next billing date and that charge never happens. If a payment just went through and you cancel within 3 days of it, that payment is refunded in full. Your paid benefits run to the end of the current billing period, and you keep ATR One Free either way.</p>
               <p class="acct-muted" style="text-align:left;padding:0;"><strong>Step 1 &mdash; cancel with us:</strong> the button below ends your Plus membership on our side the moment you confirm. You drop back to ATR One Free and the free points rate (1 point per $1 for guests, 5 points per $1 for business).</p> <!-- V176_14_FREE_BIZ_2026_11_20 -->
               <p class="acct-muted" style="text-align:left;padding:0;"><strong>Step 2 &mdash; stop the billing at Square:</strong> Square runs the payments, so stop the subscription there too &mdash; open any of your Square subscription emails and tap <strong>Manage Subscription</strong>. Do both steps and nothing is charged again.</p>
@@ -12102,7 +12102,7 @@ html[data-theme="dark"] .ghub-docline{border-bottom-color:var(--line,#17475A)}
             </div>
             <div id="mm-billing">
               <h4 class="acct-detail-h"><i class="fas fa-credit-card"></i> Billing &mdash; handled by Square</h4>
-              <p class="acct-muted" style="text-align:left;padding:0;">We never take or store card information &mdash; not here, not anywhere. Square runs the payments for ATR One Plus. To update your card, pause, or manage the billing, open any of your Square subscription emails and tap <strong>Manage Subscription</strong> &mdash; that is Square&rsquo;s own page for your plan.</p>
+              <p class="acct-muted" style="text-align:left;padding:0;">We never take or store card information &mdash; not here, not anywhere. Square runs the payments for paid ATR One plans. To update your card, pause, or manage the billing, open any of your Square subscription emails and tap <strong>Manage Subscription</strong> &mdash; that is Square&rsquo;s own page for your plan.</p>
             </div>
             <p class="acct-muted" id="mm-free-note" style="text-align:left;padding:0;">You are on the free plan &mdash; there is nothing to cancel. Upgrade anytime above.</p>
           </div>

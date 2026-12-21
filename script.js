@@ -2042,7 +2042,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       if (note && repairState.mode === 'oneonone') {
         note.textContent = repairState.ooPlace === 'virtual'
           ? 'One-on-one help is $' + rate + ' an hour. Virtual sessions have no visit fee \u2014 the first hour is paid when you book, and ATR One members pay nothing with their member key.'
-          : 'One-on-one help is $' + rate + ' an hour, plus the $' + fee + ' visit fee. ATR One Plus (paid) members pay no visit fee on covered devices.';
+          : 'One-on-one help is $' + rate + ' an hour, plus the $' + fee + ' visit fee. Paid ATR One members pay no visit fee on covered devices.';
       }
       var lines = document.getElementById('oo-lines');
       if (lines) {
@@ -2064,7 +2064,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
             'Visit fee $' + fee + '<br>' +
             (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' visit fee</strong><br>') : '') +
             'If your session runs longer, the extra time is settled at the visit at $' + rate + ' an hour.<br>' +
-            'ATR One Plus (paid) members pay no visit fee on covered devices.';
+            'Paid ATR One members pay no visit fee on covered devices.';
         }
       }
       /* V145_ONEONONE_2499_2026_11_13: the hour buttons carry their
@@ -2181,7 +2181,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       if (note && repairState.mode === 'oneonone') {
         note.textContent = repairState.atrOne === 'Yes'
           ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no visit fee.'
-          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' visit fee. ATR One Plus (paid) members pay no visit fee on covered devices.';
+          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' visit fee. Paid ATR One members pay no visit fee on covered devices.';
       }
     }
     window.atrRefreshDispatchAck = refreshDispatchAck;
@@ -2214,7 +2214,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       if (note) note.textContent = on
         ? (repairState.atrOne === 'Yes'
           ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no visit fee.'
-          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' visit fee. ATR One Plus (paid) members pay no visit fee on covered devices.')
+          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' visit fee. Paid ATR One members pay no visit fee on covered devices.')
         : 'Estimates are always free. Your exact price is confirmed once we have checked your device.';
       /* A lesson or setup visit has no repair work to authorize: the
          authorization row and the signature block step aside in this
@@ -7522,7 +7522,7 @@ if ("serviceWorker" in navigator) {
               'Visit fee $' + fee + '<br>' +
               (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' visit fee</strong><br>') : '') +
               'If your session runs longer, the extra time is settled at the visit at $' + rate + ' an hour.<br>' +
-              'ATR One Plus (paid) members pay no visit fee on covered devices.');
+              'Paid ATR One members pay no visit fee on covered devices.');
       }
     }
 
