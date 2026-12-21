@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-193" />
+  <link rel="stylesheet" href="portal.css?v=176-194" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
@@ -943,9 +943,8 @@
           <h2 class="portal-h2">Team birthdays coming up</h2>
         </div>
         <div id="assoc-birthdays"><p class="portal-muted">Loading&hellip;</p></div>
-        <div class="portal-panel-head portal-subhead">
-          <h2 class="portal-h2">Add staff login</h2>
-        </div>
+        <p><button class="portal-btn portal-btn-primary" type="button" data-form-toggle="portal-acct-add-box" aria-expanded="false"><i class="fas fa-user-plus"></i> Add staff login</button></p>
+        <div id="portal-acct-add-box" class="portal-form-card" hidden>
         <div class="acct-grid">
           <div class="portal-field">
             <label for="portal-acct-add-name">Full name</label>
@@ -977,6 +976,7 @@
         <button class="portal-btn portal-btn-primary" type="button" data-acct-add>
           <i class="fas fa-user-plus"></i> Add staff login
         </button>
+        </div>
         <!-- ACCOUNT_AUDIT_2026_11_03 (Austin, Nov 3, 2026): account changes are signed like ticket work — who did it, what they did, to whom, and when. The staff-admin Edge Function writes one row per change to staff_admin_audit; this card reads the latest 20 back through the normal portal client (the table's RLS lets only owners read). Rows are rendered by renderAccountAudit in portal.js; the global Quick Actions Refresh reloads the page, this list included. -->
         <div class="portal-panel-head portal-subhead">
           <h2 class="portal-h2">Account activity</h2>
@@ -1381,9 +1381,7 @@
         <p class="portal-muted portal-small">Van + shop stock. Use +/&minus; to adjust counts, Edit to change an item, and the form below to add stock. Parts pulled from stock onto a ticket come off the count automatically &mdash; and go back on if the part is removed. To receive a part, tap Scan UPC by the form and scan the code on its box.</p>
         <div id="portal-inventory-list"><p class="portal-muted">Loading inventory&hellip;</p></div>
 
-        <div class="portal-panel-head portal-subhead">
-          <h2 class="portal-h2">Add / edit stock item</h2>
-        </div>
+        <p><button class="portal-btn portal-btn-primary" type="button" data-form-toggle="portal-inv-form" aria-expanded="false"><i class="fas fa-plus"></i> Add / edit stock item</button></p>
         <!-- PORTAL_INV_SCAN_2026_11_02: scan a supplier UPC to receive stock; same scanner as the ticket drawer's Parts section -->
         <div id="portal-inv-scan-box" hidden>
           <video id="portal-inv-scan-video" playsinline muted style="width:100%;max-width:420px;border-radius:12px;background:#000"></video>
@@ -1392,7 +1390,7 @@
           <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-inv-scan-use">Use code</button></div>
           <p class="portal-muted portal-small" id="portal-inv-scan-status">Point the camera at the UPC on the Mobile Sentrix box. If the camera cannot read it, type the code instead.</p>
         </div>
-        <form id="portal-inv-form" novalidate>
+        <form id="portal-inv-form" class="portal-form-card" novalidate hidden>
           <input type="hidden" id="portal-inv-id" />
           <div class="portal-nh-grid">
             <div class="portal-field">
@@ -1711,10 +1709,8 @@
           <a class="link-card" href="https://swappa.com/prices" target="_blank" rel="noopener"><i class="fas fa-dollar-sign"></i><strong>Swappa</strong><span>Used phone values</span></a>
         </div>
 
-        <div class="portal-panel-head portal-subhead">
-          <h3 class="portal-h3" id="portal-guide-form-title">Add a guide</h3>
-        </div>
-        <form id="portal-guide-form" novalidate>
+        <p><button class="portal-btn portal-btn-primary" type="button" data-form-toggle="portal-guide-form" aria-expanded="false"><i class="fas fa-plus"></i> <span id="portal-guide-form-title">Add a guide</span></button></p>
+        <form id="portal-guide-form" class="portal-form-card" novalidate hidden>
           <div class="portal-nh-grid">
             <div class="portal-field">
               <label for="portal-guide-title">Title <span aria-hidden="true">*</span></label>
@@ -1770,11 +1766,9 @@
         </form>
 
         <!-- GUIDE_PDF_UPLOAD_2026_11_04 (Austin, Nov 4, 2026): "Where it says add a guide, we also need an upload button to be able to upload the guide. If we find a PDF, we need to be able to upload that." The file itself is filed in the ticket-documents bucket and the guides row carries its path (guides-file.sql); the list above opens it with View PDF. -->
-        <div class="portal-panel-head portal-subhead">
-          <h3 class="portal-h3">Upload a PDF guide</h3>
-        </div>
+        <p><button class="portal-btn portal-btn-outline" type="button" data-form-toggle="portal-guide-pdf-form" aria-expanded="false"><i class="fas fa-upload"></i> Upload a PDF guide</button></p>
+        <form id="portal-guide-pdf-form" class="portal-form-card" novalidate hidden>
         <p class="portal-muted portal-small">Found a guide as a PDF — a manufacturer manual, say? Upload the file itself instead of a link. It is stored with the shop&rsquo;s documents and opens from the list above with View PDF.</p>
-        <form id="portal-guide-pdf-form" novalidate>
           <div class="portal-nh-grid">
             <div class="portal-field">
               <label for="portal-guide-pdf-file">PDF file <span aria-hidden="true">*</span></label>
@@ -2372,10 +2366,9 @@
         <div id="portal-cust-edit-requests"></div>
         <div id="portal-request-list"><p class="portal-muted">Loading requests&hellip;</p></div>
 
-        <div class="portal-panel-head portal-subhead">
-          <h3 class="portal-h3">New request</h3>
-        </div>
-        <form id="portal-request-form" novalidate>
+        <!-- V176_194_FORMS_TIDY_2026_12_21 (Austin, Dec 21, 2026: forms should not be visible until you click; the request box was already open under New request / Add request): add-forms start closed behind their button. -->
+        <p><button class="portal-btn portal-btn-primary" type="button" data-form-toggle="portal-request-form" aria-expanded="false"><i class="fas fa-plus"></i> New request</button></p>
+        <form id="portal-request-form" class="portal-form-card" novalidate hidden>
           <div class="portal-nh-grid">
             <div class="portal-field">
               <label for="portal-req-kind">Kind</label>
@@ -2702,9 +2695,9 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-193"></script>
+  <script src="portal.js?v=176-194"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
-  <script src="portal-notifications.js?v=176-193"></script>
+  <script src="portal-notifications.js?v=176-194"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -5105,6 +5098,7 @@
       var title = $('portal-guide-form-title'); if (title) title.textContent = 'Edit guide';
       var cancel = $('portal-guide-cancel-edit'); if (cancel) cancel.hidden = false;
       renderGuides();
+      if (window.atrOpenForm) window.atrOpenForm('portal-guide-form');
       var form = $('portal-guide-form');
       if (form && form.scrollIntoView) { try { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
     }

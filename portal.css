@@ -2768,3 +2768,24 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
 .portal-subtab{font-size:.92em;opacity:.96}
 .portal-parent-chev{margin-left:auto;font-size:.72em;opacity:.75;transition:transform .18s ease}
 .portal-parent-tab[aria-expanded="true"] .portal-parent-chev{transform:rotate(180deg)}
+
+/* V176_194_FORMS_TIDY_2026_12_21: one tidy form look everywhere, same
+   design tokens. Selects finally match inputs outside the few panels
+   that styled their own; add-forms sit in a clean card when opened. */
+.portal-field select {
+  width: 100%; box-sizing: border-box; padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line, #C9E6DF); border-radius: 8px;
+  background: var(--bg, #F2FAF7); color: var(--ink, #12303A);
+  font-family: inherit; font-size: 0.95rem;
+}
+.portal-field input:focus, .portal-field select:focus, .portal-field textarea:focus {
+  outline: 2px solid var(--brand, #F2603C); outline-offset: 1px;
+  border-color: var(--brand, #F2603C);
+}
+.portal-field input[type="file"] { padding: 0.5rem 0.8rem; }
+.portal-form-card {
+  background: var(--surface, #FFFFFF); border: 1px solid var(--line, #C9E6DF);
+  border-radius: 12px; padding: 1rem 1.1rem 0.4rem; margin: 0.6rem 0 1.2rem;
+}
+.portal-form-card[hidden] { display: none; }
+.portal-form-open-btn { opacity: 0.85; }

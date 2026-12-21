@@ -23502,6 +23502,7 @@ function loadTicketThread(client, ticketId) {
     $('portal-inv-location').value = p.location || 'van';
     $('portal-inv-submit').innerHTML = '<i class="fas fa-save"></i> Save changes';
     var cancel = $('portal-inv-cancel'); if (cancel) cancel.hidden = false;
+    if (window.atrOpenForm) window.atrOpenForm('portal-inv-form');
     var form = $('portal-inv-form');
     if (form && form.scrollIntoView) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -29632,4 +29633,43 @@ function loadTicketThread(client, ticketId) {
   } else {
     initGetApp();
   }
+})();
+
+/* V176_194_FORMS_TIDY_2026_12_21 (Austin, Dec 21, 2026: forms need better
+ * styling and should not be visible until you click something — the New
+ * request box sat open above Add request). Add-forms start closed behind
+ * their button; tapping opens, tapping again closes. Edit flows call
+ * atrOpenForm so Edit never fills a hidden form. Panel-purpose forms
+ * (login, Estimate check-in, onboarding, mileage, report forms, chat
+ * composers) stay open — the form is that panel's job. */
+(function () {
+  function syncBtn(btn, open) {
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('portal-form-open-btn', open);
+  }
+  window.atrOpenForm = function (id) {
+    var box = document.getElementById(id);
+    if (!box) return null;
+    box.hidden = false;
+    var btns = document.querySelectorAll('[data-form-toggle="' + id + '"]');
+    for (var i = 0; i < btns.length; i++) syncBtn(btns[i], true);
+    return box;
+  };
+  window.atrToggleForm = function (id) {
+    var box = document.getElementById(id);
+    if (!box) return null;
+    box.hidden = !box.hidden;
+    var btns = document.querySelectorAll('[data-form-toggle="' + id + '"]');
+    for (var i = 0; i < btns.length; i++) syncBtn(btns[i], !box.hidden);
+    if (!box.hidden) {
+      var first = box.querySelector('input:not([type="hidden"]), select, textarea');
+      if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+    }
+    return box;
+  };
+  document.addEventListener('click', function (e) {
+    var btn = e.target && e.target.closest ? e.target.closest('[data-form-toggle]') : null;
+    if (!btn) return;
+    window.atrToggleForm(btn.getAttribute('data-form-toggle'));
+  });
 })();
