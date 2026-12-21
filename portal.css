@@ -2714,3 +2714,7 @@ html[data-theme="dark"] .portal-st-awaitingpayment{background:#422006;color:#fde
 html[data-theme="dark"] .portal-st-enroute{background:#042f2e;color:#5eead4}
 html[data-theme="dark"] .portal-st-contacted{background:#500724;color:#f9a8d4}
 html[data-theme="dark"] .portal-st-received{background:#14331D;color:#8FE3A8}
+
+/* V176_175_PARTS_RECEIVED_STATUS_2026_12_21 */
+.portal-st-partsreceived{background:#a7f3d0;color:#064e3b}
+html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d0}

@@ -5198,6 +5198,7 @@
   /* V176_172_STATUS_COLORS_2026_12_21: guest chip same colors as portal */
   .acct-status-scheduled{background:#e0e7ff;color:#3730a3}
   .acct-status-indiagnostics,.acct-status-diagnostics{background:#cffafe;color:#155e75}
+  .acct-status-partsreceived{background:#a7f3d0;color:#064e3b}
   .acct-status-partsordered,.acct-status-readyforrepair{background:#ede9fe;color:#5b21b6}
   .acct-status-inrepair,.acct-status-inprogress{background:#dbeafe;color:#1e40af}
   .acct-status-ready,.acct-status-qcpassed,.acct-status-readyforpickup{background:#bbf7d0;color:#14532d}
@@ -6399,6 +6400,7 @@
     'On Hold': { label: 'On hold', note: 'Your repair is on hold for now. Nothing is lost — reply or call us when you are ready and we will pick it right back up.' },
     'Approved': { label: 'Approved', note: 'You approved the quote — we are ordering parts and getting your repair moving.' },
     'Parts Ordered': { label: 'Parts ordered', note: 'Your part is ordered and on its way to us. We\'ll text you when it\'s in.' },
+    'Parts Received': { label: 'Parts received', note: 'Your part is here. We will get your repair moving and text you as it moves.' },
     'Ready for Repair': { label: 'Ready for repair', note: 'Everything your repair needs is ready, and your device is in line to be worked on.' },
     'In Repair': { label: 'In repair', note: 'Your repair is underway. We\'ll update this page and text you as it moves.' },
     'Quality Check': { label: 'Quality check', note: 'Your repair is done and being tested before it comes back to you.' },
@@ -8738,6 +8740,7 @@
       case 'On Hold': doneTo(1); S[2] = 'next'; break;
       case 'Approved': doneTo(1); S[2] = 'current'; break;
       case 'Parts Ordered': doneTo(2); S[3] = 'current'; break;
+      case 'Parts Received': doneTo(3); S[4] = 'next'; break;
       case 'Ready for Repair': doneTo(3); S[4] = 'next'; break;
       case 'En Route': doneTo(3); S[4] = 'current'; break;
       case 'In Repair': doneTo(3); S[4] = 'current'; break;

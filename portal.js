@@ -96,11 +96,11 @@
      * manual ticket pick. */
   /* V176_31_STATUS_RENAME_2026_11_23 (Austin, Nov 23, 2026: "Use Gemini's list with the renames"): the drawer dropdown, the filter list, the badge/queue maps, the email function and the DB constraint all use the SAME 19 labels, in the approved order. Labels now EQUAL the DB values, so the label<->DB maps are identity maps and the __paid/__qcpass/__qcfail pseudo-choices are gone — QC Passed, QC Failed and Paid & Closed are real statuses. D5 (Awaiting Estimate out of the dropdown) is SUPERSEDED: New Request / Estimate is pickable. Support Requested stays a DB-only value (constraint + filter option for history), hidden from the drawer dropdown. The estimates TABLE keeps its own 'Awaiting Estimate' value (estimate-decide v6 depends on it) — only tickets values rename. */
   /* V176_123_ON_HOLD_2026_12_13 (Austin, Dec 13, 2026): 'On Hold' added after Awaiting Response — a guest ticket can be put On Hold. Staged SQL tickets-status-on-hold.sql widens tickets_status_check; it MUST run in Supabase before/with publish or saving On Hold will fail. On Hold is open (not closed), keeps its queue place. */
-  var TICKET_STATUSES = ['New Request / Estimate', 'Scheduled', 'Cancelled', 'En Route', 'In Diagnostics', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'On Hold', 'Approved', 'Parts Ordered', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
-  var TICKET_DB_STATUSES = ['New Request / Estimate', 'Scheduled', 'Support Requested', 'Cancelled', 'En Route', 'In Diagnostics', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'On Hold', 'Approved', 'Parts Ordered', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
-  var TICKET_STATUS_DB = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'On Hold': 'On Hold', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
+  var TICKET_STATUSES = ['New Request / Estimate', 'Scheduled', 'En Route', 'In Diagnostics', 'Quote Sent', 'Awaiting Response', 'Approved', 'On Hold', 'Parts Ordered', 'Parts Received', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Failed', 'QC Passed', 'Awaiting Payment', 'Completed', 'Paid & Closed', 'Warranty Claim', 'Unrepairable', 'Cancelled']; /* V176_175 workflow order Dec 21 2026 */
+  var TICKET_DB_STATUSES = ['New Request / Estimate', 'Scheduled', 'Support Requested', 'Cancelled', 'En Route', 'In Diagnostics', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'On Hold', 'Approved', 'Parts Ordered', 'Parts Received', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
+  var TICKET_STATUS_DB = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'On Hold': 'On Hold', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Parts Received': 'Parts Received', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
   function ticketStatusLabel(db) {
-    var m = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'On Hold': 'On Hold', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
+    var m = { 'New Request / Estimate': 'New Request / Estimate', 'Scheduled': 'Scheduled', 'Cancelled': 'Cancelled', 'En Route': 'En Route', 'In Diagnostics': 'In Diagnostics', 'Unrepairable': 'Unrepairable', 'Quote Sent': 'Quote Sent', 'Awaiting Response': 'Awaiting Response', 'On Hold': 'On Hold', 'Approved': 'Approved', 'Parts Ordered': 'Parts Ordered', 'Parts Received': 'Parts Received', 'Ready for Repair': 'Ready for Repair', 'In Repair': 'In Repair', 'Quality Check': 'Quality Check', 'QC Passed': 'QC Passed', 'QC Failed': 'QC Failed', 'Completed': 'Completed', 'Awaiting Payment': 'Awaiting Payment', 'Paid & Closed': 'Paid & Closed', 'Warranty Claim': 'Warranty Claim', 'Support Requested': 'Support Requested' };
     return m[db] || db;
   }
   function ticketStatusOptions(currentDb) {
@@ -456,7 +456,7 @@
       newrequestestimate: 'portal-st-awaitingreview', scheduled: 'portal-st-scheduled',
       enroute: 'portal-st-enroute', indiagnostics: 'portal-st-diagnostics',
       quotesent: 'portal-st-contacted', awaitingresponse: 'portal-st-contacted', onhold: 'portal-st-waiting',
-      partsordered: 'portal-st-waitingparts', readyforrepair: 'portal-st-waitingparts',
+      partsordered: 'portal-st-waitingparts', partsreceived: 'portal-st-partsreceived', readyforrepair: 'portal-st-waitingparts',
       inrepair: 'portal-st-inprogress', qualitycheck: 'portal-st-reviewed',
       qcpassed: 'portal-st-ready', qcfailed: 'portal-st-rejected',
       awaitingpayment: 'portal-st-awaitingpayment', paidclosed: 'portal-st-paidclosed',
@@ -3296,7 +3296,7 @@ function showLogin(errorMsg) {
   /* WARRANTY_PORTAL_2026_11_03: 'Warranty Claim' gets the calm
    * teal queue treatment (portal.css q-rework) — active work, but
    * visually distinct from the yellow In Repair. */
-  var QCLASS = { 'New Request / Estimate': 'q-red', 'Scheduled': 'q-red', 'Support Requested': 'q-red', 'Cancelled': 'q-done', 'En Route': 'q-yellow', 'In Diagnostics': 'q-yellow', 'Unrepairable': 'q-done', 'Quote Sent': 'q-yellow', 'Awaiting Response': 'q-yellow', 'On Hold': 'q-orange', 'Approved': 'q-lime', 'Parts Ordered': 'q-orange', 'Ready for Repair': 'q-orange', 'In Repair': 'q-yellow', 'Quality Check': 'q-lime', 'QC Passed': 'q-green', 'QC Failed': 'q-red', 'Completed': 'q-done', 'Awaiting Payment': 'q-green', 'Paid & Closed': 'q-done', 'Warranty Claim': 'q-rework' };
+  var QCLASS = { 'New Request / Estimate': 'q-red', 'Scheduled': 'q-red', 'Support Requested': 'q-red', 'Cancelled': 'q-done', 'En Route': 'q-yellow', 'In Diagnostics': 'q-yellow', 'Unrepairable': 'q-done', 'Quote Sent': 'q-yellow', 'Awaiting Response': 'q-yellow', 'On Hold': 'q-orange', 'Approved': 'q-lime', 'Parts Ordered': 'q-orange', 'Parts Received': 'q-green', 'Ready for Repair': 'q-orange', 'In Repair': 'q-yellow', 'Quality Check': 'q-lime', 'QC Passed': 'q-green', 'QC Failed': 'q-red', 'Completed': 'q-done', 'Awaiting Payment': 'q-green', 'Paid & Closed': 'q-done', 'Warranty Claim': 'q-rework' };
   /* SCAN_TICKET_2026_11_11: the queue search narrows the rows the
    * status filter already fetched — queueAllRows is the current
    * view (whatever loadTickets last loaded) and the search only
@@ -4691,7 +4691,7 @@ function showLogin(errorMsg) {
   function v176142Counts(rows){var c={open:0,needs:0,parts:0,ready:0,due:0};var today=new Date();today.setHours(0,0,0,0);
     (rows||[]).forEach(function(t){if(ticketIsClosedStatus(t.status))return;c.open++;
       if(['New Request / Estimate','Scheduled','Support Requested','QC Failed','Warranty Claim'].indexOf(t.status)>=0)c.needs++;
-      if(['Parts Ordered','On Hold','Ready for Repair'].indexOf(t.status)>=0)c.parts++;
+      if(t.status==='Parts Ordered')c.parts++; /* V176_175_PARTS_RECEIVED_STATUS_2026_12_21 */
       if(['QC Passed','Awaiting Payment'].indexOf(t.status)>=0)c.ready++;
       var d=t.appointment_at||t.job_date;if(d){var x=new Date(d);x.setHours(0,0,0,0);if(x.getTime()===today.getTime())c.due++;}});return c;}
   /* V176_160_ESTIMATES_HOME_CARD_2026_12_20 (Austin, Dec 20, 2026): Estimates card sits between Calls and Price Book on the Associate Hub home panel and work queue, in his named order, with the live pending count; tapping it opens the Estimates list directly. */
@@ -4701,7 +4701,7 @@ function showLogin(errorMsg) {
   function v176162CardMatches(kind,t){if(!t||ticketIsClosedStatus(t.status))return false;
     if(kind==='open')return true;
     if(kind==='needs')return ['New Request / Estimate','Scheduled','Support Requested','QC Failed','Warranty Claim'].indexOf(t.status)>=0;
-    if(kind==='parts')return ['Parts Ordered','On Hold','Ready for Repair'].indexOf(t.status)>=0;
+    if(kind==='parts')return t.status==='Parts Ordered';
     if(kind==='ready')return ['QC Passed','Awaiting Payment'].indexOf(t.status)>=0;
     if(kind==='due'){var d=t.appointment_at||t.job_date;if(!d)return false;var today=new Date();today.setHours(0,0,0,0);var x=new Date(d);x.setHours(0,0,0,0);return x.getTime()===today.getTime();}
     return true;}

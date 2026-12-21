@@ -161,6 +161,12 @@
         out.push({ id: 'waiting:' + t.id + ':' + ts(t, 'updated_at'), kind: 'waiting-parts', ticketId: t.id,
           at: ts(t, 'updated_at'), title: 'Waiting on parts — ' + nameOf(t),
           body: callState[t.id] ? 'Guest wants a call when parts are in.' : 'Part ordered, not in hand yet.' });
+      } else if (t.status === 'Parts Received') { /* V176_175_PARTS_RECEIVED_STATUS_2026_12_21 */
+        var callR = !!callState[t.id];
+        out.push({ id: 'parts-received:' + t.id + ':' + ts(t, 'updated_at'), kind: callR ? 'call-guest' : 'parts-in', ticketId: t.id,
+          at: ts(t, 'updated_at'), actionable: callR,
+          title: callR ? 'Call the guest — parts are in' : 'Parts are in',
+          body: nameOf(t) + ' · Parts received' });
       } else if (['Ready for Repair', 'Completed', 'Awaiting Payment'].indexOf(t.status) >= 0) {
         out.push({ id: 'status:' + t.id + ':' + t.status + ':' + ts(t, 'updated_at'), kind: 'status', ticketId: t.id,
           at: ts(t, 'updated_at'), title: t.status + ' — ' + nameOf(t), body: [t.device_type, t.brand, t.model].filter(Boolean).join(' ') });
