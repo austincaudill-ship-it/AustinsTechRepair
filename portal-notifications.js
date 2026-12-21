@@ -1,3 +1,4 @@
+/* V176_203_NOTIFICATIONS_TOGGLE_2026_12_21 */
 /* V176_171_NOTIFICATIONS_ALERTS_WORDING_2026_12_21: visible wording only. */
 /* V176_167_TICKET_DRAWER_CLEANUP_2026_12_21 (Austin, Dec 21, 2026):
    the old top-of-drawer card is gone. Call when parts are in is now a
@@ -352,13 +353,83 @@
     for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
     return arr;
   }
-  function subscribePush(statusEl) {
+  /* V176_203_NOTIFICATIONS_TOGGLE_2026_12_21 (Austin, Dec 21, 2026): the
+     button must match the machine. Photo proof: status read "on for this
+     device" while the button still said Turn on. Now the panel paints from
+     the real push subscription: on -> "Turn Off Alerts And Notifications",
+     press unsubscribes this device from system push and removes its
+     push_subscriptions row, status off. Off -> "Turn On Alerts And
+     Notifications", press asks permission on the machine again and
+     re-subscribes. A page cannot revoke a granted permission, so the
+     machine only re-prompts when permission is not already granted. */
+  function pushSupported() {
+    return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  }
+  function currentSubscription() {
+    if (!pushSupported()) return Promise.resolve(null);
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).catch(function () { return null; });
+  }
+  function paintPushState(btn, statusEl) {
+    if (!btn) return Promise.resolve(false);
+    if (!pushSupported() || !VAPID_PUBLIC_KEY) {
+      btn.textContent = 'Turn On Alerts And Notifications';
+      btn.dataset.pushState = 'off';
+      return Promise.resolve(false);
+    }
+    return currentSubscription().then(function (sub) {
+      var on = !!(sub && Notification.permission === 'granted');
+      btn.textContent = on ? 'Turn Off Alerts And Notifications' : 'Turn On Alerts And Notifications';
+      btn.dataset.pushState = on ? 'on' : 'off';
+      if (statusEl) statusEl.textContent = on
+        ? 'Alerts and notifications are on for this device.'
+        : 'Alerts and notifications are off for this device.';
+      return on;
+    });
+  }
+  function unsubscribePush(btn, statusEl) {
+    function say(t) { if (statusEl) statusEl.textContent = t; }
+    currentSubscription().then(function (sub) {
+      if (!sub) { paintPushState(btn, statusEl); return; }
+      var endpoint = sub.endpoint;
+      var rowNote = '';
+      var removeRow = new Promise(function (resolve) {
+        var settled = false;
+        function done() { if (!settled) { settled = true; resolve(); } }
+        setTimeout(done, 4000); /* never let row removal block turning push off */
+        if (typeof window.portalWithClient !== 'function') { rowNote = ' Sign-in was not found to remove the saved subscription.'; done(); return; }
+        withClient(function (client) {
+          if (!client) { rowNote = ' Sign-in was not found to remove the saved subscription.'; done(); return; }
+          client.from('push_subscriptions').delete().eq('endpoint', endpoint).select('endpoint')
+            .then(function (r) {
+              if (r && r.error) rowNote = ' Removing the saved subscription failed.';
+              done();
+            }).catch(function () { rowNote = ' Removing the saved subscription failed.'; done(); });
+        });
+      });
+      removeRow.then(function () { return sub.unsubscribe(); }).then(function () {
+        if (btn) { btn.textContent = 'Turn On Alerts And Notifications'; btn.dataset.pushState = 'off'; }
+        say('Alerts and notifications are off for this device.' + rowNote);
+      }).catch(function () {
+        say('Alerts and notifications could not be turned off here. The bell above still works.');
+        paintPushState(btn, statusEl);
+      });
+    });
+  }
+  function togglePush(btn, statusEl) {
+    currentSubscription().then(function (sub) {
+      if (sub && Notification.permission === 'granted') unsubscribePush(btn, statusEl);
+      else subscribePush(btn, statusEl);
+    });
+  }
+  function subscribePush(btn, statusEl) {
     function say(t) { if (statusEl) statusEl.textContent = t; }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-      say('Notifications and alerts are not supported in this browser. The bell above still works.'); return;
+      say('Alerts and notifications are not supported in this browser. The bell above still works.'); return;
     }
     if (!VAPID_PUBLIC_KEY) {
-      say('Notifications and alerts are not turned on yet. The bell above still works.'); return;
+      say('Alerts and notifications are not turned on yet. The bell above still works.'); return;
     }
     Notification.requestPermission().then(function (perm) {
       if (perm !== 'granted') { say('Notifications were not allowed. The bell above still works.'); return null; }
@@ -370,7 +441,7 @@
       if (!sub) return;
       var j = sub.toJSON();
       withClient(function (client) {
-        if (!client) { say('Notifications and alerts are on for this device, but sign-in was not found to save it.'); return; }
+        if (!client) { if (btn) { btn.textContent = 'Turn Off Alerts And Notifications'; btn.dataset.pushState = 'on'; } say('Alerts and notifications are on for this device, but sign-in was not found to save it.'); return; }
         client.auth.getUser().then(function (u) {
           var uid = u && u.data && u.data.user && u.data.user.id;
           return client.from('push_subscriptions').upsert({
@@ -379,11 +450,12 @@
             user_agent: navigator.userAgent, updated_at: new Date().toISOString()
           }, { onConflict: 'endpoint' });
         }).then(function (r) {
-          say(r && r.error ? 'Notifications and alerts are on for this device, but saving them failed — tap again.'
-                           : 'Notifications and alerts are on for this device.');
-        }).catch(function () { say('Notifications and alerts are on for this device, but saving them failed — tap again.'); });
+          if (btn) { btn.textContent = 'Turn Off Alerts And Notifications'; btn.dataset.pushState = 'on'; }
+          say(r && r.error ? 'Alerts and notifications are on for this device, but saving them failed — tap again.'
+                           : 'Alerts and notifications are on for this device.');
+        }).catch(function () { if (btn) { btn.textContent = 'Turn Off Alerts And Notifications'; btn.dataset.pushState = 'on'; } say('Alerts and notifications are on for this device, but saving them failed — tap again.'); });
       });
-    }).catch(function () { say('Notifications and alerts could not be turned on here. The bell above still works.'); });
+    }).catch(function () { say('Alerts and notifications could not be turned on here. The bell above still works.'); paintPushState(btn, statusEl); });
   }
 
   /* ---- Ticket drawer: call-when-in toggle + co-owners ---- */
@@ -626,15 +698,15 @@
       '<p class="portal-muted portal-small">New estimates, guest messages, parts in, and call-the-guest alerts.</p>' +
       '<div id="atrg-notify-list"><p class="portal-muted portal-small">Checking…</p></div>' +
       '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;">' +
-      '<button type="button" class="portal-btn" id="atrg-notify-clearall">Clear all alerts</button>' +
-      '<button type="button" class="portal-btn portal-btn-outline" id="atrg-notify-readall">Mark all read</button>' +
-      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-push">Turn on notifications and alerts</button>' +
+      '<button type="button" class="portal-btn" id="atrg-notify-clearall">Clear All Alerts</button>' +
+      '<button type="button" class="portal-btn portal-btn-outline" id="atrg-notify-readall">Mark All Read</button>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-push">Turn On Alerts And Notifications</button>' +
       '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-close">Close</button></div>' +
       '<p class="portal-muted portal-small" id="atrg-notify-push-status"></p>';
     document.body.appendChild(panel);
     wrap.querySelector('#atrg-notify-bell').addEventListener('click', function () {
       panel.hidden = !panel.hidden;
-      if (!panel.hidden) { renderPanel(); refresh(); }
+      if (!panel.hidden) { renderPanel(); refresh(); paintPushState(panel.querySelector('#atrg-notify-push'), panel.querySelector('#atrg-notify-push-status')); }
     });
     panel.querySelector('#atrg-notify-close').addEventListener('click', closePanel);
     panel.querySelector('#atrg-notify-clearall').addEventListener('click', function () {
@@ -646,8 +718,9 @@
       saveRead(ids); renderBell(); renderPanel();
     });
     panel.querySelector('#atrg-notify-push').addEventListener('click', function () {
-      subscribePush(panel.querySelector('#atrg-notify-push-status'));
+      togglePush(panel.querySelector('#atrg-notify-push'), panel.querySelector('#atrg-notify-push-status'));
     });
+    paintPushState(panel.querySelector('#atrg-notify-push'), panel.querySelector('#atrg-notify-push-status'));
     refresh();
     setInterval(refresh, 60000);
     var drawerBody = document.getElementById('portal-drawer-body');
