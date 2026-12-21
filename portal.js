@@ -5644,9 +5644,15 @@ function loadTicketThread(client, ticketId) {
            * Ticket details. */
           '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
           '<div class="p2-actions p2-qa-row">' +
+          /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21 (Austin, Dec 21, 2026: Alfred picks what is in Quick actions under the alerts): Call guest, Text guest, Message guest, Print device label, Scan part, Add part, Add charge, Collect payment up top; Assign, timer, Status, internal note below; Delete ticket last. Jump buttons open their section, nothing duplicated. */
           (trim(t.customer_phone || '') ? '<a class="portal-btn portal-btn-outline portal-btn-sm" href="tel:' + esc(String(t.customer_phone).replace(/[^0-9+]/g, '')) + '"><i class="fas fa-phone"></i> Call guest</a>' : '') +
+          (trim(t.customer_phone || '') ? '<a class="portal-btn portal-btn-outline portal-btn-sm" href="sms:' + esc(String(t.customer_phone).replace(/[^0-9+]/g, '')) + '"><i class="fas fa-comment-sms"></i> Text guest</a>' : '') +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-message"><i class="fas fa-message"></i> Message guest</button>' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-label"><i class="fas fa-barcode"></i> Print device label</button></div>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-label"><i class="fas fa-barcode"></i> Print device label</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-scan"><i class="fas fa-barcode"></i> Scan part</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addpart"><i class="fas fa-plus"></i> Add part</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-addcharge"><i class="fas fa-plus"></i> Add charge</button>' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-collect"><i class="fas fa-credit-card"></i> Collect payment</button></div>' +
           /* AVATARS_2026_11_03: who is on this job. The assignee is
            * the person the customer sees in their repair view —
            * picture + name as "Your technician" (ticket_technician
@@ -12153,6 +12159,18 @@ function loadTicketThread(client, ticketId) {
     });
     var qaLabel = $('p2-qa-label');
     if (qaLabel) qaLabel.addEventListener('click', function () { printDeviceLabel(t); });
+    /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21: jump buttons open their section */
+    function qaJump(acc, focusId, clickId) {
+      var head = document.querySelector('[data-acc-toggle="' + acc + '"]');
+      if (head && head.getAttribute('aria-expanded') !== 'true') head.click();
+      var box = document.querySelector('[data-acc="' + acc + '"]');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { var el = clickId ? $(clickId) : (focusId ? $(focusId) : null); if (el) { if (clickId) el.click(); else el.focus(); } }, 300);
+    }
+    var qaScan = $('p2-qa-scan'); if (qaScan) qaScan.addEventListener('click', function () { qaJump('parts', null, 'p2-scan-btn'); });
+    var qaAddPart = $('p2-qa-addpart'); if (qaAddPart) qaAddPart.addEventListener('click', function () { qaJump('parts', 'p2-part-desc', null); });
+    var qaAddCharge = $('p2-qa-addcharge'); if (qaAddCharge) qaAddCharge.addEventListener('click', function () { qaJump('addcharges', 'p2-charge-kind', null); });
+    var qaCollect = $('p2-qa-collect'); if (qaCollect) qaCollect.addEventListener('click', function () { qaJump('charges', null, null); });
     var delBtn = $('p2-delete-btn'), confirmBox = $('p2-delete-confirm');
     if (delBtn && confirmBox) {
       delBtn.addEventListener('click', function () { confirmBox.hidden = false; delBtn.hidden = true; });
