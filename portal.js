@@ -4676,10 +4676,14 @@ function showLogin(errorMsg) {
       if(['Parts Ordered','On Hold','Ready for Repair'].indexOf(t.status)>=0)c.parts++;
       if(['QC Passed','Awaiting Payment'].indexOf(t.status)>=0)c.ready++;
       var d=t.appointment_at||t.job_date;if(d){var x=new Date(d);x.setHours(0,0,0,0);if(x.getTime()===today.getTime())c.due++;}});return c;}
-  function v176142Cards(c,calls){return [['My Open Tickets',c.open],['Needs attention',c.needs],['Waiting on parts',c.parts],['Ready',c.ready],['Due today',c.due],['Calls',calls==null?'—':calls],['Price Book','Open']].map(function(x){return x[0]==='Price Book'?'<button type="button" class="wq-card" data-wq-pricebook><span>Price Book</span><strong>Open</strong></button>':'<div class="wq-card"><span>'+esc(x[0])+'</span><strong>'+esc(String(x[1]))+'</strong></div>';}).join('');}
+  /* V176_160_ESTIMATES_HOME_CARD_2026_12_20 (Austin, Dec 20, 2026): Estimates card sits between Calls and Price Book on the Associate Hub home panel and work queue, in his named order, with the live pending count; tapping it opens the Estimates list directly. */
+  function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open],['Needs attention',c.needs],['Waiting on parts',c.parts],['Ready',c.ready],['Due today',c.due],['Calls',calls==null?'—':calls],['Estimates',estimates==null?'—':estimates],['Price Book','Open']].map(function(x){return x[0]==='Price Book'?'<button type="button" class="wq-card" data-wq-pricebook><span>Price Book</span><strong>Open</strong></button>':x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open estimates"><span>Estimates</span><strong>'+esc(String(x[1]))+'</strong></button>':'<div class="wq-card"><span>'+esc(x[0])+'</span><strong>'+esc(String(x[1]))+'</strong></div>';}).join('');}
   var v176142CallCount=null;
-  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML=v176142Cards(v176142Counts(rows),v176142CallCount);v176142WireWqTabs();v176142WirePriceBook();}
+  var v176160EstimateCount=null;
+  function v176160PendingEstimates(rows){return (rows||[]).filter(function(e){return e&&e.status==='Awaiting Estimate';}).length;}
+  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML=v176142Cards(v176142Counts(rows),v176142CallCount,v176160EstimateCount);v176142WireWqTabs();v176142WirePriceBook();v176160WireEstimates();}
   function v176142WirePriceBook(){document.querySelectorAll('[data-wq-pricebook]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('prices');});});}
+  function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
   var v176142WqWired=false;
   function v176142WireWqTabs(){if(v176142WqWired)return;v176142WqWired=true;
     document.querySelectorAll('[data-wq-tab]').forEach(function(b){b.addEventListener('click',function(){
@@ -4699,7 +4703,11 @@ function showLogin(errorMsg) {
       var c=v176142Counts(res.error?[]:(res.data||[]));
       client.from('leads').select('*').limit(500).then(function(lr){
         v176142CallCount=v176142CallRows(lr.error?[]:(lr.data||[])).length;
-        box.innerHTML=v176142Cards(c,v176142CallCount);v176142WirePriceBook();}).catch(function(){box.innerHTML=v176142Cards(c,null);v176142WirePriceBook();});
+        client.from('estimates').select('status').limit(500).then(function(er){
+          v176160EstimateCount=er.error?null:v176160PendingEstimates(er.data||[]);
+          box.innerHTML=v176142Cards(c,v176142CallCount,v176160EstimateCount);v176142WirePriceBook();v176160WireEstimates();v176142RenderWorkQueue(queueAllRows);
+        }).catch(function(){box.innerHTML=v176142Cards(c,v176142CallCount,null);v176142WirePriceBook();v176160WireEstimates();});
+      }).catch(function(){box.innerHTML=v176142Cards(c,null,null);v176142WirePriceBook();v176160WireEstimates();});
     }).catch(function(){});}
   function v176142NavLabelRows(){return (setupRows||[]).filter(function(r){return r.template==='nav-label'&&r.active!==false&&r.config&&trim(r.config.label);});}
   function v176142ApplyNavLabels(){v176142NavLabelRows().forEach(function(r){var label=trim(r.config.label).slice(0,80);if(!label)return;
