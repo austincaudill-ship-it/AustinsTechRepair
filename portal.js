@@ -21185,6 +21185,7 @@ function loadTicketThread(client, ticketId) {
     });
   }
   /* end TEAMCHAT_2026_11_03 */
+  /* V176_192_DELETE_GUEST_CHAT_2026_12_21: whole-chat delete in Guest Chat (see v176_192DeleteGuestChat). */
   /* ================= GUEST_CHAT_2026_11_08 =================
    * Austin, Nov 8, 2026: "where is that customer — shouldn't there
    * be like a guest chat [beside] team chat?" Customers write two
@@ -21221,6 +21222,7 @@ function loadTicketThread(client, ticketId) {
   var guestChatEsc = null;
   var guestAppVersions = {};  /* VERSION_VISIBILITY_2026_11_10: customer_id -> guest_app_versions row, best-effort */
   var guestChatPendingOpen = null; /* a conversation key the escalation bubble asked to open */
+  var guestChatDelChatKey = null; /* V176_192: conversation key whose Delete-this-chat confirm is open; survives the 20s poll re-render */
 
   function guestChatKey(m) {
     return m.ticket_id ? ('ticket:' + m.ticket_id) : ('general:' + (m.customer_id || 'unknown'));
@@ -21364,6 +21366,15 @@ function loadTicketThread(client, ticketId) {
     }
     list.hidden = true;
     thread.hidden = false;
+    /* V176_192_DELETE_GUEST_CHAT_2026_12_21: whole-chat delete row under the title. */
+    var delChatBtn = $('portal-guestchat-del-chat'), delChatStrip = $('portal-guestchat-del-chat-confirm');
+    if (delChatBtn && delChatStrip) {
+      var armed = guestChatDelChatKey === open.key;
+      delChatBtn.hidden = armed;
+      delChatStrip.hidden = !armed;
+      var delChatText = $('portal-guestchat-del-chat-text');
+      if (delChatText) delChatText.textContent = 'Delete this whole chat with ' + open.name + '? All ' + open.msgs.length + (open.msgs.length === 1 ? ' message goes' : ' messages go') + '. It cannot unsend a text that already went out.';
+    }
     $('portal-guestchat-title').textContent = open.name;
     $('portal-guestchat-sub').textContent = open.label + (open.appVersion ? ' · App version: ' + open.appVersion + ' · last seen ' + fmtDateTime(open.appLastSeen) : '');
     var box = $('portal-guestchat-msgs');
@@ -21419,10 +21430,59 @@ function loadTicketThread(client, ticketId) {
         if (!guestChatClient) return;
         v176_29DeleteThreadMessage(guestChatClient, id).then(function () {
           fetchGuestChat();
-        }).catch(function () {
+        }).catch(function (e) {
           btn.disabled = false;
-          fetchGuestChat();
+          var strip2 = btn.closest ? btn.closest('[data-gc-del-confirm]') : null;
+          if (strip2 && !strip2.querySelector('[data-gc-del-error]')) {
+            var p = document.createElement('p');
+            p.className = 'portal-error'; p.setAttribute('data-gc-del-error', '');
+            p.textContent = (e && e.message) || 'Could not delete that message.';
+            strip2.appendChild(p);
+          }
         });
+      });
+    });
+  }
+
+  /* V176_192_DELETE_GUEST_CHAT_2026_12_21 (Austin, Dec 21, 2026: "I need to be able to delete guest chats"): delete a WHOLE Guest Chat conversation, not one message at a time. Staff portal ONLY — this panel sits behind the associate gate and guests never see it. Every message row goes through v176_29DeleteThreadMessage, whose .select() proves each row actually went: the staff messages_delete policy (authenticated + in employee_profiles, added Dec 21, 2026) is what allows it, and a guest has no delete policy, so guests still cannot delete. Sequential on purpose: the first blocked row stops the rest and the error shows in the confirm strip instead of silently half-deleting. Thread copies only — outbound_texts, ticket_notes and the ticket itself are untouched. */
+  function v176_192DeleteGuestChat(client, convo) {
+    var ids = (convo.msgs || []).map(function (m) { return m.id; }).filter(Boolean);
+    var done = 0;
+    function next() {
+      if (done >= ids.length) return Promise.resolve({ ok: true, deleted: done });
+      return v176_29DeleteThreadMessage(client, ids[done]).then(function () { done++; return next(); });
+    }
+    return next().catch(function (err) {
+      err.deletedBeforeError = done;
+      throw err;
+    });
+  }
+  function v176_192WireDeleteGuestChat() {
+    var btn = $('portal-guestchat-del-chat'), strip = $('portal-guestchat-del-chat-confirm');
+    var yes = $('portal-guestchat-del-chat-yes'), no = $('portal-guestchat-del-chat-no'), err = $('portal-guestchat-del-chat-error');
+    if (!btn || !strip || !yes || !no) return;
+    btn.addEventListener('click', function () {
+      guestChatDelChatKey = guestChatOpenKey;
+      if (err) { err.hidden = true; err.textContent = ''; }
+      renderGuestChat();
+    });
+    no.addEventListener('click', function () { guestChatDelChatKey = null; renderGuestChat(); });
+    yes.addEventListener('click', function () {
+      var open = guestChatOpenKey ? guestChatConvo(guestChatOpenKey) : null;
+      if (!open || !guestChatClient) return;
+      yes.disabled = true; no.disabled = true;
+      v176_192DeleteGuestChat(guestChatClient, open).then(function () {
+        yes.disabled = false; no.disabled = false;
+        guestChatDelChatKey = null;
+        guestChatOpenKey = null;
+        fetchGuestChat();
+      }).catch(function (e) {
+        yes.disabled = false; no.disabled = false;
+        if (err) {
+          err.textContent = ((e && e.message) || 'Could not delete that chat.') + (e && e.deletedBeforeError ? ' ' + e.deletedBeforeError + ' message(s) already went.' : '');
+          err.hidden = false;
+        }
+        fetchGuestChat();
       });
     });
   }
@@ -21464,7 +21524,8 @@ function loadTicketThread(client, ticketId) {
       }
     });
     var back = $('portal-guestchat-back');
-    if (back) back.addEventListener('click', function () { guestChatOpenKey = null; renderGuestChat(); });
+    if (back) back.addEventListener('click', function () { guestChatOpenKey = null; guestChatDelChatKey = null; renderGuestChat(); });
+    v176_192WireDeleteGuestChat();
     var form = $('portal-guestchat-form');
     if (form) form.addEventListener('submit', function (e) { e.preventDefault(); sendGuestChat(); });
   }
