@@ -2394,13 +2394,11 @@ body{ touch-action: manipulation; }
 .portal-gate-title { font-size: 1.05rem; font-weight: 700; margin: 0 0 0.5rem; color: var(--ink, #12303A); }
 
 /* V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the action-button sidebar slides out on wide screens. The dashboard section carries portal-nav-hidden in the markup, so the sidebar starts hidden on every load — no persistence, by order. A small icon button at the left edge of the dashboard head (portal-nav-collapse-btn, a real button with aria-label + aria-expanded) slides it out and back. The slide is the file's own short motion (.22s ease, the portal-panel-in rhythm): the sidebar column's width animates and the auto grid track follows it, so the panel grows to full width, while the column fades — no grid-track animation, so it moves the same in every browser. Narrow screens (920px and down) are untouched: the button stays hidden and the Menu-button sidebar works exactly as before. Sticky positioning and the sidebar's independent scroll are untouched — the rules below only set width/visibility on the column. FLAG: hidden-by-default is Austin's confirmed description; if that default proves wrong in his eyes it is a one-line change (drop portal-nav-hidden from the section tag). */
-.portal-nav-collapse-btn{display:none}
 @media (min-width:921px){
   #portal-dash-view{grid-template-columns:auto 1fr;transition:column-gap .22s ease}
   #portal-dash-view .portal-nav-col{width:228px;min-width:0;box-sizing:border-box;overflow:hidden;transition:width .22s ease,opacity .22s ease,visibility 0s linear 0s}
   #portal-dash-view.portal-nav-hidden{column-gap:0}
   #portal-dash-view.portal-nav-hidden .portal-nav-col{width:0;min-width:0;padding-left:0;padding-right:0;border-left-width:0;border-right-width:0;opacity:0;visibility:hidden;transition:width .22s ease,opacity .22s ease,visibility 0s linear .22s}
-  #portal-dash-view .portal-dash-head .portal-nav-collapse-btn{display:inline-flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;padding:0}
 }
 
 /* V176_71_SIDEBAR_AUTO_HIDE_2026_11_29 (Austin, Nov 29, 2026): the action-button sidebar hides itself after 30 seconds without interaction and comes back on hover. The hide itself reuses the V176_33 portal-nav-hidden collapse (same class, same .22s motion, panel grows to full width); these rules only add the left-edge strip that brings it back. The strip is display:none everywhere by default — it appears only on wide screens (the only regime with the collapse button) while the sidebar is hidden, and only while the dashboard is showing (the section's hidden attribute keeps it off the sign-in screens). Fixed positioning takes it out of the dashboard grid flow, so it never pushes a panel. It sits at the viewport's left edge, mid-height, with a chevron pointing at the hidden sidebar; on coarse pointers (touch) it is wider so a finger can land on it. The collapse button in the dashboard head stays visible and working throughout — the strip is an extra door, not the only one. Reduced motion: the sidebar slide is the V176_33 motion, so it follows the same no-motion rule. */
@@ -2743,7 +2741,6 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
    and dark, Apple swipe-line style: visually just a 5px rounded bar,
    transparent 28px tap target. While the sidebar is open the sliver
    rides its right edge; closed, it sits at the screen edge. */
-.portal-nav-collapse-btn{display:none!important}
 @media (min-width:921px){
   #portal-dash-view .portal-nav-edge-strip{display:flex;position:fixed;left:232px;top:50%;transform:translateY(-50%);z-index:60;flex:none;align-items:center;justify-content:flex-start;width:28px;height:72px;padding:0 0 0 3px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:left .22s ease}
   #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip{left:0}
@@ -2763,3 +2760,11 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
 /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 */
 .p2-qa-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}
 .p2-qa-row .portal-btn{text-decoration:none}
+
+/* V176_193_TIDY_CONSOLIDATION_2026_12_21: 10 top action buttons; merged
+   buttons are indented tabs inside their parent accordion sub-row. */
+.portal-subnav{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px 14px;padding-left:8px;border-left:2px solid rgba(127,170,200,.35)}
+.portal-subnav[hidden]{display:none!important}
+.portal-subtab{font-size:.92em;opacity:.96}
+.portal-parent-chev{margin-left:auto;font-size:.72em;opacity:.75;transition:transform .18s ease}
+.portal-parent-tab[aria-expanded="true"] .portal-parent-chev{transform:rotate(180deg)}

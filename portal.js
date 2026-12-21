@@ -2551,6 +2551,7 @@ function showLogin(errorMsg) {
     var nav = $('portal-nav'); if (nav) nav.classList.remove('open');
     var tabs = document.querySelectorAll('.portal-tab');
     tabs.forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-tab') === name); });
+    v176_193SyncActive(name); /* V176_193: parent button lights + sub-row opens for merged tabs (search/deep-link/restore) */
     /* V176_33_ATRONE_GUEST_2026_11_23: the sidebar Estimate button is gone (Quick Actions only) — when the estimate form opens via activateTab('estimate') -> activateTab('checkin'), no sidebar button lights; the Quick Actions Estimate button carries the orange ring (qa-active) for the open form. */
     /* V176_QA_RING_2026_11_19 (Austin, Nov 19, 2026): the Quick Actions button
        for the open pane gets the orange RING (.qa-active), never a solid
@@ -2591,7 +2592,134 @@ function showLogin(errorMsg) {
     portalNavRecord(name, opts);
   }
 
+
+  /* V176_193_TIDY_CONSOLIDATION_2026_12_21 (Austin Dec 21, plain go-ahead
+     "Yes do all"): about 38 action buttons consolidated to 10 top buttons.
+     Home, My Open Tickets, Estimates, Leads, Guest Chat stay one tap.
+     Guest / Money / Parts & Tools / Team / Admin are parent buttons; every
+     merged button becomes a tab inside its parent (accordion sub-row in the
+     sidebar), same id, data-tab, badge and handler — nothing deleted.
+     Parent badge = sum of child badges. Search still finds every merged
+     item by name (sections() reads data-hs-group). Scan added at the top
+     of Parts & Tools (opens the existing Scan In popup). */
+  var V176_193_PARENTS = [
+    { key: 'guest', label: 'Guest', icon: 'fas fa-user', children: ['customers', 'members', 'atrone', 'documents', 'warranty', 'virtual'] },
+    { key: 'money', label: 'Money', icon: 'fas fa-dollar-sign', children: ['payment', 'invoices', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'square'] },
+    { key: 'parts', label: 'Parts & Tools', icon: 'fas fa-screwdriver-wrench', children: ['inventory', 'prices', 'guides', 'tracking', 'suppliers', 'shippers'] },
+    { key: 'team', label: 'Team', icon: 'fas fa-users', children: ['teamchat', 'timeclock', 'mileage', 'requests', 'vehicle', 'incident', 'activity', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'zohomail'] },
+    { key: 'admin', label: 'Admin', icon: 'fas fa-user-gear', children: ['associateaccounts', 'newhires', 'teamdocs', 'applications', 'investors', 'feedback', 'records', 'businesscard', 'setup'] }
+  ];
+  function v176_193ChildEl(name) {
+    if (name === 'zohomail') return $('portal-tab-zohomail');
+    if (name === 'square') return $('portal-tab-square-fin');
+    return document.querySelector('#portal-nav .portal-tab[data-tab="' + name + '"]');
+  }
+  function v176_193ParentOf(name) {
+    for (var i = 0; i < V176_193_PARENTS.length; i++) {
+      if (V176_193_PARENTS[i].children.indexOf(name) !== -1) return V176_193_PARENTS[i].key;
+    }
+    return null;
+  }
+  function v176_193SumBadges() {
+    V176_193_PARENTS.forEach(function (p) {
+      var total = 0;
+      p.children.forEach(function (name) {
+        var el = v176_193ChildEl(name); if (!el) return;
+        el.querySelectorAll('.portal-count').forEach(function (c) {
+          if (!c.hidden) total += parseInt(String(c.textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
+        });
+      });
+      var badge = $('portal-count-parent-' + p.key);
+      if (badge) { badge.textContent = total ? String(total) : ''; badge.hidden = !total; }
+      /* parent hides when role gates hide every child (e.g. Money for a Technician) */
+      var anyVisible = p.children.some(function (name) { var el = v176_193ChildEl(name); return el && el.style.display !== 'none'; });
+      var pbtn = $('portal-parent-' + p.key);
+      if (pbtn) pbtn.style.display = anyVisible ? '' : 'none';
+    });
+  }
+  function v176_193SetOpen(key) {
+    V176_193_PARENTS.forEach(function (p) {
+      var row = $('portal-subnav-' + p.key);
+      var btn = $('portal-parent-' + p.key);
+      var open = p.key === key;
+      if (row) row.hidden = !open;
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  function v176_193SyncActive(name) {
+    var key = v176_193ParentOf(name);
+    V176_193_PARENTS.forEach(function (p) {
+      var btn = $('portal-parent-' + p.key);
+      if (btn) btn.classList.toggle('active', p.key === key);
+    });
+    if (key) v176_193SetOpen(key);
+    v176_193SumBadges();
+  }
+  function v176_193ConsolidateNav() {
+    var nav = $('portal-nav'); if (!nav || $('portal-parent-guest')) return;
+    /* group labels retire: the 10 buttons are the groups now */
+    nav.querySelectorAll('.portal-nav-group').forEach(function (g) { g.hidden = true; });
+    var anchor = $('portal-tab-guestchat');
+    V176_193_PARENTS.forEach(function (p) {
+      var btn = document.createElement('button');
+      btn.className = 'portal-tab portal-parent-tab';
+      btn.id = 'portal-parent-' + p.key;
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-controls', 'portal-subnav-' + p.key);
+      btn.innerHTML = '<i class="' + p.icon + '"></i> <span data-nav-label>' + p.label + '</span> <span class="portal-count" id="portal-count-parent-' + p.key + '" hidden></span><i class="fas fa-chevron-down portal-parent-chev" aria-hidden="true"></i>';
+      var row = document.createElement('div');
+      row.className = 'portal-subnav';
+      row.id = 'portal-subnav-' + p.key;
+      row.hidden = true;
+      if (anchor && anchor.parentNode === nav) {
+        nav.insertBefore(btn, anchor.nextSibling);
+        nav.insertBefore(row, btn.nextSibling);
+      } else { nav.appendChild(btn); nav.appendChild(row); }
+      anchor = row;
+      if (p.key === 'parts') {
+        var scan = document.createElement('button');
+        scan.className = 'portal-tab portal-subtab';
+        scan.id = 'portal-subtab-scan';
+        scan.type = 'button';
+        scan.innerHTML = '<i class="fas fa-qrcode"></i> Scan';
+        scan.addEventListener('click', function () {
+          var b = $('portal-hub-scanin-btn'); if (b) b.click();
+        });
+        row.appendChild(scan);
+      }
+      p.children.forEach(function (name) {
+        var el = v176_193ChildEl(name); if (!el) return;
+        el.classList.add('portal-subtab');
+        el.setAttribute('data-hs-group', p.label.toUpperCase());
+        row.appendChild(el);
+      });
+      btn.addEventListener('click', function () {
+        var wasOpen = !$('portal-subnav-' + p.key).hidden;
+        v176_193SetOpen(wasOpen ? null : p.key);
+        if (!wasOpen) {
+          for (var i = 0; i < p.children.length; i++) {
+            var el = v176_193ChildEl(p.children[i]);
+            if (el && el.style.display !== 'none' && el.classList.contains('portal-tab')) {
+              activateTab(p.children[i]); break;
+            }
+          }
+        }
+      });
+    });
+    v176_193SumBadges();
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () { v176_193SumBadges(); });
+      nav.querySelectorAll('.portal-count').forEach(function (c) {
+        if (String(c.id || '').indexOf('portal-count-parent-') !== 0) {
+          mo.observe(c, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+        }
+      });
+    }
+  }
+
   function initTabs() {
+    v176_193ConsolidateNav();
     /* V176_165_NO_CRM_BUTTON_2026_12_21: Pipeline & follow-ups entry lives under Guest; no separate CRM button. */
     var pipeBtn = $('portal-guests-pipeline-btn');
     if (pipeBtn) pipeBtn.addEventListener('click', function () { activateTab('crm'); });
@@ -3312,7 +3440,7 @@ function showLogin(errorMsg) {
     if (digits && !/[a-z]/.test(q) && String(t.customer_phone || '').replace(/\D/g, '').indexOf(digits) !== -1) return true;
     return false;
   }
-  function renderTickets(rows) { v176142RenderWorkQueue(rows);
+  function renderTickets(rows) { /* V176_193: dead Work Queue render removed */
     var list = $('portal-ticket-list');
     queueAllRows = rows || [];
     var posMap = {}, n = 0;
@@ -4716,8 +4844,7 @@ function showLogin(errorMsg) {
   var v176160EstimateCount=null;
   function v176160PendingEstimates(rows){return (rows||[]).filter(v176_170NeedsStaffReview).length;} /* V176_170: home Estimates = awaiting staff review only; Awaiting acceptance is the guest's move, not counted */
   /* V176_164_HOME_BOXES_HOME_ONLY_2026_12_21 (Austin, Dec 21, 2026): the six home boxes live ONLY on Associate Hub Home (portal-home-overview). My Tickets / Service Queue keeps its own filters, search, and Tasks/Calls tabs, with no home boxes repeated there. */
-  function v176142RenderWorkQueue(rows){var box=$('portal-wq-cards');if(box)box.innerHTML='';v176142WireWqTabs();}
-  function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
+    function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
   function v176142WireWqTabs(){var list=$('portal-ticket-list');if(list)list.hidden=false;} /* V176_174: no tabs; ticket list always primary */
   function v176142LoadHomeOverview(client){var box=$('portal-home-overview');if(!box||!client)return;
     client.from('tickets').select('status,appointment_at,job_date').limit(500).then(function(res){
@@ -13519,7 +13646,7 @@ function loadTicketThread(client, ticketId) {
         '<div class="portal-card-top"><p class="portal-card-title">' + esc(a.full_name || 'Applicant') + '</p>' + badge(a.status) + '</div>' +
         '<p class="portal-card-meta">' + bits.join(' · ') + '</p>' +
         '<p class="portal-card-meta">Applied ' + esc(fmtDateTime(a.created_at)) + '</p>' +
-        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-application="' + esc(a.id) + '"><i class="fas fa-eye"></i> View details</button>' +
+        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-application="' + esc(a.id) + '"><i class="fas fa-eye"></i> Open application</button>' +
         (isAdminOrAbove() ? ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-app-del="' + esc(a.id) + '"><i class="fas fa-trash"></i> Delete</button> <span class="portal-muted portal-small" data-app-del-msg="' + esc(a.id) + '"></span>' : '') +
         '</div>' +
         '</article>';
@@ -13671,7 +13798,7 @@ function loadTicketThread(client, ticketId) {
         '<div class="portal-card-top"><p class="portal-card-title">' + esc(v.full_name || 'Investor') + '</p>' + badge(v.status) + '</div>' +
         '<p class="portal-card-meta">' + bits.join(' · ') + '</p>' +
         '<p class="portal-card-meta">' + esc(v.email || '') + ' · Received ' + esc(fmtDateTime(v.created_at)) + '</p>' +
-        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-investor="' + esc(v.id) + '"><i class="fas fa-eye"></i> View details</button>' +
+        '<div class="portal-card-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-view-investor="' + esc(v.id) + '"><i class="fas fa-eye"></i> Open investor</button>' +
         (isAdminOrAbove() ? ' <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-inv-del="' + esc(v.id) + '"><i class="fas fa-trash"></i> Delete</button> <span class="portal-muted portal-small" data-inv-del-msg="' + esc(v.id) + '"></span>' : '') +
         '</div>' +
         '</article>';
@@ -19332,6 +19459,7 @@ function loadTicketThread(client, ticketId) {
     /* V176_15_SQUARE_FIN_2026_11_21 (Austin, Nov 20, 2026): the Square link under Financials is a plain anchor (class portal-tab-link, NOT portal-tab, so initTabs never binds it as a panel tab) — gate it by id, same money tier as Financials/Business Files (canSeeMoney = top tier). */
     var sqFin = $('portal-tab-square-fin');
     if (sqFin) sqFin.style.display = canSeeMoney() ? '' : 'none';
+    v176_193SumBadges(); /* V176_193: parent visibility + summed badges follow role gates */
   }
 
   function roleLabel(role) {
@@ -22098,7 +22226,7 @@ function loadTicketThread(client, ticketId) {
         /* PORTAL_TIER_SET_FINISH_2026_11_02: the card affordance reads
          * "View details" — the RepairQ pattern (the ticket card says
          * "View details", and inside, an "Edit details" button). */
-        '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cust-profile="' + esc(c.id) + '"><i class="fas fa-id-card"></i> View details</button> ' +
+        '<p><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-cust-profile="' + esc(c.id) + '"><i class="fas fa-id-card"></i> Open profile</button> ' +
         /* PORTAL_CRUD_BATCH_A_2026_11_05: the Delete customer button
          * used to render for EVERY role. Deletes now sit with Admin
          * and above, so only they see it (and deleteCustomer()
@@ -25510,7 +25638,7 @@ function loadTicketThread(client, ticketId) {
     $('portal-home-tip-kind').value = tip ? (tip.kind || 'repair') : 'repair';
     $('portal-home-tip-title').value = tip ? (tip.title || '') : '';
     $('portal-home-tip-text').value = tip ? (tip.text || '') : '';
-    $('portal-home-tip-submit').innerHTML = tip ? '<i class="fas fa-check"></i> Save tip' : '<i class="fas fa-plus"></i> Add tip';
+    $('portal-home-tip-submit').innerHTML = tip ? '<i class="fas fa-check"></i> Save tip' : '<i class="fas fa-plus"></i> Add a tip';
     $('portal-home-tip-cancel').hidden = !tip;
     $('portal-home-tip-error').hidden = true;
     form.hidden = false;
@@ -28285,16 +28413,16 @@ function loadTicketThread(client, ticketId) {
      * group label are the Action Buttons (Home). Role gates still
      * rule: hidden tabs are skipped, so a group with nothing visible
      * never renders. */
-    var HS_GROUP_ORDER = ['ACTION BUTTONS', 'GUEST SERVICES', 'PARTS & TOOLS', 'ASSOCIATES', 'ADMIN', 'FINANCIALS'];
+    var HS_GROUP_ORDER = ['ACTION BUTTONS', 'GUEST', 'MONEY', 'PARTS & TOOLS', 'TEAM', 'ADMIN']; /* V176_193 consolidated groups */
     function sections() {
       var out = [], group = 'ACTION BUTTONS';
-      document.querySelectorAll('#portal-nav > *').forEach(function (el) {
+      document.querySelectorAll('#portal-nav .portal-tab').forEach(function (el) { /* V176_193: merged sub-tabs stay findable by name */
         if (el.classList && el.classList.contains('portal-nav-group')) {
           var g = String(el.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').toUpperCase();
           if (HS_GROUP_ORDER.indexOf(g) !== -1) group = g;
           return;
         }
-        if (!el.classList || !el.classList.contains('portal-tab')) return;
+        if (!el.classList || !el.classList.contains('portal-tab') || !el.getAttribute('data-tab')) return; /* V176_193: skip parent buttons */
         var t = el;
         /* Role gate ONLY, read off the tab's own inline style:
          * applyRoleNav() writes inline display:none on gated tabs.
@@ -28306,7 +28434,7 @@ function loadTicketThread(client, ticketId) {
         clone.querySelectorAll('.portal-count').forEach(function (n) { n.parentNode.removeChild(n); });
         var label = String(clone.textContent || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
         var icon = t.querySelector('i');
-        out.push({ tab: t.getAttribute('data-tab'), label: label, icon: icon ? icon.getAttribute('class') : 'fas fa-circle', group: group });
+        out.push({ tab: t.getAttribute('data-tab'), label: label, icon: icon ? icon.getAttribute('class') : 'fas fa-circle', group: t.getAttribute('data-hs-group') || group });
       });
       return out;
     }
