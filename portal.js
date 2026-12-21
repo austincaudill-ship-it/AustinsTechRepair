@@ -434,16 +434,16 @@
       waiting: 'portal-st-waiting', new: 'portal-st-new',
       inprogress: 'portal-st-inprogress', processing: 'portal-st-inprogress',
       waitingforparts: 'portal-st-waitingparts',
-      awaitingdiagnostics: 'portal-st-waiting', awaitingestimate: 'portal-st-waiting', awaitingscheduling: 'portal-st-waiting', supportrequested: 'portal-st-waiting',
-      diagnosticsinprogress: 'portal-st-inprogress', diagnosticscompleted: 'portal-st-reviewed', awaitingapproval: 'portal-st-contacted',
+      awaitingdiagnostics: 'portal-st-diagnostics', awaitingestimate: 'portal-st-awaitingreview', awaitingstaffreview: 'portal-st-awaitingreview', awaitingacceptance: 'portal-st-awaitingacceptance', diagnostics: 'portal-st-diagnostics', awaitingscheduling: 'portal-st-waiting', supportrequested: 'portal-st-waiting',
+      diagnosticsinprogress: 'portal-st-diagnostics', diagnosticscompleted: 'portal-st-diagnostics', awaitingapproval: 'portal-st-contacted',
       unrepairable: 'portal-st-rejected',
       awaitingguestresponse: 'portal-st-contacted', awaitingparts: 'portal-st-waitingparts',
       awaitingrepair: 'portal-st-waitingparts',
       enroutetocustomer: 'portal-st-inprogress', qualitycontrol: 'portal-st-reviewed',
-      ready: 'portal-st-ready', jobcomplete: 'portal-st-done',
+      ready: 'portal-st-ready', jobcomplete: 'portal-st-jobcomplete',
       readyforpickup: 'portal-st-ready', shippedready: 'portal-st-ready',
-      completed: 'portal-st-done', received: 'portal-st-done',
-      reviewed: 'portal-st-reviewed', ordered: 'portal-st-reviewed',
+      completed: 'portal-st-jobcomplete', received: 'portal-st-received',
+      reviewed: 'portal-st-reviewed', ordered: 'portal-st-waitingparts',
       contacted: 'portal-st-contacted',
       /* WARRANTY_PORTAL_2026_11_03: badge colors for the warranty
        * request statuses (Approved / Denied) and for the Warranty Claim
@@ -453,13 +453,13 @@
        * Booked is a win, Lost is closed out. */
       booked: 'portal-st-ready', lost: 'portal-st-rejected',
       reworkwarranty: 'portal-st-rework',
-      newrequestestimate: 'portal-st-waiting', scheduled: 'portal-st-waiting',
-      enroute: 'portal-st-inprogress', indiagnostics: 'portal-st-inprogress',
+      newrequestestimate: 'portal-st-awaitingreview', scheduled: 'portal-st-scheduled',
+      enroute: 'portal-st-enroute', indiagnostics: 'portal-st-diagnostics',
       quotesent: 'portal-st-contacted', awaitingresponse: 'portal-st-contacted', onhold: 'portal-st-waiting',
       partsordered: 'portal-st-waitingparts', readyforrepair: 'portal-st-waitingparts',
       inrepair: 'portal-st-inprogress', qualitycheck: 'portal-st-reviewed',
       qcpassed: 'portal-st-ready', qcfailed: 'portal-st-rejected',
-      awaitingpayment: 'portal-st-ready', paidclosed: 'portal-st-done',
+      awaitingpayment: 'portal-st-awaitingpayment', paidclosed: 'portal-st-paidclosed',
       warrantyclaim: 'portal-st-rework',
       cancelled: 'portal-st-cancelled', rejected: 'portal-st-rejected', closed: 'portal-st-closed',
       draft: 'portal-st-draft'
@@ -3888,7 +3888,7 @@ function showLogin(errorMsg) {
     return false;
   }
   function renderEstimateCard(e) {
-    var pill = '<span class="portal-badge">' + esc(v176_170EstimateStatusLabel(e)) + '</span>'; /* V176_136_STAFF_REVIEW_2026_12_14 */
+    var pill = badge(v176_170EstimateStatusLabel(e)); /* V176_172_STATUS_COLORS_2026_12_21 */ /* V176_136_STAFF_REVIEW_2026_12_14 */
     var v176_20fl = v176_20FeeLine(e);
     var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address, v176_114KnownPart(e));
     var amt = '<p class="portal-card-meta"><strong>Estimate: ' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong> &middot; visit fee ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' (' + esc(v176_20fl.text) + ')' : '') + ' due only when confirmed' + (v175EstTax ? ' &middot; est. sales tax ' + esc(estimateMoney(v175EstTax.amount)) + ' (' + esc(v175EstTax.county) + ' County, ' + esc(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</p>';
@@ -4718,7 +4718,7 @@ function showLogin(errorMsg) {
     if(!rows.length){box.hidden=true;box.innerHTML='';return;}
     box.hidden=false;
     box.innerHTML='<p class="wq-preview-head">Service Queue</p><div class="wq-preview-grid">'+rows.map(function(t){
-      return '<button type="button" class="wq-preview-card" data-view-ticket="'+esc(t.id)+'"><span class="wq-preview-guest">'+esc(t.customer_name||'No name given')+'</span><span class="wq-preview-device">'+esc(deviceLabel(t)||ticketTitle(t))+'</span><span class="wq-preview-status">'+esc(t.status||'')+'</span></button>';}).join('')+'</div>';}
+      return '<button type="button" class="wq-preview-card" data-view-ticket="'+esc(t.id)+'"><span class="wq-preview-guest">'+esc(t.customer_name||'No name given')+'</span><span class="wq-preview-device">'+esc(deviceLabel(t)||ticketTitle(t))+'</span><span class="wq-preview-status">'+badge(t.status||'')+'</span></button>';}).join('')+'</div>';}
   function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
   var v176142CallCount=null;
   var v176160EstimateCount=null;
@@ -5733,7 +5733,7 @@ function loadTicketThread(client, ticketId) {
            * Receipt / Estimate / Invoice actions + Print device label live
            * in Charges and Payment now; Delete ticket is the last button in
            * Ticket details. */
-          '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Status action') + tkAccBodyOpen('statusaction') +
+          '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Status') /* V176_172_STATUS_COLORS_2026_12_21: plain Status, not Status action */ + tkAccBodyOpen('statusaction') +
           /* AVATARS_2026_11_03: who is on this job. The assignee is
            * the person the customer sees in their repair view —
            * picture + name as "Your technician" (ticket_technician

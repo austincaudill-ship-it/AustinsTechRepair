@@ -5194,7 +5194,26 @@
   .acct-status-inprogress{background:#e3ecfd;color:#1d4ed8}
   .acct-status-waitingforparts{background:#f3e8fd;color:#7c3aed}
   .acct-status-readyforpickup{background:#e2f7e3;color:#15803d}
-  .acct-status-completed{background:#e8e8e8;color:#555}
+  .acct-status-completed{background:#14532d;color:#fff}
+  /* V176_172_STATUS_COLORS_2026_12_21: guest chip same colors as portal */
+  .acct-status-scheduled{background:#e0e7ff;color:#3730a3}
+  .acct-status-indiagnostics,.acct-status-diagnostics{background:#cffafe;color:#155e75}
+  .acct-status-partsordered,.acct-status-readyforrepair{background:#ede9fe;color:#5b21b6}
+  .acct-status-inrepair,.acct-status-inprogress{background:#dbeafe;color:#1e40af}
+  .acct-status-ready,.acct-status-qcpassed,.acct-status-readyforpickup{background:#bbf7d0;color:#14532d}
+  .acct-status-jobcomplete{background:#14532d;color:#fff}
+  .acct-status-paidclosed{background:#111827;color:#fde68a}
+  .acct-status-cancelled{background:#fee2e2;color:#991b1b}
+  .acct-status-awaitingstaffreview,.acct-status-newrequestestimate{background:#fef3c7;color:#92400e}
+  .acct-status-awaitingacceptance,.acct-status-awaitingresponse,.acct-status-quotesent{background:#ffedd5;color:#9a3412}
+  .acct-status-awaitingpayment{background:#fef9c3;color:#713f12}
+  .acct-status-enroute{background:#ccfbf1;color:#115e59}
+  .acct-status-qualitycheck{background:#fae8ff;color:#86198f}
+  .acct-status-onhold{background:#e5e7eb;color:#374151}
+  .acct-status-unrepairable,.acct-status-qcfailed{background:#fecdd3;color:#881337}
+  .acct-status-approved{background:#bbf7d0;color:#14532d}
+  .acct-status-warrantyclaim{background:#ccfbf1;color:#115e59}
+  .acct-status-supportrequested{background:#fce7f3;color:#9d174d}
   .acct-repairs-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.9rem;flex-wrap:wrap}
   /* V165_ESTIMATE_2026_11_17: public estimate page overlay + cards. */
   #est-view{position:fixed;inset:0;z-index:200;background:var(--paper,#fff);overflow:auto;padding:1.25rem}
@@ -6489,7 +6508,7 @@
         var awaiting = e.status === 'Awaiting Estimate';
         var v176_136pending = awaiting && /\[\[ATRG-REVIEW pending\]\]/.test(e.estimate_note || ''); /* V176_136_STAFF_REVIEW_2026_12_14 */
         var v175EstTax = atrTaxEstimate(estFloor(e.estimate_amount, e.issue), v176_20FeeFor(e), e.service_address, v176_114KnownPart(e));
-        var cls = e.status === 'Accepted' ? 'acct-st-done' : 'acct-st-waiting';
+        var cls = e.status === 'Accepted' ? 'acct-status-jobcomplete' : (v176_136pending ? 'acct-status-awaitingstaffreview' : 'acct-status-awaitingacceptance'); /* V176_172_STATUS_COLORS_2026_12_21 */
         return '<div class="acct-ticket-card" style="cursor:default">' +
           '<span class="acct-ticket-top"><strong>' + escX(estDeviceLabel(e)) + '</strong><span class="acct-status ' + cls + '">' + escX(v176_136pending ? 'Under review' : (awaiting ? 'Awaiting acceptance' : (e.status || ''))) /* V176_170_ESTIMATE_AWAITING_ACCEPTANCE_2026_12_21 */ + '</span></span>' +
           '<span class="acct-ticket-issue">' + escX(e.issue || '') + '</span>' +

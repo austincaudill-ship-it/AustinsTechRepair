@@ -1,3 +1,4 @@
+/* V176_171_NOTIFICATIONS_ALERTS_WORDING_2026_12_21: visible wording only. */
 /* V176_167_TICKET_DRAWER_CLEANUP_2026_12_21 (Austin, Dec 21, 2026):
    the old top-of-drawer card is gone. Call when parts are in is now a
    drop-down under Parts on this ticket holding the same checkbox and
@@ -348,13 +349,13 @@
   function subscribePush(statusEl) {
     function say(t) { if (statusEl) statusEl.textContent = t; }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-      say('Phone push is not supported in this browser. The bell above still works.'); return;
+      say('Notifications and alerts are not supported in this browser. The bell above still works.'); return;
     }
     if (!VAPID_PUBLIC_KEY) {
-      say('Phone push is not turned on yet — finish the push setup in the build notes. The bell above still works.'); return;
+      say('Notifications and alerts are not turned on yet. The bell above still works.'); return;
     }
     Notification.requestPermission().then(function (perm) {
-      if (perm !== 'granted') { say('Push permission was not allowed. The bell above still works.'); return null; }
+      if (perm !== 'granted') { say('Notifications were not allowed. The bell above still works.'); return null; }
       return navigator.serviceWorker.ready;
     }).then(function (reg) {
       if (!reg) return null;
@@ -363,7 +364,7 @@
       if (!sub) return;
       var j = sub.toJSON();
       withClient(function (client) {
-        if (!client) { say('Push is on for this device, but sign-in was not found to save it.'); return; }
+        if (!client) { say('Notifications and alerts are on for this device, but sign-in was not found to save it.'); return; }
         client.auth.getUser().then(function (u) {
           var uid = u && u.data && u.data.user && u.data.user.id;
           return client.from('push_subscriptions').upsert({
@@ -372,11 +373,11 @@
             user_agent: navigator.userAgent, updated_at: new Date().toISOString()
           }, { onConflict: 'endpoint' });
         }).then(function (r) {
-          say(r && r.error ? 'Push is on for this device, but saving it failed — run the staged push SQL, then tap again.'
-                           : 'Phone push is on for this device.');
-        }).catch(function () { say('Push is on for this device, but saving it failed — run the staged push SQL, then tap again.'); });
+          say(r && r.error ? 'Notifications and alerts are on for this device, but saving them failed — tap again.'
+                           : 'Notifications and alerts are on for this device.');
+        }).catch(function () { say('Notifications and alerts are on for this device, but saving them failed — tap again.'); });
       });
-    }).catch(function () { say('Push could not be turned on here. The bell above still works.'); });
+    }).catch(function () { say('Notifications and alerts could not be turned on here. The bell above still works.'); });
   }
 
   /* ---- Ticket drawer: call-when-in toggle + co-owners ---- */
@@ -436,7 +437,7 @@
         .then(function (r) {
           var on = !!callWhenInState((r && r.data) || [])[ticketId];
           box.checked = on;
-          status.textContent = on ? 'On — staff get a bell and push alert to call the guest when a part is marked Received.'
+          status.textContent = on ? 'On — staff get a bell and an alert to call the guest when a part is marked Received.'
                                   : 'Off — turn on if the guest asked for a call when parts land.';
         }).catch(function () { status.textContent = 'Could not check right now.'; });
       loadCoOwners(client, ticketId, coCard);
@@ -451,7 +452,7 @@
           note: (on ? MARKER : MARKER_OFF) + ' Guest ' + (on ? 'wants' : 'no longer wants') + ' a call when parts are in. Set by ' + staffName() + '.'
         }).then(function (r) {
           if (r && r.error) { status.textContent = 'Could not save — try again.'; box.checked = !on; return; }
-          status.textContent = on ? 'On — staff get a bell and push alert to call the guest when a part is marked Received.'
+          status.textContent = on ? 'On — staff get a bell and an alert to call the guest when a part is marked Received.'
                                   : 'Off.';
           /* Mirror to the staged column when it exists; harmless before SQL. */
           client.from('tickets').update({ call_when_parts_in: on }).eq('id', ticketId).then(function () {}, function () {});
@@ -621,7 +622,7 @@
       '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;">' +
       '<button type="button" class="portal-btn" id="atrg-notify-clearall">Clear all alerts</button>' +
       '<button type="button" class="portal-btn portal-btn-outline" id="atrg-notify-readall">Mark all read</button>' +
-      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-push">Turn on phone push</button>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-push">Turn on notifications and alerts</button>' +
       '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-notify-close">Close</button></div>' +
       '<p class="portal-muted portal-small" id="atrg-notify-push-status"></p>';
     document.body.appendChild(panel);

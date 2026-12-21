@@ -2675,3 +2675,42 @@ button.wq-card:active{outline:2px solid #F2603C;border-color:#FFB59A}
   }
   .portal-drawer.open { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 }
+
+/* V176_172_STATUS_COLORS_2026_12_21 (Austin, Dec 21, 2026): every status
+   pill its own clear color, same everywhere. Overrides earlier shared
+   families; readable light and dark. */
+.portal-st-diagnostics{background:#cffafe;color:#155e75}
+.portal-st-scheduled{background:#e0e7ff;color:#3730a3}
+.portal-st-inprogress,.portal-st-processing{background:#dbeafe;color:#1e40af}
+.portal-st-reviewed{background:#fae8ff;color:#86198f}
+.portal-st-waitingparts{background:#ede9fe;color:#5b21b6}
+.portal-st-ready{background:#bbf7d0;color:#14532d}
+.portal-st-jobcomplete{background:#14532d;color:#ffffff}
+.portal-st-paidclosed{background:#111827;color:#fde68a}
+.portal-st-cancelled{background:#fee2e2;color:#991b1b}
+.portal-st-rejected{background:#fecdd3;color:#881337}
+.portal-st-closed{background:#e5e7eb;color:#374151}
+.portal-st-awaitingreview{background:#fef3c7;color:#92400e}
+.portal-st-awaitingacceptance{background:#ffedd5;color:#9a3412}
+.portal-st-awaitingpayment{background:#fef9c3;color:#713f12}
+.portal-st-enroute{background:#ccfbf1;color:#115e59}
+.portal-st-contacted{background:#fce7f3;color:#9d174d}
+.portal-st-waiting,.portal-st-new{background:#fef3c7;color:#92400e}
+.portal-st-received{background:#dcfce7;color:#166534}
+html[data-theme="dark"] .portal-st-diagnostics{background:#083344;color:#67e8f9}
+html[data-theme="dark"] .portal-st-scheduled{background:#1e1b4b;color:#a5b4fc}
+html[data-theme="dark"] .portal-st-inprogress,html[data-theme="dark"] .portal-st-processing{background:#16283F;color:#9CC3F5}
+html[data-theme="dark"] .portal-st-reviewed{background:#3b0764;color:#f0abfc}
+html[data-theme="dark"] .portal-st-waitingparts{background:#2A2140;color:#C4B0F0}
+html[data-theme="dark"] .portal-st-ready{background:#052e16;color:#86efac}
+html[data-theme="dark"] .portal-st-jobcomplete{background:#166534;color:#ffffff}
+html[data-theme="dark"] .portal-st-paidclosed{background:#000000;color:#fde68a}
+html[data-theme="dark"] .portal-st-cancelled{background:#3A1717;color:#F59E9E}
+html[data-theme="dark"] .portal-st-rejected{background:#4c0519;color:#fda4af}
+html[data-theme="dark"] .portal-st-closed{background:#1f2937;color:#d1d5db}
+html[data-theme="dark"] .portal-st-awaitingreview{background:#3A3220;color:#F5D67B}
+html[data-theme="dark"] .portal-st-awaitingacceptance{background:#431407;color:#fdba74}
+html[data-theme="dark"] .portal-st-awaitingpayment{background:#422006;color:#fde047}
+html[data-theme="dark"] .portal-st-enroute{background:#042f2e;color:#5eead4}
+html[data-theme="dark"] .portal-st-contacted{background:#500724;color:#f9a8d4}
+html[data-theme="dark"] .portal-st-received{background:#14331D;color:#8FE3A8}
