@@ -4911,3 +4911,12 @@ body::before{contain:strict}
 .cta-band{contain:paint}
 .cta-band::after{contain:strict}
 @media (prefers-reduced-motion:reduce){body::before{will-change:auto}}
+
+/* V176_197_GUEST_DELETE_OWN_MESSAGES_2026_12_21: delete control on own Service Messages bubbles only (mirrors index inline block). */
+.acct-msg-del{float:right;margin:-2px -4px 2px 8px;border:0;background:transparent;color:inherit;opacity:.75;font-size:1rem;line-height:1;cursor:pointer;padding:2px 4px}
+.acct-msg-del:hover,.acct-msg-del:focus{opacity:1}
+.acct-msg-del-confirm{clear:both;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.45);font-size:.85rem}
+.acct-msg-del-confirm[hidden]{display:none}
+.acct-msg-del-confirm p{margin:0 0 6px}
+.acct-msg-del-confirm button{border:1px solid rgba(255,255,255,.8);background:transparent;color:inherit;border-radius:999px;padding:.25rem .7rem;margin-right:.4rem;cursor:pointer;font:inherit;font-size:.82rem;font-weight:700}
+.acct-msg-del-error{display:block;margin-top:6px;font-size:.82rem}

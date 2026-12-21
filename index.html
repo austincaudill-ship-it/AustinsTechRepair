@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-196" />
+  <!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-197" />
   <link rel="stylesheet" href="atr-forms.css" />
   <!-- V176_196_PERFORMANCE_2026_12_21: Leaflet CSS/JS lazy-load on first service-map use (contact/address checker), not on every page load. -->
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -5262,6 +5262,14 @@
   .acct-msg-shop{background:var(--surface,#FFF8F1);border:1px solid var(--line,#D7ECE8);align-self:flex-start}
   .acct-msg-me{background:var(--brand,#E05A38);color:#fff;align-self:flex-end}
   .acct-msg a{color:inherit;text-decoration:underline;overflow-wrap:anywhere} /* V176_65_MSG_LINKS_2026_11_29: message links stay readable on both bubble colors */
+  /* V176_197_GUEST_DELETE_OWN_MESSAGES_2026_12_21: small delete control on the guest/business account's OWN bubbles only, confirm strip inside the bubble. */
+  .acct-msg-del{float:right;margin:-2px -4px 2px 8px;border:0;background:transparent;color:inherit;opacity:.75;font-size:1rem;line-height:1;cursor:pointer;padding:2px 4px}
+  .acct-msg-del:hover,.acct-msg-del:focus{opacity:1}
+  .acct-msg-del-confirm{clear:both;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.45);font-size:.85rem}
+  .acct-msg-del-confirm[hidden]{display:none}
+  .acct-msg-del-confirm p{margin:0 0 6px}
+  .acct-msg-del-confirm button{border:1px solid rgba(255,255,255,.8);background:transparent;color:inherit;border-radius:999px;padding:.25rem .7rem;margin-right:.4rem;cursor:pointer;font:inherit;font-size:.82rem;font-weight:700}
+  .acct-msg-del-error{display:block;margin-top:6px;font-size:.82rem}
   /* QR_FIX_PASS_2_2026_11_05 (owner idea): quick-glance drop-down
      anchored to the header account button. The button itself goes to
      the account page; the chevron toggles this compact panel — name,
@@ -8813,6 +8821,65 @@
     box.innerHTML = '<p class="acct-tl-note">' + escX(note) + '</p>' +
       '<ol class="acct-tl">' + steps + '</ol>';
   }
+  /* V176_197_GUEST_DELETE_OWN_MESSAGES_2026_12_21 (Austin, Dec 21, 2026:
+     "I want guests to be able to delete their messages to us as well ...
+     if I'm signed in as a business or a guest, Service Messages, I can't
+     delete those"): this overrides the old no-guest-delete rule. A signed-in
+     guest or business account gets a delete control on its OWN messages
+     only (sender 'customer' bubbles in Service Messages, general and ticket
+     threads alike - one shared renderer). Shop/assistant bubbles never get
+     one. Confirm first, plain wording. The delete is scoped in the query
+     itself (id + sender='customer') AND by the new own-messages-only RLS
+     policy (messages_delete_own, see guest-delete-own-messages.sql), so a
+     guest can never remove a shop message or another account's message even
+     by tampering. .select() proves the row went; zero rows (policy not run
+     yet, or not theirs) shows a plain error instead of silently pretending.
+     Staff delete in the portal (v176.29/v176.61/v176.192) is untouched.
+     Thread copy only: it cannot unsend a text or email that already went. */
+  function v197DeleteOwnMessage(client, messageId) {
+    if (!client || !messageId) return Promise.reject(new Error('That message could not be deleted.'));
+    return client.from('messages').delete().eq('id', messageId).eq('sender', 'customer').select().then(function (res) {
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.length) throw new Error('That message could not be deleted. It may not be yours to delete.');
+      return res.data[0];
+    });
+  }
+  function wireOwnMessageDeletes(box, t) {
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-own-msg-del]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-own-msg-del');
+        Array.prototype.forEach.call(box.querySelectorAll('[data-own-msg-confirm]'), function (strip) {
+          strip.hidden = strip.getAttribute('data-own-msg-confirm') !== id || !strip.hidden;
+        });
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-own-msg-del-no]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var strip = box.querySelector('[data-own-msg-confirm="' + btn.getAttribute('data-own-msg-del-no') + '"]');
+        if (strip) strip.hidden = true;
+      });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-own-msg-del-yes]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.getAttribute('data-own-msg-del-yes');
+        var strip = box.querySelector('[data-own-msg-confirm="' + id + '"]');
+        var err = strip ? strip.querySelector('[data-own-msg-del-error]') : null;
+        btn.disabled = true;
+        v197DeleteOwnMessage(sb, id).then(function () {
+          var bubble = btn.closest ? btn.closest('.acct-msg') : null;
+          if (bubble && bubble.parentNode) bubble.parentNode.removeChild(bubble);
+          var left = box.querySelectorAll('.acct-msg').length;
+          atrSecShow('acct-sec-messages', 'acct-sec-messages-hint', left ? left + (left === 1 ? ' message' : ' messages') : 'No messages yet');
+          if (!left) box.innerHTML = '<p class="acct-muted">No messages yet \u2014 write us here any time.</p>';
+          if (currentCust) loadInbox(currentCust); /* inbox preview/badge catch up */
+        }).catch(function (e) {
+          btn.disabled = false;
+          if (err) { err.textContent = (e && e.message) || 'That message could not be deleted.'; err.hidden = false; }
+        });
+      });
+    });
+  }
   function loadThreadMessages(t) {
     var box = $('acct-messages');
     if (!box || !sb) return;
@@ -8846,8 +8913,16 @@
         if (!rows.length) { box.innerHTML = '<p class="acct-muted">' + (t.__general ? 'No messages yet \u2014 write us here any time.' : 'No messages yet \u2014 write us here any time about this repair.') + '</p>'; atrSecShow('acct-sec-messages', 'acct-sec-messages-hint', 'No messages yet'); return; }
         box.innerHTML = rows.map(function (m) {
           var mine = m.sender === 'customer';
-          return '<div class="acct-msg ' + (mine ? 'acct-msg-me' : 'acct-msg-shop') + '"><span class="acct-msg-who">' + (mine ? 'You' : assistantWhoLabel(m.sender)) + '</span>' + linkifyX(m.message || '') + '</div>'; /* V176_65_MSG_LINKS_2026_11_29: URLs in guest messages open in the guest's browser */
+          /* V176_197_GUEST_DELETE_OWN_MESSAGES_2026_12_21: own bubbles only */
+          var del = (mine && m.id) ? '<button class="acct-msg-del" type="button" data-own-msg-del="' + escX(m.id) + '" aria-label="Delete my message">&times;</button>' +
+            '<div class="acct-msg-del-confirm" data-own-msg-confirm="' + escX(m.id) + '" hidden>' +
+            '<p>Delete my message? This removes it from the conversation. It cannot unsend a text or email that already went out.</p>' +
+            '<button type="button" data-own-msg-del-yes="' + escX(m.id) + '">Delete</button>' +
+            '<button type="button" data-own-msg-del-no="' + escX(m.id) + '">Cancel</button>' +
+            '<span class="acct-msg-del-error" data-own-msg-del-error hidden></span></div>' : '';
+          return '<div class="acct-msg ' + (mine ? 'acct-msg-me' : 'acct-msg-shop') + '">' + del + '<span class="acct-msg-who">' + (mine ? 'You' : assistantWhoLabel(m.sender)) + '</span>' + linkifyX(m.message || '') + '</div>'; /* V176_65_MSG_LINKS_2026_11_29: URLs in guest messages open in the guest's browser */
         }).join('');
+        wireOwnMessageDeletes(box, t); /* V176_197_GUEST_DELETE_OWN_MESSAGES_2026_12_21 */
         atrSecShow('acct-sec-messages', 'acct-sec-messages-hint', rows.length + (rows.length === 1 ? ' message' : ' messages')); /* V168_GUEST_TICKET_COLLAPSE_2026_11_18 */
         if (t.__general || threadOrigin === 'messages') { var _vd = $('acct-sec-messages'); if (_vd) _vd.open = true; } /* V169_AI_MESSAGES_2026_11_18: the general conversation is the chat — its messages stay open so the guest sees the reply arrive. V176_6_CHAT_ONLY_2026_11_19: a ticket thread opened from the inbox is a chat too, so its messages open the same way. Ticket threads opened from My Services keep the V168 closed default. */
         box.scrollTop = box.scrollHeight;
