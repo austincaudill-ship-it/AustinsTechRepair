@@ -2743,6 +2743,10 @@ function showLogin(errorMsg) {
   }
 
   function initTabs() {
+    /* V176_199_BUSINESS_PREVIEW_BACK_TO_SITE_2026_12_21 (Austin, Dec 21, 2026: Back to site in every hub): Associate Hub Back to site navigates explicitly — same target as the anchor href, which stays as the no-JS fallback. */
+    document.querySelectorAll('[data-portal-backsite]').forEach(function (a) {
+      a.addEventListener('click', function (e) { if (e && e.preventDefault) e.preventDefault(); window.location.assign('https://austinstechrepairgroup.com/'); });
+    });
     v176_193ConsolidateNav();
     /* V176_165_NO_CRM_BUTTON_2026_12_21: Pipeline & follow-ups entry lives under Guest; no separate CRM button. */
     var pipeBtn = $('portal-guests-pipeline-btn');

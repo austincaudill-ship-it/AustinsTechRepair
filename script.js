@@ -108,6 +108,7 @@
       document.body.classList.toggle('aud-business', !!business);
     }
     window.atrApplyAudience = atrApplyAudience;
+    window.atrSwitchPage = switchPage; /* V176_199_BUSINESS_PREVIEW_BACK_TO_SITE_2026_12_21: hub Back to site lands Home in-page. */
 
     document.body.addEventListener('click', function (e) {
       /* SERVICES_CHOOSER_2026_11_13: an ambiguous services entry asks
@@ -196,6 +197,8 @@
         if (!raw) return false;
         var s = JSON.parse(raw);
         if (!s || !s.user || !s.user.id || !s.access_token) return false;
+        /* V176_199: last-proven staff (sole stored user, same id) counts on the first paint after Back to site, before the greeting cache re-proves — otherwise svcEffectiveAudience deleted the preview it was meant to honor. */
+        try { var _pr199 = JSON.parse(localStorage.getItem('atr-staff-proven') || 'null'); var _ids199 = []; ['sb-atrg-portal-auth-token','sb-lyujxpuicarblpkdzuuc-auth-token'].forEach(function (k199) { try { var _ss199 = JSON.parse(localStorage.getItem(k199) || 'null'); if (_ss199 && _ss199.user && _ss199.user.id && _ids199.indexOf(_ss199.user.id) === -1) _ids199.push(_ss199.user.id); } catch (e199) {} }); if (_pr199 && _pr199.userId === s.user.id && _ids199.length === 1 && _ids199[0] === s.user.id) return true; } catch (e199) {}
         var c = null;
         try { c = JSON.parse(sessionStorage.getItem('atr-greeting-associate') || 'null'); } catch (e) {}
         return !!(c && c.userId === s.user.id && c.expiresAt === (Number(s.expires_at) || 0));
