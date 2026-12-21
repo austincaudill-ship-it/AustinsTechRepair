@@ -384,7 +384,7 @@
     var body = document.getElementById('portal-drawer-body');
     if (!body || !ticketId || body.querySelector('[data-atrg-notify-card="' + ticketId + '"]')) return;
     if (!body.querySelector('.portal-card-top')) return; /* ticket drawer only */
-    /* V176_167: no top card. The call toggle drops down under Parts
+    /* V176_168_SECOND_CONTACT_UNDER_GUEST_2026_12_21 (Austin, Dec 21, 2026): second contact sits right under guest name/phone/email, same field flow, small Add a second contact button opens the form. V176_167: no top card. The call toggle drops down under Parts
        on this ticket; co-owners live under Ticket details. Both
        anchors must exist (staff ticket drawer) or nothing renders,
        so the guest view is unchanged. */
@@ -403,23 +403,22 @@
     if (partsActions) partsBody.insertBefore(callCard, partsActions);
     else partsBody.appendChild(callCard);
     var coCard = document.createElement('div');
-    coCard.className = 'atrg-coowners-card';
+    coCard.className = 'atrg-second-contact';
     coCard.setAttribute('data-atrg-notify-card', ticketId);
     coCard.innerHTML =
-      '<p class="portal-card-title">Co-owners and backup contacts</p>' +
-      '<p class="portal-muted portal-small">Add a backup phone or a backup email \u2014 either one works. An email gives them sign-in access to this account; phone-only is a backup contact with no sign-in.</p>' +
-      '<div id="atrg-coowners"><p class="portal-muted portal-small">Checking\u2026</p></div>' +
-      '<div class="atrg-co-form">' +
-      '<input type="text" id="atrg-co-name" placeholder="Backup contact name" autocomplete="off">' +
-      '<input type="email" id="atrg-co-email" placeholder="Backup email (optional \u2014 gives sign-in)" autocomplete="off">' +
-      '<input type="tel" id="atrg-co-phone" placeholder="Backup phone (optional)" autocomplete="off">' +
-      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Add backup contact</button>' +
-      '<p class="portal-muted portal-small" id="atrg-co-status"></p></div>';
-    /* Inside Ticket details, above Delete ticket so Delete stays the
-       last button there. */
-    var deleteBtn = detailsBody.querySelector('#p2-delete-btn');
-    var deleteActions = deleteBtn && deleteBtn.closest ? deleteBtn.closest('.p2-actions') : null;
-    if (deleteActions) detailsBody.insertBefore(coCard, deleteActions);
+      '<div id="atrg-coowners"></div>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-open" aria-expanded="false">Add a second contact</button>' +
+      '<div class="atrg-co-form" id="atrg-co-form" hidden>' +
+      '<div class="portal-field"><label for="atrg-co-name">Second contact name</label><input type="text" id="atrg-co-name" autocomplete="off"></div>' +
+      '<div class="p2-form-row"><div class="portal-field"><label for="atrg-co-phone">Second contact phone number</label><input type="tel" id="atrg-co-phone" autocomplete="off"></div>' +
+      '<div class="portal-field"><label for="atrg-co-email">Second contact email</label><input type="email" id="atrg-co-email" autocomplete="off"></div></div>' +
+      '<p class="portal-muted portal-small">Phone or email \u2014 either one works. An email gives them sign-in access; phone-only is a backup contact.</p>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Save second contact</button></div>' +
+      '<p class="portal-muted portal-small" id="atrg-co-status"></p>';
+    /* Right under guest name / phone / email, same flow. */
+    var guestEmail = detailsBody.querySelector('#p2-edit-guest-email');
+    var guestRow = guestEmail && guestEmail.closest ? guestEmail.closest('.p2-form-row') : null;
+    if (guestRow && guestRow.parentNode) guestRow.parentNode.insertBefore(coCard, guestRow.nextSibling);
     else detailsBody.appendChild(coCard);
     wireDrawerCard(ticketId, callCard, coCard);
   }
@@ -460,18 +459,22 @@
         }).catch(function () { status.textContent = 'Could not save — try again.'; box.checked = !on; });
       });
     });
+    var openBtn = coCard.querySelector('#atrg-co-open');
+    openBtn.addEventListener('click', function () {
+      var form = coCard.querySelector('#atrg-co-form');
+      form.hidden = !form.hidden;
+      openBtn.setAttribute('aria-expanded', String(!form.hidden));
+      if (!form.hidden) coCard.querySelector('#atrg-co-name').focus();
+    });
     coCard.querySelector('#atrg-co-add').addEventListener('click', function () { addCoOwner(ticketId, coCard); });
   }
   function renderCoOwners(card, owners, primaryName) {
     var box = card.querySelector('#atrg-coowners');
-    var html = '<p class="portal-small"><strong>' + esc(primaryName || 'Primary guest') + '</strong> <span class="portal-badge">Primary owner</span></p>';
-    if (!owners.length) html += '<p class="portal-muted portal-small">No backup contact yet. Add a backup phone or a backup email — either one works.</p>';
-    html += owners.map(function (o) {
+    var html = owners.map(function (o) {
       var signin = coOwnerKind(o) === 'signin';
-      return '<p class="portal-small"><strong>' + esc(o.name || '') + '</strong> <span class="portal-badge">' +
-        (signin ? 'Co-owner' : 'Backup contact') + '</span><br>' +
-        [o.email, o.phone].filter(Boolean).map(esc).join(' · ') +
-        '<br><span class="portal-muted">' + (signin ? 'Signs in with that email to see this account and ticket.' : 'Backup contact — no sign-in.') + '</span>' +
+      return '<p class="portal-small atrg-second-row"><strong>' + esc(o.name || '') + '</strong> <span class="portal-badge">' +
+        (signin ? 'Co-owner' : 'Backup contact') + '</span> ' +
+        [o.phone, o.email].filter(Boolean).map(esc).join(' · ') +
         ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-co-remove="' + esc(coOwnerKey(o)) +
         '" data-co-id="' + esc(o.id || '') + '" data-co-email="' + esc(o.email || '') + '" data-co-phone="' + esc(o.phone || '') + '">Remove</button></p>';
     }).join('');
@@ -554,6 +557,7 @@
           ? v.name + ' added as co-owner. They sign in with ' + v.email + ' to see this account and ticket.'
           : v.name + ' added as a backup contact at ' + v.phone + '. Phone-only, so no sign-in — add an email later if they need access.';
         card.querySelector('#atrg-co-name').value = ''; card.querySelector('#atrg-co-email').value = ''; card.querySelector('#atrg-co-phone').value = '';
+        var form = card.querySelector('#atrg-co-form'); if (form) form.hidden = true;
         loadCoOwners(client, ticketId, card);
       }).catch(function () { status.textContent = 'Could not save — try again.'; });
     });
@@ -601,8 +605,7 @@
       '.atrg-notify-toggle{display:flex;gap:.6rem;align-items:center;font-weight:600;min-height:44px}' +
       '.atrg-call-dropdown{margin:.8rem 0;padding:.4rem .8rem;border:1px solid var(--line,#c9e6df);border-radius:12px}' +
       '.atrg-call-dropdown summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}' +
-      '.atrg-coowners-card{margin-top:1rem}' +
-      '.atrg-co-form{display:grid;gap:.5rem;margin-top:.6rem}.atrg-co-form input{min-height:44px;padding:.5rem;border:1px solid var(--line,#c9e6df);border-radius:10px;background:var(--surface,#fff);color:inherit}';
+      '.atrg-second-contact{margin:.1rem 0 .9rem}.atrg-second-row{margin:.3rem 0}.atrg-co-form{margin-top:.6rem}';
     document.head.appendChild(style);
     var wrap = document.createElement('span');
     wrap.className = 'atrg-notify-wrap';
