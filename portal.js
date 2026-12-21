@@ -5731,7 +5731,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="portal-drawer-section tk-acc" data-acc="details">' + tkAccHead('details', 'Ticket details') + tkAccBodyOpen('details') +
           '<div class="portal-card-top"><p class="portal-card-title">' + esc(ticketTitle(t)) + '</p><span>' + (isServiceTicket(t) ? '<span class="portal-badge portal-badge-service">SERVICE</span> ' : '') + badge(t.status) + '</span></div>' +
           /* V176_189_REFERENCE_ON_TOP_2026_12_21 (Austin, Dec 21, 2026, Jerry ticket photo): Save details and all reference rows (request type, guest, phone, email, appointment, preferred contact, source, guest account, received, last updated) sit on top of the Ticket details form, right underneath the device title, above the editable fields. Same ids/wiring, moved not duplicated. */
-'<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save">Save details</button> ' +
+/* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21 (Austin, Dec 21, 2026): the reference block on top contains EVERY form field for a quick glance; the editable form itself stays closed until Edit details is tapped, and Save details only shows when information has actually changed - it goes away after it is clicked/saved once. */ '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-edit-toggle" aria-expanded="false">Edit details</button> <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save" hidden>Save details</button></div>' +
           '<p class="portal-muted portal-small" id="p2-edit-msg">' + (function () { var n = p2EditNotice; p2EditNotice = ''; return n ? esc(n) : ''; })() + '</p>' +
           /* V163_DETAILS_INLINE_2026_11_17: the reference rows above
            * are the facts the form below does not edit — Issue,
@@ -5739,20 +5739,39 @@ function loadTicketThread(client, ticketId) {
            * fields now, so they are not repeated here. */
           kvRows([
             ['Request type', isServiceTicket(t) ? 'Service' : 'Repair'],
+            ['Device category', valOrDash(t.device_type === 'Service' ? '' : t.device_type)],
+            ['Brand', valOrDash(t.brand)],
+            ['Model', valOrDash(t.model)],
+            ['Repair needed', valOrDash(t.issue_reason)],
+            ['Issue', valOrDash(t.issue)],
             ['Guest', valOrDash(t.customer_name)],
             ['Phone', valOrDash(t.customer_phone)],
             ['Email', valOrDash(t.customer_email)],
-            ['Appointment', esc(fmtDateTime(t.appointment_at))],
             ['Preferred contact', valOrDash(t.contact_method)],
+            ['Appointment', esc(fmtDateTime(t.appointment_at))],
+            ['Job date', esc(fmtJobDate(t.job_date))],
+            ['Service address', valOrDash(t.service_address)],
+            ['Serial / IMEI', valOrDash(t.serial_imei)],
+            ['Voltage (V)', valOrDash(t.triage_volts)],
+            ['Amps (A)', valOrDash(t.triage_amps)],
+            ['Watts (W)', valOrDash(t.triage_watts)],
+            ['Powers on', valOrDash(t.power_on)],
+            ['Backed up', valOrDash(t.backed_up)],
+            ['Repaired before', valOrDash(t.prior_repair)],
+            ['Manufacturer warranty', valOrDash(t.warranty_status)],
+            ['Terms accepted', t.terms_accepted ? 'Yes' : 'No'],
+            ['Visit fee acknowledged', t.dispatch_acknowledged ? 'Yes' : 'No'],
+            ['Work authorized', t.work_auth_accepted ? 'Yes' : 'No'],
+            ['Marketing opt-in', t.marketing_opt_in ? 'Yes' : 'No'],
             ['Source', valOrDash(t.source)],
-            ['Guest account', t.customer_id ? esc(t.customer_id) : 'Web submission — no account'],
+            ['Guest account', t.customer_id ? esc(t.customer_id) : 'Web submission \u2014 no account'],
             ['Received', esc(fmtJobDate(t.job_date) || fmtDateTime(t.created_at))],
             ['Last updated', esc(fmtDateTime(t.updated_at))]
           ]) +
           /* V163_DETAILS_INLINE_2026_11_17 (Austin, Nov 17, 2026): the
            * edit form lives here now, right under the Ticket details
            * heading — the separate Edit details dropdown is gone. */
-          '<p class="portal-muted portal-small">Edit the ticket details below. Save details is up top, and the reference rows above refresh.</p>' +
+          '<div id="p2-edit-form" hidden><p class="portal-muted portal-small">Change what you need, then tap Save details up top. It only shows once something has changed.</p>' +
           /* V163_GUEST_EDIT_2026_11_17 (Austin, Nov 17, 2026): Issue is
            * the first editable field in Ticket Details, and the guest
            * name / phone / email sit right with it. Guest fields write
@@ -5800,7 +5819,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="portal-field"><label for="p2-edit-dispatch">Visit fee acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-workauth">Work authorized</label><select id="p2-edit-workauth"><option value="true"' + (t.work_auth_accepted ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.work_auth_accepted ? ' selected' : '') + '>No</option></select></div>' +
           '<div class="portal-field"><label for="p2-edit-marketing">Marketing opt-in</label><select id="p2-edit-marketing"><option value="true"' + (t.marketing_opt_in ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.marketing_opt_in ? ' selected' : '') + '>No</option></select></div></div>' +
-          '<div class="portal-field"><label for="p2-edit-source">Source / how they found us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div>' +
+          '<div class="portal-field"><label for="p2-edit-source">Source / how they found us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div></div>' +
                     '</div></div>' + /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: close the Ticket details accordion body and section. */
                     /* V176_DOCS_SIGS_2026_11_19 (Austin, Nov 19, 2026): Documents holds
            * the filed documents + the attach controls. Signatures is its own
@@ -6066,8 +6085,39 @@ function loadTicketThread(client, ticketId) {
         wirePaymentActions(client, t);
         wireTaxOverride(client, t); /* V176_83_TAX_OVERRIDE_2026_12_01 */
 
+        /* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21: form closed by
+         * default behind Edit details; Save details appears only when a
+         * field differs from its starting value (reverting hides it
+         * again), and goes away the moment it is clicked. */
         var editSave = $('p2-edit-save');
+        var editForm = $('p2-edit-form');
+        var editToggle = $('p2-edit-toggle');
+        var p2EditBaseline = {};
+        var p2EditFields = editForm ? editForm.querySelectorAll('input, select, textarea') : [];
+        Array.prototype.forEach.call(p2EditFields, function (el) { if (el.id) p2EditBaseline[el.id] = el.value; });
+        function p2EditDirty() {
+          var dirty = false;
+          Array.prototype.forEach.call(p2EditFields, function (el) {
+            if (el.id && el.value !== p2EditBaseline[el.id]) dirty = true;
+          });
+          if (typeof v154EditWindowStart === 'function' && v154EditWindowStart() != null) dirty = true;
+          return dirty;
+        }
+        function p2EditRefreshSave() { if (editSave) editSave.hidden = !p2EditDirty(); }
+        if (editForm) {
+          editForm.addEventListener('input', p2EditRefreshSave);
+          editForm.addEventListener('change', p2EditRefreshSave);
+          editForm.addEventListener('click', function () { setTimeout(p2EditRefreshSave, 0); });
+        }
+        if (editToggle && editForm) editToggle.addEventListener('click', function () {
+          var open = editForm.hidden;
+          editForm.hidden = !open;
+          editToggle.textContent = open ? 'Close details' : 'Edit details';
+          editToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (!open) p2EditRefreshSave();
+        });
         if (editSave) editSave.addEventListener('click', function () {
+          editSave.hidden = true; /* clicked once - gone until something changes again */
           var msg = $('p2-edit-msg');
           if (msg) msg.textContent = 'Saving\u2026';
           var patch = {
