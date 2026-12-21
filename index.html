@@ -49,7 +49,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-158" />
+  <!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-159" />
   <link rel="stylesheet" href="atr-forms.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
@@ -307,7 +307,7 @@
             <div class="hero-slide is-active" id="holiday-slide">
               <p class="eyebrow" id="holiday-eyebrow">Christmas</p>
               <h1 class="hero-headline" id="holiday-headline">Services they&rsquo;ll love.</h1>
-              <p class="hero-sub" id="holiday-sub">Repairs and one-on-ones &mdash; a perfect match this holiday season.</p>
+              <p class="hero-sub" id="holiday-sub">Repairs and one-on-ones &mdash; a perfect match this holiday season. Closed Christmas Day &mdash; book before or after and we will be there.</p>
               <div class="hero-cta-group" id="holiday-ctas">
                 <a class="btn btn-primary btn-lg" href="#whatwedo" data-page="whatwedo"><i class="fas fa-gift"></i> Give a service</a>
                 <a class="btn btn-outline btn-lg" href="#contact" data-page="contact"><i class="fas fa-gift"></i> Gift cards</a>
@@ -432,7 +432,7 @@
                 img: 'images/holiday-thanksgiving.webp', alt: 'A phone on a Thanksgiving table beside pumpkin pie and fall leaves', ctas: STD },
               { when: function () { return between(now, plus(tg, 1), day(y, 11, 25)); },
                 eyebrow: 'Christmas', headline: 'Services they&rsquo;ll love.',
-                sub: 'Repairs and one-on-ones &mdash; a perfect match this holiday season.',
+                sub: 'Repairs and one-on-ones &mdash; a perfect match this holiday season. Closed Christmas Day &mdash; book before or after and we will be there.',
                 img: 'images/holiday-services.webp', alt: 'Wrapped gifts &mdash; a laptop with a blue ribbon and a phone-size gift with an orange ribbon &mdash; with a blank gift card, under string lights', ctas: GIFT },
               { when: function () { return between(now, day(y, 11, 26), day(y, 11, 31)) || (now.getMonth() === 0 && now.getDate() === 1); },
                 eyebrow: 'New Year&rsquo;s', headline: 'Broke your phone ringing in the New Year?',
@@ -4601,7 +4601,7 @@
        outright, no human check on any form. turnstile.js stays in
        the repo unreferenced and inert. -->
   <!-- V176_112_AUDIT_FIXES_2026_12_08: script.js cache-bust bumped to v=176-112 with this index.html build; atr-forms.js bumped to v=176-112 with the verified-membership success-screen fee text, the guest copy-estimate-link control, and the public-form nesting fix. -->
-  <script src="script.js?v=176-158"></script>
+  <script src="script.js?v=176-159"></script>
   <!-- V176_20_MILEAGE_2026_11_22: atr-forms.js carries a version query (?v=176-61) so a fresh index.html can never pair with a stale cached atr-forms.js (the v176.19 mixed-version lesson). Bump the query on every future version that touches atr-forms.js. -->
   <!-- V176_91_ESTIMATE_PORTAL_INSERT_2026_12_02: atr-forms.js cache-bust bumped to v=176-91 with the token-RPC read-back fix; the v176.88 file is superseded. -->
   <!-- V176_110_ATRONE_FEES_ESTIMATE_CHARGES_2026_12_07: atr-forms.js cache-bust bumped to v=176-110 with the verified ATR One fee waiver and estimate-lines-into-charges build; the file itself is unchanged from v176.109. -->
