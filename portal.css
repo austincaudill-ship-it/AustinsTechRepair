@@ -350,14 +350,11 @@ html { background: var(--bg, #F2FAF7); }
 .portal-card-topright{display:inline-flex;gap:6px;align-items:center;flex:none}
 .q-chip{font-size:.7rem;font-weight:800;border-radius:999px;padding:3px 9px;background:#111827;color:#fff}
 .q-red .q-chip{background:#dc2626}.q-orange .q-chip{background:#ea580c}.q-yellow .q-chip{background:#d97706}.q-lime .q-chip{background:#65a30d}.q-green .q-chip{background:#16a34a}
-.q-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted,#6f6152);margin:0 0 12px}
 /* SCAN_TICKET_2026_11_11: Service Queue search row + label scan box */
 .portal-queue-search{display:flex;gap:8px;align-items:center;margin:0 0 10px}
 .portal-queue-search input[type="search"]{flex:1;min-width:0;padding:0.55rem 0.8rem;border:1px solid var(--line,#C9E6DF);border-radius:8px;background:var(--surface,#FFFFFF);color:var(--ink,#12303A);font-family:inherit;font-size:0.9rem}
 #portal-queue-scan-box{margin:0 0 12px}
 #portal-queue-scan-box video{display:block;margin-bottom:.5rem}
-.q-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
-.q-dot.q-red{background:#dc2626}.q-dot.q-orange{background:#ea580c}.q-dot.q-yellow{background:#d97706}.q-dot.q-lime{background:#65a30d}.q-dot.q-green{background:#16a34a}
 .portal-gate{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:.92rem}
 /* Time clock */
 .tc-now{text-align:center;padding:18px 10px;border:1px solid var(--line,#D7ECE8);border-radius:14px;background:var(--surface,#fff)}
@@ -1171,7 +1168,6 @@ span.avatar-disc {
 .portal-st-rework { background: #ccfbf1; color: #115e59; }
 .portal-card.q-rework { border-left: 6px solid #0f766e; }
 .q-rework .q-chip { background: #0f766e; }
-.q-dot.q-rework { background: #0f766e; }
 .warranty-ticket-ref { font-size: 0.95rem; color: var(--ink, #12303A); margin: 0.2rem 0; }
 .warranty-status-row { margin-top: 0.65rem; }
 .warranty-exempt-bar { margin-bottom: 0.8rem; }
@@ -2718,3 +2714,23 @@ html[data-theme="dark"] .portal-st-received{background:#14331D;color:#8FE3A8}
 /* V176_175_PARTS_RECEIVED_STATUS_2026_12_21 */
 .portal-st-partsreceived{background:#a7f3d0;color:#064e3b}
 html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d0}
+
+/* V176_176_ACTION_SLIVER_NO_LEGEND_2026_12_21 (Austin, Dec 21, 2026): the
+   action-button edge tab is no longer a button-looking tab. It is a little
+   sliver, like the iPhone swipe line turned on its side: a 5px rounded grab
+   bar at the left edge. The button itself stays a 28px-wide, 72px-tall
+   transparent tap target (44px wide on coarse pointers) so it is easy to
+   tap and keyboard-focusable, but visually only the sliver shows, so it
+   cannot cover or cut off panel text. Chevron, border, fill, and shadow
+   are gone. Hover/focus only deepen the sliver. */
+@media (min-width:921px){
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip{display:flex;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:60;flex:none;align-items:center;justify-content:flex-start;width:28px;height:72px;padding:0 0 0 3px;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip::after{content:"";display:block;width:5px;height:56px;border-radius:999px;background:rgba(18,48,58,.38)}
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip:hover::after,#portal-dash-view.portal-nav-hidden .portal-nav-edge-strip:focus-visible::after{background:rgba(18,48,58,.65)}
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip:focus-visible{outline:2px solid var(--accent,#E07B2A);outline-offset:-2px}
+  html[data-theme="dark"] #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip::after{background:rgba(255,255,255,.42)}
+  html[data-theme="dark"] #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip:hover::after,html[data-theme="dark"] #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip:focus-visible::after{background:rgba(255,255,255,.7)}
+}
+@media (min-width:921px) and (pointer:coarse){
+  #portal-dash-view.portal-nav-hidden .portal-nav-edge-strip{width:44px;height:88px}
+}
