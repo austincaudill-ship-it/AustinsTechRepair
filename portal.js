@@ -5610,28 +5610,17 @@ function loadTicketThread(client, ticketId) {
       if (paySel) { try { paySel.focus(); } catch (e) {} }
     }, 350);
   }
-  /* V176_184_CALL_GUEST_FIX_2026_12_21 (Austin, Dec 21, 2026: Call guest
-     does not work): bare tel:9376686457 with no country code and no
-     desktop handler silently did nothing on the laptop. Normalize to
-     +1, show the number on the button, and on a desktop (fine pointer)
-     open Google Voice with the number ready instead of a dead tel:. */
+  /* V176_186_CALL_TEXT_PHONE_LINK_2026_12_21 (Austin, Dec 21, 2026: his
+     computer has Phone Link / Phone Connect and Text guest works there):
+     Call/Text guest are plain tel:/sms: links on every device, desktop
+     included, so the computer's Phone Link handler (and the phone dialer
+     / messages app) picks them up. The v176.184 desktop Google Voice
+     redirect is removed. Number stays normalized to +1 and shown on the
+     Call button (V176_184_CALL_GUEST_FIX_2026_12_21). */
   function qaPhoneE164(phone) {
     var digits = String(phone || '').replace(/[^0-9]/g, '');
     if (digits.length === 10) digits = '1' + digits;
     return digits ? '+' + digits : '';
-  }
-  function qaIsDesktop() {
-    try { return !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches && window.innerWidth >= 900); } catch (e) { return false; }
-  }
-  function qaCallClick(e, phone) {
-    var num = qaPhoneE164(phone);
-    if (!num) { if (e) e.preventDefault(); return false; }
-    if (qaIsDesktop()) {
-      if (e) e.preventDefault();
-      window.open('https://voice.google.com/u/0/calls?a=nc,' + encodeURIComponent(num), '_blank', 'noopener');
-      return false;
-    }
-    return true; /* phone/tablet: let the tel: link dial */
   }
   function openTicket(id, section) {
     drawerLoading('Loading ticket\u2026');
@@ -12172,8 +12161,9 @@ function loadTicketThread(client, ticketId) {
     if (printInvoiceBtn) printInvoiceBtn.addEventListener('click', function () { printTicketDoc(client, t, 'invoice'); });
 
     /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21: quick action buttons */
-    var qaCall = $('p2-qa-call'); if (qaCall) qaCall.addEventListener('click', function (e) { qaCallClick(e, t.customer_phone); });
-    var qaText = $('p2-qa-text'); if (qaText) qaText.addEventListener('click', function (e) { if (qaIsDesktop()) { e.preventDefault(); window.open('https://voice.google.com/u/0/messages?itemId=' + encodeURIComponent(qaPhoneE164(t.customer_phone)), '_blank', 'noopener'); } });
+    /* V176_186_CALL_TEXT_PHONE_LINK_2026_12_21: no click handler on
+       Call/Text guest - plain tel:/sms: anchors so Phone Link on the
+       computer and the dialer/messages app on the phone handle them. */
     var qaMsg = $('p2-qa-message');
     if (qaMsg) qaMsg.addEventListener('click', function () {
       var head = document.querySelector('[data-acc-toggle="message"]');
@@ -12184,13 +12174,31 @@ function loadTicketThread(client, ticketId) {
     });
     var qaLabel = $('p2-qa-label');
     if (qaLabel) qaLabel.addEventListener('click', function () { printDeviceLabel(t); });
-    /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21: jump buttons open their section */
+    /* V176_185_ADD_CHARGE_FIX_2026_12_21 (Austin, Dec 21, 2026: Add
+     * charge in Quick actions does not work): Add charges is nested
+     * INSIDE the closed Charges and Payment section, so opening only
+     * addcharges left it inside a hidden parent - scroll and focus
+     * landed on invisible elements and nothing appeared to happen.
+     * Open every ancestor accordion outermost-first, then scroll
+     * after the open animation settles, then focus/click. */
     function qaJump(acc, focusId, clickId) {
-      var head = document.querySelector('[data-acc-toggle="' + acc + '"]');
-      if (head && head.getAttribute('aria-expanded') !== 'true') head.click();
       var box = document.querySelector('[data-acc="' + acc + '"]');
-      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setTimeout(function () { var el = clickId ? $(clickId) : (focusId ? $(focusId) : null); if (el) { if (clickId) el.click(); else el.focus(); } }, 300);
+      var chain = [];
+      var node = box;
+      while (node) {
+        if (node.getAttribute && node.getAttribute('data-acc')) chain.unshift(node.getAttribute('data-acc'));
+        node = node.parentElement;
+      }
+      if (!chain.length) chain = [acc];
+      chain.forEach(function (key) {
+        var head = document.querySelector('[data-acc-toggle="' + key + '"]');
+        if (head && head.getAttribute('aria-expanded') !== 'true') head.click();
+      });
+      setTimeout(function () {
+        if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        var el = clickId ? $(clickId) : (focusId ? $(focusId) : null);
+        if (el) { if (clickId) el.click(); else el.focus(); }
+      }, 300);
     }
     var qaScan = $('p2-qa-scan'); if (qaScan) qaScan.addEventListener('click', function () { qaJump('parts', null, 'p2-scan-btn'); });
     var qaAddPart = $('p2-qa-addpart'); if (qaAddPart) qaAddPart.addEventListener('click', function () { qaJump('parts', 'p2-part-desc', null); });
