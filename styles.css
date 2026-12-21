@@ -4590,13 +4590,13 @@ body::before{inset:-10% 0;will-change:transform;
    height; short screens (landscape phones) tighten further and put
    Google/passkey side by side. Inputs stay 16px (no iOS zoom),
    targets stay >=44px. Signed-in dashboard layout untouched. */
-#account:has(#acct-auth-view:not([hidden])){
+#account.active:has(#acct-auth-view:not([hidden])){
   min-height:calc(100svh - 76px);
   display:flex;align-items:center;justify-content:center;
   padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px));
   box-sizing:border-box;
 }
-#account:has(#acct-auth-view:not([hidden])) .acct-card{
+#account.active:has(#acct-auth-view:not([hidden])) .acct-card{
   width:min(440px,100%);margin:0 auto;
   padding:clamp(.9rem,2.6svh,1.6rem) clamp(1rem,4vw,1.75rem);
 }
@@ -4612,7 +4612,7 @@ body::before{inset:-10% 0;will-change:transform;
 #acct-auth-view .acct-submit{min-height:52px;padding:.75rem 1.4rem}
 #acct-auth-view .authx-forgot{margin-top:8px;min-height:36px}
 @media (max-width:920px){
-  #account:has(#acct-auth-view:not([hidden])){
+  #account.active:has(#acct-auth-view:not([hidden])){
     min-height:calc(100svh - 67px);
     padding-bottom:calc(67px + env(safe-area-inset-bottom,0px));
   }
@@ -4620,8 +4620,8 @@ body::before{inset:-10% 0;will-change:transform;
 /* Short screens: landscape phones and small windows — everything
    still on one screen above the nav dock, nothing covered. */
 @media (max-height:560px){
-  #account:has(#acct-auth-view:not([hidden])){padding-top:8px}
-  #account:has(#acct-auth-view:not([hidden])) .acct-card{width:min(640px,100%);padding:.7rem 1.1rem}
+  #account.active:has(#acct-auth-view:not([hidden])){padding-top:8px}
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{width:min(640px,100%);padding:.7rem 1.1rem}
   #acct-auth-view h3{font-size:1.1rem;margin-bottom:.15rem}
   #acct-auth-view .acct-sub{font-size:.84rem;margin-bottom:.45rem}
   #acct-auth-view .authx-google{display:inline-flex;width:calc(50% - 4px);min-height:40px;padding:7px 8px;font-size:.86rem;margin-bottom:6px;vertical-align:top}
@@ -4640,8 +4640,8 @@ body::before{inset:-10% 0;will-change:transform;
    harder; landscape phones go two-column so email, password, and
    Log in stay on screen above the nav dock with no scroll. */
 @media (max-height:760px){
-  #account:has(#acct-auth-view:not([hidden])){padding-top:8px}
-  #account:has(#acct-auth-view:not([hidden])) .acct-card{padding:.8rem 1.1rem}
+  #account.active:has(#acct-auth-view:not([hidden])){padding-top:8px}
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{padding:.8rem 1.1rem}
   #acct-auth-view h3{font-size:1.15rem;margin-bottom:.15rem}
   #acct-auth-view .acct-sub{font-size:.85rem;margin-bottom:.5rem}
   #acct-auth-view .authx-google{display:inline-flex;width:calc(50% - 4px);min-height:42px;padding:7px 8px;font-size:.85rem;margin-bottom:6px;vertical-align:top}
@@ -4656,7 +4656,7 @@ body::before{inset:-10% 0;will-change:transform;
   #acct-auth-view .authx-forgot{margin-top:4px;min-height:32px}
 }
 @media (max-height:480px){
-  #account:has(#acct-auth-view:not([hidden])) .acct-card{width:min(760px,100%);padding:.65rem 1rem}
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{width:min(760px,100%);padding:.65rem 1rem}
   #acct-auth-view{display:grid;grid-template-columns:1fr 1.15fr;column-gap:1.1rem;align-items:start}
   #acct-auth-view h3{grid-column:1}
   #acct-auth-view .acct-sub{grid-column:1}
@@ -4775,13 +4775,13 @@ body::before{inset:-10% 0;will-change:transform;
    short-screen card scales to fit above the nav dock. */
 #acct-auth-view .acct-error{font-size:.8rem;padding:.45rem .6rem;margin-bottom:.5rem;max-height:52px;overflow:auto}
 @media (max-height:760px){
-  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.92}
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.92}
 }
 @media (max-height:640px){
-  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.82}
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.82}
 }
 @media (max-height:480px){
-  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.88}
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.88}
   #authx-login-form{display:grid;grid-template-columns:1fr 1fr;column-gap:.7rem}
   #authx-login-form .acct-error,#authx-login-form .acct-muted,#authx-login-form .acct-submit,#authx-login-form .authx-forgot{grid-column:1 / -1}
 }
@@ -4795,7 +4795,7 @@ body::before{inset:-10% 0;will-change:transform;
 .acct-remember{display:flex;align-items:center;gap:.5rem;min-height:36px;font-weight:700;font-size:.9rem;cursor:pointer;margin:.1rem 0 .45rem}
 .acct-remember input{width:20px;height:20px;accent-color:#0e7490}
 @media (max-height:600px){
-  #account:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.76}
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{zoom:.76}
 }
 @media (max-height:480px){
   #authx-login-form .acct-remember{grid-column:1 / -1;min-height:30px;margin:0}
@@ -4883,3 +4883,20 @@ body::before,.cta-band::after{animation:none;background-position:var(--atr-shimm
   body::before,.cta-band::after{animation:none;background-position:50% 0}
   body::before{transform:none;will-change:auto}
 }
+
+/* V176_195_ACCOUNT_BLEED_FIX_2026_12_21 (Austin, Dec 21, 2026: "The
+   login is bleeding through onto every page. Like if you scroll down
+   on about. You'll see my picture. But then it'll say my account.
+   Some reason on desktop. Even when the my account button is closed
+   it's always open."). Cause: the V176_129 login-fit rule
+   the account login-fit display:flex rule has ID
+   specificity and beat .page{display:none}, so whenever the sign-in
+   view was not hidden (signed out) the whole My Account login page
+   rendered in the flow under whatever page was active. That rule is
+   now scoped to #account.active above, and this guard makes the
+   router invariant hard: a page that is not active never displays,
+   and a closed account glance (desktop drop-down or thumb drop-up)
+   is truly hidden. Print is unaffected: the print rule
+   body.atr-printing #atr-print-area .page has higher specificity. */
+.page:not(.active){display:none!important}
+.acct-glance[hidden],.thumb-glance[hidden]{display:none!important}
