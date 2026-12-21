@@ -4157,9 +4157,10 @@ function showLogin(errorMsg) {
       job_date: jobDate || null, appointment_at: v154ApptAt(jobDate || '', intake.windowStart),
       source: 'estimate',
       status: 'Approved',
-      terms_accepted: true,
+      /* V176_191_TERMS_TRUTH_TRIAGE_QA_2026_12_21: accepting an estimate is NOT signing the forms - terms/work auth stay false until the agreement is actually signed (markAuthorizationAccepted). */
+      terms_accepted: false,
       dispatch_acknowledged: true,
-      work_auth_accepted: true,
+      work_auth_accepted: false,
       marketing_opt_in: false
     };
   }
@@ -5654,6 +5655,27 @@ function loadTicketThread(client, ticketId) {
            * Receipt / Estimate / Invoice actions + Print device label live
            * in Charges and Payment now; Delete ticket is the last button in
            * Ticket details. */
+          /* V176_191 (Austin, Dec 21, 2026): Assigned to and Ticket status sit right on top, centered, NOT inside the Quick actions dropdown - Delete ticket right next to Ticket status. Same ids/wiring, moved not duplicated. */
+          '<div class="p2-qa-top" style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:end;justify-content:center;text-align:center;margin:0.4rem 0;">' +
+          '<div class="portal-status-row"><label for="portal-ticket-assignee">Assign to</label>' +
+          '<select id="portal-ticket-assignee" aria-label="Assigned technician"><option value="">Unassigned</option></select>' +
+          '<span class="portal-muted portal-small" id="portal-ticket-assignee-msg"></span></div>' +
+          '<div class="portal-status-row"><label for="portal-ticket-status">Ticket status</label><select id="portal-ticket-status" aria-label="Ticket status">' +
+          ticketStatusOptions(t.status) + '</select>' +
+          '<span class="portal-muted portal-small" id="portal-ticket-status-msg"></span></div>' +
+          /* V174_STATUS_NOTE_2026_11_18 (Austin, Nov 18, 2026): every status change requires a note — the dropdown opens asking for a brief description of the new status; submit, it goes away. No status change without a note.
+           * V176: this box IS the repair log for the change - it asks what is happening with the repair and why the status changed. */
+          '<div id="portal-status-note-box" hidden style="flex:1 1 100%;text-align:left;"><div class="portal-field"><label for="portal-status-note-input" id="portal-status-note-label">What is happening with this repair?</label>' +
+          '<input type="text" id="portal-status-note-input" placeholder="e.g. Screen arrived, starting the swap" aria-label="What is happening with this repair?" /></div>' +
+          '<p class="portal-muted portal-small" id="portal-status-note-help">Why did the status change? This note goes on the repair log.</p>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-status-note-submit">Submit</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-status-note-cancel">Cancel</button> ' +
+          '<span class="portal-muted portal-small" id="portal-status-note-msg"></span></div></div>' +
+          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete ticket</button></div>' +
+          '<span class="portal-muted portal-small" id="p2-action-msg"></span>' +
+          '<div id="p2-delete-confirm" hidden><p class="portal-error">Permanently delete this ticket? Its charges and messages go with it. Part orders stay on file but detach from the ticket. This cannot be undone.</p>' +
+          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, delete it</button> ' +
+          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep ticket</button></div>' +
           '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
           '<div class="p2-actions p2-qa-row">' +
           /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21 (Austin, Dec 21, 2026: Alfred picks what is in Quick actions under the alerts): Call guest, Text guest, Message guest, Print device label, Scan part, Add part, Add charge, Collect payment up top; Assign, timer, Status, internal note below; Delete ticket in the button row (v176.187). Jump buttons open their section, nothing duplicated. */
@@ -5668,19 +5690,12 @@ function loadTicketThread(client, ticketId) {
           /* V176_188_START_TIMER_IN_QUICK_ACTION_BUTTONS_2026_12_21 (Austin, Dec 21, 2026): Start/Stop timer up in the Quick action buttons too, same id/wiring; the timer block below Assign is gone, total + time list stay compact under Assign. */
           '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-timer-btn"><i class="fas fa-stopwatch"></i> Start timer</button>' +
           /* V176_187_DELETE_IN_QUICK_ACTION_BUTTONS_2026_12_21 (Austin, Dec 21, 2026): Delete ticket is in the Quick actions button list; the Delete block at the bottom of Quick actions is gone. Same ids/wiring, confirm box sits right under the button row. */
-          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-btn"><i class="fas fa-trash"></i> Delete ticket</button></div>' +
-          '<span class="portal-muted portal-small" id="p2-action-msg"></span>' +
-          '<div id="p2-delete-confirm" hidden><p class="portal-error">Permanently delete this ticket? Its charges and messages go with it. Part orders stay on file but detach from the ticket. This cannot be undone.</p>' +
-          '<button class="portal-btn p2-btn-danger portal-btn-sm" type="button" id="p2-delete-yes">Yes, delete it</button> ' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-delete-no">Keep ticket</button></div>' +
+          '</div>' +
           /* AVATARS_2026_11_03: who is on this job. The assignee is
            * the person the customer sees in their repair view —
            * picture + name as "Your technician" (ticket_technician
            * in avatars.sql). Options load in loadTicketAssignees.
            * V176: picking an assignee saves at once — no Save button. */
-          '<div class="portal-status-row"><label for="portal-ticket-assignee">Assign to</label>' +
-          '<select id="portal-ticket-assignee" aria-label="Assigned technician"><option value="">Unassigned</option></select>' +
-          '<span class="portal-muted portal-small" id="portal-ticket-assignee-msg"></span></div>' +
           /* V176_JOB_TIMER_IN_STATUS_2026_11_19 (Austin, Nov 19, 2026): the job
            * timer lives here now, right under Assign to - it used to be its
            * own section at the bottom of the drawer. Same ids, same wiring. */
@@ -5693,17 +5708,6 @@ function loadTicketThread(client, ticketId) {
            * no Save button, no pseudo-choices. Picking Paid & Closed runs
            * the paid flow instead of opening the note box; picking
            * Awaiting Payment arms the Square pay link on save. */
-          '<div class="portal-status-row"><label for="portal-ticket-status">Ticket status</label><select id="portal-ticket-status" aria-label="Ticket status">' +
-          ticketStatusOptions(t.status) + '</select>' +
-          '<span class="portal-muted portal-small" id="portal-ticket-status-msg"></span></div>' +
-          /* V174_STATUS_NOTE_2026_11_18 (Austin, Nov 18, 2026): every status change requires a note — the dropdown opens asking for a brief description of the new status; submit, it goes away. No status change without a note.
-           * V176: this box IS the repair log for the change - it asks what is happening with the repair and why the status changed. */
-          '<div id="portal-status-note-box" hidden><div class="portal-field"><label for="portal-status-note-input" id="portal-status-note-label">What is happening with this repair?</label>' +
-          '<input type="text" id="portal-status-note-input" placeholder="e.g. Screen arrived, starting the swap" aria-label="What is happening with this repair?" /></div>' +
-          '<p class="portal-muted portal-small" id="portal-status-note-help">Why did the status change? This note goes on the repair log.</p>' +
-          '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="portal-status-note-submit">Submit</button> ' +
-          '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-status-note-cancel">Cancel</button> ' +
-          '<span class="portal-muted portal-small" id="portal-status-note-msg"></span></div></div>' +
           /* V176_REPAIR_LOG_IN_STATUS_2026_11_19 (Austin, Nov 19, 2026): the
            * repair log lives here now, inside Status action - it used to be
            * its own section below Message guest. The log entries, the
@@ -5711,6 +5715,14 @@ function loadTicketThread(client, ticketId) {
            * standalone composer is gone: every status change already asks
            * for its note in the box above, and that note IS the repair-log
            * entry. */
+          /* V176_191_TERMS_TRUTH_TRIAGE_QA_2026_12_21 (Austin, Dec 21, 2026): voltage/amps/watts, powers on and backed up are repair triage checked on arrival - they live in Quick actions now, removed from the Ticket details breakdown and edit form (no duplicates). Save triage shows only when a triage field changed. */
+          '<div id="p2-triage"><p class="portal-muted portal-small"><strong>Repair triage</strong> — check when you get there.</p>' +
+          '<div class="p2-form-row atr-tri3"><div class="portal-field"><label for="p2-triage-volts">Voltage (V)</label><input type="text" id="p2-triage-volts" value="' + esc(t.triage_volts || '') + '" /></div>' +
+          '<div class="portal-field"><label for="p2-triage-amps">Amps (A)</label><input type="text" id="p2-triage-amps" value="' + esc(t.triage_amps || '') + '" /></div>' +
+          '<div class="portal-field"><label for="p2-triage-watts">Watts (W)</label><input type="text" id="p2-triage-watts" value="' + esc(t.triage_watts || '') + '" /></div></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-triage-power">Powers on?</label><select id="p2-triage-power"><option value="">Not checked</option><option value="Yes"' + (t.power_on === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.power_on === 'No' ? ' selected' : '') + '>No</option></select></div>' +
+          '<div class="portal-field"><label for="p2-triage-backup">Backed up?</label><select id="p2-triage-backup"><option value="">Unknown</option><option value="Yes"' + (t.backed_up === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.backed_up === 'No' ? ' selected' : '') + '>No</option></select></div></div>' +
+          '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-triage-save" hidden>Save triage</button> <span class="portal-muted portal-small" id="p2-triage-msg"></span></div></div>' +
           '<p class="portal-muted portal-small"><strong>Notes</strong> — Repair log. Internal notes only, not shown to the guest and never texted.</p>' +
           '<form id="portal-internal-note-form"><div class="portal-note-row">' +
           '<textarea id="portal-internal-note-input" placeholder="Add an internal note\u2026" aria-label="Add an internal note"></textarea>' +
@@ -5731,7 +5743,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="portal-drawer-section tk-acc" data-acc="details">' + tkAccHead('details', 'Ticket details') + tkAccBodyOpen('details') +
           '<div class="portal-card-top"><p class="portal-card-title">' + esc(ticketTitle(t)) + '</p><span>' + (isServiceTicket(t) ? '<span class="portal-badge portal-badge-service">SERVICE</span> ' : '') + badge(t.status) + '</span></div>' +
           /* V176_189_REFERENCE_ON_TOP_2026_12_21 (Austin, Dec 21, 2026, Jerry ticket photo): Save details and all reference rows (request type, guest, phone, email, appointment, preferred contact, source, guest account, received, last updated) sit on top of the Ticket details form, right underneath the device title, above the editable fields. Same ids/wiring, moved not duplicated. */
-/* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21 (Austin, Dec 21, 2026): the reference block on top contains EVERY form field for a quick glance; the editable form itself stays closed until Edit details is tapped, and Save details only shows when information has actually changed - it goes away after it is clicked/saved once. */ '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-edit-toggle" aria-expanded="false">Edit details</button> <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save" hidden>Save details</button></div>' +
+/* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21 (Austin, Dec 21, 2026): the reference block on top contains EVERY form field for a quick glance; the editable form itself stays closed until Edit details is tapped, and Save details only shows when information has actually changed - it goes away after it is clicked/saved once. */ '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-edit-toggle" aria-expanded="false">Edit ticket details</button> <button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p2-edit-save" hidden>Save details</button></div>' +
           '<p class="portal-muted portal-small" id="p2-edit-msg">' + (function () { var n = p2EditNotice; p2EditNotice = ''; return n ? esc(n) : ''; })() + '</p>' +
           /* V163_DETAILS_INLINE_2026_11_17: the reference rows above
            * are the facts the form below does not edit — Issue,
@@ -5752,16 +5764,12 @@ function loadTicketThread(client, ticketId) {
             ['Job date', esc(fmtJobDate(t.job_date))],
             ['Service address', valOrDash(t.service_address)],
             ['Serial / IMEI', valOrDash(t.serial_imei)],
-            ['Voltage (V)', valOrDash(t.triage_volts)],
-            ['Amps (A)', valOrDash(t.triage_amps)],
-            ['Watts (W)', valOrDash(t.triage_watts)],
-            ['Powers on', valOrDash(t.power_on)],
-            ['Backed up', valOrDash(t.backed_up)],
             ['Repaired before', valOrDash(t.prior_repair)],
             ['Manufacturer warranty', valOrDash(t.warranty_status)],
-            ['Terms accepted', t.terms_accepted ? 'Yes' : 'No'],
+            /* V176_191_TERMS_TRUTH_TRIAGE_QA_2026_12_21: never trust the stored flags alone - conversion used to set them true before signing. Painted from document_signatures / filed authorization in renderTicketSignatures. */
+            ['Terms accepted', '<span id="p2-terms-state">Checking signatures&hellip;</span>'],
             ['Visit fee acknowledged', t.dispatch_acknowledged ? 'Yes' : 'No'],
-            ['Work authorized', t.work_auth_accepted ? 'Yes' : 'No'],
+            ['Work authorized', '<span id="p2-workauth-state">Checking signatures&hellip;</span>'],
             ['Marketing opt-in', t.marketing_opt_in ? 'Yes' : 'No'],
             ['Source', valOrDash(t.source)],
             ['Guest account', t.customer_id ? esc(t.customer_id) : 'Web submission \u2014 no account'],
@@ -5808,16 +5816,11 @@ function loadTicketThread(client, ticketId) {
           /* V171_POWER_TEST_2026_11_18 (Austin, Nov 18, 2026): the old label is now "Amps (A)" — label
            * only, the field id (p2-edit-amps) and triage_amps column are unchanged —
            * and a third field, Watts (W), joins it, reading t.triage_watts. */
-          '<div class="p2-form-row atr-tri3"><div class="portal-field"><label for="p2-edit-volts">Voltage (V)</label><input type="text" id="p2-edit-volts" value="' + esc(t.triage_volts || '') + '" /></div>' +
-          '<div class="portal-field"><label for="p2-edit-amps">Amps (A)</label><input type="text" id="p2-edit-amps" value="' + esc(t.triage_amps || '') + '" /></div>' +
-          '<div class="portal-field"><label for="p2-edit-watts">Watts (W)</label><input type="text" id="p2-edit-watts" value="' + esc(t.triage_watts || '') + '" /></div></div>' +
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-power">Powers on?</label><select id="p2-edit-power"><option value="">Not checked</option><option value="Yes"' + (t.power_on === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.power_on === 'No' ? ' selected' : '') + '>No</option></select></div>' +
-          '<div class="portal-field"><label for="p2-edit-backup">Backed up?</label><select id="p2-edit-backup"><option value="">Unknown</option><option value="Yes"' + (t.backed_up === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.backed_up === 'No' ? ' selected' : '') + '>No</option></select></div>' +
-          '<div class="portal-field"><label for="p2-edit-prior">Repaired before?</label><select id="p2-edit-prior"><option value="">Unknown</option><option value="Yes"' + (t.prior_repair === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.prior_repair === 'No' ? ' selected' : '') + '>No</option></select></div></div>' +
+          /* V176_191: triage fields moved to Quick actions - not duplicated here. */
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-prior">Repaired before?</label><select id="p2-edit-prior"><option value="">Unknown</option><option value="Yes"' + (t.prior_repair === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.prior_repair === 'No' ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="portal-field"><label for="p2-edit-warranty">Under manufacturer warranty?</label><select id="p2-edit-warranty"><option value="">Unknown</option><option value="Yes &mdash; guest told our work may void it"' + (t.warranty_status && t.warranty_status.indexOf('Yes') === 0 ? ' selected' : '') + '>Yes &mdash; guest told our work may void it</option><option value="No"' + (t.warranty_status === 'No' ? ' selected' : '') + '>No</option></select></div>' +
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-terms">Terms accepted</label><select id="p2-edit-terms"><option value="true"' + (t.terms_accepted ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.terms_accepted ? ' selected' : '') + '>No</option></select></div>' +
-          '<div class="portal-field"><label for="p2-edit-dispatch">Visit fee acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div></div>' +
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-workauth">Work authorized</label><select id="p2-edit-workauth"><option value="true"' + (t.work_auth_accepted ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.work_auth_accepted ? ' selected' : '') + '>No</option></select></div>' +
+          /* V176_191: Terms accepted / Work authorized are not staff toggles - they read from the actual signatures in the breakdown above. */
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-dispatch">Visit fee acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div>' +
           '<div class="portal-field"><label for="p2-edit-marketing">Marketing opt-in</label><select id="p2-edit-marketing"><option value="true"' + (t.marketing_opt_in ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.marketing_opt_in ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="portal-field"><label for="p2-edit-source">Source / how they found us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div></div>' +
                     '</div></div>' + /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: close the Ticket details accordion body and section. */
@@ -6085,6 +6088,35 @@ function loadTicketThread(client, ticketId) {
         wirePaymentActions(client, t);
         wireTaxOverride(client, t); /* V176_83_TAX_OVERRIDE_2026_12_01 */
 
+        /* V176_191_TERMS_TRUTH_TRIAGE_QA_2026_12_21: Repair triage in Quick actions saves on its own; Save triage only shows when a triage field changed and goes away once clicked. */
+        (function wireTriage() {
+          var box = $('p2-triage'); var save = $('p2-triage-save'); var tmsg = $('p2-triage-msg');
+          if (!box || !save) return;
+          var fields = box.querySelectorAll('input, select');
+          var baseVals = {};
+          Array.prototype.forEach.call(fields, function (el) { if (el.id) baseVals[el.id] = el.value; });
+          function dirty() { var d = false; Array.prototype.forEach.call(fields, function (el) { if (el.id && el.value !== baseVals[el.id]) d = true; }); return d; }
+          function refresh() { save.hidden = !dirty(); }
+          box.addEventListener('input', refresh); box.addEventListener('change', refresh);
+          save.addEventListener('click', function () {
+            save.hidden = true;
+            if (tmsg) tmsg.textContent = 'Saving\u2026';
+            var patch = {
+              triage_volts: $('p2-triage-volts').value.trim() || null,
+              triage_amps: $('p2-triage-amps').value.trim() || null,
+              triage_watts: $('p2-triage-watts').value.trim() || null,
+              power_on: $('p2-triage-power').value || null,
+              backed_up: $('p2-triage-backup').value || null
+            };
+            client.from('tickets').update(patch).eq('id', t.id).select('id').then(function (res) {
+              if (res.error || !res.data || !res.data.length) { if (tmsg) tmsg.textContent = 'Could not save triage \u2014 try again.'; refresh(); return; }
+              Array.prototype.forEach.call(fields, function (el) { if (el.id) baseVals[el.id] = el.value; });
+              t.triage_volts = patch.triage_volts; t.triage_amps = patch.triage_amps; t.triage_watts = patch.triage_watts; t.power_on = patch.power_on; t.backed_up = patch.backed_up;
+              if (tmsg) tmsg.textContent = 'Triage saved.';
+            }).catch(function () { if (tmsg) tmsg.textContent = 'Could not save triage \u2014 try again.'; refresh(); });
+          });
+        })();
+
         /* V176_190_QUICK_GLANCE_EDIT_DETAILS_2026_12_21: form closed by
          * default behind Edit details; Save details appears only when a
          * field differs from its starting value (reverting hides it
@@ -6112,7 +6144,7 @@ function loadTicketThread(client, ticketId) {
         if (editToggle && editForm) editToggle.addEventListener('click', function () {
           var open = editForm.hidden;
           editForm.hidden = !open;
-          editToggle.textContent = open ? 'Close details' : 'Edit details';
+          editToggle.textContent = open ? 'Close details' : 'Edit ticket details';
           editToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
           if (!open) p2EditRefreshSave();
         });
@@ -6134,17 +6166,10 @@ function loadTicketThread(client, ticketId) {
             contact_method: $('p2-edit-contact-method').value || null,
             source: $('p2-edit-source').value.trim() || null,
             /* V163_ISSUE_MERGE_2026_11_17: issue_reason is not edited here anymore — the Issue textarea above is the one field. */
-            triage_volts: $('p2-edit-volts').value.trim() || null,
-            triage_amps: $('p2-edit-amps').value.trim() || null,
-            triage_watts: $('p2-edit-watts').value.trim() || null, /* V171_POWER_TEST_2026_11_18 */
-            power_on: $('p2-edit-power').value || null,
-            backed_up: $('p2-edit-backup').value || null,
             prior_repair: $('p2-edit-prior').value || null,
             warranty_status: $('p2-edit-warranty').value || null,
             job_date: $('p2-edit-jobdate').value || null,
-            terms_accepted: $('p2-edit-terms').value === 'true',
             dispatch_acknowledged: $('p2-edit-dispatch').value === 'true',
-            work_auth_accepted: $('p2-edit-workauth').value === 'true',
             marketing_opt_in: $('p2-edit-marketing').value === 'true'
           };
           /* V163_GUEST_EDIT_2026_11_17: the guest fields diff
@@ -8447,6 +8472,16 @@ function loadTicketThread(client, ticketId) {
         }
         var hasAuth = docRows.some(function (d) { return d.doc_type === 'repair_authorization'; }) ||
           sigs.some(function (sg) { return sg.document_type === 'agreement'; });
+        /* V176_191_TERMS_TRUTH_TRIAGE_QA_2026_12_21 (Austin, Dec 21, 2026: "Terms accepted says yes but they didn't sign the forms"): the breakdown reads Terms/Work authorized from the ACTUAL agreement signature (ticket or standing) or a filed signed authorization - never the stored flags alone, because estimate conversion used to stamp them true. If the flags disagree with the signatures, correct the ticket row to match. */
+        (function paintTermsTruth() {
+          var label = hasAuth ? 'Yes \u2014 signed' : 'No \u2014 not signed yet';
+          var te = document.getElementById('p2-terms-state'); if (te) te.textContent = label;
+          var we = document.getElementById('p2-workauth-state'); if (we) we.textContent = label;
+          if (!!t.terms_accepted !== hasAuth || !!t.work_auth_accepted !== hasAuth) {
+            t.terms_accepted = hasAuth; t.work_auth_accepted = hasAuth;
+            client.from('tickets').update({ terms_accepted: hasAuth, work_auth_accepted: hasAuth }).eq('id', t.id).then(function () {}, function () {});
+          }
+        })();
         tkAccSetHint('documents', hasAuth ? '' : 'Authorization not signed');
       })
       .catch(function () { v176_61SigSettled = true; if (sigBox) sigBox.innerHTML = '<p class="portal-muted">Signatures could not be loaded.</p>'; });
