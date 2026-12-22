@@ -73,7 +73,7 @@
    * on this same Supabase project - never by an outside form service. */
   var FORM_ALERT_URL = SUPABASE_URL + '/functions/v1/form-alert';
   var BUSINESS_PHONE_DISPLAY = '937-280-6243';
-  var BUSINESS_PHONE_TEL = 'tel:9372806243';
+  var BUSINESS_PHONE_TEL = 'tel:+19372806243'; /* V176_208: +1 so Mac/Windows call apps take it clean. */
   var MAX_RESUME_BYTES = 10 * 1024 * 1024; // 10 MB client-side guard
   /* SITE_PAYSTEP_2026_10_30: Square payment link for the visit fee
    * — "House-Call Fee" link in the business Square account.

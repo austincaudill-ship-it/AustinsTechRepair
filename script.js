@@ -441,12 +441,13 @@
     if (v176_98CallChooserCopyEl) v176_98CallChooserCopyEl.addEventListener('click', v176_98CopyNumber);
     if (v176_98CallChooserCallEl) v176_98CallChooserCallEl.addEventListener('click', v176_98CallHideChooser);
     if (v176_98CallChooserTextEl) v176_98CallChooserTextEl.addEventListener('click', v176_98CallHideChooser);
-    document.addEventListener('click', function (e) {
-      var t = e.target && e.target.closest ? e.target.closest('[data-atr-call]') : null;
-      if (!t) return;
-      e.preventDefault();
-      v176_98CallShowChooser(t);
-    });
+    /* V176_208_CALL_GUEST_NO_NUMBER_2026_12_22 (Austin, Dec 22, 2026:
+       "make it work phone app and call app [Mac] and windows"): the
+       [data-atr-call] chooser interceptor is retired. Call/Text links are
+       plain tel:+1.../sms:+1... anchors and go straight to the OS handler -
+       Phone Link on Windows, FaceTime/Phone app on Mac, dialer/messages on
+       phones - with no preventDefault in between. Chooser markup/functions
+       stay dormant (window.atrCallChooser) if Austin wants Copy Number back. */
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && v176_98CallChooserEl && v176_98CallChooserEl.style.display === 'flex') v176_98CallHideChooser();
     });

@@ -271,6 +271,23 @@
   }
 
   function trim(v) { return String(v == null ? '' : v).trim(); }
+  /* V176_208_CALL_GUEST_NO_NUMBER_2026_12_22 (Austin, Dec 22, 2026: "whys
+     the guest phome number in the call guest button" / "Take the number off
+     the button" / "make it work phone app and call app [Mac] and windows"):
+     every Call/Text href is a plain tel:+1... / sms:+1... link so the OS
+     handler picks it up - Phone Link on Windows, FaceTime/Phone app on Mac,
+     dialer/messages on phones. One normalizer for every call/text link:
+     messy stored formats (9376686457, (937) 668-6457, +1 937-668-6457)
+     all become +19376686457. A number too short to dial returns '' so no
+     broken button renders. */
+  function v176_208PhoneE164(phone) {
+    var raw = String(phone == null ? '' : phone).trim();
+    var digits = raw.replace(/[^0-9]/g, '');
+    if (digits.length === 10) return '+1' + digits;
+    if (digits.length === 11 && digits.charAt(0) === '1') return '+' + digits;
+    if (raw.charAt(0) === '+' && digits.length >= 11) return '+' + digits;
+    return '';
+  }
 
   function fmtDate(iso) {
     if (!iso) return '—';
@@ -3720,7 +3737,7 @@ function showLogin(errorMsg) {
       var qchip = posMap[t.id] ? '<span class="q-chip" aria-label="Queue number ' + posMap[t.id] + '">#' + posMap[t.id] + '</span>' : ''; /* V176_177_CLEAN_CARD_LABELS_2026_12_21 (Austin, Dec 21, 2026): plain queue number, one status pill per card. */
       var appt = t.appointment_at ? '<p class="portal-card-meta"><i class="fas fa-calendar-check"></i> Appointment: ' + esc(fmtDateTime(t.appointment_at)) + '</p>' : '';
       var phone = trim(t.customer_phone);
-      var phoneHtml = phone ? ' · <a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>' : '';
+      var phoneHtml = phone ? ' · <a href="tel:' + esc(v176_208PhoneE164(phone)) + '">' + esc(phone) + '</a>' : '';
       var email = trim(t.customer_email);
       var emailHtml = email ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(email) + '</p>' : '';
       return '<article class="portal-card portal-ticket-card-v ' + (QCLASS[t.status] || '') + '" data-view-ticket="' + esc(t.id) + '" style="cursor:pointer">' +
@@ -4280,7 +4297,7 @@ function showLogin(errorMsg) {
     var amt = '<p class="portal-card-meta"><strong>Estimate: ' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong> &middot; visit fee ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' (' + esc(v176_20fl.text) + ')' : '') + ' due only when confirmed' + (v175EstTax ? ' &middot; est. sales tax ' + esc(estimateMoney(v175EstTax.amount)) + ' (' + esc(v175EstTax.county) + ' County, ' + esc(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</p>';
     var who = esc(e.name || 'No name given') + (e.audience === 'business' && e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + (e.audience === 'business' ? ' &middot; Business' : '');
     var phone = trim(e.phone);
-    var phoneHtml = phone ? ' &middot; <a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>' : '';
+    var phoneHtml = phone ? ' &middot; <a href="tel:' + esc(v176_208PhoneE164(phone)) + '">' + esc(phone) + '</a>' : '';
     var v176_103copy = e.public_token ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-est-copylink="' + esc(e.id) + '" data-est-token="' + esc(e.public_token) + '"><i class="fas fa-link"></i> Copy Link</button>' : ''; /* V176_103_ESTIMATE_COPY_LINK_2026_12_05: no token, no control. */
     var actions = '';
     if (e.status === 'Awaiting Estimate') {
@@ -4443,7 +4460,7 @@ function showLogin(errorMsg) {
         : '<p class="portal-card-meta"><strong>Balance due: ' + esc(fmtMoney(r.balance)) + '</strong></p>';
       var who = esc(t.customer_name || 'No name given');
       var phone = trim(t.customer_phone);
-      var phoneHtml = phone ? ' &middot; <a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>' : '';
+      var phoneHtml = phone ? ' &middot; <a href="tel:' + esc(v176_208PhoneE164(phone)) + '">' + esc(phone) + '</a>' : '';
       return '<article class="portal-card" data-view-invoice="' + esc(t.id) + '" style="cursor:pointer">' +
         '<div class="portal-card-top"><p class="portal-card-title">' + esc(deviceLabel(t)) + '</p><span class="portal-card-topright">' + pill + '</span></div>' +
         '<p class="portal-card-meta"><i class="fas fa-user"></i> ' + who + phoneHtml + '</p>' +
@@ -6011,13 +6028,9 @@ function loadTicketThread(client, ticketId) {
      Call/Text guest are plain tel:/sms: links on every device, desktop
      included, so the computer's Phone Link handler (and the phone dialer
      / messages app) picks them up. The v176.184 desktop Google Voice
-     redirect is removed. Number stays normalized to +1 and shown on the
-     Call button (V176_184_CALL_GUEST_FIX_2026_12_21). */
-  function qaPhoneE164(phone) {
-    var digits = String(phone || '').replace(/[^0-9]/g, '');
-    if (digits.length === 10) digits = '1' + digits;
-    return digits ? '+' + digits : '';
-  }
+     redirect is removed. Number stays normalized to +1; V176_208 took the
+     number out of the Call Guest button label (it stays in Ticket Details). */
+  function qaPhoneE164(phone) { return v176_208PhoneE164(phone); } /* V176_208: one normalizer, see v176_208PhoneE164. */
   function openTicket(id, section) {
     drawerLoading('Loading ticket\u2026');
     withClient(function (client) {
@@ -6074,7 +6087,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="portal-drawer-section tk-acc" data-acc="statusaction">' + tkAccHead('statusaction', 'Quick Actions') /* V176_181_TICKET_QUICK_ACTIONS_2026_12_21 (Austin, Dec 21, 2026): Status, timer, action buttons and Delete ticket live in one ticket quick action menu. */ + tkAccBodyOpen('statusaction') +
           '<div class="p2-actions p2-qa-row">' +
           /* V176_183_QUICK_ACTIONS_PICKED_2026_12_21 (Austin, Dec 21, 2026: Alfred picks what is in Quick actions under the alerts): Call guest, Text guest, Message guest, Print device label, Scan part, Add part, Add charge, Collect payment up top; Assign, timer, Status, internal note below; Delete ticket in the button row (v176.187). Jump buttons open their section, nothing duplicated. */
-          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-call" href="tel:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-phone"></i> Call Guest ' + esc(t.customer_phone) + '</a>' : '') +
+          (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-call" href="tel:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-phone"></i> Call Guest</a>' : '') +
           (qaPhoneE164(t.customer_phone) ? '<a class="portal-btn portal-btn-outline portal-btn-sm" id="p2-qa-text" href="sms:' + esc(qaPhoneE164(t.customer_phone)) + '"><i class="fas fa-comment-sms"></i> Text Guest</a>' : '') +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-message"><i class="fas fa-message"></i> Message Guest</button>' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-qa-label"><i class="fas fa-barcode"></i> Print Device Label</button>' +
@@ -6742,7 +6755,7 @@ function loadTicketThread(client, ticketId) {
               var first = trim(t.customer_name || '').split(' ')[0] || 'there';
               var dev = [t.device_type, t.brand, t.model].map(trim).filter(function (x) { return x !== ''; }).join(' ') || 'device';
               var body = 'Hi ' + first + ', great news from Austin\'s Tech Repair Group — your ' + dev + ' repair is complete and ready! We\'ll arrange getting it back to you. Reply here or call (937) 280-6243. Thank you!';
-              if (msg) msg.innerHTML = 'Saved. <a class="portal-btn portal-btn-primary portal-btn-sm" style="margin-left:0.5rem;text-decoration:none" href="sms:+' + digits + '?&body=' + encodeURIComponent(body) + '">Text ' + esc(first) + ' it\'s ready</a>';
+              if (msg) msg.innerHTML = 'Saved. <a class="portal-btn portal-btn-primary portal-btn-sm" style="margin-left:0.5rem;text-decoration:none" href="sms:' + v176_208PhoneE164(t.customer_phone) + '?&body=' + encodeURIComponent(body) + '">Text ' + esc(first) + ' it\'s ready</a>';
             }
             if (v174PayLinkPending) { v174PayLinkPending = false; v174SendGuestPayLink(client, t); }
             state.loaded.tickets = false;
@@ -15446,8 +15459,8 @@ function loadTicketThread(client, ticketId) {
   }
   function crmContactBtns(phone, email) {
     var out = '';
-    if (trim(phone)) out += '<a class="portal-btn portal-btn-outline portal-btn-sm" href="tel:' + esc(crmDigits(phone)) + '"><i class="fas fa-phone"></i> Call</a>' +
-      '<a class="portal-btn portal-btn-outline portal-btn-sm" href="sms:' + esc(crmDigits(phone)) + '"><i class="fas fa-comment-dots"></i> Text</a>';
+    if (v176_208PhoneE164(phone)) out += '<a class="portal-btn portal-btn-outline portal-btn-sm" href="tel:' + esc(v176_208PhoneE164(phone)) + '"><i class="fas fa-phone"></i> Call</a>' +
+      '<a class="portal-btn portal-btn-outline portal-btn-sm" href="sms:' + esc(v176_208PhoneE164(phone)) + '"><i class="fas fa-comment-dots"></i> Text</a>';
     if (trim(email)) out += '<a class="portal-btn portal-btn-outline portal-btn-sm" href="mailto:' + esc(email) + '"><i class="fas fa-envelope"></i> Email</a>';
     return out;
   }
