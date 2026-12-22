@@ -4512,7 +4512,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
   var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5dWp4cHVpY2FyYmxwa2R6dXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIxNjAxMjQsImV4cCI6MjEwNzczNjEyNH0.io4qD7pw878Xx97yoS6xzclO33aa4QYKENpwIyZ06xg';
   var SESSION_KEY = 'atr-account';
 
-  var STATUSES = ['New Request / Estimate', 'Scheduled', 'Support Requested', 'Cancelled', 'En Route', 'Unrepairable', 'Quote Sent', 'Awaiting Response', 'On Hold', 'Approved', 'Parts Ordered', 'In Diagnostics', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Passed', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'Warranty Claim'];
+  var STATUSES = ['New Request / Estimate', 'Scheduled', 'Support Requested', 'Awaiting Response', 'Approved', 'Parts Ordered', 'Parts Received', 'En Route', 'In Diagnostics', 'Ready for Repair', 'In Repair', 'Quality Check', 'QC Failed', 'Completed', 'Awaiting Payment', 'Paid & Closed', 'On Hold', 'Warranty Claim', 'Unrepairable', 'Cancelled']; /* V176_212_STATUS_FLOW_2026_12_22 */
   var STATUS_CLASS = {
     'New Request / Estimate': 'acct-st-waiting',
     'Scheduled': 'acct-st-waiting',
