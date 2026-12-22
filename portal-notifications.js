@@ -1,3 +1,4 @@
+/* V176_213_ALERTS_STAY_CLEARED_2026_12_22 (Austin, Dec 22, 2026): cleared alerts kept coming back. Root cause: waiting/parts-received/status alert ids carried the ticket updated_at timestamp, so any ticket edit minted a brand-new alert id that the cleared list had never seen. Alert ids are now stable per ticket and status, old timestamped cleared/read ids are normalized on load so already-cleared alerts stay cleared, and Clear All clears every derived alert, not only the first 60 shown, so the next batch cannot surface as returning alerts. */
 /* V176_210_OWNER_SECONDARY_CONTACT_2026_12_22 (Austin, Dec 22, 2026): Owner and Secondary Contact in one list, same form for both; visible wording is Secondary Contact instead of Co-Owner (guest_co_owners table and code names stay). Save is verified: insert/update returns the row and a select-back must find it, else a plain error - never a success message on a save that did not land (the Dec 18 Sonya bug). */
 /* V176_203_NOTIFICATIONS_TOGGLE_2026_12_21 */
 /* V176_171_NOTIFICATIONS_ALERTS_WORDING_2026_12_21: visible wording only. */
@@ -131,7 +132,7 @@
     return Object.keys(byKey).map(function (k) { return byKey[k]; });
   }
   /* Pure builder — harness-tested. data: {estimates,messages,tickets,parts,notes} */
-  function buildNotifications(data) {
+  function buildNotifications(data, limit) {
     data = data || {};
     var callState = callWhenInState(data.notes);
     var ticketById = {};
@@ -160,39 +161,54 @@
     });
     (data.tickets || []).forEach(function (t) {
       if (t.status === 'Parts Ordered') {
-        out.push({ id: 'waiting:' + t.id + ':' + ts(t, 'updated_at'), kind: 'waiting-parts', ticketId: t.id,
+        out.push({ id: 'waiting:' + t.id, kind: 'waiting-parts', ticketId: t.id,
           at: ts(t, 'updated_at'), title: 'Waiting on parts — ' + nameOf(t),
           body: callState[t.id] ? 'Guest wants a call when parts are in.' : 'Part ordered, not in hand yet.' });
       } else if (t.status === 'Parts Received') { /* V176_175_PARTS_RECEIVED_STATUS_2026_12_21 */
         var callR = !!callState[t.id];
-        out.push({ id: 'parts-received:' + t.id + ':' + ts(t, 'updated_at'), kind: callR ? 'call-guest' : 'parts-in', ticketId: t.id,
+        out.push({ id: 'parts-received:' + t.id, kind: callR ? 'call-guest' : 'parts-in', ticketId: t.id,
           at: ts(t, 'updated_at'), actionable: callR,
           title: callR ? 'Call the guest — parts are in' : 'Parts are in',
           body: nameOf(t) + ' · Parts received' });
       } else if (['Ready for Repair', 'Completed', 'Awaiting Payment'].indexOf(t.status) >= 0) {
-        out.push({ id: 'status:' + t.id + ':' + t.status + ':' + ts(t, 'updated_at'), kind: 'status', ticketId: t.id,
+        out.push({ id: 'status:' + t.id + ':' + t.status, kind: 'status', ticketId: t.id,
           at: ts(t, 'updated_at'), title: t.status + ' — ' + nameOf(t), body: [t.device_type, t.brand, t.model].filter(Boolean).join(' ') });
       }
     });
     out.sort(function (a, b) { return (b.actionable ? 1 : 0) - (a.actionable ? 1 : 0) || b.at - a.at; });
-    return out.slice(0, 60);
+    return limit === 0 ? out : out.slice(0, limit || 60);
+  }
+  /* v176.213: alert ids are stable. Older builds appended the ticket
+     updated_at to waiting/parts-received/status ids, so every ticket
+     edit created a new id and cleared alerts returned. Normalize those
+     old ids to the stable form wherever cleared/read ids are compared,
+     so alerts Austin already cleared stay cleared after this update. */
+  function normalizeAlertId(id) {
+    return String(id == null ? '' : id).replace(/^(waiting:[^:]+|parts-received:[^:]+|status:[^:]+:[^:]+):\d+$/, '$1');
+  }
+  function normalizeAlertIds(ids) {
+    var out = [];
+    (ids || []).forEach(function (id) { var n = normalizeAlertId(id); if (n && out.indexOf(n) === -1) out.push(n); });
+    return out;
   }
   function unreadCount(list, readIds, baseline) {
+    var read = normalizeAlertIds(readIds);
     return (list || []).filter(function (n) {
-      return readIds.indexOf(n.id) === -1 && (n.actionable || n.at > baseline);
+      return read.indexOf(normalizeAlertId(n.id)) === -1 && (n.actionable || n.at > baseline);
     }).length;
   }
   /* v176.157: clear alerts. Cleared ids persist on this device; a cleared
-     alert never comes back, but a new alert (new id) still shows. Waiting/
-     status ids carry updated_at, so a real change makes a fresh alert. */
+     alert never comes back, but a genuinely new alert still shows: a
+     status change, parts arriving, a new message or estimate each carry
+     a different stable id. A ticket edit alone no longer resurrects it. */
   function visibleNotifications(list, clearedIds) {
-    var cleared = clearedIds || [];
-    return (list || []).filter(function (n) { return cleared.indexOf(n.id) === -1; });
+    var cleared = normalizeAlertIds(clearedIds);
+    return (list || []).filter(function (n) { return cleared.indexOf(normalizeAlertId(n.id)) === -1; });
   }
   function withCleared(clearedIds, ids) {
-    var out = (clearedIds || []).slice();
-    (ids || []).forEach(function (id) { if (id && out.indexOf(id) === -1) out.push(id); });
-    return out.slice(-500);
+    var out = normalizeAlertIds(clearedIds);
+    (ids || []).forEach(function (id) { var n = normalizeAlertId(id); if (n && out.indexOf(n) === -1) out.push(n); });
+    return out.slice(-2000);
   }
   function isSwipeDelete(dx, dy) { return dx <= -70 && Math.abs(dx) > Math.abs(dy) * 1.5; }
   function alertSection(kind) {
@@ -203,16 +219,16 @@
 
   var api = { buildNotifications: buildNotifications, callWhenInState: callWhenInState,
     coOwnersFromNotes: coOwnersFromNotes, mergeCoOwners: mergeCoOwners, validateCoOwner: validateCoOwner,
-    coOwnerKey: coOwnerKey, coOwnerKind: coOwnerKind, formatPhone: formatPhone, unreadCount: unreadCount, visibleNotifications: visibleNotifications, withCleared: withCleared, isSwipeDelete: isSwipeDelete, alertSection: alertSection, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
+    coOwnerKey: coOwnerKey, coOwnerKind: coOwnerKind, formatPhone: formatPhone, unreadCount: unreadCount, visibleNotifications: visibleNotifications, withCleared: withCleared, normalizeAlertId: normalizeAlertId, normalizeAlertIds: normalizeAlertIds, isSwipeDelete: isSwipeDelete, alertSection: alertSection, MARKER: MARKER, MARKER_OFF: MARKER_OFF };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   window.ATRG_NOTIFY = api;
 
   var READ_KEY = 'atrg-notify-read-v1', BASE_KEY = 'atrg-notify-baseline-v1', CLEARED_KEY = 'atrg-notify-cleared-v1';
-  function readIds() { try { return JSON.parse(localStorage.getItem(READ_KEY) || '[]'); } catch (e) { return []; } }
+  function readIds() { try { return normalizeAlertIds(JSON.parse(localStorage.getItem(READ_KEY) || '[]')); } catch (e) { return []; } }
   function saveRead(ids) { try { localStorage.setItem(READ_KEY, JSON.stringify(ids.slice(-300))); } catch (e) {} }
-  function clearedIds() { try { return JSON.parse(localStorage.getItem(CLEARED_KEY) || '[]'); } catch (e) { return []; } }
-  function saveCleared(ids) { try { localStorage.setItem(CLEARED_KEY, JSON.stringify(ids.slice(-500))); } catch (e) {} }
+  function clearedIds() { try { return normalizeAlertIds(JSON.parse(localStorage.getItem(CLEARED_KEY) || '[]')); } catch (e) { return []; } }
+  function saveCleared(ids) { try { localStorage.setItem(CLEARED_KEY, JSON.stringify(normalizeAlertIds(ids).slice(-2000))); } catch (e) {} }
   function clearAlerts(ids) { saveCleared(withCleared(clearedIds(), ids)); renderBell(); renderPanel(); }
   function baseline() {
     var b = 0; try { b = Number(localStorage.getItem(BASE_KEY) || 0); } catch (e) {}
@@ -282,7 +298,7 @@
     var list = document.getElementById('atrg-notify-list');
     if (!list) return;
     var ids = readIds(), base = baseline();
-    var visible = visibleNotifications(current, clearedIds());
+    var visible = visibleNotifications(current, clearedIds()).slice(0, 60);
     if (!visible.length) { list.innerHTML = '<p class="atrg-notify-empty">All clear. New alerts will show here.</p>'; return; }
     list.innerHTML = '<p class="portal-muted" style="font-size:1rem;">Tap an alert to open it. Swipe left, or tap Clear, to remove it.</p>' + visible.map(function (n) {
       var unread = ids.indexOf(n.id) === -1 && (n.actionable || n.at > base);
@@ -337,7 +353,7 @@
     withClient(function (client) {
       fetchAll(client, function (data) {
         if (!data) return;
-        current = buildNotifications(data);
+        current = buildNotifications(data, 0); /* v176.213: keep every derived alert so Clear All clears all, not only the 60 shown */
         maybePhoneNotify(current);
         renderBell();
         var panel = document.getElementById('atrg-notify-panel');
