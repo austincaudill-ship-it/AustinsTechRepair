@@ -2804,3 +2804,28 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
 @media (prefers-reduced-motion: reduce) {
   .p2-edit-flash { animation: none; }
 }
+
+/* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 (Austin, Dec 22, 2026):
+   Sort By Device chips on My Open Tickets, and vertical ticket cards in a
+   tidy grid so more tickets fit on the page instead of wide horizontal
+   rows. Scoped to the ticket list only; Estimates/Leads cards and the
+   home queue preview are untouched. Narrow phone: one column, readable,
+   no sideways scroll. */
+.portal-device-sort{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.portal-device-sort-label{font-weight:700;font-size:.92rem;margin-right:2px}
+.portal-device-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:.5rem .9rem;border:1px solid var(--line,#C9E6DF);border-radius:999px;background:var(--surface,#FFFFFF);color:var(--ink,#12303A);font-family:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
+.portal-device-chip:hover,.portal-device-chip:focus-visible{outline:2px solid #F2603C;outline-offset:1px}
+.portal-device-chip.on{background:var(--brand,#F2603C);border-color:var(--brand,#F2603C);color:#fff}
+.portal-device-count{display:inline-block;min-width:1.5em;text-align:center;padding:.05rem .4rem;border-radius:999px;background:rgba(18,48,58,.10);font-size:.82rem;font-weight:800}
+.portal-device-chip.on .portal-device-count{background:rgba(255,255,255,.28)}
+html[data-theme="dark"] .portal-device-chip{background:#0E3547;color:#EAF6F3;border-color:#27567F}
+html[data-theme="dark"] .portal-device-chip.on{background:#D94F2B;border-color:#D94F2B;color:#fff}
+html[data-theme="dark"] .portal-device-count{background:rgba(255,255,255,.16)}
+#portal-ticket-list .portal-ticket-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:stretch}
+#portal-ticket-list .portal-ticket-card-v{margin-bottom:0;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;padding:.9rem 1rem}
+#portal-ticket-list .portal-ticket-card-v .portal-card-issue{flex:1}
+#portal-ticket-list .portal-ticket-card-received{margin-top:auto;padding-top:.45rem}
+@media (max-width:560px){
+  #portal-ticket-list .portal-ticket-grid{grid-template-columns:minmax(0,1fr)}
+  .portal-device-chip{flex:1 1 auto;justify-content:center}
+}

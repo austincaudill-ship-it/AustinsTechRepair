@@ -3456,6 +3456,80 @@ function showLogin(errorMsg) {
    * full view, so a card found by search keeps its real number. */
   var queueAllRows = [];
   var queueSearchTerm = '';
+  /* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 (Austin, Dec 22, 2026:
+   * "add sort feature on the my open tickets like gaming consoles phones
+   * tablets computers etc" + vertical cards so more tickets fit per page).
+   * The pick lives in memory only for this session: re-renders and polls
+   * keep it while Austin is looking at it, a fresh login starts on All
+   * Devices, and the lit chip always shows which sort is on. It narrows
+   * the rows loadTickets already loaded (status filter is server-side,
+   * limit 200, same loaded view the queue search narrows), and composes
+   * with the status filter, the home-box filter, and the search. Queue
+   * numbers stay counted on the full loaded view, exactly like search. */
+  var queueDeviceFilter = 'all';
+  var V176_204_DEVICE_LABELS = { all: 'All Devices', consoles: 'Gaming Consoles', phones: 'Phones', tablets: 'Tablets', computers: 'Computers', smartwatches: 'Smartwatches', services: 'Services', other: 'Other Devices' };
+  function v176_204DeviceCategory(t) {
+    if (!t) return 'other';
+    if (isServiceTicket(t)) return 'services';
+    var dt = String(t.device_type || '').trim().toLowerCase();
+    if (dt) {
+      if (/game console|gaming console|^console$|consoles/.test(dt)) return 'consoles';
+      if (/smartwatch|smart watch/.test(dt)) return 'smartwatches';
+      if (/tablet|ipad/.test(dt)) return 'tablets';
+      if (/laptop|desktop|computer|notebook|chromebook/.test(dt)) return 'computers';
+      if (/phone|smartphone/.test(dt)) return 'phones';
+      if (dt === 'service' || dt === 'services') return 'services';
+      if (/earbud|hearable|headphone|^other$|^tv$|television|printer|network/.test(dt)) return 'other';
+      if (!/not sure|unknown|not specified|skipped/.test(dt)) return 'other';
+    }
+    /* device_type blank or unknown: read brand + model words only.
+     * Brand alone is never the category - a Sony Xperia is a phone,
+     * and Sony/Nintendo/Valve by themselves file nothing. */
+    var hay = (String(t.brand || '') + ' ' + String(t.model || '')).toLowerCase();
+    if (/xperia/.test(hay)) return 'phones';
+    if (/playstation|\bps[345]\b|xbox|nintendo switch|\bswitch\b|steam deck/.test(hay)) return 'consoles';
+    if (/ipad|galaxy tab|\btablet\b|fire hd/.test(hay)) return 'tablets';
+    if (/apple watch|galaxy watch|smartwatch|fitbit/.test(hay)) return 'smartwatches';
+    if (/macbook|imac|laptop|desktop|thinkpad|chromebook|notebook/.test(hay)) return 'computers';
+    if (/iphone|galaxy s|galaxy z|galaxy a|pixel|oneplus|\bphone\b/.test(hay)) return 'phones';
+    return 'other';
+  }
+  function v176_204DeviceMatches(t) {
+    return queueDeviceFilter === 'all' || v176_204DeviceCategory(t) === queueDeviceFilter;
+  }
+  function v176_204PaintDeviceSort() {
+    var box = $('portal-device-sort');
+    if (!box) return;
+    var counts = { all: 0, consoles: 0, phones: 0, tablets: 0, computers: 0, smartwatches: 0, services: 0, other: 0 };
+    (queueAllRows || []).forEach(function (t) {
+      if (v176162CardFilter && !v176162CardMatches(v176162CardFilter, t)) return;
+      if (queueSearchTerm && !queueRowMatches(t, queueSearchTerm)) return;
+      counts.all++;
+      counts[v176_204DeviceCategory(t)]++;
+    });
+    box.querySelectorAll('[data-device-sort]').forEach(function (b) {
+      var on = b.getAttribute('data-device-sort') === queueDeviceFilter;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    box.querySelectorAll('[data-device-count]').forEach(function (s) {
+      var n = counts[s.getAttribute('data-device-count')];
+      s.textContent = (n == null ? '' : String(n));
+    });
+  }
+  var v176_204DeviceSortWired = false;
+  function v176_204WireDeviceSort() {
+    var box = $('portal-device-sort');
+    if (!box || v176_204DeviceSortWired) return;
+    v176_204DeviceSortWired = true;
+    box.querySelectorAll('[data-device-sort]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        queueDeviceFilter = b.getAttribute('data-device-sort') || 'all';
+        renderTickets(queueAllRows);
+      });
+    });
+    v176_204PaintDeviceSort();
+  }
   function queueRowMatches(t, term) {
     var q = String(term || '').trim().toLowerCase();
     if (!q) return true;
@@ -3474,28 +3548,35 @@ function showLogin(errorMsg) {
     var posMap = {}, n = 0;
     for (var i = queueAllRows.length - 1; i >= 0; i--) { if (!ticketIsClosedStatus(queueAllRows[i].status)) { n++; posMap[queueAllRows[i].id] = n; } }
     v176162RenderQueuePreview();
-    var view = queueAllRows.filter(function (t) { return (!v176162CardFilter || v176162CardMatches(v176162CardFilter, t)) && (!queueSearchTerm || queueRowMatches(t, queueSearchTerm)); });
+    v176_204PaintDeviceSort();
+    var view = queueAllRows.filter(function (t) { return (!v176162CardFilter || v176162CardMatches(v176162CardFilter, t)) && (!queueSearchTerm || queueRowMatches(t, queueSearchTerm)) && v176_204DeviceMatches(t); });
     if (!view.length) {
-      emptyState(list, queueSearchTerm
-        ? 'No tickets match that search. Clear the search to see the whole queue.'
-        : (v176162CardFilter ? 'Nothing in this box right now. Tap My Open Tickets to see the whole queue.' : 'No tickets match. New service requests from the website will show up here.'));
+      emptyState(list, queueDeviceFilter !== 'all'
+        ? ('No ' + (V176_204_DEVICE_LABELS[queueDeviceFilter] || 'matching') + ' tickets here right now.' + (queueSearchTerm ? ' Clear the search, or tap All Devices to see the whole queue.' : ' Tap All Devices to see the whole queue.'))
+        : (queueSearchTerm
+          ? 'No tickets match that search. Clear the search to see the whole queue.'
+          : (v176162CardFilter ? 'Nothing in this box right now. Tap My Open Tickets to see the whole queue.' : 'No tickets match. New service requests from the website will show up here.')));
       return;
     }
-    list.innerHTML = view.map(function (t) {
+    /* V176_204: vertical cards in a grid, scoped to My Open Tickets /
+     * Service Queue only - Estimates, Leads, and the home queue preview
+     * keep their own card shapes. Whole card still opens the ticket and
+     * the phone tap still calls (global delegation, unchanged). */
+    list.innerHTML = '<div class="portal-ticket-grid">' + view.map(function (t) {
       var qchip = posMap[t.id] ? '<span class="q-chip" aria-label="Queue number ' + posMap[t.id] + '">#' + posMap[t.id] + '</span>' : ''; /* V176_177_CLEAN_CARD_LABELS_2026_12_21 (Austin, Dec 21, 2026): plain queue number, one status pill per card. */
       var appt = t.appointment_at ? '<p class="portal-card-meta"><i class="fas fa-calendar-check"></i> Appointment: ' + esc(fmtDateTime(t.appointment_at)) + '</p>' : '';
       var phone = trim(t.customer_phone);
       var phoneHtml = phone ? ' · <a href="tel:' + esc(phone.replace(/[^0-9+]/g, '')) + '">' + esc(phone) + '</a>' : '';
       var email = trim(t.customer_email);
       var emailHtml = email ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(email) + '</p>' : '';
-      return '<article class="portal-card ' + (QCLASS[t.status] || '') + '" data-view-ticket="' + esc(t.id) + '" style="cursor:pointer">' +
+      return '<article class="portal-card portal-ticket-card-v ' + (QCLASS[t.status] || '') + '" data-view-ticket="' + esc(t.id) + '" style="cursor:pointer">' +
         '<div class="portal-card-top"><p class="portal-card-title">' + esc(ticketTitle(t)) + '</p><span class="portal-card-topright">' + qchip + badge(t.status) + '</span></div>' +
         '<p class="portal-card-meta"><i class="fas fa-user"></i> ' + esc(t.customer_name || 'No name given') + phoneHtml + '</p>' +
         emailHtml + appt +
         '<p class="portal-card-issue">' + esc(String(t.issue || '').replace(/^\[SERVICE\] /, '')) + '</p>' +
-        '<p class="portal-card-meta">Received ' + esc(fmtDateTime(t.created_at)) + '</p>' +
+        '<p class="portal-card-meta portal-ticket-card-received">Received ' + esc(fmtDateTime(t.created_at)) + '</p>' +
         '</article>';
-    }).join('');
+    }).join('') + '</div>';
   }
 
   /* ================= V165_ESTIMATE_2026_11_17 =================
@@ -4857,6 +4938,7 @@ function showLogin(errorMsg) {
     return true;}
   /* V176_174_NO_CALLS_TAB_2026_12_21: home boxes open My Open Tickets directly; there is no Calls tab to land on. */
   function v176162OpenCard(kind){v176142WireWqTabs();
+    queueDeviceFilter='all'; /* V176_204: a home box count must land on exactly what it counted - reset the device sort to All Devices, chip shows it */
     v176162CardFilter=(kind==='open'||kind==='calls')?'':kind;
     var f=$('portal-ticket-filter');if(f)f.value='all';
     activateTab('tickets');
@@ -24203,6 +24285,7 @@ function loadTicketThread(client, ticketId) {
       loadTickets(true);
     });
     wireQueueSearch(); /* SCAN_TICKET_2026_11_11: queue search + label scan */
+    v176_204WireDeviceSort(); /* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 */
     $('portal-cust-search').addEventListener('input', applyCustomerSearch);
     buildCustAddForm(); /* PORTAL_CRUD_BATCH_A_2026_11_05: Add customer form above the list */
     var invFilterEl = $('portal-inv-filter');
