@@ -4920,3 +4920,84 @@ body::before{contain:strict}
 .acct-msg-del-confirm p{margin:0 0 6px}
 .acct-msg-del-confirm button{border:1px solid rgba(255,255,255,.8);background:transparent;color:inherit;border-radius:999px;padding:.25rem .7rem;margin-right:.4rem;cursor:pointer;font:inherit;font-size:.82rem;font-weight:700}
 .acct-msg-del-error{display:block;margin-top:6px;font-size:.82rem}
+
+/* V176_207_13_INCH_LAPTOP_TOUCH_2026_12_22 (Austin, Dec 22, 2026:
+   "make the website fit better one 13 inch laptop also" + "make it
+   renderd for touch" + "touch scrrren laptops").
+   Two keyings, kept separate on purpose:
+   (A) WIDTH-keyed fit, 1024-1440px only (13-inch logical sizes
+       1280x800 / 1366x768 / 1440x900 incl. Windows scaling): hero
+       slide no longer taller than the screen, section air steps
+       down, login card compacts on short screens so Sign In stays
+       above the dock. Phone (<1024) and large desktop (>1440)
+       layouts are untouched.
+   (B) POINTER-keyed touch, (pointer:coarse) at laptop/desktop
+       widths (>=921px, so 1280 through 1920+ touchscreens all get
+       it, mouse-only desktops keep the tighter layout): 44-48px
+       finger targets, no hover-only reveals, no dock magnification
+       shift under a finger, touch-action manipulation so taps do
+       not double-tap-zoom, 16px inputs so focus does not zoom-jump.
+   Same design, colors, and copy. Bigger targets come from padding
+   and hit area, not bigger text. */
+/* (A) width-keyed laptop fit */
+@media (min-width:1024px) and (max-width:1440px){
+  body{padding-top:74px}
+  .hero{padding:1.4rem 1.25rem 1.8rem}
+  .hero-slide.is-active{min-height:clamp(420px,calc(100svh - 225px),600px);padding:clamp(1.4rem,3vw,2.4rem)}
+  .hero-slide .hero-headline{font-size:clamp(2.3rem,4.2vw,3.4rem);margin-bottom:.7rem}
+  .hero-slide .hero-sub{margin-bottom:1rem}
+  .hero-slide .hero-fineprint{margin-bottom:1rem}
+  .hero-controls{margin-top:1rem}
+  .section{padding:3.2rem 0}
+  .cookie-banner{max-width:calc(100vw - 32px);box-sizing:border-box}
+  .footer-top{gap:1rem 1.1rem}
+  .acct-qr-modal,.acct-signup-modal{max-height:calc(100dvh - 32px);overflow-y:auto}
+}
+@media (min-width:1024px) and (max-width:1440px) and (max-height:900px){
+  #account.active:has(#acct-auth-view:not([hidden])) .acct-card{padding:.9rem 1.25rem}
+  #acct-auth-view h3{font-size:1.25rem}
+  #acct-auth-view .acct-sub{margin-bottom:.55rem}
+  #acct-auth-view .authx-google{display:inline-flex;align-items:center;justify-content:center;width:calc(50% - 6px);min-height:44px;padding:6px;font-size:.82rem;line-height:1.2;text-align:center;vertical-align:top;margin-bottom:6px}
+  #acct-auth-view .acct-field input{min-height:46px}
+  #acct-auth-view .acct-submit{min-height:48px}
+  #acct-auth-view #authx-passkey-btn{margin-left:8px}
+  #acct-auth-view .authx-divider{margin:4px 0 2px}
+  #acct-auth-view .acct-tabs{margin-bottom:.55rem}
+  #acct-auth-view .acct-field{margin-bottom:.5rem}
+}
+/* (B) pointer-keyed touch rendering, touchscreen laptops */
+@media (min-width:921px) and (pointer:coarse){
+  a,button,input,select,textarea,label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .header .nav-desktop .nav-link{min-height:48px;padding:.6rem .55rem}
+  .header .brand{min-height:48px;min-width:48px}
+  .header .theme-toggle,.header .cart-bag-btn,.header .site-search-btn,.header .account-btn,.header .acct-glance-toggle{min-width:48px;min-height:48px}
+  .header{gap:.7rem}
+  .header-main{gap:.7rem}
+  .header .nav-desktop{gap:.55rem}
+  /* no hover magnification shift under a finger: tap lands where aimed */
+  .header .nav-desktop .nav-link:hover,.header .brand:hover,.header .theme-toggle:hover,.header .cart-bag-btn:hover,.header .site-search-btn:hover,.header .account-btn:hover,.header .acct-glance-toggle:hover,
+  .header .nav-desktop .nav-link:has(+ .nav-link:hover),.header .nav-desktop .nav-link:hover + .nav-link{transform:none}
+  .btn{min-height:48px}
+  .hero-arrow,.hero-playpause{min-width:48px;min-height:48px;width:48px;height:48px}
+  .hero-dot{min-width:44px;min-height:44px;height:44px;background:linear-gradient(180deg,transparent calc(50% - 3px),var(--line) calc(50% - 3px),var(--line) calc(50% + 3px),transparent calc(50% + 3px))}
+  .hero-dot.is-active{background:linear-gradient(180deg,transparent calc(50% - 3px),var(--line) calc(50% - 3px),var(--line) calc(50% + 3px),transparent calc(50% + 3px))}
+  .hero-dot-fill{position:absolute;left:0;top:50%;height:6px;margin-top:-3px}
+  .cookie-banner .btn,.cookie-banner button{min-height:44px}
+  .cookie-banner a{display:inline-flex;align-items:center;min-height:44px;padding:.2rem .3rem}
+  .footer-link{display:flex;align-items:center;min-height:44px;padding:.35rem 0}
+  .rf-change{display:inline-flex;align-items:center;min-height:44px;padding:.6rem .8rem}
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea{font-size:16px;min-height:48px}
+  input[type="checkbox"],input[type="radio"]{width:24px;height:24px;flex:none}
+  .acct-remember{min-height:44px}
+  #acct-auth-view .authx-forgot{min-height:44px}
+  .pw-eye{min-width:48px;min-height:48px}
+  .acct-msg-del{min-width:44px;min-height:44px;padding:8px}
+  .acct-msg-del-confirm button{min-height:44px;padding:.5rem 1rem}
+  summary{min-height:48px}
+  body .ghub-side button,body .ghub-panel button{min-height:44px}
+  .shop-rail,.compare-wrap,.product-table-wrap{touch-action:pan-x pan-y}
+  a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px}
+}
+@media (min-width:921px) and (hover:none){
+  .header .nav-desktop .nav-link:hover,.header .brand:hover,.header .theme-toggle:hover,.header .cart-bag-btn:hover,.header .site-search-btn:hover,.header .account-btn:hover,.header .acct-glance-toggle:hover{transform:none}
+}

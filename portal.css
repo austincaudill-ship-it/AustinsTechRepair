@@ -2852,3 +2852,57 @@ html[data-theme="dark"] .portal-ticket-sort select{background:#0E3547;color:#EAF
 @media (max-width:560px){
   .portal-ticket-sort select{flex:1 1 auto;min-width:0}
 }
+
+/* V176_207_13_INCH_LAPTOP_TOUCH_2026_12_22 (Austin, Dec 22, 2026:
+   13-inch laptop fit, rendered for touch, touchscreen laptops).
+   (A) WIDTH-keyed fit 1024-1440px: panel air steps down, ticket
+       cards a touch narrower so three plus a peek show beside the
+       sidebar, login card compacts on short screens, ticket modal
+       keeps clear of the screen edges. Sidebar width, sliver,
+       Filter By / Sort By, and the ticket row/slider behavior he
+       just approved are unchanged.
+   (B) POINTER-keyed touch (pointer:coarse, >=921px so any
+       touchscreen laptop width gets it, mouse desktops keep the
+       tighter layout): 44-48px finger targets, big slider thumb,
+       ticket row finger-swipes sideways while the page scrolls
+       normally, 16px inputs so focus does not zoom-jump. */
+@media (min-width:1024px) and (max-width:1440px){
+  #portal-dash-view{column-gap:16px}
+  #portal-dash-view .portal-panel{padding:.6rem .8rem .9rem}
+  #portal-ticket-list .portal-ticket-card-v{flex-basis:min(280px,82%)}
+  .portal-login-wrap{padding-top:1.2rem}
+  .portal-scanin-modal{max-height:calc(100dvh - 32px);overflow-y:auto}
+}
+@media (min-width:1100px) and (max-width:1440px){
+  .portal-drawer{top:3dvh;height:94dvh;width:min(920px,94vw)}
+}
+@media (min-width:1024px) and (max-width:1440px) and (max-height:900px){
+  .portal-login-card{padding:1.1rem 1.4rem}
+  .portal-login-wrap{padding-top:.6rem}
+}
+@media (min-width:921px) and (pointer:coarse){
+  a,button,input,select,textarea,label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .portal-btn{min-height:48px}
+  .portal-btn-sm{min-height:44px}
+  .portal-topbar-actions .portal-btn{min-height:48px}
+  #portal-theme-btn{min-width:48px}
+  .portal-tab{min-height:48px}
+  .portal-subtab{min-height:44px}
+  .portal-device-chip{min-height:48px;padding:.6rem 1rem}
+  .portal-device-filter{gap:10px}
+  .portal-ticket-sort select{min-height:48px;font-size:16px}
+  .portal-ticket-slider input[type="range"]{min-height:48px}
+  .portal-ticket-slider input[type="range"]::-webkit-slider-thumb{width:32px;height:32px}
+  .portal-ticket-slider input[type="range"]::-moz-range-thumb{width:32px;height:32px}
+  #portal-ticket-list .portal-ticket-row{touch-action:pan-x pan-y;overscroll-behavior:contain}
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea{font-size:16px;min-height:48px}
+  input[type="checkbox"],input[type="radio"]{width:24px;height:24px;flex:none}
+  .pw-eye{min-width:48px;min-height:48px}
+  summary{min-height:48px}
+  .p2-qa-row .portal-btn{min-height:48px}
+  body .portal-drawer button{min-height:44px}
+  .portal-login-card label{display:flex;align-items:center;gap:.5rem;min-height:44px}
+}
+@media (min-width:921px) and (hover:none){
+  .portal-device-chip:hover,.portal-ticket-sort select:hover{outline:none}
+}
