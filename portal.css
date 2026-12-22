@@ -2806,13 +2806,13 @@ html[data-theme="dark"] .portal-st-partsreceived{background:#064e3b;color:#a7f3d
 }
 
 /* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 (Austin, Dec 22, 2026):
-   Sort By Device chips on My Open Tickets, and vertical ticket cards in a
+   Device filter chips on My Open Tickets (Filter By Device since v176.205), and vertical ticket cards in a
    tidy grid so more tickets fit on the page instead of wide horizontal
    rows. Scoped to the ticket list only; Estimates/Leads cards and the
    home queue preview are untouched. Narrow phone: one column, readable,
    no sideways scroll. */
-.portal-device-sort{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
-.portal-device-sort-label{font-weight:700;font-size:.92rem;margin-right:2px}
+.portal-device-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.portal-device-filter-label{font-weight:700;font-size:.92rem;margin-right:2px}
 .portal-device-chip{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:.5rem .9rem;border:1px solid var(--line,#C9E6DF);border-radius:999px;background:var(--surface,#FFFFFF);color:var(--ink,#12303A);font-family:inherit;font-size:.92rem;font-weight:600;cursor:pointer}
 .portal-device-chip:hover,.portal-device-chip:focus-visible{outline:2px solid #F2603C;outline-offset:1px}
 .portal-device-chip.on{background:var(--brand,#F2603C);border-color:var(--brand,#F2603C);color:#fff}
@@ -2828,4 +2828,16 @@ html[data-theme="dark"] .portal-device-count{background:rgba(255,255,255,.16)}
 @media (max-width:560px){
   #portal-ticket-list .portal-ticket-grid{grid-template-columns:minmax(0,1fr)}
   .portal-device-chip{flex:1 1 auto;justify-content:center}
+}
+
+/* V176_205_SORT_BY_FILTER_BY_2026_12_22 (Austin, Dec 22, 2026: "sort by
+   filter by"): Filter By Device chips above, Sort By dropdown here.
+   44px target, wraps on a narrow phone, no sideways scroll. */
+.portal-ticket-sort{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;min-width:0}
+.portal-ticket-sort-label{font-weight:700;font-size:.92rem}
+.portal-ticket-sort select{min-height:44px;max-width:100%;padding:.5rem .7rem;border:1px solid var(--line,#C9E6DF);border-radius:12px;background:var(--surface,#FFFFFF);color:var(--ink,#12303A);font-family:inherit;font-size:.95rem;font-weight:600;cursor:pointer}
+.portal-ticket-sort select:hover,.portal-ticket-sort select:focus-visible{outline:2px solid #F2603C;outline-offset:1px}
+html[data-theme="dark"] .portal-ticket-sort select{background:#0E3547;color:#EAF6F3;border-color:#27567F}
+@media (max-width:560px){
+  .portal-ticket-sort select{flex:1 1 auto;min-width:0}
 }

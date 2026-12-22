@@ -3467,6 +3467,87 @@ function showLogin(errorMsg) {
    * with the status filter, the home-box filter, and the search. Queue
    * numbers stay counted on the full loaded view, exactly like search. */
   var queueDeviceFilter = 'all';
+  /* V176_205_SORT_BY_FILTER_BY_2026_12_22 (Austin, Dec 22, 2026: "sort by
+   * filter by"): the device chips FILTER (Filter By Device); this Sort By
+   * pick ORDERS the cards that pass every filter. Session memory only,
+   * like the device filter: polls/re-renders keep it, a fresh login starts
+   * on Queue Order, and the dropdown always shows the pick. Real fields
+   * only: created_at (Newest/Oldest), appointment_at - the two-hour
+   * window start - falling back to job_date (Appointment Soonest, no
+   * appointment goes last, never first), customer_name, and status in
+   * TICKET_STATUSES workflow order. Every tie breaks by queue order (the
+   * loaded order), so cards never jump around on a poll. Queue numbers
+   * are NOT renumbered: the # stays with its ticket exactly like search
+   * and the device filter, Sort By only changes display order, and the
+   * note under the dropdown says so whenever a non-default sort is on. */
+  var queueSortBy = 'queue';
+  function v176_205Time(v) {
+    if (!v) return NaN;
+    var t = new Date(v).getTime();
+    return isNaN(t) ? NaN : t;
+  }
+  function v176_205ApptTime(t) {
+    var at = v176_205Time(t && t.appointment_at);
+    if (!isNaN(at)) return at;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String((t && t.job_date) || ''));
+    if (!m) return NaN;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).getTime();
+  }
+  function v176_205StatusRank(t) {
+    var s = String((t && t.status) || '');
+    var i = TICKET_STATUSES.indexOf(s);
+    if (i !== -1) return i;
+    if (s === 'Support Requested') return 1.5; /* DB-only value, sits after Scheduled */
+    return TICKET_STATUSES.length;
+  }
+  function v176_205SortView(view) {
+    if (!view || queueSortBy === 'queue') return view;
+    var decorated = view.map(function (t, i) { return { t: t, i: i }; });
+    function byTime(get, dir) {
+      return function (a, b) {
+        var x = get(a.t), y = get(b.t);
+        if (isNaN(x) && isNaN(y)) return a.i - b.i;
+        if (isNaN(x)) return 1; /* no date goes last, never first */
+        if (isNaN(y)) return -1;
+        return (x - y) * dir || (a.i - b.i);
+      };
+    }
+    var cmp = null;
+    if (queueSortBy === 'newest') cmp = byTime(function (t) { return v176_205Time(t.created_at); }, -1);
+    else if (queueSortBy === 'oldest') cmp = byTime(function (t) { return v176_205Time(t.created_at); }, 1);
+    else if (queueSortBy === 'appointment') cmp = byTime(v176_205ApptTime, 1);
+    else if (queueSortBy === 'name') cmp = function (a, b) {
+      var x = String(a.t.customer_name || '').trim().toLowerCase();
+      var y = String(b.t.customer_name || '').trim().toLowerCase();
+      if (!x && !y) return a.i - b.i;
+      if (!x) return 1;
+      if (!y) return -1;
+      return x < y ? -1 : (x > y ? 1 : (a.i - b.i));
+    };
+    else if (queueSortBy === 'status') cmp = function (a, b) {
+      return (v176_205StatusRank(a.t) - v176_205StatusRank(b.t)) || (a.i - b.i);
+    };
+    if (!cmp) return view;
+    decorated.sort(cmp);
+    return decorated.map(function (d) { return d.t; });
+  }
+  function v176_205PaintSort() {
+    var sel = $('portal-ticket-sort');
+    if (sel && sel.value !== queueSortBy) sel.value = queueSortBy;
+    var note = $('portal-ticket-sort-note');
+    if (note) note.hidden = queueSortBy === 'queue';
+  }
+  var v176_205SortWired = false;
+  function v176_205WireSort() {
+    var sel = $('portal-ticket-sort');
+    if (!sel || v176_205SortWired) return;
+    v176_205SortWired = true;
+    sel.addEventListener('change', function () {
+      queueSortBy = sel.value || 'queue';
+      renderTickets(queueAllRows);
+    });
+    v176_205PaintSort();
+  }
   var V176_204_DEVICE_LABELS = { all: 'All Devices', consoles: 'Gaming Consoles', phones: 'Phones', tablets: 'Tablets', computers: 'Computers', smartwatches: 'Smartwatches', services: 'Services', other: 'Other Devices' };
   function v176_204DeviceCategory(t) {
     if (!t) return 'other';
@@ -3497,8 +3578,8 @@ function showLogin(errorMsg) {
   function v176_204DeviceMatches(t) {
     return queueDeviceFilter === 'all' || v176_204DeviceCategory(t) === queueDeviceFilter;
   }
-  function v176_204PaintDeviceSort() {
-    var box = $('portal-device-sort');
+  function v176_204PaintDeviceFilter() {
+    var box = $('portal-device-filter');
     if (!box) return;
     var counts = { all: 0, consoles: 0, phones: 0, tablets: 0, computers: 0, smartwatches: 0, services: 0, other: 0 };
     (queueAllRows || []).forEach(function (t) {
@@ -3507,8 +3588,8 @@ function showLogin(errorMsg) {
       counts.all++;
       counts[v176_204DeviceCategory(t)]++;
     });
-    box.querySelectorAll('[data-device-sort]').forEach(function (b) {
-      var on = b.getAttribute('data-device-sort') === queueDeviceFilter;
+    box.querySelectorAll('[data-device-filter]').forEach(function (b) {
+      var on = b.getAttribute('data-device-filter') === queueDeviceFilter;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -3517,18 +3598,18 @@ function showLogin(errorMsg) {
       s.textContent = (n == null ? '' : String(n));
     });
   }
-  var v176_204DeviceSortWired = false;
-  function v176_204WireDeviceSort() {
-    var box = $('portal-device-sort');
-    if (!box || v176_204DeviceSortWired) return;
-    v176_204DeviceSortWired = true;
-    box.querySelectorAll('[data-device-sort]').forEach(function (b) {
+  var v176_204DeviceFilterWired = false;
+  function v176_204WireDeviceFilter() {
+    var box = $('portal-device-filter');
+    if (!box || v176_204DeviceFilterWired) return;
+    v176_204DeviceFilterWired = true;
+    box.querySelectorAll('[data-device-filter]').forEach(function (b) {
       b.addEventListener('click', function () {
-        queueDeviceFilter = b.getAttribute('data-device-sort') || 'all';
+        queueDeviceFilter = b.getAttribute('data-device-filter') || 'all';
         renderTickets(queueAllRows);
       });
     });
-    v176_204PaintDeviceSort();
+    v176_204PaintDeviceFilter();
   }
   function queueRowMatches(t, term) {
     var q = String(term || '').trim().toLowerCase();
@@ -3548,8 +3629,9 @@ function showLogin(errorMsg) {
     var posMap = {}, n = 0;
     for (var i = queueAllRows.length - 1; i >= 0; i--) { if (!ticketIsClosedStatus(queueAllRows[i].status)) { n++; posMap[queueAllRows[i].id] = n; } }
     v176162RenderQueuePreview();
-    v176_204PaintDeviceSort();
-    var view = queueAllRows.filter(function (t) { return (!v176162CardFilter || v176162CardMatches(v176162CardFilter, t)) && (!queueSearchTerm || queueRowMatches(t, queueSearchTerm)) && v176_204DeviceMatches(t); });
+    v176_204PaintDeviceFilter();
+    v176_205PaintSort();
+    var view = v176_205SortView(queueAllRows.filter(function (t) { return (!v176162CardFilter || v176162CardMatches(v176162CardFilter, t)) && (!queueSearchTerm || queueRowMatches(t, queueSearchTerm)) && v176_204DeviceMatches(t); }));
     if (!view.length) {
       emptyState(list, queueDeviceFilter !== 'all'
         ? ('No ' + (V176_204_DEVICE_LABELS[queueDeviceFilter] || 'matching') + ' tickets here right now.' + (queueSearchTerm ? ' Clear the search, or tap All Devices to see the whole queue.' : ' Tap All Devices to see the whole queue.'))
@@ -4938,7 +5020,7 @@ function showLogin(errorMsg) {
     return true;}
   /* V176_174_NO_CALLS_TAB_2026_12_21: home boxes open My Open Tickets directly; there is no Calls tab to land on. */
   function v176162OpenCard(kind){v176142WireWqTabs();
-    queueDeviceFilter='all'; /* V176_204: a home box count must land on exactly what it counted - reset the device sort to All Devices, chip shows it */
+    queueDeviceFilter='all'; queueSortBy='queue'; /* V176_204/V176_205: a home box count must land on exactly what it counted, in queue order - reset Filter By Device to All Devices and Sort By to Queue Order, both controls show it */
     v176162CardFilter=(kind==='open'||kind==='calls')?'':kind;
     var f=$('portal-ticket-filter');if(f)f.value='all';
     activateTab('tickets');
@@ -24285,7 +24367,8 @@ function loadTicketThread(client, ticketId) {
       loadTickets(true);
     });
     wireQueueSearch(); /* SCAN_TICKET_2026_11_11: queue search + label scan */
-    v176_204WireDeviceSort(); /* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 */
+    v176_204WireDeviceFilter(); /* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 */
+    v176_205WireSort(); /* V176_205_SORT_BY_FILTER_BY_2026_12_22 */
     $('portal-cust-search').addEventListener('input', applyCustomerSearch);
     buildCustAddForm(); /* PORTAL_CRUD_BATCH_A_2026_11_05: Add customer form above the list */
     var invFilterEl = $('portal-inv-filter');
