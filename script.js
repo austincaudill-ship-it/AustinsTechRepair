@@ -6580,7 +6580,7 @@ if ("serviceWorker" in navigator) {
       try { if (user && user.id) localStorage.setItem('atr-staff-proven', JSON.stringify({ userId: user.id, at: Date.now() })); } catch (e) {}
     }
     function provenClear() { try { localStorage.removeItem('atr-staff-proven'); } catch (e) {} }
-    function storedUserIds148() { var ids=[]; ['sb-atrg-portal-auth-token','sb-lyujxpuicarblpkdzuuc-auth-token'].forEach(function(k){ try { var sess=JSON.parse(localStorage.getItem(k)||'null'); if (sess&&sess.user&&sess.user.id&&ids.indexOf(sess.user.id)===-1) ids.push(sess.user.id); } catch(e){} }); return ids; } /* V176_148 sole stored user only; stale second token = ambiguous, fail closed */
+    function storedUserIds148() { var ids=[]; ['sb-atrg-portal-auth-token','sb-lyujxpuicarblpkdzuuc-auth-token'].forEach(function(k){ [localStorage,sessionStorage].forEach(function(store){ try { var sess=JSON.parse(store.getItem(k)||'null'); if (sess&&sess.user&&sess.user.id&&ids.indexOf(sess.user.id)===-1) ids.push(sess.user.id); } catch(e){} }); }); return ids; } /* V176_214: remember-me-off sessions live in sessionStorage */ /* V176_148 sole stored user only; stale second token = ambiguous, fail closed */
     function show(user) { link.hidden = false; clearRechecks(); if (user) provenWrite(user); }
     function hide() { link.hidden = true; }
     hide(); /* fail closed from the first frame — proven cache re-shows below once the stored session user matches */
@@ -6666,7 +6666,7 @@ if ("serviceWorker" in navigator) {
            still stored. Real sign-out removes the token (and
            atrStaffRecheck(false) clears explicitly), so that path
            still fails closed and clears the cache. */
-        var pid = provenStaffId(), ids148 = storedUserIds148(), stored = (ids148.length===1 && ids148[0]===pid) ? { id: pid } : null;
+        var pid = provenStaffId(), ids148 = storedUserIds148(), stored = (pid && ids148.indexOf(pid)>-1) ? { id: pid } : null; /* V176_214: portal+site tokens for the same staffer are not ambiguity */
         if (pid && stored && stored.id === pid) { sessionUser = stored; link.hidden = false; scheduleRechecks(stored); return; }
         provenClear(); hide(); clearRechecks(); return;
       }
@@ -6792,9 +6792,13 @@ if ("serviceWorker" in navigator) {
          the guard on their own. */
       setInterval(function () {
         try {
+          if (!link.hidden) return;
+          /* V176_214_ASSOC_TILE_2026_12_22 (Austin, Dec 22, 2026: signed in, Business Hub (Preview) tile showing, no Associate Hub tile): the Business Preview tile is staff-only and only the index gate shows it after an employee_profiles proof, so while it is up the Associate tile belongs up beside it. Two writers raced and the loser hid the Associate tile for the whole page life. This guard cannot leak to a guest: a guest never gets the Business Preview tile. */
+          var biz214 = document.getElementById('acct-bizhub-btn');
+          if (biz214 && !biz214.hidden) { link.hidden = false; return; }
           var pid = provenStaffId(); var ids148 = storedUserIds148();
-          if (!pid || !link.hidden) return;
-          if (ids148.length === 1 && ids148[0] === pid && sessionUser && sessionUser.id === pid) link.hidden = false; /* V176_148 guard never resurrects Associate Hub for another guest */
+          if (!pid) return;
+          if (ids148.indexOf(pid) > -1 && sessionUser && sessionUser.id === pid) link.hidden = false; /* V176_148 guard never resurrects Associate Hub for another guest; V176_214: a second stored token (portal + site) no longer kills the guard when the signed-in user is the proven staffer */
         } catch (e) {}
       }, 400);
       /* the single 1.5s re-subscribe is gone: a missing client now
