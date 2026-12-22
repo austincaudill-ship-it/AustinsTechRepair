@@ -6581,7 +6581,7 @@ if ("serviceWorker" in navigator) {
     }
     function provenClear() { try { localStorage.removeItem('atr-staff-proven'); } catch (e) {} }
     function storedUserIds148() { var ids=[]; ['sb-atrg-portal-auth-token','sb-lyujxpuicarblpkdzuuc-auth-token'].forEach(function(k){ [localStorage,sessionStorage].forEach(function(store){ try { var sess=JSON.parse(store.getItem(k)||'null'); if (sess&&sess.user&&sess.user.id&&ids.indexOf(sess.user.id)===-1) ids.push(sess.user.id); } catch(e){} }); }); return ids; } /* V176_214: remember-me-off sessions live in sessionStorage */ /* V176_148 sole stored user only; stale second token = ambiguous, fail closed */
-    function show(user) { link.hidden = false; clearRechecks(); if (user) provenWrite(user); }
+    function show(user) { link.hidden = false; clearRechecks(); if (user) provenWrite(user); try { var biz215 = document.getElementById('acct-bizhub-btn'); if (biz215) biz215.hidden = false; } catch (e215) {} } /* V176_215_ASSOC_TILE_IMMEDIATE_2026_12_22: staff proof in either writer paints BOTH staff tiles in the same moment. show() only runs after an employee_profiles proof, so Business Preview beside Associate cannot leak to a guest; before, this writer showed Associate alone and the index gate showed the pair only on its next run, which a fresh sign-in never triggered. */
     function hide() { link.hidden = true; }
     hide(); /* fail closed from the first frame — proven cache re-shows below once the stored session user matches */
     /* STAFF_GATE_HARDEN_2026_11_10 (owner report, Nov 10, 2026):
