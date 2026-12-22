@@ -3544,6 +3544,7 @@ function showLogin(errorMsg) {
     v176_205SortWired = true;
     sel.addEventListener('change', function () {
       queueSortBy = sel.value || 'queue';
+      queueRowResetNext = true; /* V176_206: sort change returns the row to the start */
       renderTickets(queueAllRows);
     });
     v176_205PaintSort();
@@ -3606,6 +3607,7 @@ function showLogin(errorMsg) {
     box.querySelectorAll('[data-device-filter]').forEach(function (b) {
       b.addEventListener('click', function () {
         queueDeviceFilter = b.getAttribute('data-device-filter') || 'all';
+        queueRowResetNext = true; /* V176_206: filter change returns the row to the start */
         renderTickets(queueAllRows);
       });
     });
@@ -3623,6 +3625,71 @@ function showLogin(errorMsg) {
     if (digits && !/[a-z]/.test(q) && String(t.customer_phone || '').replace(/\D/g, '').indexOf(digits) !== -1) return true;
     return false;
   }
+
+  /* V176_206_TICKET_ROW_SLIDER_2026_12_22 (Austin, Dec 22, 2026: "the
+   * vertical ticket windows are one continuous left to right scroll
+   * with a slider under to slide through the tickets so we dont have
+   * to scroll down"). My Open Tickets / Service Queue cards sit in ONE
+   * left-to-right row; the Slide Through Tickets slider underneath
+   * moves the row and the row moves the slider, both ways, no loop.
+   * Filter/sort/search/status/home-box changes set queueRowResetNext
+   * so the row returns to the start; a poll re-render keeps the place
+   * Austin slid to (clamped to the new end if the list shrank). No
+   * wheel mapping: the page still scrolls past the row. */
+  var queueRowScrollLeft = 0;
+  var queueRowResetNext = false;
+  var queueRowSyncing = false;
+  function v176_206RowEl() {
+    var list = $('portal-ticket-list');
+    return list && list.querySelector ? list.querySelector('.portal-ticket-row') : null;
+  }
+  function v176_206MaxScroll(row) {
+    if (!row) return 0;
+    return Math.max(0, (row.scrollWidth || 0) - (row.clientWidth || 0));
+  }
+  function v176_206PaintSlider() {
+    var wrap = $('portal-ticket-slider-wrap'), slider = $('portal-ticket-slider');
+    if (!wrap || !slider) return;
+    var row = v176_206RowEl();
+    var max = v176_206MaxScroll(row);
+    wrap.hidden = !row || max <= 0;
+    if (!row || max <= 0) { slider.value = '0'; return; }
+    queueRowScrollLeft = row.scrollLeft || 0;
+    var pct = Math.round((queueRowScrollLeft / max) * 1000);
+    if (String(slider.value) !== String(pct)) slider.value = String(pct);
+    slider.setAttribute('aria-valuetext', Math.round(pct / 10) + '% through the tickets');
+  }
+  var v176_206SliderWired = false;
+  function v176_206WireSlider() {
+    var slider = $('portal-ticket-slider');
+    if (!slider || v176_206SliderWired) return;
+    v176_206SliderWired = true;
+    slider.addEventListener('input', function () {
+      var row = v176_206RowEl();
+      if (!row) return;
+      var max = v176_206MaxScroll(row);
+      queueRowSyncing = true;
+      row.scrollLeft = (Number(slider.value) / 1000) * max;
+      queueRowScrollLeft = row.scrollLeft;
+      queueRowSyncing = false;
+      slider.setAttribute('aria-valuetext', Math.round(Number(slider.value) / 10) + '% through the tickets');
+    });
+  }
+  function v176_206AfterRender(viewCount) {
+    v176_206WireSlider();
+    var count = $('portal-ticket-slider-count');
+    if (count) count.textContent = viewCount + (viewCount === 1 ? ' Ticket' : ' Tickets');
+    var row = v176_206RowEl();
+    if (row) {
+      var max = v176_206MaxScroll(row);
+      row.scrollLeft = Math.min(queueRowScrollLeft, max);
+      row.addEventListener('scroll', function () {
+        if (!queueRowSyncing) v176_206PaintSlider();
+      }, { passive: true });
+    }
+    v176_206PaintSlider();
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(v176_206PaintSlider);
+  }
   function renderTickets(rows) { /* V176_193: dead Work Queue render removed */
     var list = $('portal-ticket-list');
     queueAllRows = rows || [];
@@ -3631,6 +3698,9 @@ function showLogin(errorMsg) {
     v176162RenderQueuePreview();
     v176_204PaintDeviceFilter();
     v176_205PaintSort();
+    var oldRow = v176_206RowEl();
+    if (queueRowResetNext) { queueRowScrollLeft = 0; queueRowResetNext = false; }
+    else if (oldRow) queueRowScrollLeft = oldRow.scrollLeft || 0;
     var view = v176_205SortView(queueAllRows.filter(function (t) { return (!v176162CardFilter || v176162CardMatches(v176162CardFilter, t)) && (!queueSearchTerm || queueRowMatches(t, queueSearchTerm)) && v176_204DeviceMatches(t); }));
     if (!view.length) {
       emptyState(list, queueDeviceFilter !== 'all'
@@ -3638,13 +3708,15 @@ function showLogin(errorMsg) {
         : (queueSearchTerm
           ? 'No tickets match that search. Clear the search to see the whole queue.'
           : (v176162CardFilter ? 'Nothing in this box right now. Tap My Open Tickets to see the whole queue.' : 'No tickets match. New service requests from the website will show up here.')));
+      v176_206AfterRender(0);
       return;
     }
-    /* V176_204: vertical cards in a grid, scoped to My Open Tickets /
-     * Service Queue only - Estimates, Leads, and the home queue preview
-     * keep their own card shapes. Whole card still opens the ticket and
-     * the phone tap still calls (global delegation, unchanged). */
-    list.innerHTML = '<div class="portal-ticket-grid">' + view.map(function (t) {
+    /* V176_204 vertical cards, V176_206 in ONE left-to-right row with
+     * the slider underneath, scoped to My Open Tickets / Service Queue
+     * only - Estimates, Leads, and the home queue preview keep their
+     * own card shapes. Whole card still opens the ticket and the phone
+     * tap still calls (global delegation, unchanged). */
+    list.innerHTML = '<div class="portal-ticket-row">' + view.map(function (t) {
       var qchip = posMap[t.id] ? '<span class="q-chip" aria-label="Queue number ' + posMap[t.id] + '">#' + posMap[t.id] + '</span>' : ''; /* V176_177_CLEAN_CARD_LABELS_2026_12_21 (Austin, Dec 21, 2026): plain queue number, one status pill per card. */
       var appt = t.appointment_at ? '<p class="portal-card-meta"><i class="fas fa-calendar-check"></i> Appointment: ' + esc(fmtDateTime(t.appointment_at)) + '</p>' : '';
       var phone = trim(t.customer_phone);
@@ -3659,6 +3731,7 @@ function showLogin(errorMsg) {
         '<p class="portal-card-meta portal-ticket-card-received">Received ' + esc(fmtDateTime(t.created_at)) + '</p>' +
         '</article>';
     }).join('') + '</div>';
+    v176_206AfterRender(view.length);
   }
 
   /* ================= V165_ESTIMATE_2026_11_17 =================
@@ -5020,7 +5093,7 @@ function showLogin(errorMsg) {
     return true;}
   /* V176_174_NO_CALLS_TAB_2026_12_21: home boxes open My Open Tickets directly; there is no Calls tab to land on. */
   function v176162OpenCard(kind){v176142WireWqTabs();
-    queueDeviceFilter='all'; queueSortBy='queue'; /* V176_204/V176_205: a home box count must land on exactly what it counted, in queue order - reset Filter By Device to All Devices and Sort By to Queue Order, both controls show it */
+    queueDeviceFilter='all'; queueSortBy='queue'; queueRowResetNext=true; /* V176_206: home box lands at the start of the row */ /* V176_204/V176_205: a home box count must land on exactly what it counted, in queue order - reset Filter By Device to All Devices and Sort By to Queue Order, both controls show it */
     v176162CardFilter=(kind==='open'||kind==='calls')?'':kind;
     var f=$('portal-ticket-filter');if(f)f.value='all';
     activateTab('tickets');
@@ -5124,6 +5197,7 @@ function showLogin(errorMsg) {
     var inp = $('portal-queue-search');
     queueSearchTerm = inp ? inp.value : '';
     syncQueueSearchClear();
+    queueRowResetNext = true; /* V176_206: search change returns the row to the start */
     renderTickets(queueAllRows);
   }
   function clearQueueSearch() {
@@ -5131,6 +5205,7 @@ function showLogin(errorMsg) {
     if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
     queueSearchTerm = '';
     syncQueueSearchClear();
+    queueRowResetNext = true; /* V176_206: search change returns the row to the start */
     renderTickets(queueAllRows);
   }
   var queueSearchWired = false;
@@ -5163,6 +5238,7 @@ function showLogin(errorMsg) {
     if (inp) inp.value = code;
     queueSearchTerm = code;
     syncQueueSearchClear();
+    queueRowResetNext = true; /* V176_206: search change returns the row to the start */
     renderTickets(queueAllRows);
     if (/[?&]scan=/i.test(code) || /^T-[0-9A-Fa-f]{8}$/i.test(code) || /^ATR-\d+$/i.test(code) ||
         /^[0-9A-Fa-f]{8}$/.test(code) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)) {
@@ -24362,6 +24438,7 @@ function loadTicketThread(client, ticketId) {
     });
 
     $('portal-ticket-filter').addEventListener('change', function () {
+      queueRowResetNext = true; /* V176_206: status change returns the row to the start */
       v176162CardFilter = '';
       state.loaded.tickets = false;
       loadTickets(true);
@@ -24369,6 +24446,7 @@ function loadTicketThread(client, ticketId) {
     wireQueueSearch(); /* SCAN_TICKET_2026_11_11: queue search + label scan */
     v176_204WireDeviceFilter(); /* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 */
     v176_205WireSort(); /* V176_205_SORT_BY_FILTER_BY_2026_12_22 */
+    v176_206WireSlider(); /* V176_206_TICKET_ROW_SLIDER_2026_12_22 */
     $('portal-cust-search').addEventListener('input', applyCustomerSearch);
     buildCustAddForm(); /* PORTAL_CRUD_BATCH_A_2026_11_05: Add customer form above the list */
     var invFilterEl = $('portal-inv-filter');
