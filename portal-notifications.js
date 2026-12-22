@@ -1,3 +1,4 @@
+/* V176_210_OWNER_SECONDARY_CONTACT_2026_12_22 (Austin, Dec 22, 2026): Owner and Secondary Contact in one list, same form for both; visible wording is Secondary Contact instead of Co-Owner (guest_co_owners table and code names stay). Save is verified: insert/update returns the row and a select-back must find it, else a plain error - never a success message on a save that did not land (the Dec 18 Sonya bug). */
 /* V176_203_NOTIFICATIONS_TOGGLE_2026_12_21 */
 /* V176_171_NOTIFICATIONS_ALERTS_WORDING_2026_12_21: visible wording only. */
 /* V176_167_TICKET_DRAWER_CLEANUP_2026_12_21 (Austin, Dec 21, 2026):
@@ -75,17 +76,17 @@
     name = String(name || '').trim();
     email = String(email || '').trim().toLowerCase();
     phone = String(phone || '').trim();
-    if (!name) return { ok: false, error: 'Add the backup contact name.' };
+    if (!name) return { ok: false, error: 'Add the Secondary Contact name.' };
     if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return { ok: false, error: 'That backup email does not look real. Fix it, or clear it and use a backup phone instead.' };
+      return { ok: false, error: 'That Secondary Contact email does not look real. Fix it, or clear it and use a phone number instead.' };
     }
     var formatted = '';
     if (phone) {
       formatted = formatPhone(phone);
-      if (!formatted) return { ok: false, error: 'That backup phone needs 10 digits, like (937) 251-6558.' };
+      if (!formatted) return { ok: false, error: 'That Secondary Contact phone number needs 10 digits.' };
     }
     if (!email && !formatted) {
-      return { ok: false, error: 'Add a backup phone or a backup email — either one works.' };
+      return { ok: false, error: 'Add a Secondary Contact phone number or email — either one works.' };
     }
     return { ok: true, name: name, email: email || null, phone: formatted || null,
              kind: email ? 'signin' : 'backup' };
@@ -463,7 +464,7 @@
     var body = document.getElementById('portal-drawer-body');
     if (!body || !ticketId || body.querySelector('[data-atrg-notify-card="' + ticketId + '"]')) return;
     if (!body.querySelector('.portal-card-top')) return; /* ticket drawer only */
-    /* V176_168_SECOND_CONTACT_UNDER_GUEST_2026_12_21 (Austin, Dec 21, 2026): second contact sits right under guest name/phone/email, same field flow, small Add a second contact button opens the form. V176_167: no top card. The call toggle drops down under Parts
+    /* V176_168_SECOND_CONTACT_UNDER_GUEST_2026_12_21 (Austin, Dec 21, 2026): second contact sits right under guest name/phone/email, same field flow, small add button opens the form. V176_167: no top card. The call toggle drops down under Parts
        on this ticket; co-owners live under Ticket details. Both
        anchors must exist (staff ticket drawer) or nothing renders,
        so the guest view is unchanged. */
@@ -482,18 +483,24 @@
     if (partsActions) partsBody.insertBefore(callCard, partsActions);
     else partsBody.appendChild(callCard);
     var coCard = document.createElement('div');
-    coCard.className = 'atrg-second-contact';
+    coCard.className = 'atrg-owner-list';
     coCard.setAttribute('data-atrg-notify-card', ticketId);
+    /* V176_210: Owner first, Secondary Contact right beside them in
+       the same list and row style. The form mirrors the owner fields
+       above (Guest Name, Guest Phone Number, Guest Email). */
     coCard.innerHTML =
-      '<div id="atrg-coowners"></div>' +
-      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-open" aria-expanded="false">Add a second contact</button>' +
+      '<p class="portal-card-title atrg-owner-list-head">Owner And Secondary Contact</p>' +
+      '<div id="atrg-coowners"><p class="portal-muted portal-small">Loading\u2026</p></div>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-open" aria-expanded="false">Add Secondary Contact</button>' +
       '<div class="atrg-co-form" id="atrg-co-form" hidden>' +
-      '<div class="portal-field"><label for="atrg-co-name">Second contact name</label><input type="text" id="atrg-co-name" autocomplete="off"></div>' +
-      '<div class="p2-form-row"><div class="portal-field"><label for="atrg-co-phone">Second contact phone number</label><input type="tel" id="atrg-co-phone" autocomplete="off"></div>' +
-      '<div class="portal-field"><label for="atrg-co-email">Second contact email</label><input type="email" id="atrg-co-email" autocomplete="off"></div></div>' +
-      '<p class="portal-muted portal-small">Phone or email \u2014 either one works. An email gives them sign-in access; phone-only is a backup contact.</p>' +
-      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Save second contact</button></div>' +
-      '<p class="portal-muted portal-small" id="atrg-co-status"></p>';
+      '<p class="portal-card-title" id="atrg-co-form-head">Add Secondary Contact</p>' +
+      '<div class="portal-field"><label for="atrg-co-name">Secondary Contact Name</label><input type="text" id="atrg-co-name" autocomplete="off"></div>' +
+      '<div class="p2-form-row"><div class="portal-field"><label for="atrg-co-phone">Secondary Contact Phone Number</label><input type="tel" id="atrg-co-phone" autocomplete="off"></div>' +
+      '<div class="portal-field"><label for="atrg-co-email">Secondary Contact Email</label><input type="email" id="atrg-co-email" autocomplete="off"></div></div>' +
+      '<p class="portal-muted portal-small">Phone number or email \u2014 either one works. An email gives them sign-in access to this account and ticket.</p>' +
+      '<div class="p2-actions"><button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-add">Save Secondary Contact</button>' +
+      '<button type="button" class="portal-btn portal-btn-outline portal-btn-sm" id="atrg-co-cancel">Cancel</button></div></div>' +
+      '<p class="portal-muted portal-small" id="atrg-co-status" role="status"></p>';
     /* Right under guest name / phone / email, same flow. */
     var guestEmail = detailsBody.querySelector('#p2-edit-guest-email');
     var guestRow = guestEmail && guestEmail.closest ? guestEmail.closest('.p2-form-row') : null;
@@ -541,34 +548,90 @@
     var openBtn = coCard.querySelector('#atrg-co-open');
     openBtn.addEventListener('click', function () {
       var form = coCard.querySelector('#atrg-co-form');
-      form.hidden = !form.hidden;
-      openBtn.setAttribute('aria-expanded', String(!form.hidden));
-      if (!form.hidden) coCard.querySelector('#atrg-co-name').focus();
+      var opening = form.hidden;
+      if (opening) resetCoForm(coCard);
+      form.hidden = !opening;
+      openBtn.setAttribute('aria-expanded', String(opening));
+      if (opening) coCard.querySelector('#atrg-co-name').focus();
+    });
+    coCard.querySelector('#atrg-co-cancel').addEventListener('click', function () {
+      resetCoForm(coCard);
+      coCard.querySelector('#atrg-co-form').hidden = true;
+      openBtn.setAttribute('aria-expanded', 'false');
     });
     coCard.querySelector('#atrg-co-add').addEventListener('click', function () { addCoOwner(ticketId, coCard); });
   }
-  function renderCoOwners(card, owners, primaryName) {
+  function resetCoForm(card) {
+    card.removeAttribute('data-co-edit-id');
+    card.removeAttribute('data-co-edit-key');
+    ['#atrg-co-name', '#atrg-co-phone', '#atrg-co-email'].forEach(function (sel) {
+      var el = card.querySelector(sel); if (el) el.value = '';
+    });
+    var head = card.querySelector('#atrg-co-form-head');
+    if (head) head.textContent = 'Add Secondary Contact';
+  }
+  function personRow(label, person, editable) {
+    var digits = phoneDigits(person.phone);
+    var phoneHtml = person.phone
+      ? (digits.length === 10
+          ? '<a href="tel:+1' + digits + '">' + esc(formatPhone(person.phone) || person.phone) + '</a>'
+          : esc(person.phone))
+      : '';
+    var bits = [phoneHtml, person.email ? esc(person.email) : ''].filter(Boolean).join(' · ');
+    var actions = editable
+      ? ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-co-edit="' + esc(coOwnerKey(person)) +
+        '" data-co-id="' + esc(person.id || '') + '" data-co-name="' + esc(person.name || '') +
+        '" data-co-email="' + esc(person.email || '') + '" data-co-phone="' + esc(person.phone || '') + '">Edit</button>' +
+        ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-co-remove="' + esc(coOwnerKey(person)) +
+        '" data-co-id="' + esc(person.id || '') + '" data-co-name="' + esc(person.name || '') +
+        '" data-co-email="' + esc(person.email || '') + '" data-co-phone="' + esc(person.phone || '') + '">Remove</button>'
+      : '';
+    return '<p class="portal-small atrg-person-row"><strong>' + esc(person.name || '') + '</strong> ' +
+      '<span class="portal-badge">' + label + '</span>' + (bits ? ' ' + bits : '') + actions + '</p>';
+  }
+  /* V176_210: one list - Owner first, then each Secondary Contact,
+     same row style. A Secondary Contact who is the owner (same email
+     or phone) never duplicates. */
+  function renderCoOwners(card, owners, owner) {
     var box = card.querySelector('#atrg-coowners');
-    var html = owners.map(function (o) {
-      var signin = coOwnerKind(o) === 'signin';
-      return '<p class="portal-small atrg-second-row"><strong>' + esc(o.name || '') + '</strong> <span class="portal-badge">' +
-        (signin ? 'Co-owner' : 'Backup contact') + '</span> ' +
-        [o.phone, o.email].filter(Boolean).map(esc).join(' · ') +
-        ' <button type="button" class="portal-btn portal-btn-outline portal-btn-sm" data-co-remove="' + esc(coOwnerKey(o)) +
-        '" data-co-id="' + esc(o.id || '') + '" data-co-email="' + esc(o.email || '') + '" data-co-phone="' + esc(o.phone || '') + '">Remove</button></p>';
-    }).join('');
-    box.innerHTML = html;
+    owner = owner || { name: 'Owner' };
+    var ownerKey = coOwnerKey(owner);
+    var seen = {};
+    var rows = [personRow('Owner', owner, false)];
+    (owners || []).forEach(function (o) {
+      var k = coOwnerKey(o);
+      if (!k || k === ownerKey || seen[k]) return;
+      seen[k] = true;
+      rows.push(personRow('Secondary Contact', o, true));
+    });
+    box.innerHTML = rows.join('');
     box.querySelectorAll('[data-co-remove]').forEach(function (btn) {
       btn.addEventListener('click', function () { removeCoOwner(card, btn); });
     });
+    box.querySelectorAll('[data-co-edit]').forEach(function (btn) {
+      btn.addEventListener('click', function () { editCoOwner(card, btn); });
+    });
+  }
+  function editCoOwner(card, btn) {
+    resetCoForm(card);
+    card.setAttribute('data-co-edit-id', btn.getAttribute('data-co-id') || '');
+    card.setAttribute('data-co-edit-key', btn.getAttribute('data-co-edit') || '');
+    card.querySelector('#atrg-co-name').value = btn.getAttribute('data-co-name') || '';
+    card.querySelector('#atrg-co-phone').value = btn.getAttribute('data-co-phone') || '';
+    card.querySelector('#atrg-co-email').value = btn.getAttribute('data-co-email') || '';
+    var head = card.querySelector('#atrg-co-form-head');
+    if (head) head.textContent = 'Edit Secondary Contact';
+    var form = card.querySelector('#atrg-co-form');
+    form.hidden = false;
+    var openBtn = card.querySelector('#atrg-co-open');
+    if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+    card.querySelector('#atrg-co-name').focus();
   }
   function loadCoOwners(client, ticketId, card) {
-    client.from('tickets').select('id,customer_id,customer_name').eq('id', ticketId).maybeSingle().then(function (tr) {
+    client.from('tickets').select('id,customer_id,customer_name,customer_phone,customer_email').eq('id', ticketId).maybeSingle().then(function (tr) {
       var t = (tr && tr.data) || {};
       card.setAttribute('data-customer-id', t.customer_id || '');
-      var primary = t.customer_name || 'Primary guest';
-      /* Always merge table + markers: a successful empty table query
-         used to hide marker-saved co-owners (v176.153 bug). */
+      var owner = { name: t.customer_name || 'Owner', phone: t.customer_phone || '', email: t.customer_email || '' };
       var notesP = client.from('ticket_notes').select('*').eq('ticket_id', ticketId).ilike('note', '%CO-OWNER%')
         .order('created_at', { ascending: true })
         .then(function (r) { return (r && !r.error && r.data) || []; }).catch(function () { return []; });
@@ -576,69 +639,76 @@
         ? client.from('guest_co_owners').select('*').eq('customer_id', t.customer_id)
             .then(function (r) { return (r && !r.error && r.data) || []; }).catch(function () { return []; })
         : Promise.resolve([]);
-      /* Also catch rows saved under this ticket if customer_id drifted. */
       var ticketP = client.from('guest_co_owners').select('*').eq('ticket_id', ticketId)
         .then(function (r) { return (r && !r.error && r.data) || []; }).catch(function () { return []; });
       Promise.all([tableP, ticketP, notesP]).then(function (res) {
         var rows = res[0].concat(res[1].filter(function (o) {
           return !res[0].some(function (x) { return x.id && x.id === o.id; });
         }));
-        renderCoOwners(card, mergeCoOwners(rows, res[2]), primary);
+        renderCoOwners(card, mergeCoOwners(rows, res[2]), owner);
       });
-    }).catch(function () { renderCoOwners(card, [], 'Primary guest'); });
+    }).catch(function () { renderCoOwners(card, [], { name: 'Owner' }); });
   }
+  /* V176_210 verified save: the guest_co_owners row must come back
+     from the insert/update AND a select-back by id must find it.
+     Anything else is a plain error - the old marker fallback said
+     success while no row saved (Sonya, Dec 18, 2026). */
   function addCoOwner(ticketId, card) {
     var v = validateCoOwner(card.querySelector('#atrg-co-name').value,
       card.querySelector('#atrg-co-email').value, card.querySelector('#atrg-co-phone').value);
     var status = card.querySelector('#atrg-co-status');
     if (!v.ok) { status.textContent = v.error; return; }
+    var editId = card.getAttribute('data-co-edit-id') || '';
+    var editKey = card.getAttribute('data-co-edit-key') || '';
     status.textContent = 'Saving…';
     withClient(function (client) {
-      if (!client) { status.textContent = 'Could not save — try again.'; return; }
+      if (!client) { status.textContent = 'Could not save the Secondary Contact — try again.'; return; }
       var customerId = card.getAttribute('data-customer-id') || null;
-      function marker() {
-        return client.from('ticket_notes').insert({
-          ticket_id: ticketId, author: staffName(),
-          note: CO_MARKER + JSON.stringify({ name: v.name, email: v.email, phone: v.phone, customer_id: customerId })
-        });
+      if (!customerId) {
+        status.textContent = 'This ticket has no guest account yet, so the Secondary Contact cannot be saved. Save the guest details first, then try again.';
+        return;
       }
-      function saveRow() {
-        /* Match an existing row by email or phone so re-adding updates
-           instead of duplicating; phone-only rows have email null
-           (coowner-phone-only.sql). Any table error falls back to the
-           ticket_notes marker so the backup contact is never lost. */
-        return client.from('guest_co_owners').select('*').eq('customer_id', customerId).then(function (r) {
-          if (r && r.error) return marker();
-          var rows = (r && r.data) || [];
-          var match = rows.filter(function (o) { return coOwnerKey(o) === coOwnerKey(v); })[0];
-          var row = { customer_id: customerId, ticket_id: ticketId, name: v.name, email: v.email, phone: v.phone };
-          var p = match
-            ? client.from('guest_co_owners').update(row).eq('id', match.id)
-            : client.from('guest_co_owners').insert(row);
-          return p.then(function (r2) { return (r2 && r2.error) ? marker() : r2; }).catch(marker);
-        }).catch(marker);
-      }
-      /* Dual-write: marker always (list merges it, so the person can
-         never vanish), table row too for sign-in access. Success only
-         if at least one path truly saved. */
-      var tableP = customerId ? saveRow().then(function (r) { return !(r && r.error); }).catch(function () { return false; })
-                              : Promise.resolve(false);
-      var markerP = marker().then(function (r) { return !(r && r.error); }).catch(function () { return false; });
-      Promise.all([tableP, markerP]).then(function (res) {
-        if (!res[0] && !res[1]) { status.textContent = 'Could not save — try again.'; return; }
-        /* Show immediately, then reload merged list. */
-        var box = card.querySelector('#atrg-coowners');
-        if (box && box.textContent.indexOf(v.name) === -1) {
-          renderCoOwners(card, [{ name: v.name, email: v.email, phone: v.phone }],
-            (box.querySelector('strong') || {}).textContent || 'Primary guest');
-        }
-        status.textContent = v.kind === 'signin'
-          ? v.name + ' added as co-owner. They sign in with ' + v.email + ' to see this account and ticket.'
-          : v.name + ' added as a backup contact at ' + v.phone + '. Phone-only, so no sign-in — add an email later if they need access.';
-        card.querySelector('#atrg-co-name').value = ''; card.querySelector('#atrg-co-email').value = ''; card.querySelector('#atrg-co-phone').value = '';
-        var form = card.querySelector('#atrg-co-form'); if (form) form.hidden = true;
-        loadCoOwners(client, ticketId, card);
-      }).catch(function () { status.textContent = 'Could not save — try again.'; });
+      function fail() { status.textContent = 'Could not save the Secondary Contact — nothing was saved. Try again.'; }
+      client.from('guest_co_owners').select('*').eq('customer_id', customerId).then(function (r) {
+        if (r && r.error) { fail(); return; }
+        var rows = (r && r.data) || [];
+        var match = rows.filter(function (o) {
+          return (editId && o.id === editId) || coOwnerKey(o) === coOwnerKey(v) ||
+                 (editKey && coOwnerKey(o) === editKey);
+        })[0];
+        var row = { customer_id: customerId, ticket_id: ticketId, name: v.name, email: v.email, phone: v.phone };
+        var write = match
+          ? client.from('guest_co_owners').update(row).eq('id', match.id).select('*')
+          : client.from('guest_co_owners').insert(row).select('*');
+        write.then(function (r2) {
+          var saved = r2 && !r2.error && r2.data && r2.data[0];
+          if (!saved || !saved.id) { fail(); return; }
+          client.from('guest_co_owners').select('*').eq('id', saved.id).maybeSingle().then(function (r3) {
+            var back = r3 && !r3.error && r3.data;
+            if (!back || back.name !== v.name) { fail(); return; }
+            /* Legacy marker kept in step only after the row is proven;
+               an old key is retired so an edit never duplicates. */
+            var notes = [];
+            if (editKey && editKey !== coOwnerKey(v)) {
+              notes.push(client.from('ticket_notes').insert({ ticket_id: ticketId, author: staffName(), note: CO_OFF + editKey }));
+            }
+            notes.push(client.from('ticket_notes').insert({
+              ticket_id: ticketId, author: staffName(),
+              note: CO_MARKER + JSON.stringify({ name: v.name, email: v.email, phone: v.phone, customer_id: customerId })
+            }));
+            Promise.all(notes.map(function (p) { return p.then(function () {}, function () {}); })).then(function () {
+              status.textContent = v.email
+                ? v.name + ' saved as Secondary Contact. They sign in with ' + v.email + ' to see this account and ticket.'
+                : v.name + ' saved as Secondary Contact at ' + v.phone + '. Phone only, so no sign-in — add an email later if they need access.';
+              resetCoForm(card);
+              var form = card.querySelector('#atrg-co-form'); if (form) form.hidden = true;
+              var openBtn = card.querySelector('#atrg-co-open');
+              if (openBtn) openBtn.setAttribute('aria-expanded', 'false');
+              loadCoOwners(client, ticketId, card);
+            });
+          }).catch(fail);
+        }).catch(fail);
+      }).catch(fail);
     });
   }
   function removeCoOwner(card, btn) {
@@ -646,22 +716,41 @@
     var customerId = card.getAttribute('data-customer-id') || null;
     var key = btn.getAttribute('data-co-remove') || '';
     var rowId = btn.getAttribute('data-co-id') || '';
-    var email = btn.getAttribute('data-co-email') || '';
-    var phone = btn.getAttribute('data-co-phone') || '';
+    var name = btn.getAttribute('data-co-name') || 'this Secondary Contact';
     var status = card.querySelector('#atrg-co-status');
+    if (typeof confirm === 'function' &&
+        !confirm('Remove ' + name + ' as Secondary Contact? They will lose access to this account and ticket.')) return;
     status.textContent = 'Removing…';
     withClient(function (client) {
-      if (!client) { status.textContent = 'Could not remove — try again.'; return; }
-      function marker() {
-        return client.from('ticket_notes').insert({ ticket_id: ticketId, author: staffName(), note: CO_OFF + key });
+      if (!client) { status.textContent = 'Could not remove the Secondary Contact — try again.'; return; }
+      function fail() { status.textContent = 'Could not remove the Secondary Contact — nothing was removed. Try again.'; }
+      function done() {
+        client.from('ticket_notes').insert({ ticket_id: ticketId, author: staffName(), note: CO_OFF + key })
+          .then(function () {}, function () {})
+          .then(function () {
+            status.textContent = name + ' removed as Secondary Contact.';
+            loadCoOwners(client, ticketId, card);
+          });
       }
-      var del = null;
-      if (customerId && rowId) del = client.from('guest_co_owners').delete().eq('id', rowId);
-      else if (customerId && email) del = client.from('guest_co_owners').delete().eq('customer_id', customerId).ilike('email', email);
-      else if (customerId && phone) del = client.from('guest_co_owners').delete().eq('customer_id', customerId).eq('phone', phone);
-      var p = del ? del.then(function () { return marker(); }).catch(marker) : marker();
-      p.then(function () { status.textContent = 'Backup contact removed.'; loadCoOwners(client, ticketId, card); })
-       .catch(function () { status.textContent = 'Could not remove — try again.'; });
+      if (!rowId) {
+        /* Legacy marker-only person: the OFF marker is the record, and
+           it must come back before success is claimed. */
+        client.from('ticket_notes').insert({ ticket_id: ticketId, author: staffName(), note: CO_OFF + key }).select('*')
+          .then(function (r) {
+            if (r && !r.error && r.data && r.data[0]) {
+              status.textContent = name + ' removed as Secondary Contact.';
+              loadCoOwners(client, ticketId, card);
+            } else fail();
+          }).catch(fail);
+        return;
+      }
+      client.from('guest_co_owners').delete().eq('id', rowId).select('*').then(function (r) {
+        if (!r || r.error || !r.data || !r.data.length) { fail(); return; }
+        client.from('guest_co_owners').select('id').eq('id', rowId).then(function (r2) {
+          if (r2 && !r2.error && r2.data && r2.data.length === 0) done();
+          else fail();
+        }).catch(fail);
+      }).catch(fail);
     });
   }
 
@@ -684,7 +773,7 @@
       '.atrg-notify-toggle{display:flex;gap:.6rem;align-items:center;font-weight:600;min-height:44px}' +
       '.atrg-call-dropdown{margin:.8rem 0;padding:.4rem .8rem;border:1px solid var(--line,#c9e6df);border-radius:12px}' +
       '.atrg-call-dropdown summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}' +
-      '.atrg-second-contact{margin:.1rem 0 .9rem}.atrg-second-row{margin:.3rem 0}.atrg-co-form{margin-top:.6rem}';
+      '.atrg-owner-list{margin:.1rem 0 .9rem}.atrg-owner-list-head{margin:.6rem 0 .3rem}.atrg-person-row{margin:.3rem 0;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;min-height:44px}.atrg-person-row .portal-btn{min-height:44px}.atrg-co-form{margin-top:.6rem}';
     document.head.appendChild(style);
     var wrap = document.createElement('span');
     wrap.className = 'atrg-notify-wrap';
