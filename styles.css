@@ -5001,3 +5001,13 @@ body::before{contain:strict}
 @media (min-width:921px) and (hover:none){
   .header .nav-desktop .nav-link:hover,.header .brand:hover,.header .theme-toggle:hover,.header .cart-bag-btn:hover,.header .site-search-btn:hover,.header .account-btn:hover,.header .acct-glance-toggle:hover{transform:none}
 }
+
+/* V176_209_INVESTOR_STORE_WALKTHROUGH_2026_12_22 */
+.investor-store{max-width:960px;margin:0 auto 2rem;text-align:center}
+.investor-store-title{font-size:clamp(1.5rem,4vw,2.25rem);margin:0 0 .75rem}
+.investor-store-copy{color:var(--ink-soft);font-size:1.05rem;max-width:720px;margin:0 auto 1.25rem}
+.investor-store-video,.investor-store-render{margin:0 auto 1.25rem}
+.investor-store-video video,.investor-store-render img{width:100%;height:auto;display:block;border-radius:var(--radius-md,16px);border:2px solid var(--line,#d7e3f2);background:#0b1f3a}
+.investor-store-video figcaption,.investor-store-render figcaption{margin-top:.6rem;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:center}
+.investor-store-render a{display:block;touch-action:manipulation}
+@media (max-width:640px){.investor-store-copy{font-size:1rem}}
