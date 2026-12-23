@@ -313,7 +313,7 @@
                 <a class="btn btn-outline btn-lg" href="#contact" data-page="contact"><i class="fas fa-gift"></i> Gift Cards</a>
               </div>
               <div class="hero-photo holiday-photo">
-                <img decoding="async" id="holiday-img" src="images/holiday-services.webp" alt="Wrapped gifts &mdash; a laptop with a blue ribbon and a phone-size gift with an orange ribbon &mdash; with a blank gift card, under string lights" loading="eager" />
+                <img decoding="async" id="holiday-img" src="images/christmas-card-gemma-milo.webp" alt="Austin as Santa Claus on a sleigh pulled by Gemma and Milo, Merry Christmas card" loading="eager" />
                 <p class="holiday-photo-text" id="holiday-photo-text">Happy Holidays from all of us at Austin&rsquo;s Tech Repair Group</p>
               </div>
             </div>
@@ -433,7 +433,7 @@
               { when: function () { return between(now, plus(tg, 1), day(y, 11, 25)); },
                 eyebrow: 'Christmas', headline: 'Services they&rsquo;ll love.',
                 sub: 'Repairs and one-on-ones &mdash; a perfect match this holiday season. Closed Christmas Day &mdash; book before or after and we will be there.',
-                img: 'images/holiday-services.webp', alt: 'Wrapped gifts &mdash; a laptop with a blue ribbon and a phone-size gift with an orange ribbon &mdash; with a blank gift card, under string lights', ctas: GIFT },
+                img: 'images/christmas-card-gemma-milo.webp', alt: 'Austin as Santa Claus on a sleigh pulled by Gemma and Milo, Merry Christmas card', ctas: GIFT },
               { when: function () { return between(now, day(y, 11, 26), day(y, 11, 31)) || (now.getMonth() === 0 && now.getDate() === 1); },
                 eyebrow: 'New Year&rsquo;s', headline: 'Broke your phone ringing in the New Year?',
                 sub: 'Partied a little too hard? We got you. We come to you and fix it at your door. Closed New Year&rsquo;s Day &mdash; book before or after and we will be there.',
@@ -463,7 +463,7 @@
               img.setAttribute('src', h.img);
               img.setAttribute('alt', h.alt.replace(/&mdash;/g, '\u2014').replace(/&rsquo;/g, '\u2019'));
               var photoText = document.getElementById('holiday-photo-text');
-              if (photoText) { photoText.hidden = h.img !== 'images/holiday-services.webp'; }
+              if (photoText) { photoText.hidden = h.img !== 'images/christmas-card-gemma-milo.webp'; }
               var box = document.getElementById('holiday-ctas');
               var html = '';
               for (var i = 0; i < h.ctas.length; i++) {
