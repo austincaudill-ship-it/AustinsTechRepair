@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-215" />
+  <link rel="stylesheet" href="portal.css?v=176-218" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
@@ -341,7 +341,7 @@
         </button>
         <div class="portal-nav-group">Associates</div>
         <!-- V176_17_LINKS_MOVE_2026_11_22 (Austin, Nov 20, 2026): the Links panel is gone — Zoho Mail gets its own button in Associates, directly above Team Chat. A plain link-out (class portal-tab-link, NOT portal-tab, so initTabs never binds it as a panel tab), same pattern as the Financials Square anchor. Mail lives in Zoho, never in the portal. V176_140_ZOHO_LEAVE_CONFIRM_2026_12_15 (Austin, Dec 15, 2026): tapping Zoho Mail first asks Are you sure you want to leave the portal? Yes opens Zoho, Cancel stays. -->
-        <a class="portal-tab-link" id="portal-tab-zohomail" href="https://mail.zoho.com/" target="_blank" rel="noopener"><i class="fas fa-envelope"></i> Zoho Mail</a>
+        <button class="portal-tab" id="portal-tab-zohomail" type="button" role="tab" data-tab="zohomail"><i class="fas fa-envelope"></i> Zoho Email</button>
         <!-- TEAMCHAT_2026_11_03 (Austin, Nov 3, 2026): "build the internal team chat in associates action button." An internal Team Chat Action Button, first in the Associates group (the roster button that originally sat above it moved to Admin in the TEAMCHAT_CHANNELS_2026_11_03 build) — the office channel where Alfred, Pepper and the associates talk inside the portal, never on a personal account. Panel: portal-panel-teamchat, loader loadTeamChat in portal.js (same LOADERS wiring as Payroll); messages live in public.team_messages (see team-chat.sql in this build folder). -->
         <button class="portal-tab" id="portal-tab-teamchat" type="button" role="tab" data-tab="teamchat">
           <i class="fas fa-comments"></i> Team Chat
@@ -1019,6 +1019,20 @@
       </div>
 
       <!-- SETUP — PORTAL_SETUP_2026_11_04 (Austin, Nov 4, 2026): "Printers needs to be in admin like a button that says set up or something where we can add new action buttons and set up our printers and iPads etc — our internal tech set up button." / "That way I don't have to ask you to make them every time, and we get a template for what we want inside the button." / "I want the portal fully customizable." First piece of that: this Setup panel in the Admin group. Custom action buttons (CUSTOM_ACTION_BUTTONS_2026_11_04) are real sidebar action buttons built from templates (links / info / checklist) and placed in any sidebar group; printers & devices are the shop's internal tech registry, and the test prints live in this panel, under Printers & devices. Everything lives in public.portal_setup_items (portal-setup-items.sql) — one row per item, with a template, a location, and a config, so new templates and new places to show them can be added later without another build. Panel logic: loadSetup in portal.js. -->
+      <div class="portal-panel" id="portal-panel-zohomail" role="tabpanel" hidden>
+        <div class="portal-panel-head"><h2 class="portal-h2">Zoho Email</h2></div>
+        <p class="portal-muted portal-small">Automated email controller. Status emails and broadcasts go out from no-reply, replies come to service. <a href="https://mail.zoho.com/" target="_blank" rel="noopener">Open Zoho Mail</a></p>
+        <div class="portal-card"><p class="portal-card-title">Status Email Controller</p><p class="portal-card-meta">Ticket status changes email the guest automatically from no-reply through the status-update system. Ticket created, estimate, and invoice emails run through ticket-email the same way.</p></div>
+        <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Send Email</h3></div>
+        <p class="portal-muted portal-small">Send from the automated no-reply address, replies go to service. Staff only.</p>
+        <div class="portal-field"><label for="bc-subject">Subject</label><input type="text" id="bc-subject" value="Merry Christmas from Austin's Tech Repair Group" /></div>
+        <div class="portal-field"><label for="bc-body">Message</label><textarea id="bc-body" rows="5">Merry Christmas, Happy Holidays from all of us at Austin's Tech Repair Group. Hope you enjoy your time with your family. We are closed Christmas Day and back December 26.</textarea></div>
+        <div class="portal-field"><label for="bc-image">Image Link</label><input type="text" id="bc-image" value="https://austinstechrepairgroup.com/images/christmas-card-gemma-milo.webp" /></div>
+        <div class="portal-field"><label for="bc-audience">Audience</label><select id="bc-audience"><option value="all-guests">Whole Guest List</option></select></div>
+        <div id="bc-preview" class="portal-card"></div>
+        <p class="portal-muted portal-small" id="bc-msg"></p>
+        <button class="portal-btn portal-btn-primary" type="button" id="bc-send">Preview And Confirm Count</button>
+      </div>
       <div class="portal-panel" id="portal-panel-setup" role="tabpanel" hidden>
         <div class="portal-panel-head">
           <h2 class="portal-h2">Setup</h2>
@@ -1027,7 +1041,7 @@
         <p class="portal-error" id="portal-setup-db-note" hidden>Setup needs the database step first &mdash; the setup table is not in place yet, so nothing here can save. Everything else in the portal works as normal.</p>
 
         <!-- CUSTOM_ACTION_BUTTONS_2026_11_04 (Austin, Nov 4, 2026): "No that's not what I meant." The old Custom buttons were mere link cards appended to the Links grid. These are custom ACTION buttons — real sidebar buttons like Check-In, created here: Austin names the button, picks its icon, picks which sidebar GROUP it lives in (Guest / Parts & Tools / Associates / Admin / Financials), picks who can see it, and fills the panel it opens from a TEMPLATE (links / info / checklist). Same portal_setup_items table, extended — see custom-action-buttons.sql in this build folder and the CUSTOM_ACTION_BUTTONS block in portal.js. -->
-        <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Button Names</h3></div>
+                <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Button Names</h3></div>
         <p class="portal-muted portal-small">Rename action buttons, like My Open Tickets. Admin and above only; machinery never keys on the name.</p>
         <div id="portal-setup-navlabels"></div><p class="portal-muted portal-small" id="portal-setup-navlabel-msg"></p>
         <div class="portal-panel-head portal-subhead">
@@ -2726,7 +2740,7 @@
   <!-- V176_113_HELD_DEFECTS_2026_12_08: cache-bust bumped to v=176-113 for the verified-membership drawer read, itemized staff estimate email, and staff-recorded verbal-yes build in portal.js; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_114_NO_TAX_ON_PARTS_2026_12_08: cache-bust bumped to v=176-114 so the parts-are-never-taxed build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
   <!-- V176_115_PAID_VIA_SUPPLIER_2026_12_09: cache-bust bumped to v=176-115 so the paid-via-supplier build in portal.js reaches browsers holding the cached portal.js copy; portal.css unchanged, so its v=176-110 reference stays. -->
-  <script src="portal.js?v=176-215"></script>
+  <script src="portal.js?v=176-218"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
   <script src="portal-notifications.js?v=176-215"></script>
   <script>
