@@ -2066,6 +2066,7 @@ function showLogin(errorMsg) {
 
   /* ================= TABS ================= */
   var LOADERS = {
+    work: loadWork, /* V176_228_UNIFIED_WORK_2026_12_24 */
     tickets: loadTickets, estimates: loadEstimates, invoices: loadInvoices, applications: loadApplications, investors: loadInvestors,
     feedback: loadFeedback, customers: loadCustomers, members: loadAtrOneMembers, inventory: loadInventory,
     documents: loadDocumentsTab, records: loadRecordsTab, financials: loadFinancials,
@@ -2596,7 +2597,7 @@ function showLogin(errorMsg) {
     var qaBtn = name === 'home' ? $('portal-hub-home-btn') : ((name === 'checkin' || name === 'estimate') ? $('portal-hub-new-btn') : null);
     ['portal-hub-home-btn', 'portal-hub-new-btn'].forEach(function (id) { var b = $(id); if (b) b.classList.toggle('qa-active', b === qaBtn); });
     /* PASS10_2026_11_04: 'tracking' (the Live Tracking panel) hides and shows with the rest too */
-    ['tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'crm', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'zohomail', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual', 'payment'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
+    ['work', 'tickets', 'estimates', 'invoices', 'applications', 'investors', 'feedback', 'customers', 'leads', 'crm', 'members', 'atrone', 'inventory', 'timeclock', 'square', 'checkin', 'requests', 'vehicle', 'incident', 'activity', 'prices', 'tracking', 'documents', 'records', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'mileage', 'businesscard', 'suppliers', 'shippers', /* V176_17_LINKS_MOVE_2026_11_22: the Suppliers and Shippers panels hide and show with the rest too */ 'teamchat', 'zohomail', 'guestchat', 'associateaccounts', 'warranty', 'setup', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'home', 'virtual', 'payment'].forEach(function (n) { /* PORTAL_MILEAGE_2026_11_02: the Mileage panel hides and shows with the rest; PAYROLL_SPLIT_2026_11_03: 'payroll' hides and shows with the rest too; TEAMCHAT_2026_11_03: 'teamchat' hides and shows with the rest too; ASSOCIATE_ACCOUNTS_2026_11_03: 'associateaccounts' hides and shows with the rest too (it absorbed ACCOUNT_CONTROLS_2026_11_03's 'accountcontrols' and the roster's 'associates'); WARRANTY_PORTAL_2026_11_03: 'warranty' hides and shows with the rest too; PORTAL_SETUP_2026_11_04: 'setup' hides and shows with the rest too; PORTAL_HOME_2026_11_09: 'home' hides and shows with the rest too; LEADS_2026_11_15: 'leads' hides and shows with the rest too; QR_FIX_PASS_2026_11_05: 'scanin' is GONE from this list — the scanner is a popup now, there is no scanin panel to hide or show. V176_33_ATRONE_GUEST_2026_11_23: 'atrone' hides and shows with the rest too; 'estimate' and 'scanin' have no panels and stay out (the estimate form is the checkin panel; Scan In is a popup). */
       $('portal-panel-' + n).hidden = n !== name;
     });
     closeDrawer();
@@ -2624,7 +2625,8 @@ function showLogin(errorMsg) {
      * V176_35_CAB_PASSCODE_2026_11_24: custom Admin-and-up buttons
      * run the same gate from showCustomPanel. */
     if (GATE_PANELS[name]) { gatePanelOpen(name); portalNavRecord(name, opts); return; }
-    if (!state.loaded[name] && LOADERS[name]) LOADERS[name](false);
+    if (name === 'work') loadWork(true); /* V176_228: Work re-reads leads, estimates and services on every open so the one list is never stale */
+    else if (!state.loaded[name] && LOADERS[name]) LOADERS[name](false);
     portalNavRecord(name, opts);
   }
 
@@ -4330,6 +4332,299 @@ function showLogin(errorMsg) {
       t.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
+
+
+  /* ================= V176_228_UNIFIED_WORK_2026_12_24 =================
+   * Austin, Dec 24, 2026: "estimates leads services they all need to
+   * flow in together and then like filtered cause I just need to be
+   * able to see everything all in one place."
+   * One Work list over the SAME three tables the separate panels
+   * read (leads, estimates, tickets), same limits and ordering,
+   * type-labeled rows, clean filtering like v176.226 (search top,
+   * Sort, one Filter button/sheet, type chips with counts, status
+   * filter, active chips with Clear All). Tap a row and the real
+   * record opens: service -> openTicket, estimate -> openEstimate
+   * (the global delegation already owns both attributes), lead ->
+   * the Leads panel scrolled to that lead's card. Accepted
+   * estimates are excluded exactly like the Estimates list default:
+   * their ticket is the Service row, so nothing shows twice. No
+   * fake rows; amounts only where the record carries one
+   * (estimate_amount). The separate panels are untouched. */
+  /* V176_228_WORK_START */
+  var workAllItems = [];
+  var workTypeFilter = 'all';
+  var workStatusFilter = 'all';
+  var workSearchTerm = '';
+  var workSortBy = 'newest';
+  var workWired = false;
+  var workLoadNote = '';
+  var V176_228_TYPE_LABEL = { lead: 'Lead', estimate: 'Estimate', service: 'Service' };
+  var V176_228_TYPE_ORDER = { lead: 0, estimate: 1, service: 2 };
+
+  function v176228WorkItem(type, r) {
+    var item = { type: type, id: r.id, date: r.created_at || '', amount: null, appointment: '', phone: '', email: '', issue: '', title: '', guest: '', status: '' };
+    if (type === 'lead') {
+      item.guest = trim(r.name) || 'Lead';
+      item.title = trim(r.need) || 'Lead';
+      item.issue = trim(r.notes);
+      item.status = leadStatusOf(r);
+      item.phone = trim(r.phone);
+    } else if (type === 'estimate') {
+      item.guest = trim(r.name) || 'No name given';
+      if (r.audience === 'business' && trim(r.contact_name)) item.guest += ' · ' + trim(r.contact_name);
+      item.title = estimateDeviceLabel(r);
+      item.issue = trim(r.issue);
+      item.status = v176_170EstimateStatusLabel(r);
+      item.phone = trim(r.phone);
+      item.email = trim(r.email);
+      if (r.estimate_amount !== null && r.estimate_amount !== undefined && r.estimate_amount !== '' && !isNaN(Number(r.estimate_amount))) {
+        item.amount = Number(estFloorAmt(r.estimate_amount, r.issue));
+      }
+    } else {
+      item.guest = trim(r.customer_name) || 'No name given';
+      item.title = ticketTitle(r);
+      item.issue = trim(String(r.issue || '').replace(/^\[SERVICE\] /, ''));
+      if (item.issue === item.title) item.issue = '';
+      item.status = trim(r.status);
+      item.phone = trim(r.customer_phone);
+      item.email = trim(r.customer_email);
+      item.appointment = r.appointment_at || '';
+      item.code = shortCode(r);
+      item.device = deviceLabel(r);
+    }
+    item.blob = [V176_228_TYPE_LABEL[type], item.guest, item.title, item.issue, item.status, item.phone, item.email, item.code || '', item.device || '']
+      .join(' ').toLowerCase();
+    return item;
+  }
+
+  function v176228WorkView(items, opts) {
+    var o = opts || {};
+    var q = String(o.search || '').trim().toLowerCase();
+    var digits = q.replace(/\D/g, '');
+    var view = (items || []).filter(function (it) {
+      if (o.type && o.type !== 'all' && it.type !== o.type) return false;
+      if (o.status && o.status !== 'all' && it.status !== o.status) return false;
+      if (!q) return true;
+      if (it.blob.indexOf(q) !== -1) return true;
+      if (digits && !/[a-z]/.test(q) && String(it.phone || '').replace(/\D/g, '').indexOf(digits) !== -1) return true;
+      return false;
+    });
+    var byDateDesc = function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); };
+    if (o.sort === 'oldest') view.sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); });
+    else if (o.sort === 'name') view.sort(function (a, b) { return String(a.guest).localeCompare(String(b.guest)) || byDateDesc(a, b); });
+    else if (o.sort === 'status') view.sort(function (a, b) { return String(a.status).localeCompare(String(b.status)) || byDateDesc(a, b); });
+    else if (o.sort === 'flow') view.sort(function (a, b) { return (V176_228_TYPE_ORDER[a.type] - V176_228_TYPE_ORDER[b.type]) || byDateDesc(a, b); });
+    else view.sort(byDateDesc);
+    return view;
+  }
+
+  function v176228WorkCounts(items) {
+    var c = { all: (items || []).length, lead: 0, estimate: 0, service: 0 };
+    (items || []).forEach(function (it) { if (c[it.type] !== undefined) c[it.type]++; });
+    return c;
+  }
+
+  function v176228WorkCard(it) {
+    var attr = it.type === 'service' ? ' data-view-ticket="' + esc(it.id) + '"'
+      : it.type === 'estimate' ? ' data-view-estimate="' + esc(it.id) + '"'
+      : ' data-work-lead="' + esc(it.id) + '"';
+    var phoneHtml = it.phone ? ' · <a href="tel:' + esc(v176_208PhoneE164(it.phone)) + '">' + esc(it.phone) + '</a>' : '';
+    var amt = it.amount !== null && it.amount !== undefined
+      ? '<p class="portal-card-meta"><span class="work-amount">Estimate: ' + esc(estimateMoney(it.amount)) + '</span></p>' : '';
+    var appt = it.appointment ? '<p class="portal-card-meta"><i class="fas fa-calendar-check"></i> Appointment: ' + esc(fmtDateTime(it.appointment)) + '</p>' : '';
+    return '<article class="portal-card"' + attr + ' style="cursor:pointer">' +
+      '<div class="portal-card-top"><p class="portal-card-title">' + esc(it.title) + '</p>' +
+      '<span class="portal-card-topright"><span class="work-type work-type-' + it.type + '">' + V176_228_TYPE_LABEL[it.type] + '</span>' + badge(it.status) + '</span></div>' +
+      '<p class="portal-card-meta"><i class="fas fa-user"></i> ' + esc(it.guest) + phoneHtml + '</p>' +
+      (it.email ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(it.email) + '</p>' : '') +
+      amt + appt +
+      (it.issue ? '<p class="portal-card-issue">' + esc(it.issue) + '</p>' : '') +
+      '<p class="portal-card-meta">' + (it.type === 'lead' ? 'First heard from ' : 'Received ') + esc(fmtDateTime(it.date)) + '</p>' +
+      '</article>';
+  }
+
+  function v176228PaintWorkChrome() {
+    var counts = v176228WorkCounts(workAllItems);
+    ['all', 'lead', 'estimate', 'service'].forEach(function (k) {
+      var el = document.querySelector('[data-work-count="' + k + '"]');
+      if (el) el.textContent = counts[k] ? String(counts[k]) : '';
+    });
+    document.querySelectorAll('[data-work-type]').forEach(function (b) {
+      var on = b.getAttribute('data-work-type') === workTypeFilter;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var sel = $('portal-work-status');
+    if (sel) {
+      var seen = {}, statuses = [];
+      workAllItems.forEach(function (it) {
+        if (workTypeFilter !== 'all' && it.type !== workTypeFilter) return;
+        if (it.status && !seen[it.status]) { seen[it.status] = 1; statuses.push(it.status); }
+      });
+      statuses.sort();
+      if (workStatusFilter !== 'all' && statuses.indexOf(workStatusFilter) === -1) workStatusFilter = 'all';
+      sel.innerHTML = '<option value="all">All Statuses</option>' + statuses.map(function (s) {
+        return '<option value="' + esc(s) + '"' + (s === workStatusFilter ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('');
+      sel.value = workStatusFilter;
+    }
+    var sort = $('portal-work-sort');
+    if (sort && sort.value !== workSortBy) sort.value = workSortBy;
+    var chips = [];
+    if (workTypeFilter !== 'all') chips.push({ k: 'type', label: 'Type: ' + V176_228_TYPE_LABEL[workTypeFilter] + 's' });
+    if (workStatusFilter !== 'all') chips.push({ k: 'status', label: 'Category: ' + workStatusFilter });
+    if (String(workSearchTerm).trim()) chips.push({ k: 'search', label: 'Search: ' + String(workSearchTerm).trim() });
+    if (workSortBy !== 'newest') {
+      var s2 = $('portal-work-sort');
+      chips.push({ k: 'sort', label: 'Sort: ' + (s2 && s2.selectedOptions && s2.selectedOptions[0] ? s2.selectedOptions[0].textContent : workSortBy) });
+    }
+    var badgeEl = $('portal-work-filter-badge');
+    var n = chips.filter(function (c) { return c.k === 'type' || c.k === 'status'; }).length;
+    if (badgeEl) { badgeEl.hidden = !n; badgeEl.textContent = n ? String(n) : ''; }
+    var box = $('portal-work-active-chips');
+    if (box) {
+      box.innerHTML = chips.map(function (c) {
+        return '<span class="atr-chip">' + esc(c.label) + '<button type="button" data-work-chip-clear="' + c.k + '" aria-label="Clear ' + esc(c.label) + '">&times;</button></span>';
+      }).join('') + (chips.length ? '<button type="button" class="atr-clear-all" data-work-chip-clear="all">Clear All &times;</button>' : '');
+    }
+  }
+
+  function renderWork() {
+    var list = $('portal-work-list');
+    if (!list) return;
+    v176228PaintWorkChrome();
+    setCount('portal-count-work', workAllItems.length);
+    var view = v176228WorkView(workAllItems, { type: workTypeFilter, status: workStatusFilter, search: workSearchTerm, sort: workSortBy });
+    if (!view.length) {
+      emptyState(list, workAllItems.length
+        ? 'Nothing in Work matches that filter. Clear All to see leads, estimates and services together.'
+        : 'No leads, estimates or services yet. New work will show up here in one list.');
+      return;
+    }
+    list.innerHTML = (workLoadNote ? '<p class="portal-muted portal-small">' + esc(workLoadNote) + '</p>' : '') +
+      view.map(v176228WorkCard).join('');
+  }
+
+  function v176228ClearWorkFilter(k) {
+    if (k === 'all' || k === 'type') workTypeFilter = 'all';
+    if (k === 'all' || k === 'status') workStatusFilter = 'all';
+    if (k === 'all' || k === 'search') {
+      workSearchTerm = '';
+      var inp = $('portal-work-search'); if (inp) inp.value = '';
+      var clr = $('portal-work-search-clear'); if (clr) clr.hidden = true;
+    }
+    if (k === 'all' || k === 'sort') workSortBy = 'newest';
+    renderWork();
+  }
+
+  function v176228OpenLead(id) {
+    activateTab('leads');
+    var tries = 0;
+    var find = function () {
+      var sel = $('portal-lead-status-' + id);
+      var card = sel && sel.closest ? sel.closest('.portal-card') : null;
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.style.outline = '3px solid #F2603C';
+        setTimeout(function () { card.style.outline = ''; }, 2500);
+        return;
+      }
+      if (++tries < 20) setTimeout(find, 250);
+    };
+    setTimeout(find, 60);
+  }
+
+  function v176228WireWork() {
+    if (workWired) return;
+    var list = $('portal-work-list');
+    if (!list) return;
+    workWired = true;
+    var inp = $('portal-work-search'), clr = $('portal-work-search-clear');
+    if (inp) inp.addEventListener('input', function () {
+      workSearchTerm = inp.value;
+      if (clr) clr.hidden = !inp.value;
+      renderWork();
+    });
+    if (clr) clr.addEventListener('click', function () {
+      if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+      workSearchTerm = ''; clr.hidden = true; renderWork();
+    });
+    var sort = $('portal-work-sort');
+    if (sort) sort.addEventListener('change', function () { workSortBy = sort.value; renderWork(); });
+    var btn = $('portal-work-filter-btn'), sheet = $('portal-work-filter-sheet');
+    if (btn && sheet) btn.addEventListener('click', function () {
+      sheet.hidden = !sheet.hidden;
+      btn.setAttribute('aria-expanded', sheet.hidden ? 'false' : 'true');
+    });
+    document.querySelectorAll('[data-work-type]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        workTypeFilter = b.getAttribute('data-work-type') || 'all';
+        renderWork();
+      });
+    });
+    var sel = $('portal-work-status');
+    if (sel) sel.addEventListener('change', function () { workStatusFilter = sel.value; renderWork(); });
+    var chips = $('portal-work-active-chips');
+    if (chips) chips.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-work-chip-clear]') : null;
+      if (t) v176228ClearWorkFilter(t.getAttribute('data-work-chip-clear'));
+    });
+    list.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('a[href^="tel:"]')) return;
+      var t = e.target && e.target.closest ? e.target.closest('[data-work-lead]') : null;
+      if (t) v176228OpenLead(t.getAttribute('data-work-lead'));
+      /* service and estimate rows ride the global delegation:
+         data-view-ticket -> openTicket, data-view-estimate -> openEstimate */
+    });
+  }
+
+  function loadWork(force) {
+    var list = $('portal-work-list');
+    if (!list) return;
+    v176228WireWork();
+    if (!workAllItems.length) list.innerHTML = '<p class="portal-muted">Loading work&hellip;</p>';
+    withClient(function (client) {
+      if (!client) { listError(list, 'work'); return; }
+      function ticketsQuery(useJobDate) {
+        var q = client.from('tickets').select('*');
+        if (useJobDate) q = q.order('job_date', { ascending: false });
+        return q.order('created_at', { ascending: false }).limit(200);
+      }
+      var leadsP = client.from('leads').select('*').order('created_at', { ascending: false }).limit(200);
+      var estP = client.from('estimates').select('*').neq('status', 'Accepted').order('created_at', { ascending: false }).limit(200);
+      var tickP = ticketsQuery(true).then(function (res) {
+        if (res && res.error) return ticketsQuery(false);
+        return res;
+      });
+      Promise.all([
+        Promise.resolve(leadsP).catch(function () { return { error: true, data: [] }; }),
+        Promise.resolve(estP).catch(function () { return { error: true, data: [] }; }),
+        Promise.resolve(tickP).catch(function () { return { error: true, data: [] }; })
+      ]).then(function (rs) {
+        var leads = (!rs[0].error && rs[0].data) || [];
+        var ests = (!rs[1].error && rs[1].data) || [];
+        var ticks = (!rs[2].error && rs[2].data) || [];
+        var failed = [];
+        if (rs[0].error) failed.push('leads');
+        if (rs[1].error) failed.push('estimates');
+        if (rs[2].error) failed.push('services');
+        if (failed.length === 3) { listError(list, 'work'); return; }
+        workLoadNote = failed.length ? 'Could not load ' + failed.join(' and ') + ' just now — showing the rest. Reopen Work to retry.' : '';
+        /* share the fresh rows with the separate panels' caches;
+           their loaders still fetch on open, nothing is skipped */
+        leadRowsCache = leads;
+        estimatesAllRows = ests;
+        estimatesCombinedLeads = leads;
+        queueAllRows = ticks;
+        workAllItems = leads.map(function (r) { return v176228WorkItem('lead', r); })
+          .concat(ests.map(function (r) { return v176228WorkItem('estimate', r); }))
+          .concat(ticks.map(function (r) { return v176228WorkItem('service', r); }));
+        state.loaded.work = true;
+        renderWork();
+      }).catch(function () { listError(list, 'work'); });
+    });
+  }
+  /* V176_228_WORK_END */
 
   /* ---------- Estimates list ---------- */
   var estimatesAllRows = [];
@@ -17167,15 +17462,15 @@ function loadTicketThread(client, ticketId) {
   function v176224Flags(){try{return JSON.parse(localStorage.getItem(V176224_FLAGS_KEY)||'{}')||{};}catch(e){return {};}}
   function v176224SaveFlags(f){try{localStorage.setItem(V176224_FLAGS_KEY,JSON.stringify(f));}catch(e){}}
   function v176224ApplyFlags(){var f=v176224Flags();var b=$('dev-test-banner');var staff=!!(state&&state.profile&&isAdminOrAbove());if(b)b.hidden=!(staff&&f.testMode);if(f.verbose&&window.console)console.log('[ATRG dev flags]',f);return f;}
-  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.227','Cache: atrg-v176-227','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
+  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.228','Cache: atrg-v176-228','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
   function v176224WireDevTools(){
     if(!isAdminOrAbove())return;
     var card=$('dev-tools-card');if(!card||card._dev)return;card._dev=1;
     var f=v176224ApplyFlags();
     var map={'dev-flag-test-mode':'testMode','dev-flag-verbose':'verbose','dev-flag-new-signin':'newSignIn'};
     Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;el.checked=!!f[map[id]];el.addEventListener('change',function(){var cur=v176224Flags();cur[map[id]]=!!el.checked;v176224SaveFlags(cur);v176224ApplyFlags();var m=$('dev-msg');if(m)m.textContent='Flag saved on this device.';});});
-    var v=$('dev-version');if(v)v.textContent='Version: v176.227';
-    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-227';});}else c.textContent='Cache: atrg-v176-227';}
+    var v=$('dev-version');if(v)v.textContent='Version: v176.228';
+    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-228';});}else c.textContent='Cache: atrg-v176-228';}
     var n=$('dev-network');function net(){if(n)n.textContent='Network: '+(navigator.onLine?'Online':'Offline')+((navigator.connection&&navigator.connection.effectiveType)?' ('+navigator.connection.effectiveType+')':'');}net();window.addEventListener('online',net);window.addEventListener('offline',net);
     var r=$('dev-refresh-app');if(r)r.addEventListener('click',function(){r.disabled=true;var m=$('dev-msg');if(m)m.textContent='Refreshing app...';var jobs=[];if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null;}));Promise.all(jobs).catch(function(){}).then(function(){window.location.reload();});});
     var cp=$('dev-copy-diag');if(cp)cp.addEventListener('click',function(){var text=v176224Diag();var m=$('dev-msg');function done(){if(m)m.textContent='Diagnostics copied. No secrets included.';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){if(m)m.textContent=text;});}else if(m)m.textContent=text;});
@@ -29635,7 +29930,7 @@ function loadTicketThread(client, ticketId) {
        Team, Admin, then Home/Search and any custom tabs under More.
        Headings carry no data-drag-id, so drag wiring is untouched. */
     var TRAY_GROUPS = [
-      ['Work', ['leads', 'estimates', 'tickets']],
+      ['Work', ['work', 'leads', 'estimates', 'tickets']], /* V176_228: combined Work first, then the three panels */
       ['Guests', ['customers', 'guestchat', 'members', 'atrone', 'documents', 'warranty', 'virtual']],
       ['Money', ['invoices', 'payment', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'square', 'pay']],
       ['Store & Tools', ['inventory', 'prices', 'guides', 'tracking']],

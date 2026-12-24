@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-227" />
+  <link rel="stylesheet" href="portal.css?v=176-228" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}
@@ -41,6 +41,18 @@
 .atr-clear-all{border:0;background:transparent;color:#d64541;font:inherit;font-weight:600;cursor:pointer;min-height:40px;padding:.4rem .5rem}
 .atr-filter-search input[type=search],.atr-filter-search input[type=text]{min-height:48px;border-radius:999px}
 @media(max-width:640px){.atr-filter-row .atr-sort-wrap{margin-left:0;flex:1}.atr-filter-row select{flex:1}}
+/* V176_228_UNIFIED_WORK_2026_12_24 */
+.work-type{display:inline-flex;align-items:center;min-height:28px;padding:.18rem .65rem;border-radius:999px;font-size:.8rem;font-weight:700;letter-spacing:.02em}
+.work-type-lead{background:#E4EEF9;color:#1050A0}
+.work-type-estimate{background:#FFF1D6;color:#8A5A00}
+.work-type-service{background:#D8F2EF;color:#0b5a4d}
+html[data-theme="dark"] .work-type-lead{background:#173A5E;color:#BFD9F5}
+html[data-theme="dark"] .work-type-estimate{background:#4A3A12;color:#F5DFA8}
+html[data-theme="dark"] .work-type-service{background:#0E3D38;color:#A8E6DC}
+.work-type-row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.2rem 0 .7rem}
+.work-count{font-weight:700;opacity:.75}
+.atr-filter-badge[hidden]{display:none!important}
+.work-amount{font-weight:700}
 </style>
   <!-- PORTAL_APP_2026_11_09 (Austin, Nov 9, 2026): the Associate Hub
        is its own installable app. portal-manifest.json is a
@@ -295,6 +307,10 @@
         <button class="portal-tab" id="portal-tab-home" type="button" role="tab" data-tab="home"><i class="fas fa-house"></i> <span data-nav-label>Home</span></button>
         <div class="portal-nav-group">Guest Services</div>
         <!-- V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar Estimate button is gone — the estimate form lives ONLY in Quick Actions (portal-hub-new-btn opens it directly). The merged v176.30 form itself is untouched. -->
+        <!-- V176_228_UNIFIED_WORK_2026_12_24 (Austin, Dec 24, 2026): Work — Leads, Estimates and Services flow together in one filtered list, everything in one place. Panel: portal-panel-work, loader loadWork in portal.js. The separate Leads, Estimates and Services panels keep working underneath. -->
+        <button class="portal-tab" id="portal-tab-work" type="button" role="tab" data-tab="work">
+          <i class="fas fa-briefcase"></i> <span data-nav-label>Work</span> <span class="portal-count" id="portal-count-work" hidden></span>
+        </button>
         <button class="portal-tab active" id="portal-tab-tickets" type="button" role="tab" data-tab="tickets">
           <i class="fas fa-list-ol"></i> <span data-nav-label>Services</span> <span class="portal-count" id="portal-count-tickets" hidden></span>
         </button>
@@ -727,6 +743,43 @@
       </div>
 
       <!-- TICKETS -->
+      <!-- V176_228_UNIFIED_WORK_2026_12_24 (Austin, Dec 24, 2026): one Work list — Leads, Estimates and Services together, type-labeled, clean filtering like v176.226. Tap a row to open the real lead, estimate or service. Accepted estimates are not listed here: their ticket is the Service row, so nothing shows twice. -->
+      <div class="portal-panel" id="portal-panel-work" role="tabpanel" hidden>
+        <div class="portal-panel-head">
+          <h2 class="portal-h2" data-nav-heading="work">Work</h2>
+        </div>
+        <p class="portal-muted portal-small">Leads, estimates and services together, newest first. Filter by type or status, or search a name, device, or phone. Tap a row to open it.</p>
+        <div class="portal-queue-search atr-filter-search">
+          <input type="search" id="portal-work-search" placeholder="Search work &mdash; name, device, issue, or phone" aria-label="Search Work" autocomplete="off" />
+          <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-work-search-clear" aria-label="Clear The Work Search" hidden>&times;</button>
+        </div>
+        <div class="atr-filter-row" id="portal-work-filter-row">
+          <span class="atr-sort-wrap"><label for="portal-work-sort">Sort</label><select id="portal-work-sort" aria-label="Sort Work">
+            <option value="newest" selected>Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="flow">Flow: Leads, Estimates, Services</option>
+            <option value="name">Guest Name A To Z</option>
+            <option value="status">Status</option>
+          </select></span>
+          <button type="button" class="portal-btn portal-btn-outline atr-filter-btn" id="portal-work-filter-btn" aria-expanded="false" aria-controls="portal-work-filter-sheet">Filter <i class="fas fa-filter" aria-hidden="true"></i><span class="atr-filter-badge" id="portal-work-filter-badge" hidden></span></button>
+        </div>
+        <div class="atr-active-chips" id="portal-work-active-chips" aria-label="Active Work Filters"></div>
+        <div class="atr-filter-sheet" id="portal-work-filter-sheet" hidden>
+          <label>Type</label>
+          <div class="work-type-row" id="portal-work-type-row" role="group" aria-label="Filter Work By Type">
+            <button type="button" class="portal-device-chip on" data-work-type="all" aria-pressed="true">All <span class="work-count" data-work-count="all"></span></button>
+            <button type="button" class="portal-device-chip" data-work-type="lead" aria-pressed="false">Leads <span class="work-count" data-work-count="lead"></span></button>
+            <button type="button" class="portal-device-chip" data-work-type="estimate" aria-pressed="false">Estimates <span class="work-count" data-work-count="estimate"></span></button>
+            <button type="button" class="portal-device-chip" data-work-type="service" aria-pressed="false">Services <span class="work-count" data-work-count="service"></span></button>
+          </div>
+          <label for="portal-work-status">Category: Status</label>
+          <select id="portal-work-status" aria-label="Filter Work By Status">
+            <option value="all">All Statuses</option>
+          </select>
+        </div>
+        <div id="portal-work-list"><p class="portal-muted">Loading work&hellip;</p></div>
+      </div>
+
       <div class="portal-panel" id="portal-panel-tickets" role="tabpanel">
         <div class="portal-panel-head">
           <h2 class="portal-h2" data-nav-heading="tickets">Services</h2>
@@ -2799,9 +2852,9 @@
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
 <!-- V176_90_PORTAL_CACHE_BUST_2026_12_02 (Austin, Dec 2, 2026): cache-bust bumped to v=176-90 so the v176.89 exemption code reaches browsers holding the cached portal.js?v=176-87 copy; no code change. -->
 <!-- V176_221_PORTAL_LOGIN_FIX_2026_12_24 (Austin, Dec 24, 2026): restore portal.js script tag lost/corrupted in v176.220, which left the login form submitting as a bare GET to portal.html? with empty fields. -->
-  <script src="portal.js?v=176-227"></script>
+  <script src="portal.js?v=176-228"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
-  <script src="portal-notifications.js?v=176-227"></script>
+  <script src="portal-notifications.js?v=176-228"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
