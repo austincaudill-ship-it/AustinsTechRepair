@@ -2563,7 +2563,7 @@ function showLogin(errorMsg) {
      * group, the money surfaces) never opens for a tier that may
      * not see it — a remembered tab or a stale click lands on
      * the ticket queue instead. */
-    if (!tabAllowed(name)) name = 'tickets';
+    if (!tabAllowed(name)) name = 'work'; /* V176_229: gated fallback lands on Jobs */
     /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23: ONE Estimate button — the
      * check-in form IS the estimate form now, so Estimate opens this same
      * panel on the form itself. No sheet, no second view. */
@@ -5471,13 +5471,13 @@ function showLogin(errorMsg) {
     var rows=(queueAllRows||[]).filter(function(t){return !ticketIsClosedStatus(t.status);}).slice(0,6);
     if(!rows.length){box.hidden=true;box.innerHTML='';return;}
     box.hidden=false;
-    box.innerHTML='<p class="wq-preview-head">Services</p><div class="wq-preview-grid">'+rows.map(function(t){
+    box.innerHTML='<p class="wq-preview-head">Jobs</p><div class="wq-preview-grid">'+rows.map(function(t){
       return '<button type="button" class="wq-preview-card" data-view-ticket="'+esc(t.id)+'"><span class="wq-preview-guest">'+esc(t.customer_name||'No name given')+'</span><span class="wq-preview-device">'+esc(deviceLabel(t)||ticketTitle(t))+'</span><span class="wq-preview-status">'+badge(t.status||'')+'</span></button>';}).join('')+'</div>';}
-  function v176142Cards(c,calls,estimates){return [['Services',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open Estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
+  function v176142Cards(c,calls,estimates){return [['Jobs',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due']].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open Estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
   var v176160EstimateCount=null;
   function v176160PendingEstimates(rows){return (rows||[]).filter(v176_170NeedsStaffReview).length;} /* V176_170: home Estimates = awaiting staff review only; Awaiting acceptance is the guest's move, not counted */
   /* V176_164_HOME_BOXES_HOME_ONLY_2026_12_21 (Austin, Dec 21, 2026): the six home boxes live ONLY on Associate Hub Home (portal-home-overview). My Tickets / Service Queue keeps its own filters, search, and Tasks/Calls tabs, with no home boxes repeated there. */
-    function v176160WireEstimates(){document.querySelectorAll('[data-wq-estimates]').forEach(function(b){if(b.getAttribute('data-wired'))return;b.setAttribute('data-wired','1');b.addEventListener('click',function(){activateTab('estimates');});});}
+    function v176160WireEstimates(){/* V176_229: no separate Estimates home box; estimates live inside Jobs */}
   function v176142WireWqTabs(){var list=$('portal-ticket-list');if(list)list.hidden=false;} /* V176_174: no tabs; ticket list always primary */
   function v176142LoadHomeOverview(client){var box=$('portal-home-overview');if(!box||!client)return;
     client.from('tickets').select('status,appointment_at,job_date').limit(500).then(function(res){
@@ -5488,7 +5488,7 @@ function showLogin(errorMsg) {
       }).catch(function(){box.innerHTML=v176142Cards(c,null,null);v176160WireEstimates();v176162WireCards();});
     }).catch(function(){});}
   function v176142NavLabelRows(){return (setupRows||[]).filter(function(r){return r.template==='nav-label'&&r.active!==false&&r.config&&trim(r.config.label);});}
-  function v176142ApplyNavLabels(){v176142NavLabelRows().forEach(function(r){var label=trim(r.config.label).slice(0,80);if(!label)return;if(r.location==='tickets'&&/open tickets/i.test(label))label='Services'; /* V176_227_SERVICES_RENAME_2026_12_24: never Open Tickets, it is Services (Austin) */
+  function v176142ApplyNavLabels(){v176142NavLabelRows().forEach(function(r){var label=trim(r.config.label).slice(0,80);if(!label)return;if(r.location==='tickets'&&/open tickets/i.test(label))label='Services'; if(r.location==='work')label='Jobs'; /* V176_229_JOBS_ONE_ENTRY_2026_12_24: the one entry is Jobs, stored Work labels cannot resurrect it */
     var tab=$('portal-tab-'+r.location);if(tab){var s=tab.querySelector('[data-nav-label]');if(s)s.textContent=label;else tab.setAttribute('aria-label',label);}
     var h=document.querySelector('[data-nav-heading="'+r.location+'"]');if(h)h.textContent=label;
     var th=document.querySelector('[data-thumb="'+r.location+'"]');if(th){th.setAttribute('aria-label',label);var sp=th.querySelector('span');if(sp&&r.location==='tickets')sp.textContent=label;}});}
@@ -17462,15 +17462,15 @@ function loadTicketThread(client, ticketId) {
   function v176224Flags(){try{return JSON.parse(localStorage.getItem(V176224_FLAGS_KEY)||'{}')||{};}catch(e){return {};}}
   function v176224SaveFlags(f){try{localStorage.setItem(V176224_FLAGS_KEY,JSON.stringify(f));}catch(e){}}
   function v176224ApplyFlags(){var f=v176224Flags();var b=$('dev-test-banner');var staff=!!(state&&state.profile&&isAdminOrAbove());if(b)b.hidden=!(staff&&f.testMode);if(f.verbose&&window.console)console.log('[ATRG dev flags]',f);return f;}
-  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.228','Cache: atrg-v176-228','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
+  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.229','Cache: atrg-v176-229','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
   function v176224WireDevTools(){
     if(!isAdminOrAbove())return;
     var card=$('dev-tools-card');if(!card||card._dev)return;card._dev=1;
     var f=v176224ApplyFlags();
     var map={'dev-flag-test-mode':'testMode','dev-flag-verbose':'verbose','dev-flag-new-signin':'newSignIn'};
     Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;el.checked=!!f[map[id]];el.addEventListener('change',function(){var cur=v176224Flags();cur[map[id]]=!!el.checked;v176224SaveFlags(cur);v176224ApplyFlags();var m=$('dev-msg');if(m)m.textContent='Flag saved on this device.';});});
-    var v=$('dev-version');if(v)v.textContent='Version: v176.228';
-    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-228';});}else c.textContent='Cache: atrg-v176-228';}
+    var v=$('dev-version');if(v)v.textContent='Version: v176.229';
+    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-229';});}else c.textContent='Cache: atrg-v176-229';}
     var n=$('dev-network');function net(){if(n)n.textContent='Network: '+(navigator.onLine?'Online':'Offline')+((navigator.connection&&navigator.connection.effectiveType)?' ('+navigator.connection.effectiveType+')':'');}net();window.addEventListener('online',net);window.addEventListener('offline',net);
     var r=$('dev-refresh-app');if(r)r.addEventListener('click',function(){r.disabled=true;var m=$('dev-msg');if(m)m.textContent='Refreshing app...';var jobs=[];if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null;}));Promise.all(jobs).catch(function(){}).then(function(){window.location.reload();});});
     var cp=$('dev-copy-diag');if(cp)cp.addEventListener('click',function(){var text=v176224Diag();var m=$('dev-msg');function done(){if(m)m.textContent='Diagnostics copied. No secrets included.';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){if(m)m.textContent=text;});}else if(m)m.textContent=text;});
@@ -26417,7 +26417,7 @@ function loadTicketThread(client, ticketId) {
     /* PORTAL_ROLE_LADDER_2026_11_04: same tier gate as
      * activateTab — Square is money (payment links), so it stays
      * top-tier only. (V176_33_ATRONE_GUEST_2026_11_23: ATR One has its own ungated panel now.) */
-    if (!tabAllowed(name)) name = 'tickets';
+    if (!tabAllowed(name)) name = 'work'; /* V176_229: gated fallback lands on Jobs */
     saveActiveTab(name);
     closeScanInPopup(); /* QR_FIX_PASS_2026_11_05: an extra panel taking over dismisses the Scan In popup and releases its camera too (was stopScanInCamera, ATRONE_QR_2026_11_05 pass 4) */
     document.querySelectorAll('.portal-panel').forEach(function (pn) { pn.hidden = true; });
@@ -29608,7 +29608,7 @@ function loadTicketThread(client, ticketId) {
   /* BAR_LOGIC_BEGIN */
   var PortalBarLogic = (function () {
     var MAX = 5, MIN = 1;
-    var DEFAULTS = ['customers', 'tickets', 'teamchat', 'timeclock', 'search'];
+    var DEFAULTS = ['customers', 'work', 'teamchat', 'timeclock', 'search']; /* V176_229_JOBS_ONE_ENTRY_2026_12_24 */
     function uniq(list) {
       var seen = {}, out = [];
       (list || []).forEach(function (id) {
@@ -29672,9 +29672,8 @@ function loadTicketThread(client, ticketId) {
      a thumb target). Unknown ids — Setup's custom buttons — fall
      back to the first two words of their sidebar label. */
   var BAR_SHORT_LABELS = {
-    home: 'Home', checkin: 'New Request', scanin: 'Scan In', tickets: 'Services',
+    home: 'Home', checkin: 'New Request', scanin: 'Scan In', work: 'Jobs',
     customers: 'Guest', guestchat: 'Guest Chat', members: 'Members', virtual: 'Virtual',
-    leads: 'Leads', /* LEADS_2026_11_15: thumb-bar short label for the Leads tab. */
     documents: 'Service Docs', warranty: 'Warranty', inventory: 'Inventory',
     prices: 'Prices', guides: 'Guides', tracking: 'Tracking',
     teamchat: 'Team Chat', suppliers: 'Suppliers', shippers: 'Shippers', requests: 'Requests', timeclock: 'Time Clock',
@@ -29930,7 +29929,7 @@ function loadTicketThread(client, ticketId) {
        Team, Admin, then Home/Search and any custom tabs under More.
        Headings carry no data-drag-id, so drag wiring is untouched. */
     var TRAY_GROUPS = [
-      ['Work', ['work', 'leads', 'estimates', 'tickets']], /* V176_228: combined Work first, then the three panels */
+      ['Jobs', ['work']], /* V176_229_JOBS_ONE_ENTRY_2026_12_24: one Jobs entry, no separate Leads/Estimates/Services */
       ['Guests', ['customers', 'guestchat', 'members', 'atrone', 'documents', 'warranty', 'virtual']],
       ['Money', ['invoices', 'payment', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'square', 'pay']],
       ['Store & Tools', ['inventory', 'prices', 'guides', 'tracking']],
