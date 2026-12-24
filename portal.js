@@ -3630,6 +3630,61 @@ function showLogin(errorMsg) {
     });
     v176_204PaintDeviceFilter();
   }
+
+  /* V176_226_CLEAN_FILTERING_2026_12_24 (Austin, Dec 24, 2026): clean
+     filter row for My Open Tickets / Service Queue — Filter button
+     opens the sheet (status category dropdown + device chips),
+     active chips with X + Clear All. Every clear delegates to the
+     existing controls/logic; nothing is re-implemented. */
+  function v176226TicketChips() {
+    var box = $('portal-ticket-active-chips'); if (!box) return;
+    var chips = [];
+    var f = $('portal-ticket-filter');
+    if (f && f.value && f.value !== 'all') chips.push({ k: 'status', label: 'Category: ' + f.value });
+    if (queueDeviceFilter && queueDeviceFilter !== 'all') chips.push({ k: 'device', label: 'Device: ' + (V176_204_DEVICE_LABELS[queueDeviceFilter] || queueDeviceFilter) });
+    if (queueSearchTerm && String(queueSearchTerm).trim()) chips.push({ k: 'search', label: 'Search: ' + String(queueSearchTerm).trim() });
+    if (queueSortBy && queueSortBy !== 'queue') {
+      var s = $('portal-ticket-sort');
+      chips.push({ k: 'sort', label: 'Sort: ' + (s && s.selectedOptions && s.selectedOptions[0] ? s.selectedOptions[0].textContent : queueSortBy) });
+    }
+    if (v176162CardFilter) chips.push({ k: 'card', label: 'View: ' + v176162CardFilter });
+    var badge = $('portal-ticket-filter-badge');
+    var n = chips.filter(function (c) { return c.k === 'status' || c.k === 'device'; }).length;
+    if (badge) { badge.hidden = !n; badge.textContent = n ? String(n) : ''; }
+    box.innerHTML = chips.map(function (c) {
+      return '<span class="atr-chip">' + esc(c.label) + '<button type="button" data-ticket-chip-clear="' + c.k + '" aria-label="Clear ' + esc(c.label) + '">&times;</button></span>';
+    }).join('') + (chips.length ? '<button type="button" class="atr-clear-all" data-ticket-chip-clear="all">Clear All &times;</button>' : '');
+  }
+  function v176226ClearTicketFilter(k) {
+    var statusChanged = false;
+    if (k === 'all' || k === 'status') {
+      var f = $('portal-ticket-filter');
+      if (f && f.value !== 'all') { f.value = 'all'; statusChanged = true; }
+    }
+    if (k === 'all' || k === 'device') queueDeviceFilter = 'all';
+    if (k === 'all' || k === 'card') v176162CardFilter = '';
+    if (k === 'all' || k === 'search') { var inp = $('portal-queue-search'); if (inp) inp.value = ''; queueSearchTerm = ''; syncQueueSearchClear(); }
+    if (k === 'all' || k === 'sort') { queueSortBy = 'queue'; v176_205PaintSort(); }
+    queueRowResetNext = true;
+    if (statusChanged) { state.loaded.tickets = false; loadTickets(true); }
+    else renderTickets(queueAllRows);
+  }
+  var v176226TicketFilterWired = false;
+  function v176226WireTicketFilter() {
+    if (v176226TicketFilterWired) return;
+    var btn = $('portal-ticket-filter-btn'), sheet = $('portal-ticket-filter-sheet'), chips = $('portal-ticket-active-chips');
+    if (!btn || !sheet || !chips) return;
+    v176226TicketFilterWired = true;
+    btn.addEventListener('click', function () {
+      sheet.hidden = !sheet.hidden;
+      btn.setAttribute('aria-expanded', sheet.hidden ? 'false' : 'true');
+    });
+    chips.addEventListener('click', function (e) {
+      var t = e.target && e.target.closest ? e.target.closest('[data-ticket-chip-clear]') : null;
+      if (t) v176226ClearTicketFilter(t.getAttribute('data-ticket-chip-clear'));
+    });
+    v176226TicketChips();
+  }
   function queueRowMatches(t, term) {
     var q = String(term || '').trim().toLowerCase();
     if (!q) return true;
@@ -3715,6 +3770,7 @@ function showLogin(errorMsg) {
     v176162RenderQueuePreview();
     v176_204PaintDeviceFilter();
     v176_205PaintSort();
+    v176226TicketChips(); /* V176_226 */
     var oldRow = v176_206RowEl();
     if (queueRowResetNext) { queueRowScrollLeft = 0; queueRowResetNext = false; }
     else if (oldRow) queueRowScrollLeft = oldRow.scrollLeft || 0;
@@ -17111,15 +17167,15 @@ function loadTicketThread(client, ticketId) {
   function v176224Flags(){try{return JSON.parse(localStorage.getItem(V176224_FLAGS_KEY)||'{}')||{};}catch(e){return {};}}
   function v176224SaveFlags(f){try{localStorage.setItem(V176224_FLAGS_KEY,JSON.stringify(f));}catch(e){}}
   function v176224ApplyFlags(){var f=v176224Flags();var b=$('dev-test-banner');var staff=!!(state&&state.profile&&isAdminOrAbove());if(b)b.hidden=!(staff&&f.testMode);if(f.verbose&&window.console)console.log('[ATRG dev flags]',f);return f;}
-  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.225','Cache: atrg-v176-225','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
+  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.226','Cache: atrg-v176-226','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
   function v176224WireDevTools(){
     if(!isAdminOrAbove())return;
     var card=$('dev-tools-card');if(!card||card._dev)return;card._dev=1;
     var f=v176224ApplyFlags();
     var map={'dev-flag-test-mode':'testMode','dev-flag-verbose':'verbose','dev-flag-new-signin':'newSignIn'};
     Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;el.checked=!!f[map[id]];el.addEventListener('change',function(){var cur=v176224Flags();cur[map[id]]=!!el.checked;v176224SaveFlags(cur);v176224ApplyFlags();var m=$('dev-msg');if(m)m.textContent='Flag saved on this device.';});});
-    var v=$('dev-version');if(v)v.textContent='Version: v176.225';
-    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-225';});}else c.textContent='Cache: atrg-v176-225';}
+    var v=$('dev-version');if(v)v.textContent='Version: v176.226';
+    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-226';});}else c.textContent='Cache: atrg-v176-226';}
     var n=$('dev-network');function net(){if(n)n.textContent='Network: '+(navigator.onLine?'Online':'Offline')+((navigator.connection&&navigator.connection.effectiveType)?' ('+navigator.connection.effectiveType+')':'');}net();window.addEventListener('online',net);window.addEventListener('offline',net);
     var r=$('dev-refresh-app');if(r)r.addEventListener('click',function(){r.disabled=true;var m=$('dev-msg');if(m)m.textContent='Refreshing app...';var jobs=[];if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null;}));Promise.all(jobs).catch(function(){}).then(function(){window.location.reload();});});
     var cp=$('dev-copy-diag');if(cp)cp.addEventListener('click',function(){var text=v176224Diag();var m=$('dev-msg');function done(){if(m)m.textContent='Diagnostics copied. No secrets included.';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){if(m)m.textContent=text;});}else if(m)m.textContent=text;});
@@ -24486,6 +24542,7 @@ function loadTicketThread(client, ticketId) {
     wireQueueSearch(); /* SCAN_TICKET_2026_11_11: queue search + label scan */
     v176_204WireDeviceFilter(); /* V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 */
     v176_205WireSort(); /* V176_205_SORT_BY_FILTER_BY_2026_12_22 */
+    v176226WireTicketFilter(); /* V176_226_CLEAN_FILTERING_2026_12_24 */
     v176_206WireSlider(); /* V176_206_TICKET_ROW_SLIDER_2026_12_22 */
     $('portal-cust-search').addEventListener('input', applyCustomerSearch);
     buildCustAddForm(); /* PORTAL_CRUD_BATCH_A_2026_11_05: Add customer form above the list */

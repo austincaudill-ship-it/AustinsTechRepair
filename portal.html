@@ -20,10 +20,28 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-225" />
+  <link rel="stylesheet" href="portal.css?v=176-226" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
-  <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
+  <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}
+/* V176_226_CLEAN_FILTERING_2026_12_24 */
+.atr-filter-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.55rem 0}
+.atr-filter-row .atr-sort-wrap{display:flex;align-items:center;gap:.45rem;margin-left:auto}
+.atr-filter-row select{min-height:44px;border-radius:999px;padding:.45rem .9rem;font:inherit}
+.atr-filter-btn{min-height:44px;border-radius:999px;padding:.45rem 1rem;font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem}
+.atr-filter-badge{display:inline-flex;align-items:center;justify-content:center;min-width:1.35rem;height:1.35rem;border-radius:999px;background:#e4572e;color:#fff;font-size:.8rem;font-weight:700;padding:0 .3rem}
+.atr-filter-sheet{border:1px solid rgba(127,160,170,.45);border-radius:16px;padding:.85rem 1rem;margin:.4rem 0 .7rem}
+.atr-filter-sheet[hidden]{display:none!important}
+.atr-filter-sheet label{display:block;font-weight:600;margin:.2rem 0 .35rem}
+.atr-filter-sheet select{width:100%;min-height:48px;border-radius:12px;padding:.5rem .8rem;font:inherit;margin-bottom:.7rem}
+.atr-active-chips{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.35rem 0 .6rem}
+.atr-active-chips:empty{display:none}
+.atr-chip{display:inline-flex;align-items:center;gap:.5rem;border:1px solid rgba(127,160,170,.55);border-radius:999px;padding:.42rem .55rem .42rem .9rem;min-height:40px}
+.atr-chip button{border:0;background:transparent;font:inherit;font-size:1.05rem;line-height:1;cursor:pointer;padding:.25rem .4rem;border-radius:999px}
+.atr-clear-all{border:0;background:transparent;color:#d64541;font:inherit;font-weight:600;cursor:pointer;min-height:40px;padding:.4rem .5rem}
+.atr-filter-search input[type=search],.atr-filter-search input[type=text]{min-height:48px;border-radius:999px}
+@media(max-width:640px){.atr-filter-row .atr-sort-wrap{margin-left:0;flex:1}.atr-filter-row select{flex:1}}
+</style>
   <!-- PORTAL_APP_2026_11_09 (Austin, Nov 9, 2026): the Associate Hub
        is its own installable app. portal-manifest.json is a
        DECLARATION only — the installed app is this very page
@@ -713,7 +731,33 @@
         <div class="portal-panel-head">
           <h2 class="portal-h2" data-nav-heading="tickets">My Open Tickets</h2>
           <div class="portal-panel-tools">
-            <select id="portal-ticket-filter" aria-label="Filter Tickets By Status">
+            
+          </div>
+        </div>
+        <!-- SCAN_TICKET_2026_11_11: queue search + device-label scan. The Scan button opens the camera; a read lands in the search box and a ticket code pops its ticket. -->
+        <!-- V176_174_NO_CALLS_TAB_2026_12_21 (Austin, Dec 21, 2026): no Tasks/Calls tabs on My Open Tickets. Tasks was just the ticket list and Calls duplicated Leads with a phone number, so both tabs are off and the ticket list is primary. Lead/call records are untouched and stay in Leads. -->
+        <div class="portal-queue-search atr-filter-search">
+          <input type="search" id="portal-queue-search" placeholder="Search the queue &mdash; name, ticket code, device, or phone" aria-label="Search The Service Queue" autocomplete="off" />
+          <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-scan-btn"><i class="fas fa-barcode"></i> Scan</button>
+          <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-search-clear" aria-label="Clear The Queue Search" hidden>&times;</button>
+        </div>
+        <!-- V176_226_CLEAN_FILTERING_2026_12_24 (Austin, Dec 24, 2026): one clean row like the screenshot — search on top, Sort dropdown + Filter button, active chips with X, category/status + device inside the filter sheet. Same ids, same logic. -->
+        <div class="atr-filter-row" id="portal-ticket-filter-row">
+          <span class="atr-sort-wrap"><label for="portal-ticket-sort">Sort</label><select id="portal-ticket-sort" aria-label="Sort Tickets">
+            <option value="queue" selected>Queue Order</option>
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="appointment">Appointment Soonest</option>
+            <option value="name">Guest Name A To Z</option>
+            <option value="status">Ticket Status</option>
+          </select></span>
+          <button type="button" class="portal-btn portal-btn-outline atr-filter-btn" id="portal-ticket-filter-btn" aria-expanded="false" aria-controls="portal-ticket-filter-sheet">Filter <i class="fas fa-filter" aria-hidden="true"></i><span class="atr-filter-badge" id="portal-ticket-filter-badge" hidden></span></button>
+        </div>
+        <span class="portal-muted portal-small" id="portal-ticket-sort-note" hidden>Queue numbers stay with their ticket; Sort By only changes the order you see.</span>
+        <div class="atr-active-chips" id="portal-ticket-active-chips" aria-label="Active Ticket Filters"></div>
+        <div class="atr-filter-sheet" id="portal-ticket-filter-sheet" hidden>
+          <label for="portal-ticket-filter">Category: Status</label>
+          <select id="portal-ticket-filter" aria-label="Filter Tickets By Status">
               <option value="all">All Statuses</option>
               <!-- V176_212_STATUS_FLOW_2026_12_22 flow order; Quote Sent and QC Passed kept in the filter only so older tickets stay findable -->
               <option value="New Request / Estimate">New Request / Estimate</option>
@@ -739,17 +783,7 @@
               <option value="Unrepairable">Unrepairable</option>
               <option value="Cancelled">Cancelled</option>
             </select>
-          </div>
-        </div>
-        <!-- SCAN_TICKET_2026_11_11: queue search + device-label scan. The Scan button opens the camera; a read lands in the search box and a ticket code pops its ticket. -->
-        <!-- V176_174_NO_CALLS_TAB_2026_12_21 (Austin, Dec 21, 2026): no Tasks/Calls tabs on My Open Tickets. Tasks was just the ticket list and Calls duplicated Leads with a phone number, so both tabs are off and the ticket list is primary. Lead/call records are untouched and stay in Leads. -->
-        <div class="portal-queue-search">
-          <input type="search" id="portal-queue-search" placeholder="Search the queue &mdash; name, ticket code, device, or phone" aria-label="Search The Service Queue" autocomplete="off" />
-          <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-scan-btn"><i class="fas fa-barcode"></i> Scan</button>
-          <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-search-clear" aria-label="Clear The Queue Search" hidden>&times;</button>
-        </div>
-        <!-- V176_205_SORT_BY_FILTER_BY_2026_12_22 (Austin, Dec 22, 2026: "sort by filter by"): the device chips FILTER, so they read Filter By Device; Sort By beside them orders the cards. Both compose with the status filter, home-box filter, and search. V176_204 chips/counts/vertical cards unchanged. -->
-        <div class="portal-device-filter" id="portal-device-filter" role="group" aria-label="Filter Tickets By Device">
+          <div class="portal-device-filter" id="portal-device-filter" role="group" aria-label="Filter Tickets By Device">
           <span class="portal-device-filter-label">Filter By Device</span>
           <button type="button" class="portal-device-chip on" data-device-filter="all" aria-pressed="true">All Devices <span class="portal-device-count" data-device-count="all"></span></button>
           <button type="button" class="portal-device-chip" data-device-filter="consoles" aria-pressed="false">Gaming Consoles <span class="portal-device-count" data-device-count="consoles"></span></button>
@@ -760,19 +794,9 @@
           <button type="button" class="portal-device-chip" data-device-filter="services" aria-pressed="false">Services <span class="portal-device-count" data-device-count="services"></span></button>
           <button type="button" class="portal-device-chip" data-device-filter="other" aria-pressed="false">Other Devices <span class="portal-device-count" data-device-count="other"></span></button>
         </div>
-        <div class="portal-ticket-sort">
-          <label class="portal-ticket-sort-label" for="portal-ticket-sort">Sort By</label>
-          <select id="portal-ticket-sort" aria-label="Sort Tickets">
-            <option value="queue" selected>Queue Order</option>
-            <option value="newest">Newest First</option>
-            <option value="oldest">Oldest First</option>
-            <option value="appointment">Appointment Soonest</option>
-            <option value="name">Guest Name A To Z</option>
-            <option value="status">Ticket Status</option>
-          </select>
-          <span class="portal-muted portal-small" id="portal-ticket-sort-note" hidden>Queue numbers stay with their ticket; Sort By only changes the order you see.</span>
         </div>
-        <div id="portal-queue-scan-box" hidden>
+        <!-- V176_205_SORT_BY_FILTER_BY_2026_12_22 (Austin, Dec 22, 2026: "sort by filter by"): the device chips FILTER, so they read Filter By Device; Sort By beside them orders the cards. Both compose with the status filter, home-box filter, and search. V176_204 chips/counts/vertical cards unchanged. -->
+                        <div id="portal-queue-scan-box" hidden>
           <video id="portal-queue-scan-video" playsinline muted style="width:100%;max-width:420px;border-radius:12px;background:#000"></video>
           <div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-scan-stop">Stop Camera</button></div>
           <p class="portal-muted portal-small" id="portal-queue-scan-status">Point the camera at the barcode or QR code on the device label. If the camera cannot read it, type the ticket code in the search box instead.</p>
@@ -2228,7 +2252,16 @@
         <!-- PASS9_2026_11_04: the "Open master price list (Google Sheet)" button is REMOVED at Austin's direction (Nov 4, 2026: the price sheet belongs IN the price book, "instead of clicking into another thing"). The book now lives in this panel — brand pages under the search below render the same price data. V152_PRICE_SYNC_2026_11_16: the master source is now the public.price_book table in Supabase, and the website reads the same table, so an edit here updates everywhere. The sheet URL below is kept only as a recovery reference: https://docs.google.com/spreadsheets/d/1EquiqzZUvjoxLiJ-yE446HgiFFsKKHP3a9fVLggRyxo/edit?usp=drivesdk
              EMBED SLOT: a live sheet embed belongs in this spot, above the search, the day Austin publishes the sheet to the web (in the sheet: File, Share, Publish to web) and hands over the embed URL — an iframe with class "p2-sheet-embed" (styles in portal.css) drops in here with that URL. Until then the panel shows the browsable book, never a possibly-blocked frame. -->
         <!-- PASS9_2026_11_04: the search is a real search bar now — bigger, pill-rounded, with a search icon (Austin, Nov 4, 2026: the old box "just looks like generic text box"; it needs to be bigger, better looking, with rounded edges). Same input id and behavior, so the filter wiring is unchanged; the brand select stays beside it at the same height. Styles: .p2-price-searchbar in portal.css. -->
-        <div class="p2-form-row p2-price-searchbar"><span class="p2-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="p2-price-search" placeholder="Search device or repair, e.g. iPhone 13 screen" aria-label="Search Price Book" /></span></div>
+        <div class="p2-form-row p2-price-searchbar atr-filter-search"><span class="p2-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="text" id="p2-price-search" placeholder="Search device or repair, e.g. iPhone 13 screen" aria-label="Search Price Book" /></span></div>
+        <div class="atr-filter-row" id="pb-filter-row">
+          <span class="atr-sort-wrap"><label for="pb-sort">Sort</label><select id="pb-sort" aria-label="Sort Price Book"><option value="book" selected>Book Order</option><option value="price-asc">Price: Low To High</option><option value="price-desc">Price: High To Low</option><option value="name">Name A To Z</option></select></span>
+          <button type="button" class="portal-btn portal-btn-outline atr-filter-btn" id="pb-filter-btn" aria-expanded="false" aria-controls="pb-filter-sheet">Filter <i class="fas fa-filter" aria-hidden="true"></i><span class="atr-filter-badge" id="pb-filter-badge" hidden></span></button>
+        </div>
+        <div class="atr-active-chips" id="pb-active-chips" aria-label="Active Price Book Filters"></div>
+        <div class="atr-filter-sheet" id="pb-filter-sheet" hidden>
+          <label for="pb-brand-filter">Category: Make</label>
+          <select id="pb-brand-filter" aria-label="Filter Price Book By Make"><option value="">All Makes</option></select>
+        </div>
         <!-- PRICEBOOK_NAV_EDIT_2026_11_05: navigation rebuilt as Make -> Category -> Model drill-down (brands only on top; device types underneath) and prices are editable in place by Admin-tier staff, with an Add new entry form (edits and additions write straight to public.price_book, the one price source the website reads too; the old public.price_book_edits overlay is retired — see V152_PRICE_SYNC_2026_11_16); script block carries the same marker. -->
         <!-- PB_TILES_CLEANUP_2026_11_06: top level is now big square brand tiles (Links-card style); category and device levels render as structured nav rows instead of loose pill buttons (the old .p2-book-tab classes had no CSS at all and .portal-btn pills made the "bubbles" the owner reported); the PB seed is re-sorted into true model order, completed (iPhone 16e, Galaxy A16 / A17, Note 10, FE line, Pixel Fold, PS5 Pro, Motorola, Apple Watch SE, Xbox console repair set), stripped of out-of-scope rows (iPhone Duo, Switch / Steam Deck HDMI port, Xbox Speaker / Mic), and every row carries an exact price. Styles: PB_TILES_CLEANUP_2026_11_06 block in portal.css. -->
         <!-- (the drill-down levels were the bug: pbListBtn stacked .portal-btn pills — border-radius 999px — in loose paragraphs; the tab bar at portal.css .p2-book-tabs was already styled and stays) -->
@@ -2766,9 +2799,9 @@
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
 <!-- V176_90_PORTAL_CACHE_BUST_2026_12_02 (Austin, Dec 2, 2026): cache-bust bumped to v=176-90 so the v176.89 exemption code reaches browsers holding the cached portal.js?v=176-87 copy; no code change. -->
 <!-- V176_221_PORTAL_LOGIN_FIX_2026_12_24 (Austin, Dec 24, 2026): restore portal.js script tag lost/corrupted in v176.220, which left the login form submitting as a bare GET to portal.html? with empty fields. -->
-  <script src="portal.js?v=176-225"></script>
+  <script src="portal.js?v=176-226"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
-  <script src="portal-notifications.js?v=176-225"></script>
+  <script src="portal-notifications.js?v=176-226"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -7541,6 +7574,7 @@ function pbRowHtml(i){
   return html;
 }
 function pbTableHtml(idxs){
+  idxs = pbSortedIdxs(idxs);
   return '<div class="portal-table-wrap"><table class="portal-table pb-price-table"><thead><tr><th>Device</th><th>Repair</th><th>Price</th></tr></thead><tbody>' + idxs.map(function(i){ return pbRowHtml(i); }).join('') + '</tbody></table></div>';
 }
 function pbSortRowHtml(brand){
@@ -7631,7 +7665,74 @@ function pbSearchMatch(r, q){
   var toks = nq.split(' ');
   return toks.every(function(t){ return (' ' + hay + ' ').indexOf(' ' + t + ' ') > -1 || hay.indexOf(t) > -1; });
 }
-function render(){
+
+/* V176_226_CLEAN_FILTERING_2026_12_24: Price Book sort + filter sheet + chips.
+   Delegates to existing pbBrandState/pbCat/pbDevice/search render logic. */
+var pbSortBy = 'book';
+function pbSortedIdxs(idxs){
+  var out = (idxs || []).slice();
+  if (pbSortBy === 'price-asc') out.sort(function(a,b){ return (PB[a].price||0) - (PB[b].price||0); });
+  else if (pbSortBy === 'price-desc') out.sort(function(a,b){ return (PB[b].price||0) - (PB[a].price||0); });
+  else if (pbSortBy === 'name') out.sort(function(a,b){ var x=(PB[a].device+' '+PB[a].repair).toLowerCase(), y=(PB[b].device+' '+PB[b].repair).toLowerCase(); return x<y?-1:(x>y?1:0); });
+  return out;
+}
+function pbPaintFilterChips(){
+  var box = document.getElementById('pb-active-chips'); if (!box) return;
+  var searchEl = document.getElementById('p2-price-search');
+  var q = searchEl ? searchEl.value.trim() : '';
+  var chips = [];
+  if (pbBrandOf()) chips.push({k:'brand', label:'Category: ' + pbBrandOf()});
+  if (pbCat) chips.push({k:'cat', label:'Type: ' + pbCatLabel(pbCat)});
+  if (pbDevice) chips.push({k:'device', label:'Device: ' + pbDevice});
+  if (q) chips.push({k:'search', label:'Search: ' + q});
+  if (pbSortBy !== 'book') { var s=document.getElementById('pb-sort'); chips.push({k:'sort', label:'Sort: ' + (s && s.selectedOptions[0] ? s.selectedOptions[0].textContent : pbSortBy)}); }
+  var badge = document.getElementById('pb-filter-badge');
+  var n = chips.filter(function(c){ return c.k==='brand'||c.k==='cat'||c.k==='device'; }).length;
+  if (badge) { badge.hidden = !n; badge.textContent = n ? String(n) : ''; }
+  var sel = document.getElementById('pb-brand-filter');
+  if (sel && sel.value !== pbBrandOf()) sel.value = pbBrandOf();
+  box.innerHTML = chips.map(function(c){
+    return '<span class="atr-chip">' + esc(c.label) + '<button type="button" data-pb-chip-clear="' + c.k + '" aria-label="Clear ' + esc(c.label) + '">&times;</button></span>';
+  }).join('') + (chips.length ? '<button type="button" class="atr-clear-all" data-pb-chip-clear="all">Clear All &times;</button>' : '');
+}
+function pbClearFilter(k){
+  var searchEl = document.getElementById('p2-price-search');
+  if (k === 'all' || k === 'brand') { pbBrandState = ''; pbCat = null; pbDevice = null; }
+  if (k === 'cat') { pbCat = null; pbDevice = null; }
+  if (k === 'device') { pbDevice = null; }
+  if (k === 'all' || k === 'search') { if (searchEl) searchEl.value = ''; }
+  if (k === 'all' || k === 'sort') { pbSortBy = 'book'; var s=document.getElementById('pb-sort'); if (s) s.value = 'book'; }
+  pbEditIdx = -1; pbEditError = '';
+  render();
+}
+function pbWireFilterRow(){
+  var btn = document.getElementById('pb-filter-btn'), sheet = document.getElementById('pb-filter-sheet');
+  if (btn && sheet && !btn.getAttribute('data-wired')) {
+    btn.setAttribute('data-wired','1');
+    btn.addEventListener('click', function(){ sheet.hidden = !sheet.hidden; btn.setAttribute('aria-expanded', sheet.hidden ? 'false' : 'true'); });
+  }
+  var sel = document.getElementById('pb-brand-filter');
+  if (sel && !sel.getAttribute('data-wired')) {
+    sel.setAttribute('data-wired','1');
+    PB_BRANDS.forEach(function(b){ var o=document.createElement('option'); o.value=b; o.textContent=b; sel.appendChild(o); });
+    sel.addEventListener('change', function(){ pbBrandState = sel.value; pbCat = null; pbDevice = null; pbEditIdx=-1; pbEditError=''; render(); });
+  }
+  var sort = document.getElementById('pb-sort');
+  if (sort && !sort.getAttribute('data-wired')) {
+    sort.setAttribute('data-wired','1');
+    sort.addEventListener('change', function(){ pbSortBy = sort.value || 'book'; render(); });
+  }
+  var chips = document.getElementById('pb-active-chips');
+  if (chips && !chips.getAttribute('data-wired')) {
+    chips.setAttribute('data-wired','1');
+    chips.addEventListener('click', function(e){
+      var t = e.target && e.target.closest ? e.target.closest('[data-pb-chip-clear]') : null;
+      if (t) pbClearFilter(t.getAttribute('data-pb-chip-clear'));
+    });
+  }
+}
+function render(){ pbWireFilterRow(); renderInner(); pbPaintFilterChips(); }
+function renderInner(){
   var searchEl = document.getElementById('p2-price-search');
   var box = document.getElementById('p2-price-results');
   if (!box) return;
