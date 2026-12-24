@@ -2557,7 +2557,7 @@ function showLogin(errorMsg) {
   }
 
   function activateTab(name, opts) {
-    portalNavNote(); if (name === 'zohomail') setTimeout(v176218WireBroadcast,0);
+    portalNavNote(); if (name === 'zohomail') setTimeout(v176218WireBroadcast,0); if (name === 'setup') setTimeout(v176224WireDevTools,0); v176224ApplyFlags();
     /* PORTAL_ROLE_LADDER_2026_11_04: a gated tab (the Admin
      * group, the money surfaces) never opens for a tier that may
      * not see it — a remembered tab or a stale click lands on
@@ -15725,6 +15725,7 @@ function loadTicketThread(client, ticketId) {
      * staffer their gates allow (loadCustomActionButtons, called
      * at sign-in), and the table itself is RLS-gated the same way. */
     if (!isAdminOrAbove()) { state.loaded.setup = true; return; }
+    v176224WireDevTools();
     wireSetup();
     state.loaded.setup = true;
     if (setupRows && !force) { renderSetupPanel(); renderCustomActionButtons(); svcDocsRenderManager(); v176142ApplyNavLabels(); v176142RenderNavLabelEditor(); return; }
@@ -17104,6 +17105,25 @@ function loadTicketThread(client, ticketId) {
   function v176220Token(){var stored='';try{stored=v176220StoredToken();}catch(e){stored='';}var live=new Promise(function(resolve){var done=false;function finish(t){if(done)return;done=true;resolve(t||stored);}try{var getter=(typeof window!=='undefined'&&typeof window.portalWithClient==='function')?window.portalWithClient:(typeof withClient==='function'?withClient:null);if(!getter){finish(stored);return;}getter(function(c){try{if(!c||!c.auth||typeof c.auth.getSession!=='function'){finish(stored);return;}var gp=c.auth.getSession();if(!gp||typeof gp.then!=='function'){finish(stored);return;}gp.then(function(r){finish(r&&r.data&&r.data.session?r.data.session.access_token:stored);}).catch(function(){finish(stored);});}catch(e){finish(stored);}});}catch(e){finish(stored);}setTimeout(function(){finish(stored);},2500);});return live.then(function(t){return t||stored;}).catch(function(){return stored;});}
   function v176218BroadcastPost(dry){return v176220Token().then(function(t){if(!t)throw new Error('Sign in first.');var ctl=(typeof AbortController!=='undefined')?new AbortController():null;var timer=ctl?setTimeout(function(){ctl.abort();},25000):null;return fetch(FORM_ALERT_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify(v176218BroadcastPayload(dry)),signal:ctl?ctl.signal:undefined}).then(function(r){if(timer)clearTimeout(timer);return r.json().then(function(j){if(!r.ok||j.ok===false)throw new Error(j.error||'Send failed.');return j;});}).catch(function(e){if(timer)clearTimeout(timer);if(e&&e.name==='AbortError')throw new Error(dry?'The email system did not answer in time. Nothing was sent. Try again.':'The email system did not answer in time. The send may have gone through - check before trying again so guests do not get it twice.');throw e;});});}
   function v176218WireBroadcast(){var b=$('bc-send');if(!b||b._bc)return;b._bc=1;var render=function(){var p=$('bc-preview');if(p)p.innerHTML='<p class="portal-card-title">'+esc(($('bc-subject')||{}).value||'')+'</p><p>'+esc(($('bc-body')||{}).value||'')+'</p>'+((($('bc-image')||{}).value)?'<img src="'+esc($('bc-image').value)+'" style="max-width:100%" alt="Email image" />':'');};['bc-subject','bc-body','bc-image'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',render);});render();b.addEventListener('click',function(){var m=$('bc-msg');if(b.disabled)return;b.disabled=true;if(m)m.textContent='Checking guest count...';Promise.resolve().then(function(){return v176218BroadcastPost(true);}).then(function(j){var count=j.count;if(!m){b.disabled=false;return;}m.innerHTML='';var span=document.createElement('span');span.textContent='Send to '+count+' guests from no-reply? ';m.appendChild(span);var yes=document.createElement('button');yes.type='button';yes.className='portal-btn portal-btn-primary';yes.id='bc-confirm-send';yes.textContent='Send to '+count;m.appendChild(yes);var no=document.createElement('button');no.type='button';no.className='portal-btn';no.id='bc-confirm-cancel';no.textContent='Cancel';m.appendChild(no);no.addEventListener('click',function(){m.textContent='Not sent.';b.disabled=false;});yes.addEventListener('click',function(){yes.disabled=true;no.disabled=true;b.disabled=true;m.textContent='Sending...';Promise.resolve().then(function(){return v176218BroadcastPost(false);}).then(function(j2){m.textContent='Sent to '+j2.sent+' guests.';}).catch(function(e){m.textContent=(e&&e.message)||'Send failed. Nothing was sent.';}).then(function(){b.disabled=false;});});}).catch(function(e){if(m)m.textContent=(e&&e.message)||'Send failed. Nothing was sent.';b.disabled=false;});});}
+
+  /* V176_224_DEVELOPER_TOOLS_2026_12_24: staff-only, Setup Admin gate. */
+  var V176224_FLAGS_KEY='atrg-dev-flags-v1';
+  function v176224Flags(){try{return JSON.parse(localStorage.getItem(V176224_FLAGS_KEY)||'{}')||{};}catch(e){return {};}}
+  function v176224SaveFlags(f){try{localStorage.setItem(V176224_FLAGS_KEY,JSON.stringify(f));}catch(e){}}
+  function v176224ApplyFlags(){var f=v176224Flags();var b=$('dev-test-banner');var staff=!!(state&&state.profile&&isAdminOrAbove());if(b)b.hidden=!(staff&&f.testMode);if(f.verbose&&window.console)console.log('[ATRG dev flags]',f);return f;}
+  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.225','Cache: atrg-v176-225','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
+  function v176224WireDevTools(){
+    if(!isAdminOrAbove())return;
+    var card=$('dev-tools-card');if(!card||card._dev)return;card._dev=1;
+    var f=v176224ApplyFlags();
+    var map={'dev-flag-test-mode':'testMode','dev-flag-verbose':'verbose','dev-flag-new-signin':'newSignIn'};
+    Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;el.checked=!!f[map[id]];el.addEventListener('change',function(){var cur=v176224Flags();cur[map[id]]=!!el.checked;v176224SaveFlags(cur);v176224ApplyFlags();var m=$('dev-msg');if(m)m.textContent='Flag saved on this device.';});});
+    var v=$('dev-version');if(v)v.textContent='Version: v176.225';
+    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-225';});}else c.textContent='Cache: atrg-v176-225';}
+    var n=$('dev-network');function net(){if(n)n.textContent='Network: '+(navigator.onLine?'Online':'Offline')+((navigator.connection&&navigator.connection.effectiveType)?' ('+navigator.connection.effectiveType+')':'');}net();window.addEventListener('online',net);window.addEventListener('offline',net);
+    var r=$('dev-refresh-app');if(r)r.addEventListener('click',function(){r.disabled=true;var m=$('dev-msg');if(m)m.textContent='Refreshing app...';var jobs=[];if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null;}));Promise.all(jobs).catch(function(){}).then(function(){window.location.reload();});});
+    var cp=$('dev-copy-diag');if(cp)cp.addEventListener('click',function(){var text=v176224Diag();var m=$('dev-msg');function done(){if(m)m.textContent='Diagnostics copied. No secrets included.';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){if(m)m.textContent=text;});}else if(m)m.textContent=text;});
+  }
   function renderSetupPanel() {
     var note = $('portal-setup-db-note');
     if (note) note.hidden = !setupDbMissing;
@@ -30011,3 +30031,15 @@ function loadTicketThread(client, ticketId) {
     window.atrToggleForm(btn.getAttribute('data-form-toggle'));
   });
 })();
+
+/* V176_225_WEBSITE_CUSTOMIZER */
+(function(){var D={headline:'We Come To You, Anywhere You Want',subtext:'Professional mobile repairs for phones, computers, tablets, and game consoles — done at your home or office, backed by a 1-year warranty.',btn1:'Request An Estimate',btn2:'937-280-6243',banner:'',banner_on:false,hours:'Mon-Fri 5:30 AM-10 PM, Sat 8:30 AM-9 PM, Sun 9 AM-5 PM',phone:'(937) 280-6243',slogan:'Every technology, big or small — we tackle them all.',accent:'#f97316',show_reviews:true,show_about:true,show_values:true};
+function $(i){return document.getElementById(i)} function val(){return{headline:$('wc-headline').value,subtext:$('wc-subtext').value,btn1:$('wc-btn1').value,btn2:$('wc-btn2').value,banner:$('wc-banner').value,banner_on:$('wc-banner-on').checked,hours:$('wc-hours').value,phone:$('wc-phone').value,slogan:$('wc-slogan').value,accent:$('wc-accent').value,show_reviews:$('wc-show-reviews').checked,show_about:$('wc-show-about').checked,show_values:$('wc-show-values').checked}}
+function fill(v){v=Object.assign({},D,v||{});$('wc-headline').value=v.headline;$('wc-subtext').value=v.subtext;$('wc-btn1').value=v.btn1;$('wc-btn2').value=v.btn2;$('wc-banner').value=v.banner;$('wc-banner-on').checked=!!v.banner_on;$('wc-hours').value=v.hours;$('wc-phone').value=v.phone;$('wc-slogan').value=v.slogan;$('wc-accent').value=v.accent;$('wc-show-reviews').checked=v.show_reviews!==false;$('wc-show-about').checked=v.show_about!==false;$('wc-show-values').checked=v.show_values!==false}
+function client(){return window.portalWithClient?null:(window.atrSharedSupabaseClient||null)}
+function withC(fn){if(window.portalWithClient)return window.portalWithClient(fn);var c=client();return c?fn(c):Promise.reject(new Error('Sign in first'))}
+function load(){if(!$('wc-save'))return;fill(D);withC(function(c){return c.from('site_settings').select('value').eq('key','website').maybeSingle()}).then(function(r){if(r&&r.data)fill(r.data.value);$('wc-msg').textContent=r&&r.error?'Defaults loaded. Run site-settings.sql once to save.':''}).catch(function(){$('wc-msg').textContent='Defaults loaded.'})}
+document.addEventListener('click',function(e){if(e.target.id==='wc-preview'){var v=val(),b=$('wc-preview-box');b.hidden=false;b.innerHTML='<h3></h3><p></p><p></p>';b.children[0].textContent=v.headline;b.children[1].textContent=v.subtext;b.children[2].textContent=(v.banner_on?v.banner+' · ':'')+v.hours+' · '+v.phone;b.style.borderColor=v.accent}
+if(e.target.id==='wc-reset'){fill(D);$('wc-msg').textContent='Defaults restored. Tap Save Website.'}
+if(e.target.id==='wc-save'){$('wc-msg').textContent='Saving...';withC(function(c){return c.from('site_settings').upsert({key:'website',value:val()},{onConflict:'key'}).select('key')}).then(function(r){$('wc-msg').textContent=r&&r.error?('Save failed: '+r.error.message):'Saved. Guests see it now.'}).catch(function(err){$('wc-msg').textContent='Save failed: '+err.message})}});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',load);else load();window.__wc={defaults:D,val:val,fill:fill};})();
