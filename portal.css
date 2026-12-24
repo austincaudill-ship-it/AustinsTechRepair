@@ -1730,6 +1730,8 @@ body:has(#portal-dash-view[hidden]) .portal-topbar-actions #portal-hub-refresh-b
   .portal-bartray-row.drag-src { opacity: 0.4; }
   .portal-bartray-row.in-bar { border-style: dashed; }
   .portal-bartray-onbar { font-style: normal; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--brand-deep, #C94A24); flex: none; }
+  .portal-bartray-group { flex: none; margin: 0.55rem 0 0; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #52757A); }
+  .portal-bartray-group:first-child { margin-top: 0; }
   .portal-bartray-empty { margin: 0; color: var(--muted, #52757A); font-size: 0.88rem; padding: 0.3rem 0.1rem; }
   .portal-bartray-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.7rem; }
   .portal-bartray-reset {

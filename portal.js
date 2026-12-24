@@ -3780,7 +3780,7 @@ function showLogin(errorMsg) {
         ? ('No ' + (V176_204_DEVICE_LABELS[queueDeviceFilter] || 'matching') + ' tickets here right now.' + (queueSearchTerm ? ' Clear the search, or tap All Devices to see the whole queue.' : ' Tap All Devices to see the whole queue.'))
         : (queueSearchTerm
           ? 'No tickets match that search. Clear the search to see the whole queue.'
-          : (v176162CardFilter ? 'Nothing in this box right now. Tap My Open Tickets to see the whole queue.' : 'No tickets match. New service requests from the website will show up here.')));
+          : (v176162CardFilter ? 'Nothing in this box right now. Tap Services to see the whole queue.' : 'No tickets match. New service requests from the website will show up here.')));
       v176_206AfterRender(0);
       return;
     }
@@ -5176,9 +5176,9 @@ function showLogin(errorMsg) {
     var rows=(queueAllRows||[]).filter(function(t){return !ticketIsClosedStatus(t.status);}).slice(0,6);
     if(!rows.length){box.hidden=true;box.innerHTML='';return;}
     box.hidden=false;
-    box.innerHTML='<p class="wq-preview-head">Service Queue</p><div class="wq-preview-grid">'+rows.map(function(t){
+    box.innerHTML='<p class="wq-preview-head">Services</p><div class="wq-preview-grid">'+rows.map(function(t){
       return '<button type="button" class="wq-preview-card" data-view-ticket="'+esc(t.id)+'"><span class="wq-preview-guest">'+esc(t.customer_name||'No name given')+'</span><span class="wq-preview-device">'+esc(deviceLabel(t)||ticketTitle(t))+'</span><span class="wq-preview-status">'+badge(t.status||'')+'</span></button>';}).join('')+'</div>';}
-  function v176142Cards(c,calls,estimates){return [['My Open Tickets',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open Estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
+  function v176142Cards(c,calls,estimates){return [['Services',c.open,'open'],['Needs attention',c.needs,'needs'],['Waiting on parts',c.parts,'parts'],['Ready',c.ready,'ready'],['Due today',c.due,'due'],['Estimates',estimates==null?'—':estimates]].map(function(x){return x[0]==='Estimates'?'<button type="button" class="wq-card" data-wq-estimates aria-label="Open Estimates"><span>Estimates</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>':'<button type="button" class="wq-card" data-wq-card="'+x[2]+'" aria-label="Open '+esc(x[0])+'"><span>'+esc(x[0])+'</span><strong class="wq-num">'+esc(String(x[1]))+'</strong></button>';}).join('');}
   var v176160EstimateCount=null;
   function v176160PendingEstimates(rows){return (rows||[]).filter(v176_170NeedsStaffReview).length;} /* V176_170: home Estimates = awaiting staff review only; Awaiting acceptance is the guest's move, not counted */
   /* V176_164_HOME_BOXES_HOME_ONLY_2026_12_21 (Austin, Dec 21, 2026): the six home boxes live ONLY on Associate Hub Home (portal-home-overview). My Tickets / Service Queue keeps its own filters, search, and Tasks/Calls tabs, with no home boxes repeated there. */
@@ -5193,15 +5193,15 @@ function showLogin(errorMsg) {
       }).catch(function(){box.innerHTML=v176142Cards(c,null,null);v176160WireEstimates();v176162WireCards();});
     }).catch(function(){});}
   function v176142NavLabelRows(){return (setupRows||[]).filter(function(r){return r.template==='nav-label'&&r.active!==false&&r.config&&trim(r.config.label);});}
-  function v176142ApplyNavLabels(){v176142NavLabelRows().forEach(function(r){var label=trim(r.config.label).slice(0,80);if(!label)return;
+  function v176142ApplyNavLabels(){v176142NavLabelRows().forEach(function(r){var label=trim(r.config.label).slice(0,80);if(!label)return;if(r.location==='tickets'&&/open tickets/i.test(label))label='Services'; /* V176_227_SERVICES_RENAME_2026_12_24: never Open Tickets, it is Services (Austin) */
     var tab=$('portal-tab-'+r.location);if(tab){var s=tab.querySelector('[data-nav-label]');if(s)s.textContent=label;else tab.setAttribute('aria-label',label);}
     var h=document.querySelector('[data-nav-heading="'+r.location+'"]');if(h)h.textContent=label;
     var th=document.querySelector('[data-thumb="'+r.location+'"]');if(th){th.setAttribute('aria-label',label);var sp=th.querySelector('span');if(sp&&r.location==='tickets')sp.textContent=label;}});}
   function v176142RenderNavLabelEditor(){var box=$('portal-setup-navlabels');if(!box)return;
     if(!isAdminOrAbove()){box.innerHTML='';return;}
     var saved={};v176142NavLabelRows().forEach(function(r){saved[r.location]=r;});
-    var tabs=[['tickets','My Open Tickets'],['home','Home'],['estimates','Estimates'],['leads','Leads'],['guestchat','Guest Chat'],['customers','Guest']];
-    box.innerHTML=tabs.map(function(t){var cur=saved[t[0]]?trim(saved[t[0]].config.label):t[1];
+    var tabs=[['tickets','Services'],['home','Home'],['estimates','Estimates'],['leads','Leads'],['guestchat','Guest Chat'],['customers','Guest']];
+    box.innerHTML=tabs.map(function(t){var cur=saved[t[0]]?trim(saved[t[0]].config.label):t[1];if(t[0]==='tickets'&&/open tickets/i.test(cur))cur='Services';
       return '<div class="portal-field wq-label-row"><label>'+esc(t[1])+'</label><input type="text" data-navlabel-input="'+t[0]+'" value="'+esc(cur)+'" autocomplete="off" /><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-navlabel-save="'+t[0]+'">Save</button><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-navlabel-reset="'+t[0]+'">Reset</button></div>';}).join('');
     box.querySelectorAll('[data-navlabel-save]').forEach(function(b){b.addEventListener('click',function(){v176142SaveNavLabel(b.getAttribute('data-navlabel-save'),false);});});
     box.querySelectorAll('[data-navlabel-reset]').forEach(function(b){b.addEventListener('click',function(){v176142SaveNavLabel(b.getAttribute('data-navlabel-reset'),true);});});}
@@ -17167,15 +17167,15 @@ function loadTicketThread(client, ticketId) {
   function v176224Flags(){try{return JSON.parse(localStorage.getItem(V176224_FLAGS_KEY)||'{}')||{};}catch(e){return {};}}
   function v176224SaveFlags(f){try{localStorage.setItem(V176224_FLAGS_KEY,JSON.stringify(f));}catch(e){}}
   function v176224ApplyFlags(){var f=v176224Flags();var b=$('dev-test-banner');var staff=!!(state&&state.profile&&isAdminOrAbove());if(b)b.hidden=!(staff&&f.testMode);if(f.verbose&&window.console)console.log('[ATRG dev flags]',f);return f;}
-  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.226','Cache: atrg-v176-226','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
+  function v176224Diag(){var f=v176224Flags();return ['ATRG Developer Diagnostics','Version: v176.227','Cache: atrg-v176-227','Online: '+(navigator.onLine?'yes':'no'),'Network: '+((navigator.connection&&navigator.connection.effectiveType)||'unknown'),'Role: '+((state.profile&&state.profile.role)||'unknown'),'Flags: '+JSON.stringify(f),'User Agent: '+navigator.userAgent,'Time: '+new Date().toISOString()].join('\n');}
   function v176224WireDevTools(){
     if(!isAdminOrAbove())return;
     var card=$('dev-tools-card');if(!card||card._dev)return;card._dev=1;
     var f=v176224ApplyFlags();
     var map={'dev-flag-test-mode':'testMode','dev-flag-verbose':'verbose','dev-flag-new-signin':'newSignIn'};
     Object.keys(map).forEach(function(id){var el=$(id);if(!el)return;el.checked=!!f[map[id]];el.addEventListener('change',function(){var cur=v176224Flags();cur[map[id]]=!!el.checked;v176224SaveFlags(cur);v176224ApplyFlags();var m=$('dev-msg');if(m)m.textContent='Flag saved on this device.';});});
-    var v=$('dev-version');if(v)v.textContent='Version: v176.226';
-    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-226';});}else c.textContent='Cache: atrg-v176-226';}
+    var v=$('dev-version');if(v)v.textContent='Version: v176.227';
+    var c=$('dev-cache');if(c){if(window.caches&&caches.keys){caches.keys().then(function(k){c.textContent='Cache: '+(k.join(', ')||'none');}).catch(function(){c.textContent='Cache: atrg-v176-227';});}else c.textContent='Cache: atrg-v176-227';}
     var n=$('dev-network');function net(){if(n)n.textContent='Network: '+(navigator.onLine?'Online':'Offline')+((navigator.connection&&navigator.connection.effectiveType)?' ('+navigator.connection.effectiveType+')':'');}net();window.addEventListener('online',net);window.addEventListener('offline',net);
     var r=$('dev-refresh-app');if(r)r.addEventListener('click',function(){r.disabled=true;var m=$('dev-msg');if(m)m.textContent='Refreshing app...';var jobs=[];if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){return caches.delete(k);}));}));if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null;}));Promise.all(jobs).catch(function(){}).then(function(){window.location.reload();});});
     var cp=$('dev-copy-diag');if(cp)cp.addEventListener('click',function(){var text=v176224Diag();var m=$('dev-msg');function done(){if(m)m.textContent='Diagnostics copied. No secrets included.';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(function(){if(m)m.textContent=text;});}else if(m)m.textContent=text;});
@@ -29377,7 +29377,7 @@ function loadTicketThread(client, ticketId) {
      a thumb target). Unknown ids — Setup's custom buttons — fall
      back to the first two words of their sidebar label. */
   var BAR_SHORT_LABELS = {
-    home: 'Home', checkin: 'New Request', scanin: 'Scan In', tickets: 'Queue',
+    home: 'Home', checkin: 'New Request', scanin: 'Scan In', tickets: 'Services',
     customers: 'Guest', guestchat: 'Guest Chat', members: 'Members', virtual: 'Virtual',
     leads: 'Leads', /* LEADS_2026_11_15: thumb-bar short label for the Leads tab. */
     documents: 'Service Docs', warranty: 'Warranty', inventory: 'Inventory',
@@ -29629,10 +29629,38 @@ function loadTicketThread(client, ticketId) {
       list.innerHTML = '<p class="portal-bartray-empty">No tabs are available right now.</p>';
       return;
     }
-    list.innerHTML = avail.map(function (m) {
+    /* V176_227_GROUPED_THUMB_2026_12_24 (Austin, Dec 24, 2026): the
+       customize list is grouped in workflow order with plain headings —
+       Work (Leads, Estimates, Services), Guests, Money, Store & Tools,
+       Team, Admin, then Home/Search and any custom tabs under More.
+       Headings carry no data-drag-id, so drag wiring is untouched. */
+    var TRAY_GROUPS = [
+      ['Work', ['leads', 'estimates', 'tickets']],
+      ['Guests', ['customers', 'guestchat', 'members', 'atrone', 'documents', 'warranty', 'virtual']],
+      ['Money', ['invoices', 'payment', 'financials', 'shopexpenses', 'payroll', 'businessfiles', 'square', 'pay']],
+      ['Store & Tools', ['inventory', 'prices', 'guides', 'tracking']],
+      ['Team', ['zohomail', 'teamchat', 'suppliers', 'shippers', 'requests', 'timeclock', 'mileage', 'businesscard', 'vehicle', 'incident', 'activity']],
+      ['Admin', ['associateaccounts', 'investors', 'feedback', 'newhires', 'teamdocs', 'applications', 'vehicleinbox', 'incidentinbox', 'activityinbox', 'records', 'setup']],
+      ['More', ['home', 'search']]
+    ];
+    var byId = {};
+    avail.forEach(function (m) { byId[m.id] = m; });
+    var placed = {};
+    function trayRow(m) {
       var onBar = !!inBar[m.id];
       return '<button type="button" class="portal-bartray-row' + (onBar ? ' in-bar' : '') + '" data-drag-id="' + barEsc(m.id) + '"><i class="' + barEsc(m.icon) + '"></i><span>' + barEsc(m.full || m.label) + '</span>' + (onBar ? '<em class="portal-bartray-onbar">On Bar</em>' : '') + '<i class="fas fa-grip-lines portal-bartray-grip" aria-hidden="true"></i></button>';
-    }).join('');
+    }
+    var trayHtml = '';
+    TRAY_GROUPS.forEach(function (g) {
+      var rows = g[1].filter(function (id) { return byId[id]; });
+      if (g[0] === 'More') {
+        avail.forEach(function (m) { if (!placed[m.id] && rows.indexOf(m.id) === -1) rows.push(m.id); });
+      }
+      if (!rows.length) return;
+      trayHtml += '<div class="portal-bartray-group" aria-hidden="true">' + barEsc(g[0]) + '</div>';
+      rows.forEach(function (id) { placed[id] = 1; trayHtml += trayRow(byId[id]); });
+    });
+    list.innerHTML = trayHtml;
   }
   function enterBarEdit() {
     if (barState.editing) return;

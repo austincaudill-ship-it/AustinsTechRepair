@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176-226" />
+  <link rel="stylesheet" href="portal.css?v=176-227" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}
@@ -296,7 +296,7 @@
         <div class="portal-nav-group">Guest Services</div>
         <!-- V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar Estimate button is gone — the estimate form lives ONLY in Quick Actions (portal-hub-new-btn opens it directly). The merged v176.30 form itself is untouched. -->
         <button class="portal-tab active" id="portal-tab-tickets" type="button" role="tab" data-tab="tickets">
-          <i class="fas fa-list-ol"></i> <span data-nav-label>My Open Tickets</span> <span class="portal-count" id="portal-count-tickets" hidden></span>
+          <i class="fas fa-list-ol"></i> <span data-nav-label>Services</span> <span class="portal-count" id="portal-count-tickets" hidden></span>
         </button>
         <!-- V176_33_ATRONE_GUEST_2026_11_23 (Austin, Nov 23, 2026): the sidebar Scan In button is gone — Scan In lives ONLY in Quick Actions (portal-hub-scanin-btn opens the popup directly). The Scan In popup itself (portal-scanin-modal, by the drawer markup below) is untouched, and the ?scan= deep-link routing is untouched. -->
         <!-- V165_ESTIMATE_2026_11_17 (Austin, Nov 17, 2026): Estimates live in their own list, next to the Service Queue — every estimate sits here before acceptance, guest or business, and it is NOT in the queue until it is confirmed. Same tier as the queue (no TAB_GATES entry). Panel: portal-panel-estimates, loader loadEstimates in portal.js. -->
@@ -474,7 +474,7 @@
           <!-- HUB_POLISH_2026_11_11 (v119, Austin, Nov 11, 2026): Home's own Refresh button removed — he called it out twice ("the refresh button is still in home for some reason"); the Quick Actions Refresh in the top bar (a plain F5 reload) is the one refresh now. The other panels kept theirs until v162 (Nov 17, 2026) removed every per-panel Refresh &mdash; the Quick Actions Refresh is the only one now. -->
         </div>
         <div id="portal-home-overview" class="wq-cards" aria-label="Brief Overview"></div>
-        <div id="portal-home-queue-preview" class="wq-preview" aria-label="Service Queue Preview" hidden></div>
+        <div id="portal-home-queue-preview" class="wq-preview" aria-label="Services Preview" hidden></div>
         <p class="portal-muted portal-small">Company updates, what we are working on this month, and the days off ahead — posted by Austin and the office team.</p>
 
         <!-- HUB_HEADER_2026_11_11 (Austin, Nov 11, 2026): the Home panel's install card (the get-the-app card) was removed — the header Get App button is the one install door now. Its PORTAL_APP install-card wiring in portal.js went with it; the header button's own GETAPP module is untouched. -->
@@ -729,7 +729,7 @@
       <!-- TICKETS -->
       <div class="portal-panel" id="portal-panel-tickets" role="tabpanel">
         <div class="portal-panel-head">
-          <h2 class="portal-h2" data-nav-heading="tickets">My Open Tickets</h2>
+          <h2 class="portal-h2" data-nav-heading="tickets">Services</h2>
           <div class="portal-panel-tools">
             
           </div>
@@ -737,7 +737,7 @@
         <!-- SCAN_TICKET_2026_11_11: queue search + device-label scan. The Scan button opens the camera; a read lands in the search box and a ticket code pops its ticket. -->
         <!-- V176_174_NO_CALLS_TAB_2026_12_21 (Austin, Dec 21, 2026): no Tasks/Calls tabs on My Open Tickets. Tasks was just the ticket list and Calls duplicated Leads with a phone number, so both tabs are off and the ticket list is primary. Lead/call records are untouched and stay in Leads. -->
         <div class="portal-queue-search atr-filter-search">
-          <input type="search" id="portal-queue-search" placeholder="Search the queue &mdash; name, ticket code, device, or phone" aria-label="Search The Service Queue" autocomplete="off" />
+          <input type="search" id="portal-queue-search" placeholder="Search services &mdash; name, ticket code, device, or phone" aria-label="Search Services" autocomplete="off" />
           <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-scan-btn"><i class="fas fa-barcode"></i> Scan</button>
           <button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="portal-queue-search-clear" aria-label="Clear The Queue Search" hidden>&times;</button>
         </div>
@@ -1103,7 +1103,7 @@
 <div id="wc-preview-box" class="portal-card" hidden></div></div>
 <!-- CUSTOM_ACTION_BUTTONS_2026_11_04 (Austin, Nov 4, 2026): "No that's not what I meant." The old Custom buttons were mere link cards appended to the Links grid. These are custom ACTION buttons — real sidebar buttons like Check-In, created here: Austin names the button, picks its icon, picks which sidebar GROUP it lives in (Guest / Parts & Tools / Associates / Admin / Financials), picks who can see it, and fills the panel it opens from a TEMPLATE (links / info / checklist). Same portal_setup_items table, extended — see custom-action-buttons.sql in this build folder and the CUSTOM_ACTION_BUTTONS block in portal.js. -->
                 <div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Button Names</h3></div>
-        <p class="portal-muted portal-small">Rename action buttons, like My Open Tickets. Admin and above only; machinery never keys on the name.</p>
+        <p class="portal-muted portal-small">Rename action buttons, like Services. Admin and above only; machinery never keys on the name.</p>
         <div id="portal-setup-navlabels"></div><p class="portal-muted portal-small" id="portal-setup-navlabel-msg"></p>
         <div class="portal-panel-head portal-subhead">
           <h3 class="portal-h3">Custom Action Buttons</h3>
@@ -2717,7 +2717,7 @@
            Log Out. -->
       <nav class="portal-thumbbar" id="portal-thumbbar" aria-label="Quick Navigation">
         <button class="portal-thumb-item" type="button" data-thumb="customers" aria-label="Guest"><i class="fas fa-users"></i><span>Guest</span></button>
-        <button class="portal-thumb-item" type="button" data-thumb="tickets" aria-label="Service Queue"><i class="fas fa-list-ol"></i><span>Queue</span></button>
+        <button class="portal-thumb-item" type="button" data-thumb="tickets" aria-label="Services"><i class="fas fa-list-ol"></i><span>Services</span></button>
         <button class="portal-thumb-item" type="button" data-thumb="teamchat" aria-label="Team Chat"><i class="fas fa-comments"></i><span>Team Chat</span></button>
         <button class="portal-thumb-item" type="button" data-thumb="timeclock" aria-label="Time Clock"><i class="fas fa-clock"></i><span>Time Clock</span></button>
         <button class="portal-thumb-item" type="button" data-thumb="search" aria-label="Search"><i class="fas fa-magnifying-glass"></i><span>Search</span></button>
@@ -2799,9 +2799,9 @@
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
 <!-- V176_90_PORTAL_CACHE_BUST_2026_12_02 (Austin, Dec 2, 2026): cache-bust bumped to v=176-90 so the v176.89 exemption code reaches browsers holding the cached portal.js?v=176-87 copy; no code change. -->
 <!-- V176_221_PORTAL_LOGIN_FIX_2026_12_24 (Austin, Dec 24, 2026): restore portal.js script tag lost/corrupted in v176.220, which left the login form submitting as a bare GET to portal.html? with empty fields. -->
-  <script src="portal.js?v=176-226"></script>
+  <script src="portal.js?v=176-227"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
-  <script src="portal-notifications.js?v=176-226"></script>
+  <script src="portal-notifications.js?v=176-227"></script>
   <script>
   /* ================= TEAM DOCUMENTS + HIRE DOCUMENTS =================
    * Section logic for the Team Documents tab and the per-hire document
@@ -6196,7 +6196,7 @@
           '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="p3-scan-attach">' + (current ? 'Move to ticket' : 'Attach to ticket') + '</button>' +
           '<span class="portal-muted portal-small" id="p3-scan-msg"></span></div>';
       } else {
-        html += '<p class="portal-card-meta">No open tickets to attach to right now.</p>';
+        html += '<p class="portal-card-meta">No services to attach to right now.</p>';
       }
       banner(html);
       var attachBtn = $('p3-scan-attach');
