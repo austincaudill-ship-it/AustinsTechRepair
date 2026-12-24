@@ -20,7 +20,7 @@
   <!-- V176_36_BRIEFING_2026_11_24 (Austin, Nov 24, 2026): ?v= bumped to 176-36 with the Your Day morning briefing (portal.js). portal.css itself is unchanged; both queries carry the current version so a fresh portal.html can never pair with stale cached subresources. -->
   <!-- V176_35_CAB_PASSCODE_2026_11_24 (Austin, Nov 23-24, 2026): everything under Financials behind the 4-digit passcode; custom action buttons set to Admin and up (or higher) ask for the same code. -->
   <!-- V176_34_SQUARE_GATE_SHOP_EXPENSES_2026_11_23 (Austin, Nov 23, 2026): ?v= bumped to 176-40 with the Financials passcode on every Admin-and-up action button, the Back-button drawer fix, the language-law wording fixes, the Your Day morning briefing, and the report forms and mailboxes, and the Needs to send back part status, and the watch Size and Connection fields (portal.html + portal.js; portal.css unchanged in content, query bumped with the version so a fresh portal.html can never pair with stale cached subresources). -->
-  <link rel="stylesheet" href="portal.css?v=176.220" />
+  <link rel="stylesheet" href="portal.css?v=176-221" />
   <!-- V176_130_CHARGES_ADD_PANEL_2026_12_13: portal.js carries the Add charges panel (mileage + discounts/vouchers inside it); ?v= bumped to 176-130. -->
 <!-- V176_128_PORTAL_NO_TOP_BAR_2026_12_13 (Austin, Dec 13, 2026): the public Request an estimate + Call or text fixed top bar does NOT belong in the Associate Hub. portal.html never carried it; this guard kills it if a cached/installed-app shell ever injects it. Public/guest/business keep the bar. -->
   <style>.mobile-action-bar,#mobile-action-bar{display:none!important}body{padding-top:0!important}</style>
@@ -2727,7 +2727,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- V176_196_PERFORMANCE_2026_12_21: qrcodejs + html2pdf lazy-load on first use (label QR / PDF), not on every portal load. -->
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
-<!-- V176_90_PORTAL_CACHE_BUST_2026_12_02 (Austin, Dec 2, 2026): cache-bust bumped to v=176-90 so the v176.89 exemption code reaches browsers holding the cached portal.js?v=176.220"portal.js?v=176.220"></script>
+<!-- V176_90_PORTAL_CACHE_BUST_2026_12_02 (Austin, Dec 2, 2026): cache-bust bumped to v=176-90 so the v176.89 exemption code reaches browsers holding the cached portal.js?v=176-87 copy; no code change. -->
+<!-- V176_221_PORTAL_LOGIN_FIX_2026_12_24 (Austin, Dec 24, 2026): restore portal.js script tag lost/corrupted in v176.220, which left the login form submitting as a bare GET to portal.html? with empty fields. -->
+  <script src="portal.js?v=176-221"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
   <script src="portal-notifications.js?v=176-215"></script>
   <script>
