@@ -564,6 +564,7 @@
         'service-request': 'Thanks ' + first + '! Your service request is in. We&rsquo;ll reach out shortly to confirm your appointment.',
         /* V165_ESTIMATE_2026_11_17: the repair branch of the service-request form is an estimate now — nothing is booked until the guest confirms it. */
         'service-estimate': 'Thanks ' + first + '! Your estimate request is in. We&rsquo;ll email your estimate shortly &mdash; nothing is booked until you confirm it.',
+        'checkin': 'Thanks ' + first + '! We have your info. We will reach out next, send your free estimate, and come to you. Nothing is booked and nothing is charged until you accept the estimate.',
         'contact': 'Thanks ' + first + '! Your message is in &mdash; we typically reply within the hour during business hours.',
         'job-application': 'Thank you for submitting your application. One of our HR associates will be with you shortly.',
         'investors': 'Thanks ' + first + '! Your inquiry is in &mdash; Austin will follow up with you personally.',
@@ -1419,6 +1420,111 @@
     }
   }
 
+
+  /* ================= SIMPLE INTAKE (v176.230) =================
+   * Austin, Dec 24, 2026: site simple, take their info, done.
+   * Initial intake only — ATRG comes to the guest (house calls).
+   * Name, phone, email optional, device, what is wrong, preferred
+   * contact. With an email it lands as an estimate awaiting staff
+   * review (Jobs > Estimates, same marker/route as the detailed
+   * builder, received-email confirmation). Without an email it
+   * lands as a lead (Jobs > Leads; leads has no email column).
+   * Staff alert either way on the existing service-request kind.
+   * No account, no address, no documents, no payment here. */
+  function handleCheckin(form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (form._v230Flight) return;
+      clearErrors(form);
+      var v = {
+        name: field(form, 'name'),
+        first_name: field(form, 'name').split(/\s+/)[0],
+        phone: field(form, 'phone'),
+        email: field(form, 'email'),
+        device: field(form, 'device'),
+        problem: field(form, 'problem'),
+        contact_method: field(form, 'contact_method') || 'Text message'
+      };
+      if (isSpam(form)) { showSuccess(form, 'checkin', v); return; }
+      var errors = {};
+      if (!v.name) errors.name = 'Please enter your name.';
+      if (!validPhone(v.phone)) errors.phone = 'Please enter a valid phone number.';
+      if (v.email && !validEmail(v.email)) errors.email = 'That email address does not look right. Fix it, or leave it blank.';
+      if (!v.device) errors.device = 'Tell us what device it is. Example: iPhone 13, PS5, Dell laptop.';
+      if (!v.problem) errors.problem = 'Tell us in your own words what is wrong.';
+      if (v.contact_method === 'Email' && !v.email) errors.email = 'You picked Email Me, so we need your email. Or pick Text Me or Call Me.';
+      if (applyErrors(form, errors)) return;
+
+      var issue = v.device + ' — ' + v.problem;
+      setBusy(form, true);
+      form._v230Flight = true;
+      sendAlert('New visit request (simple intake): ' + v.device, [
+        ['Name', v.name],
+        ['Phone', v.phone],
+        ['Email', v.email],
+        ['Preferred contact method', v.contact_method],
+        ['Device', v.device],
+        ['What is wrong', v.problem],
+        ['Status', 'Simple intake — no appointment booked, no fee charged yet. We come to the guest.']
+      ], 'service-request');
+
+      withClient(function (client) {
+        if (!client) { form._v230Flight = false; setBusy(form, false); showFormError(form, dbFailMessage()); return; }
+        function done(ok) {
+          form._v230Flight = false; setBusy(form, false);
+          if (ok) showSuccess(form, 'checkin', v);
+          else showFormError(form, dbFailMessage());
+        }
+        if (v.email) {
+          var audience = 'guest';
+          try {
+            if (window.atrAccountType === 'business') audience = 'business';
+            else if (localStorage.getItem('atrAudience') === 'business' && window.atrAccountType !== 'guest') audience = 'business';
+          } catch (e2) {}
+          var estRow = {
+            id: newEstimateId(), public_token: newEstimateId(),
+            customer_id: null, ticket_id: null,
+            audience: audience,
+            name: v.name, contact_name: null,
+            phone: v.phone, email: v.email, service_address: null,
+            device_type: v.device, brand: null, model: null,
+            issue: issue, estimate_amount: null,
+            estimate_note: 'Simple intake (Request a Visit). Preferred contact: ' + v.contact_method + '. No instant price shown — staff review and send the estimate. [[ATRG-REVIEW pending]]',
+            atr_one: '',
+            status: 'Awaiting Estimate', source: 'website',
+            terms_accepted: false, work_auth_accepted: false,
+            preferred_date: null, preferred_window: null
+          };
+          client.from('estimates').insert(estRow).then(function (res) {
+            if (res && !res.error) {
+              var rows = [
+                ['Email', v.email], ['Name', v.name],
+                ['Device', v.device], ["What's wrong", v.problem],
+                ['What happens next', 'We received your request and we are reviewing it. We will reach out, send your itemized estimate with a link to accept it, and come to you. Nothing is booked until you accept.']
+              ];
+              var send = function () { return sendAlert("We received your request — Austin's Tech Repair Group", rows, 'estimate-received', estRow.public_token); };
+              send().then(function (ok) { return ok || send(); }).catch(function () {});
+              done(true); return;
+            }
+            v176_88EstimateSaved(client, estRow, done);
+          }).catch(function () { v176_88EstimateSaved(client, estRow, done); });
+        } else {
+          var leadRow = {
+            name: v.name,
+            phone: v.phone,
+            need: 'Visit request — ' + issue + ' (Preferred contact: ' + v.contact_method + ')',
+            source: 'Website',
+            notes: 'Simple intake (Request a Visit), no email given. Preferred contact: ' + v.contact_method + '.',
+            status: 'New'
+          };
+          client.from('leads').insert(leadRow).then(function (res) {
+            done(!(res && res.error));
+          }).catch(function () { done(false); });
+        }
+      });
+    });
+  }
+
   /* ================= CONTACT =================
    * Simple "send us a message" form. Lands in public.leads
    * (V176_54, Austin Nov 27, 2026: contact messages go to Leads
@@ -1912,6 +2018,7 @@
   /* ---------------- binding ---------------- */
   var HANDLERS = {
     'service-request': handleServiceRequest,
+    'checkin': handleCheckin,
     'contact': handleContact,
     'job-application': handleJobApplication,
     'investors': handleInvestors,
