@@ -1,3 +1,4 @@
+/* V176_255_BOTH_MODES_COLOR_SCHEME_2026_12_26: theme logic unchanged — saved atr-theme wins, else device setting, live-follows until manual pick; v176.255 adds the color-scheme declarations so Safari stops guessing. */
 /* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 */ /* V176_253_PRICE_CALCULATOR_2026_12_26 */ /* V176_252_VIRTUAL_CASH_DRAWER_2026_12_26 */ /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26 */ /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */ /* V176_249_DELETE_SERVICE_MESSAGES_VISIBLE_2026_12_26 */ /* V176_248_SIGNING_TIMEOUT_2026_12_26 */
 /* V176_247_SAD_KID_HERO_2026_12_26: sad kid with cracked iPad under the tree on the broke-gift hero, still festive; hero copy says we got you once. */
 window.ATR_V176_247_SAD_KID_HERO_2026_12_26 = true;
