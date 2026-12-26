@@ -1,3 +1,5 @@
+/* V176_247_SAD_KID_HERO_2026_12_26: sad kid with cracked iPad under the tree on the broke-gift hero, still festive; hero copy says we got you once. */
+window.ATR_V176_247_SAD_KID_HERO_2026_12_26 = true;
 /* V176_246_BROKE_GIFT_HERO_2026_12_26: hero markets broke-your-gift after the holiday, give us a call; no 2027 push. */
 window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
 /* V176_245_ON_CALL_NO_HOURS_2026_12_26 */
