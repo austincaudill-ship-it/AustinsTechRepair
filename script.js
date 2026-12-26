@@ -1,3 +1,5 @@
+/* V176_246_BROKE_GIFT_HERO_2026_12_26: hero markets broke-your-gift after the holiday, give us a call; no 2027 push. */
+window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
 /* V176_245_ON_CALL_NO_HOURS_2026_12_26 */
 /* V176_244_CANCEL_SUBSCRIPTION_2026_12_26: one-tap Cancel Subscription in Hub account page; notification to associates; we stop billing; post-cancel charge refunded in full. */
 /* ==========================================================================
