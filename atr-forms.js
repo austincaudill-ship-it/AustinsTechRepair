@@ -564,6 +564,7 @@
         'service-request': 'Thanks ' + first + '! Your service request is in. We&rsquo;ll reach out shortly to confirm your appointment.',
         /* V165_ESTIMATE_2026_11_17: the repair branch of the service-request form is an estimate now — nothing is booked until the guest confirms it. */
         'service-estimate': 'Thanks ' + first + '! Your estimate request is in. We&rsquo;ll email your estimate shortly &mdash; nothing is booked until you confirm it.',
+        'accessory-request': 'Thanks ' + first + '! We have your accessory request. We will reach out, confirm the exact item and price with you, and bring it with your visit. Nothing is ordered and nothing is charged until you say yes.', /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */
         'checkin': 'Thanks ' + first + '! We have your info. We will reach out next, send your free estimate, and come to you. Nothing is booked and nothing is charged until you accept the estimate.',
         'contact': 'Thanks ' + first + '! Your message is in &mdash; we are on call, and Austin will follow up with you personally.',
         'job-application': 'Thank you for submitting your application. Austin will follow up with you personally.',
@@ -583,6 +584,7 @@
      * controls only, so form.reset() returns them to their blank
      * load state (star radios and the resume file input included). */
     var againLabel = {
+      'accessory-request': 'Send another accessory request', /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */
       'contact': 'Send another message',
       'job-application': 'Submit another application',
       'investors': 'Send another inquiry',
@@ -2036,10 +2038,87 @@
     });
   }
 
+  /* ================= ACCESSORY REQUEST (v176.250) =================
+   * Austin, Dec 26, 2026: accessories instead of a shop. Guests
+   * ask us to bring a case, screen protector, cable or adapter,
+   * or request the thing they cannot find. Ordered for the
+   * guest like parts and brought with the visit; brand new,
+   * 14-day returns, manufacturer warranty plus ATRG 90 days.
+   * Lands as a lead (Jobs > Leads), same columns and source
+   * vocabulary as contact/checkin leads. No price is quoted
+   * here and nothing is ordered or charged from this form:
+   * staff confirm the exact item and price with the guest
+   * first. Alert rides the existing 'contact' form-alert kind
+   * so the server-side recipient routing is unchanged. */
+  function v176_250AccessoryErrors(v) {
+    var errors = {};
+    if (!v.name) errors.name = 'Please enter your name.';
+    if (!validPhone(v.phone)) errors.phone = 'Please enter a valid phone number.';
+    if (v.email && !validEmail(v.email)) errors.email = 'That email address does not look right. Fix it, or leave it blank.';
+    if (!v.item) errors.item = 'Tell us what accessory to bring. Example: screen protector, case, cable, adapter.';
+    if (v.contact_method === 'Email' && !v.email) errors.email = 'You picked Email Me, so we need your email. Or pick Text Me or Call Me.';
+    return errors;
+  }
+  function v176_250AccessoryLeadRow(v) {
+    var need = 'Accessory request — bring: ' + v.item;
+    if (v.device) need += ' (for: ' + v.device + ')';
+    if (v.details) need += ' — ' + v.details;
+    need += ' (Preferred contact: ' + v.contact_method + ')';
+    var notes = 'Accessory request (Accessories page). Ordered for the guest like parts and brought with the visit; confirm exact item and price with the guest before ordering. Preferred contact: ' + v.contact_method + '.';
+    if (v.email) notes += ' Email: ' + v.email;
+    return { name: v.name, phone: v.phone, need: need, source: 'Website', notes: notes, status: 'New' };
+  }
+  if (typeof window !== 'undefined') {
+    window.__atrV250Accessory = { errors: v176_250AccessoryErrors, leadRow: v176_250AccessoryLeadRow };
+  }
+  function handleAccessoryRequest(form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (form._v250Flight) return;
+      clearErrors(form);
+      var v = {
+        name: field(form, 'name'),
+        first_name: field(form, 'name').split(/\s+/)[0],
+        phone: field(form, 'phone'),
+        email: field(form, 'email'),
+        item: field(form, 'item'),
+        device: field(form, 'device'),
+        details: field(form, 'details'),
+        contact_method: field(form, 'contact_method') || 'Text message'
+      };
+      if (isSpam(form)) { showSuccess(form, 'accessory-request', v); return; }
+      if (applyErrors(form, v176_250AccessoryErrors(v))) return;
+      setBusy(form, true);
+      form._v250Flight = true;
+      sendAlert('New accessory request: ' + v.item, [
+        ['Name', v.name],
+        ['Phone', v.phone],
+        ['Email', v.email],
+        ['Accessory to bring', v.item],
+        ['Device it is for', v.device],
+        ['Details', v.details],
+        ['Preferred contact method', v.contact_method],
+        ['Status', 'Accessory request — confirm exact item and price with the guest before ordering. Brought with the visit.']
+      ], 'contact');
+      withClient(function (client) {
+        function done(ok) {
+          form._v250Flight = false; setBusy(form, false);
+          if (ok) showSuccess(form, 'accessory-request', v);
+          else showFormError(form, dbFailMessage());
+        }
+        if (!client) { done(false); return; }
+        client.from('leads').insert(v176_250AccessoryLeadRow(v)).then(function (res) {
+          done(!(res && res.error));
+        }).catch(function () { done(false); });
+      });
+    });
+  }
+
   /* ---------------- binding ---------------- */
   var HANDLERS = {
     'service-request': handleServiceRequest,
     'checkin': handleCheckin,
+    'accessory-request': handleAccessoryRequest, /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */
     'contact': handleContact,
     'job-application': handleJobApplication,
     'investors': handleInvestors,

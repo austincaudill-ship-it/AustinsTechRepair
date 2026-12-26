@@ -1,4 +1,4 @@
-/* V176_249_DELETE_SERVICE_MESSAGES_VISIBLE_2026_12_26 */ /* V176_248_SIGNING_TIMEOUT_2026_12_26 */
+/* V176_250_ACCESSORIES_SCOPE_2026_12_26 */ /* V176_249_DELETE_SERVICE_MESSAGES_VISIBLE_2026_12_26 */ /* V176_248_SIGNING_TIMEOUT_2026_12_26 */
 /* V176_247_SAD_KID_HERO_2026_12_26: sad kid with cracked iPad under the tree on the broke-gift hero, still festive; hero copy says we got you once. */
 window.ATR_V176_247_SAD_KID_HERO_2026_12_26 = true;
 /* V176_246_BROKE_GIFT_HERO_2026_12_26: hero markets broke-your-gift after the holiday, give us a call; no 2027 push. */
@@ -6061,6 +6061,7 @@ if ("serviceWorker" in navigator) {
        actually type. */
     var DESTS = [
       { title: 'About', page: 'about', keys: 'about us company austin owner story meet' },
+      { title: 'Accessories', page: 'accessories', keys: 'accessories case screen protector cable charger adapter bring with visit cannot find hard to find' }, /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */
       { title: 'ATR One', page: 'atr-one', keys: 'atr one membership plus points rewards plans join subscription' },
       { title: 'Business Services', page: 'b2b', keys: 'business enterprise pos small business schools agencies' },
       { title: 'One-on-One', oo: true, keys: 'one-on-one one on one lessons classes tutoring learn training' },
