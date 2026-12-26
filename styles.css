@@ -5087,3 +5087,10 @@ body.atr-popup-lock header, body.atr-popup-lock main, body.atr-popup-lock footer
 .site-search-panel { max-height:calc(var(--ss-vv-height,100dvh) - 3rem); overflow-y:auto; overscroll-behavior:contain; }
 .shop-empty { grid-column:1/-1; padding:1rem; }
 #shop-listing-head, #shop-categories { scroll-margin-top:90px; }
+
+/* V176_239_STORE_HIDDEN_ATRONE_NAV_2026_12_26: guests never see Store;
+   staff body class restores every Store surface. */
+body:not(.atr-staff-store) [data-page="shop"],
+body:not(.atr-staff-store) #cart-bag-btn,
+body:not(.atr-staff-store) #acct-cart-empty,
+body:not(.atr-staff-store) .bottom-store-count { display: none !important; }

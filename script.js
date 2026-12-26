@@ -6140,6 +6140,7 @@ if ("serviceWorker" in navigator) {
       var toks = q.split(/\s+/).filter(Boolean);
       var scored = [];
       buildIndex().forEach(function (e) {
+        if ((e.kind === 'shop' || e.page === 'shop') && !(window.atrStoreVisible && window.atrStoreVisible())) return; /* V176_239 guest search never surfaces Store */
         var ok = true;
         for (var i = 0; i < toks.length; i++) {
           if (e.hay.indexOf(toks[i]) === -1) { ok = false; break; }
@@ -9124,3 +9125,59 @@ document.addEventListener('click', function (e) {
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
   window.__atrV238={lock:lock,unlock:unlock,sync:sync};
 })();
+
+/* V176_239_STORE_HIDDEN_ATRONE_NAV_2026_12_26 (Austin Dec 26: Store is a
+   good thought for when ATRG has a real storefront; for now invisible to
+   guests, ATR One takes the bottom nav slot. Store code, products, bag and
+   staff access stay intact, staff-only. Guest Store routes land on Services.) */
+(function () {
+  'use strict';
+  function staffProven() {
+    try {
+      var link = document.getElementById('emp-dash-link');
+      if (link && !link.hidden) return true;
+      var g = document.getElementById('header-greeting');
+      if (g && (g.textContent === 'Welcome, Associate' || g.textContent === 'Welcome Austin, Owner')) return true;
+      var c = JSON.parse(localStorage.getItem('atr-staff-proven') || 'null');
+      if (!c || !c.userId) return false;
+      var ids = [];
+      ['sb-atrg-portal-auth-token','sb-lyujxpuicarblpkdzuuc-auth-token'].forEach(function (k) {
+        [localStorage, sessionStorage].forEach(function (store) {
+          try { var s = JSON.parse(store.getItem(k) || 'null'); if (s && s.user && s.user.id && ids.indexOf(s.user.id) === -1) ids.push(s.user.id); } catch (e) {}
+        });
+      });
+      return ids.length === 1 && ids[0] === c.userId;
+    } catch (e) { return false; }
+  }
+  function paint() {
+    var staff = staffProven();
+    if (document.body) document.body.classList.toggle('atr-staff-store', staff);
+    return staff;
+  }
+  window.atrStoreVisible = function () { return paint(); };
+  function guestShopRedirect() {
+    if (paint()) return false;
+    if (window.location.hash !== '#shop') return false;
+    try { history.replaceState(null, '', '#whatwedo'); } catch (e) { window.location.hash = '#whatwedo'; }
+    if (window.atrSwitchPage) window.atrSwitchPage('#whatwedo');
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-page="shop"]') : null;
+    if (!t || paint()) return;
+    e.preventDefault(); e.stopPropagation();
+    try { history.replaceState(null, '', '#whatwedo'); } catch (err) {}
+    if (window.atrSwitchPage) window.atrSwitchPage('#whatwedo');
+    else window.location.hash = '#whatwedo';
+  }, true);
+  window.addEventListener('hashchange', function () { guestShopRedirect(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    paint(); guestShopRedirect();
+    var link = document.getElementById('emp-dash-link');
+    if (link && window.MutationObserver) new MutationObserver(function () { paint(); }).observe(link, { attributes: true, attributeFilter: ['hidden'] });
+    var g = document.getElementById('header-greeting');
+    if (g && window.MutationObserver) new MutationObserver(function () { paint(); }).observe(g, { childList: true, characterData: true, subtree: true });
+    [900, 2600, 6000].forEach(function (ms) { setTimeout(paint, ms); });
+  });
+})();
+
