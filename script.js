@@ -106,6 +106,11 @@
         }
       } catch (e4) {}
       document.body.classList.toggle('aud-business', !!business);
+      /* V176_243_SAFE_COPY_FIXES_2026_12_26: inactive audience face is aria-hidden so screen readers and crawlers never read guest and business prices concatenated. */
+      try {
+        document.querySelectorAll('.aud-g').forEach(function (el) { if (business) { el.setAttribute('aria-hidden', 'true'); } else { el.removeAttribute('aria-hidden'); } });
+        document.querySelectorAll('.aud-b').forEach(function (el) { if (business) { el.removeAttribute('aria-hidden'); } else { el.setAttribute('aria-hidden', 'true'); } });
+      } catch (e5) {}
     }
     window.atrApplyAudience = atrApplyAudience;
     window.atrSwitchPage = switchPage; /* V176_199_BUSINESS_PREVIEW_BACK_TO_SITE_2026_12_21: hub Back to site lands Home in-page. */
