@@ -1,4 +1,4 @@
-/* V176_250_ACCESSORIES_SCOPE_2026_12_26 */ /* V176_249_DELETE_SERVICE_MESSAGES_VISIBLE_2026_12_26 */ /* V176_248_SIGNING_TIMEOUT_2026_12_26 */
+/* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 */ /* V176_253_PRICE_CALCULATOR_2026_12_26 */ /* V176_252_VIRTUAL_CASH_DRAWER_2026_12_26 */ /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26 */ /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */ /* V176_249_DELETE_SERVICE_MESSAGES_VISIBLE_2026_12_26 */ /* V176_248_SIGNING_TIMEOUT_2026_12_26 */
 /* V176_247_SAD_KID_HERO_2026_12_26: sad kid with cracked iPad under the tree on the broke-gift hero, still festive; hero copy says we got you once. */
 window.ATR_V176_247_SAD_KID_HERO_2026_12_26 = true;
 /* V176_246_BROKE_GIFT_HERO_2026_12_26: hero markets broke-your-gift after the holiday, give us a call; no 2027 push. */
@@ -1660,8 +1660,8 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
          dispatch and diagnostics are separate. Guest $14.99 + $34.99
          diagnostics; business $34.99 + $64.99. */
       var feeNote = repairState.business
-        ? 'A separate visit fee applies to the visit &mdash; $34.99 &mdash; plus a tech bench fee of $64.99 if your device needs a full diagnosis &mdash; due at booking and non-refundable. Estimates are always free. ATR One members pay no visit fee or tech bench fee for devices covered under their subscription.'
-        : 'A separate visit fee applies to the visit &mdash; $14.99 &mdash; plus a tech bench fee of $34.99 if your device needs a full diagnosis &mdash; due at booking and non-refundable. Estimates are always free. ATR One members pay no visit fee or tech bench fee for devices covered under their subscription.';
+        ? 'One tech bench fee applies to the visit &mdash; $99.99 &mdash; covering travel and checking your device, due at booking and non-refundable. Repair is quoted up front, part plus labor, before work starts. Estimates are always free. ATR One members pay no tech bench fee for devices covered under their subscription.'
+  : 'One tech bench fee applies to the visit &mdash; $49.99 &mdash; covering travel and checking your device, due at booking and non-refundable. Repair is quoted up front, part plus labor, before work starts. Estimates are always free. ATR One members pay no tech bench fee for devices covered under their subscription.';
       var t = rfEstimateTotals();
       if (lbl) lbl.textContent = 'Your Estimated Repair Price';
       if (t.any && t.unpriced === 0) {
@@ -2059,8 +2059,8 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       var note = document.getElementById('rf-summary-note');
       if (note && repairState.mode === 'oneonone') {
         note.textContent = repairState.ooPlace === 'virtual'
-          ? 'One-on-one help is $' + rate + ' an hour. Virtual sessions have no visit fee \u2014 the first hour is paid when you book, and ATR One members pay nothing with their member key.'
-          : 'One-on-one help is $' + rate + ' an hour, plus the $' + fee + ' visit fee. Paid ATR One members pay no visit fee on covered devices.';
+          ? 'One-on-one help is $' + rate + ' an hour. Virtual sessions have no trip fee \u2014 the first hour is paid when you book, and ATR One members pay nothing with their member key.'
+          : 'One-on-one help is $' + rate + ' an hour, plus the $' + fee + ' trip fee. Paid ATR One members pay no trip fee on covered devices.';
       }
       var lines = document.getElementById('oo-lines');
       if (lines) {
@@ -2079,10 +2079,10 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
           lines.innerHTML =
             (repairState.serviceKind ? (escapeHtml(repairState.serviceKind) + ' for your ' + escapeHtml([repairState.brand, repairState.model].filter(Boolean).join(' ') || repairState.device || 'device') + '<br>') : '') +
             'One-on-one time $' + rate + ' per hour' + (h ? (' \u2014 ' + h + (h === 1 ? ' hour' : ' hours') + ' $' + time) : '') + '<br>' +
-            'Visit fee $' + fee + '<br>' +
-            (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' visit fee</strong><br>') : '') +
+            'Trip fee $' + fee + '<br>' +
+            (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' trip fee</strong><br>') : '') +
             'If your session runs longer, the extra time is settled at the visit at $' + rate + ' an hour.<br>' +
-            'Paid ATR One members pay no visit fee on covered devices.';
+            'Paid ATR One members pay no trip fee on covered devices.';
         }
       }
       /* V145_ONEONONE_2499_2026_11_13: the hour buttons carry their
@@ -2150,7 +2150,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
        wall: pay to connect), and it is non-refundable, because it
        pays for our time and effort even if the issue is not solved. */
     var srDispatchOrigHtml = null;
-    var SR_DISPATCH_OO_HTML = 'I understand the <strong>Visit Fee Is $14.99</strong> and my <strong>One-On-One Is $24.99</strong>, collected upon arrival. *';
+    var SR_DISPATCH_OO_HTML = 'I understand the <strong>Trip Fee Is $14.99</strong> and my <strong>One-On-One Is $24.99</strong>, collected upon arrival. *';
     var SR_DISPATCH_VIRTUAL_HTML = 'I understand the <strong>Virtual One-On-One Is $24.99</strong>, due at the time of the connect. It is <strong>Non-Refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
     /* ATRONE_NO_FEE_2026_11_11 (Austin, Nov 11, 2026, found live on
        his phone): the if-then is his — if the guest answers Yes, this
@@ -2160,22 +2160,22 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
        back the moment it is not. The virtual wording never changes:
        the $24.99 there is the session itself, not a visit fee, and paid
        members already skip that pay wall at the Connect page. */
-    var SR_DISPATCH_OO_MEMBER_HTML = 'I understand my <strong>One-On-One Is $24.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>No Visit Fee</strong>. *';
+    var SR_DISPATCH_OO_MEMBER_HTML = 'I understand my <strong>One-On-One Is $24.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>No Trip Fee</strong>. *';
     /* V145_ONEONONE_2499_2026_11_13: the business faces of the same
        three one-on-one acknowledgments - guest $24.99 + $14.99,
        business $49.99 + $34.99. Repair-mode wording is untouched. */
-    var SR_DISPATCH_OO_BIZ_HTML = 'I understand the <strong>Visit Fee Is $34.99</strong> and my <strong>One-On-One Is $49.99</strong>, collected upon arrival. *';
+    var SR_DISPATCH_OO_BIZ_HTML = 'I understand the <strong>Trip Fee Is $34.99</strong> and my <strong>One-On-One Is $49.99</strong>, collected upon arrival. *';
     var SR_DISPATCH_VIRTUAL_BIZ_HTML = 'I understand the <strong>Virtual One-On-One Is $49.99</strong>, due at the time of the connect. It is <strong>Non-Refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
-    var SR_DISPATCH_OO_MEMBER_BIZ_HTML = 'I understand my <strong>One-On-One Is $49.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>No Visit Fee</strong>. *';
-    var SR_DISPATCH_REPAIR_MEMBER_HTML = 'I understand my device is <strong>Covered By ATR One</strong>, so there is <strong>No Visit Fee</strong> for this visit. *';
+    var SR_DISPATCH_OO_MEMBER_BIZ_HTML = 'I understand my <strong>One-On-One Is $49.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>No Trip Fee</strong>. *';
+    var SR_DISPATCH_REPAIR_MEMBER_HTML = 'I understand my device is <strong>Covered By ATR One</strong>, so there is <strong>No Tech Bench Fee</strong> for this visit. *';
     /* V146_AUDIT_2026_11_13: the repair acknowledgment follows the
        settled fee list — dispatch and diagnostics are separate line
        items now, not the old $15-known / $35-diagnosis split. Guest
        $14.99 + $34.99 diagnostics; business $34.99 + $64.99. The
        business variant is new: Repair mode never had one, so a
        business repair booker used to see the guest numbers. */
-    var SR_DISPATCH_REPAIR_FALLBACK_HTML = 'I understand the <strong>Visit Fee Is $14.99</strong> &mdash; and <strong>tech bench fee is $34.99</strong> if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>Non-Refundable</strong>. *';
-    var SR_DISPATCH_REPAIR_BIZ_HTML = 'I understand the <strong>Visit Fee Is $34.99</strong> &mdash; and <strong>tech bench fee is $64.99</strong> if my device needs a full diagnosis &mdash; covers the trip to me, is due at scheduling, and is <strong>Non-Refundable</strong>. *';
+    var SR_DISPATCH_REPAIR_FALLBACK_HTML = 'I understand the <strong>Tech Bench Fee Is $49.99</strong> &mdash; it covers travel to me and checking my device, repair is quoted up front part plus labor before work starts, it is due at scheduling, and it is <strong>Non-Refundable</strong>. ATR One members pay no tech bench fee on covered devices. *';
+    var SR_DISPATCH_REPAIR_BIZ_HTML = 'I understand the <strong>Tech Bench Fee Is $99.99</strong> &mdash; it covers travel to me and checking my device, repair is quoted up front part plus labor before work starts, it is due at scheduling, and it is <strong>Non-Refundable</strong>. ATR One members pay no tech bench fee on covered devices. *';
     function srDispatchAckHtml(virtual, mode) {
       var member = repairState.atrOne === 'Yes';
       var biz = repairState.business;
@@ -2198,8 +2198,8 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       var note = document.getElementById('rf-summary-note');
       if (note && repairState.mode === 'oneonone') {
         note.textContent = repairState.atrOne === 'Yes'
-          ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no visit fee.'
-          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' visit fee. Paid ATR One members pay no visit fee on covered devices.';
+          ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no trip fee.'
+          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' trip fee. Paid ATR One members pay no trip fee on covered devices.';
       }
     }
     window.atrRefreshDispatchAck = refreshDispatchAck;
@@ -2231,8 +2231,8 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       var note = document.getElementById('rf-summary-note');
       if (note) note.textContent = on
         ? (repairState.atrOne === 'Yes'
-          ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no visit fee.'
-          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' visit fee. Paid ATR One members pay no visit fee on covered devices.')
+          ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no trip fee.'
+          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' trip fee. Paid ATR One members pay no trip fee on covered devices.')
         : 'Estimates are always free. Your exact price is confirmed once we have checked your device.';
       /* A lesson or setup visit has no repair work to authorize: the
          authorization row and the signature block step aside in this
@@ -3980,7 +3980,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       }
       var price = PRICES[brand][repair];
       if (amount) amount.textContent = 'From $' + price;
-      if (note) note.textContent = REPAIR_LABELS[repair] + ' for ' + PRICES[brand].label + ' — starting price, parts and labor included. Your exact price is confirmed for your exact model after diagnostics. A separate visit fee applies to the visit — $14.99 for guests, $34.99 for business — plus a tech bench fee of $34.99 for guests, $64.99 for business, if your device needs a full diagnosis — due at booking, non-refundable.';
+      if (note) note.textContent = REPAIR_LABELS[repair] + ' for ' + PRICES[brand].label + ' — starting price, parts and labor included. Your exact price is confirmed for your exact model after diagnostics. One tech bench fee applies to the visit — $49.99 for guests, $99.99 for business — covering travel and checking your device, due at booking, non-refundable. Repair is quoted up front, part plus labor, before work starts. ATR One members pay no tech bench fee on covered devices.';
       if (result) { result.hidden = false; result.classList.add('show'); }
       // Store the quote for the repair form
       try {
@@ -7106,8 +7106,8 @@ if ("serviceWorker" in navigator) {
     function feeNoteText() {
       var biz = document.body.classList.contains('aud-business');
       return biz
-        ? 'A separate visit fee applies to the visit \u2014 $34.99 \u2014 plus a tech bench fee of $64.99 if your device needs a full diagnosis \u2014 due at booking and non-refundable. Estimates are always free. ATR One members pay no visit fee or tech bench fee for devices covered under their subscription.'
-        : 'A separate visit fee applies to the visit \u2014 $14.99 \u2014 plus a tech bench fee of $34.99 if your device needs a full diagnosis \u2014 due at booking and non-refundable. Estimates are always free. ATR One members pay no visit fee or tech bench fee for devices covered under their subscription.';
+        ? 'One tech bench fee applies to the visit &mdash; $99.99 &mdash; covering travel and checking your device, due at booking and non-refundable. Repair is quoted up front, part plus labor, before work starts. Estimates are always free. ATR One members pay no tech bench fee for devices covered under their subscription.'
+  : 'One tech bench fee applies to the visit &mdash; $49.99 &mdash; covering travel and checking your device, due at booking and non-refundable. Repair is quoted up front, part plus labor, before work starts. Estimates are always free. ATR One members pay no tech bench fee for devices covered under their subscription.';
     }
     /* COMPUTER_YEAR_2026_11_10 (owner, Nov 10, 2026): the same
        year list the booking form uses (BK_YEARS there) — computers
@@ -7543,10 +7543,10 @@ if ("serviceWorker" in navigator) {
               'If your session runs longer, the extra time is charged to your card on file at $' + rate + ' an hour.<br>' +
               'ATR One members: your member key makes virtual sessions free.'
             : 'One-on-one time $' + rate + ' per hour' + (h ? (' \u2014 ' + h + (h === 1 ? ' hour' : ' hours') + ' $' + time) : '') + '<br>' +
-              'Visit fee $' + fee + '<br>' +
-              (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' visit fee</strong><br>') : '') +
+              'Trip fee $' + fee + '<br>' +
+              (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' trip fee</strong><br>') : '') +
               'If your session runs longer, the extra time is settled at the visit at $' + rate + ' an hour.<br>' +
-              'Paid ATR One members pay no visit fee on covered devices.');
+              'Paid ATR One members pay no trip fee on covered devices.');
       }
     }
 

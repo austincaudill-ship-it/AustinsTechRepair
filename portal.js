@@ -2558,7 +2558,7 @@ function showLogin(errorMsg) {
   }
 
   function activateTab(name, opts) {
-    portalNavNote(); if (name === 'zohomail') setTimeout(v176218WireBroadcast,0); if (name === 'setup') setTimeout(v176224WireDevTools,0); v176224ApplyFlags();
+    portalNavNote(); if (name === 'prices') setTimeout(v254PbWire, 0); /* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 */ if (name === 'zohomail') setTimeout(v176218WireBroadcast,0); if (name === 'setup') setTimeout(v176224WireDevTools,0); v176224ApplyFlags();
     /* PORTAL_ROLE_LADDER_2026_11_04: a gated tab (the Admin
      * group, the money surfaces) never opens for a tier that may
      * not see it — a remembered tab or a stale click lands on
@@ -3419,7 +3419,7 @@ function showLogin(errorMsg) {
    * — the intake form carries no business flag, so business service
    * tickets are priced at the guest rate here and staff adjust the
    * hourly line to $49.99 for a business guest). A service job has
-   * no diagnostics. ATR One members pay no visit fee. The
+   * no diagnostics. ATR One members pay no tech bench fee. The
    * fee is always stated and charged as its own separate line —
    * never folded into the hourly price or an all-in total (owner
    * correction, Nov 6, 2026). Pure
@@ -3445,16 +3445,16 @@ function showLogin(errorMsg) {
     if (n) {
       var time = Math.round(n * 24.99 * 100) / 100;
       text += ' · Time booked: ' + n + ' hour' + (n === 1 ? '' : 's') + ' at $24.99/hr — $' + time + ' for the time' +
-        (atrVal === 'member' ? ' · No visit fee (ATR One member)' : ' · Visit fee: $14.99, charged separately');
+        (atrVal === 'member' ? ' · No trip fee (ATR One member)' : ' · Trip fee: $14.99, charged separately');
     } else {
-      text += ' · Time not set yet — billed at $24.99/hr' + (atrVal === 'member' ? ' · No visit fee (ATR One member)' : ' · Visit fee: $14.99, charged separately');
+      text += ' · Time not set yet — billed at $24.99/hr' + (atrVal === 'member' ? ' · No trip fee (ATR One member)' : ' · Trip fee: $14.99, charged separately');
     }
     return text;
   }
   function ciServiceChargeRows(ticketId, kindLabel, hoursVal, atrVal) {
     var rows = [];
     if (atrVal !== 'member') {
-      rows.push({ ticket_id: ticketId, kind: 'visit', description: 'Visit fee — no diagnostics', qty: 1, unit_price: 14.99, unit_cost: null });
+      rows.push({ ticket_id: ticketId, kind: 'visit', description: 'Trip fee — one-on-one visit (non-refundable)', qty: 1, unit_price: 14.99, unit_cost: null });
     }
     var n = parseInt(hoursVal, 10);
     if (n) {
@@ -3855,7 +3855,7 @@ function showLogin(errorMsg) {
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return !!(r.ok && j && j.ok !== false); }); }).catch(function () { return false; });
     } catch (e) { return Promise.resolve(false); }
   }
-  function v165VisitFee(audience) { return audience === 'business' ? 34.99 : 14.99; }
+  function v165VisitFee(audience) { return audience === 'business' ? 99.99 : 49.99; } /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26: name kept (machinery); amount is the one Tech Bench Fee. */
   /* V176_25_DROPPED_OFF_2026_11_22 (Austin, Nov 22, 2026): the estimate
    * sheet gets a "Dropped off" checkbox — the device was left at the
    * shop, so there is no service address and no trip. The record
@@ -3865,7 +3865,7 @@ function showLogin(errorMsg) {
    * resolution recognizes the note and preserves it instead of
    * recomputing from an address that does not exist. */
   function v176_25DroppedOffNote(audience) {
-    return 'Dropped off — no service address, no trip; no visit fee.';
+    return 'Dropped off — no service address, no trip; no tech bench fee.';
   }
   function v176_25IsDroppedOffNote(note) { return /dropped off/i.test(String(note || '')); }
   /* V176_107_DROP_OFF_BUTTON_2026_12_05 (Austin, Dec 5, 2026 - "If drop
@@ -3931,13 +3931,13 @@ function showLogin(errorMsg) {
     var m = v176_20RoundMiles(miles);
     if (member) {
       if (!m) return null;
-      return 'Mileage ' + m + ' road miles from Spring Valley; no dispatch fee (ATR One member covers the trip).';
+      return 'Mileage ' + m + ' road miles from Spring Valley; no tech bench fee (ATR One member).';
     }
-    if (!m) return 'Mileage could not be calculated for this address; dispatch fee is the flat $' + v165VisitFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 25 miles.';
+    if (!m) return 'Mileage could not be calculated for this address; tech bench fee is the flat $' + v165VisitFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 25 miles.';
     var fee = v176_20DispatchFee(audience, m);
     var over = Math.max(0, m - V154_MILEAGE_INCLUDED);
     var tail = over > 0 ? '25 miles included, ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : 'within the 25 included miles';
-    return 'Mileage ' + m + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + (byHand ? ', set by hand' : '') + ' (' + tail + '); dispatch fee $' + fee.toFixed(2) + '.';
+    return 'Mileage ' + m + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + (byHand ? ', set by hand' : '') + ' (' + tail + '); tech bench fee $' + fee.toFixed(2) + ' (travel and check; repair quoted part plus labor).';
   }
   function v176_20ParseMileageNote(note) {
     var s = String(note || '');
@@ -3949,13 +3949,13 @@ function showLogin(errorMsg) {
   }
   function v176_20ChargeDesc(parsed) {
     var over = Math.max(0, parsed.miles - V154_MILEAGE_INCLUDED);
-    return 'Visit fee \u2014 ' + parsed.miles + ' road miles from Spring Valley' + (parsed.approx ? ', approximate' : '') + (parsed.byHand ? ', set by hand' : '') + ' (' + (over > 0 ? '25 included, ' + (Math.round(over * 10) / 10) + ' over at $1/mile' : '25 miles included') + ')';
+    return 'Tech bench fee \u2014 travel and check (repair quoted part plus labor) \u2014 ' + parsed.miles + ' road miles from Spring Valley' + (parsed.approx ? ', approximate' : '') + (parsed.byHand ? ', set by hand' : '') + ' (' + (over > 0 ? '25 included, ' + (Math.round(over * 10) / 10) + ' over at $1/mile' : '25 miles included') + ')';
   }
   function v176_20FeeLine(e) {
     var member = e.atr_one === 'member';
     var stored = v176_20ParseMileageNote(e.estimate_note);
-    if (member) return { fee: 0, text: stored ? 'About ' + stored.miles + ' road miles from Spring Valley' + (stored.approx ? ' (approximate)' : '') + ' \u2014 no visit fee (ATR One member covers the trip).' : 'No visit fee (ATR One member).' };
-    if (v176_25IsDroppedOffNote(e.estimate_note)) return { fee: 0, text: 'Dropped off — no visit fee, no trip.' }; /* V176_107_DROP_OFF_BUTTON_2026_12_05: dropped-off wins over a stored mileage note (a record can carry both) - aligns this staff reader with the guest twin v176_20FeeFor in index.html, which already checks dropped-off first. V176_30_DROPPED_OFF_FEE_2026_11_23: a drop-off carries no visit fee. */
+    if (member) return { fee: 0, text: stored ? 'About ' + stored.miles + ' road miles from Spring Valley' + (stored.approx ? ' (approximate)' : '') + ' \u2014 no tech bench fee (ATR One member).' : 'No tech bench fee (ATR One member).' };
+    if (v176_25IsDroppedOffNote(e.estimate_note)) return { fee: 0, text: 'Dropped off — no tech bench fee, no trip.' }; /* V176_107_DROP_OFF_BUTTON_2026_12_05: dropped-off wins over a stored mileage note (a record can carry both) - aligns this staff reader with the guest twin v176_20FeeFor in index.html, which already checks dropped-off first. V176_30_DROPPED_OFF_FEE_2026_11_23: a drop-off carries no visit fee. */
     if (stored) {
       var fee = v176_20DispatchFee(e.audience, stored.miles);
       var over = Math.max(0, stored.miles - V154_MILEAGE_INCLUDED);
@@ -3967,7 +3967,7 @@ function showLogin(errorMsg) {
   function v176_20FeeTextForDisplay(audience, member, miles, failed, approx, droppedOff) {
     if (member) return miles ? 'None \u2014 ATR One member (about ' + miles + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ')' : 'None \u2014 ATR One member';
     if (miles) return '$' + v176_20DispatchFee(audience, miles).toFixed(2) + ' (' + miles + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ')';
-    if (droppedOff) return 'None — dropped off, no trip, no visit fee'; /* V176_30_DROPPED_OFF_FEE_2026_11_23 */
+    if (droppedOff) return 'None — dropped off, no trip, no tech bench fee'; /* V176_30_DROPPED_OFF_FEE_2026_11_23 */
     return '$' + v165VisitFee(audience).toFixed(2) + (failed ? ' (road miles could not be calculated \u2014 flat fee)' : '');
   }
 
@@ -3982,24 +3982,24 @@ function showLogin(errorMsg) {
     if (!box || !frame || !note) return;
     var stored = v176_20ParseMileageNote(e.estimate_note);
     function feeText(miles, approx) {
-      if (e.atr_one === 'member') return 'Road miles: ' + miles + (approx ? ' (approximate)' : '') + ' from Spring Valley — no visit fee (ATR One member).';
+      if (e.atr_one === 'member') return 'Road miles: ' + miles + (approx ? ' (approximate)' : '') + ' from Spring Valley — no tech bench fee (ATR One member).';
       var over = Math.max(0, Math.round((miles - 25) * 10) / 10);
-      return 'Road miles: ' + miles + (approx ? ' (approximate)' : '') + ' from Spring Valley — 25 miles included' + (over > 0 ? ', ' + over + ' over at $1 a mile' : '') + '. Visit fee $' + v176_20DispatchFee(e.audience, miles).toFixed(2) + '.';
+      return 'Road miles: ' + miles + (approx ? ' (approximate)' : '') + ' from Spring Valley — 25 miles included' + (over > 0 ? ', ' + over + ' over at $1 a mile' : '') + '. Tech bench fee $' + v176_20DispatchFee(e.audience, miles).toFixed(2) + ' (travel and check; repair quoted part plus labor).';
     }
     if (v176_25IsDroppedOffNote(e.estimate_note)) { box.hidden = true; return; }
     if (!trim(e.service_address || '')) { note.textContent = 'Road miles: no service address on this estimate yet — add one in Edit estimate and the map and miles will show here.'; return; }
     note.textContent = stored ? feeText(stored.miles, stored.approx) + ' Loading map…' : 'Loading map and road miles…';
     v176_20GeocodeOhio(e.service_address).then(function (g) {
-      if (!g) { note.textContent = stored ? feeText(stored.miles, stored.approx) + ' Map could not place that address — check the spelling.' : 'Map could not place that address and road miles could not be calculated — flat visit fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.'; return; }
+      if (!g) { note.textContent = stored ? feeText(stored.miles, stored.approx) + ' Map could not place that address — check the spelling.' : 'Map could not place that address and road miles could not be calculated — flat tech bench fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.'; return; }
       var minLat = Math.min(V176_20_SHOP_ORIGIN.lat, g.lat) - 0.03, maxLat = Math.max(V176_20_SHOP_ORIGIN.lat, g.lat) + 0.03;
       var minLng = Math.min(V176_20_SHOP_ORIGIN.lng, g.lng) - 0.04, maxLng = Math.max(V176_20_SHOP_ORIGIN.lng, g.lng) + 0.04;
       frame.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + minLng.toFixed(5) + ',' + minLat.toFixed(5) + ',' + maxLng.toFixed(5) + ',' + maxLat.toFixed(5) + '&layer=mapnik&marker=' + g.lat.toFixed(5) + ',' + g.lng.toFixed(5);
       osrmRoute(V176_20_SHOP_ORIGIN, { lat: g.lat, lng: g.lng }).then(function (rt) {
         if (rt && rt.miles > 0) note.textContent = feeText(v176_20RoundMiles(rt.miles), !!g.approx) + ' Pin is the service address; Spring Valley is in frame.';
         else if (stored) note.textContent = feeText(stored.miles, stored.approx) + ' Pin is the service address.';
-        else note.textContent = 'Pin is the service address. Road miles could not be calculated — flat visit fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.';
+        else note.textContent = 'Pin is the service address. Road miles could not be calculated — flat tech bench fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.';
       }).catch(function () { if (stored) note.textContent = feeText(stored.miles, stored.approx); });
-    }).catch(function () { if (!stored) note.textContent = 'Road miles could not be calculated — flat visit fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.'; });
+    }).catch(function () { if (!stored) note.textContent = 'Road miles could not be calculated — flat tech bench fee $' + v165VisitFee(e.audience).toFixed(2) + '; set miles by hand in Edit estimate.'; });
   }
   function v176_20GeocodeCandidates(address) {
     var seen = {};
@@ -4645,7 +4645,7 @@ function showLogin(errorMsg) {
     var pill = badge(v176_170EstimateStatusLabel(e)); /* V176_172_STATUS_COLORS_2026_12_21 */ /* V176_136_STAFF_REVIEW_2026_12_14 */
     var v176_20fl = v176_20FeeLine(e);
     var v175EstTax = atrTaxEstimate(estFloorAmt(e.estimate_amount, e.issue), v176_20fl.fee, e.service_address, v176_114KnownPart(e));
-    var amt = '<p class="portal-card-meta"><strong>Estimate: ' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong> &middot; visit fee ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' (' + esc(v176_20fl.text) + ')' : '') + ' due only when confirmed' + (v175EstTax ? ' &middot; est. sales tax ' + esc(estimateMoney(v175EstTax.amount)) + ' (' + esc(v175EstTax.county) + ' County, ' + esc(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</p>';
+    var amt = '<p class="portal-card-meta"><strong>Estimate: ' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong> &middot; tech bench fee ' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' (' + esc(v176_20fl.text) + ')' : '') + ' due only when confirmed' + (v175EstTax ? ' &middot; est. sales tax ' + esc(estimateMoney(v175EstTax.amount)) + ' (' + esc(v175EstTax.county) + ' County, ' + esc(v175EstTax.rate.toFixed(2)) + '%)' : '') + '</p>';
     var who = esc(e.name || 'No name given') + (e.audience === 'business' && e.contact_name ? ' &middot; ' + esc(e.contact_name) : '') + (e.audience === 'business' ? ' &middot; Business' : '');
     var phone = trim(e.phone);
     var phoneHtml = phone ? ' &middot; <a href="tel:' + esc(v176_208PhoneE164(phone)) + '">' + esc(phone) + '</a>' : '';
@@ -5019,7 +5019,7 @@ function showLogin(errorMsg) {
     if (items) {
       if (items.part != null && items.part > 0) rows.push({ ticket_id: ticketId, kind: 'part', description: 'Part — ' + device, qty: 1, unit_price: items.part, unit_cost: null });
       if (items.labor != null && items.labor > 0) rows.push({ ticket_id: ticketId, kind: 'labor', description: 'Labor — ' + device, qty: 1, unit_price: items.labor, unit_cost: null });
-      if (!member && items.diag != null && items.diag > 0) rows.push({ ticket_id: ticketId, kind: 'dispatch', description: 'Diagnostics (tech bench fee)', qty: 1, unit_price: items.diag, unit_cost: null });
+      /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26: no diagnostics row; checking is inside the one Tech Bench Fee row. Repair labor rows stay (quoted part plus labor). */
     } else {
       var amt = Number(e.estimate_amount);
       if (amt > 0) rows.push({ ticket_id: ticketId, kind: 'labor', description: 'Repair — ' + device, qty: 1, unit_price: Math.round(amt * 100) / 100, unit_cost: null });
@@ -5084,7 +5084,7 @@ function showLogin(errorMsg) {
                 var steps = [];
                 if (!isOO && fee > 0) {
                   steps.push(function (next) {
-                    client.from('ticket_charges').insert([{ ticket_id: newId, kind: 'dispatch', description: res2.miles ? v176_20ChargeDesc(res2) : 'Visit fee', qty: 1, unit_price: fee }]).then(function () { next(); }, function () { next(); });
+                    var v251Fee2 = isCleaning ? Math.round(((e.audience === 'business' ? 34.99 : 14.99) + Math.max(0, fee - (e.audience === 'business' ? 99.99 : 49.99))) * 100) / 100 : fee; client.from('ticket_charges').insert([{ ticket_id: newId, kind: isCleaning ? 'visit' : 'dispatch', description: isCleaning ? 'Trip fee — cleaning visit (non-refundable)' : (res2.miles ? v176_20ChargeDesc(res2) : 'Tech bench fee — travel and check (repair quoted part plus labor; non-refundable)'), qty: 1, unit_price: v251Fee2 }]) /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26: cleaning keeps trip fee. */.then(function () { next(); }, function () { next(); });
                   });
                 }
                 if (!isOO && !isCleaning) {
@@ -5195,7 +5195,7 @@ function showLogin(errorMsg) {
             if (built.mismatch) rows.push(['Note', built.mismatch]);
           } else {
             rows.push(['Estimate', estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */]);
-            rows.push(['Visit fee when confirmed', (function () { return e.atr_one === 'member' ? 'None — ATR One member' : estimateMoney(fl.fee) + (fl.text ? ' (' + fl.text + ')' : ''); })()]);
+            rows.push(['Tech bench fee when confirmed', (function () { return e.atr_one === 'member' ? 'None — ATR One member' : estimateMoney(fl.fee) + (fl.text ? ' (' + fl.text + ')' : ''); })()]);
           }
           rows.push(['Your estimate page', estimatePageLink(e)]);
           rows.push(['Your account', window.location.origin + '/#account']);
@@ -5218,6 +5218,489 @@ function showLogin(errorMsg) {
       });
     });
   }
+
+  /* V176_253_PRICE_CALCULATOR_2026_12_26 (Austin, Dec 26, 2026):
+   * internal Price Calculator on the Services estimate screen (this
+   * drawer; staff only — the portal itself is associate-only, and
+   * nothing here renders on the guest site). Excel-style boxes that
+   * auto-calculate as you type: Hours (any decimal, 1.5 / 1.2) x
+   * Base Price (24.99) = Labor; Part Price + Labor = Quote. The Tech
+   * Bench Fee rides separate (49.99 guest / 99.99 business / ATR One
+   * members 0; the fee line already carries mileage, membership, and
+   * drop-off), tax follows the existing atrTaxEstimate rules (part
+   * untaxed, labor + bench taxed at the service-address county).
+   * Apply To Estimate fills Part / Labor / Estimate Amount in one
+   * tap — amount is part + labor, bench stays its own line in
+   * v176_93EstimateLines, so applying twice sets the same values and
+   * can never double-count. Guests see the flat Labor line only;
+   * hours and base never leave this drawer.
+   * Save To Price Book records the charged quote on the exact
+   * brand + device + repair row in public.price_book so the next
+   * guest with the same repair gets the same price. An existing
+   * DIFFERENT price warns first and needs a second tap to overwrite;
+   * duplicate exact rows stop the save (no guessing which one).
+   * The internal math (part, hours, base, labor, quote) saves with
+   * proof to staff-only public.price_book_calculations
+   * (price-book-calculations.sql, admin-or-above RLS, no anon grant)
+   * because price_book is publicly readable by the website loader —
+   * part cost and the hourly base must never be guest-readable.
+   * Price Book writes keep the existing Admin-and-above gate. */
+  /* V253_CALC_HELPERS_START */
+  var V253_CALC_BASE = 24.99;
+  function v253CalcCents(v) { return Math.round(Number(v || 0) * 100); }
+  function v253CalcParse(hoursRaw, baseRaw, partRaw) {
+    var hS = String(hoursRaw == null ? '' : hoursRaw).trim();
+    var bS = String(baseRaw == null ? '' : baseRaw).trim();
+    var pS = String(partRaw == null ? '' : partRaw).trim();
+    var hours = hS === '' ? null : Number(hS);
+    var base = bS === '' ? V253_CALC_BASE : Number(bS);
+    var part = pS === '' ? 0 : Number(pS);
+    if (hours == null || !isFinite(hours) || hours <= 0) return { error: 'Enter the hours for this job, like 1.5 or 1.2.' };
+    if (!isFinite(base) || base <= 0) return { error: 'Base Price stays 24.99 unless you mean to change it.' };
+    if (!isFinite(part) || part < 0) return { error: 'Enter the part price, or leave it blank for a labor-only job.' };
+    var laborCents = Math.round(hours * base * 100);
+    var partCents = v253CalcCents(part);
+    return { hours: hours, base: Math.round(base * 100) / 100, part: partCents / 100,
+      labor: laborCents / 100, quote: (partCents + laborCents) / 100 };
+  }
+  function v253CalcTotals(parsed, benchFee, taxAmount) {
+    var bench = Math.round(Number(benchFee || 0) * 100) / 100;
+    var tax = Math.round(Number(taxAmount || 0) * 100) / 100;
+    return { bench: bench, tax: tax,
+      total: (v253CalcCents(parsed.quote) + v253CalcCents(bench) + v253CalcCents(tax)) / 100 };
+  }
+  function v253CalcApplyValues(parsed) {
+    return { part: parsed.part.toFixed(2), labor: parsed.labor.toFixed(2),
+      amount: parsed.quote.toFixed(2) };
+  }
+  function v253CalcNormKey(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function v253CalcMatches(rows, brand, device, repair) {
+    return (rows || []).filter(function (r) {
+      return v253CalcNormKey(r.brand) === v253CalcNormKey(brand) &&
+        v253CalcNormKey(r.device) === v253CalcNormKey(device) &&
+        v253CalcNormKey(r.repair) === v253CalcNormKey(repair);
+    });
+  }
+  function v253CalcOverwriteState(existingPrice, quote) {
+    if (existingPrice == null) return 'unpriced';
+    return v253CalcCents(existingPrice) === v253CalcCents(quote) ? 'same' : 'different';
+  }
+  function v253CalcDeviceType(brand, device, fallback) {
+    var types = ['Phone', 'Tablet', 'Computer', 'Smartwatch', 'Game Console'];
+    if (types.indexOf(fallback) > -1) return fallback;
+    var d = String(device || '');
+    if (/watch/i.test(d)) return 'Smartwatch';
+    if (/ipad|tablet|galaxy tab|surface pro/i.test(d)) return 'Tablet';
+    if (/xbox|playstation|nintendo|steam deck/i.test(d)) return 'Game Console';
+    if (/macbook|imac|laptop|desktop|chromebook|surface/i.test(d)) return 'Computer';
+    if (/iphone|pixel|galaxy|phone|moto|xperia/i.test(d)) return 'Phone';
+    return null;
+  }
+  function v253CalcBookPayload(quote, uid, iso) {
+    var q = v253CalcCents(quote) / 100;
+    return { price: q, member_price: q,
+      all_in_price: (v253CalcCents(q) + 4999) / 100,
+      status: 'priced', updated_by: uid || null, updated_at: iso };
+  }
+  function v253CalcProofPayload(parsed, brand, device, repair, benchFee, bookId, estimateId, uid, name) {
+    return { price_book_id: bookId || null, estimate_id: estimateId || null,
+      brand: brand, device: device, repair: repair,
+      part_amount: parsed.part, labor_hours: parsed.hours, base_price: parsed.base,
+      labor_amount: parsed.labor, quote_amount: parsed.quote,
+      tech_bench_fee: Math.round(Number(benchFee || 0) * 100) / 100,
+      created_by: uid || null, created_by_name: name || null };
+  }
+  /* V253_CALC_HELPERS_END */
+
+  /* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 (Austin, Dec 26, 2026):
+   * under Price Book a dropdown holds Price Book / Price Generator /
+   * Price Check, Associate Hub internal only. Whatever staff put into
+   * the estimate calculator, the Price Generator, or the Price Check
+   * records into public.price_book through ONE shared save path, so
+   * the same brand + device + repair charges the next guest the same
+   * price; an existing different price warns and needs a second tap
+   * to overwrite, duplicates stop the save (no guessing). The boxes
+   * are the v176.253 calculator reused by prefix (est-calc in the
+   * estimate drawer, pbgen-calc, pbchk-calc); guests see flat Labor
+   * only, never hours or base, and nothing here renders on the guest
+   * site. Internal math + which surface it came from (source) saves
+   * to staff-only public.price_book_calculations. */
+  /* V254_HELPERS_START */
+  var V254_PB_MODES = [
+    { key: 'book', label: 'Price Book' },
+    { key: 'generator', label: 'Price Generator' },
+    { key: 'check', label: 'Price Check' }
+  ];
+  function v254PbModeValid(mode) {
+    return V254_PB_MODES.some(function (m) { return m.key === mode; }) ? mode : 'book';
+  }
+  function v254PbVisibleSections(mode) {
+    var m = v254PbModeValid(mode);
+    return { book: m === 'book', generator: m === 'generator', check: m === 'check' };
+  }
+  function v254PbBenchFee(audience) {
+    if (audience === 'member') return 0;
+    if (audience === 'business') return 99.99;
+    return 49.99;
+  }
+  function v254PbSourceLabel(source) {
+    if (source === 'generator') return 'Price Generator';
+    if (source === 'check') return 'Price Check';
+    return 'Estimate';
+  }
+  /* V254_HELPERS_END */
+  function v254CalcHtml(prefix, title, intro, opts) {
+    opts = opts || {};
+    function box(suffix, label, value, step, ph) {
+      var id = prefix + '-' + suffix;
+      return '<div class="portal-field"><label for="' + id + '">' + label + '</label>' +
+        '<input type="number" id="' + id + '" min="0" step="' + step + '" inputmode="decimal" value="' + esc(value) + '" placeholder="' + esc(ph) + '" /></div>';
+    }
+    function cell(suffix, label) {
+      var id = prefix + '-' + suffix;
+      return '<div class="portal-field"><label>' + label + '</label>' +
+        '<input type="text" id="' + id + '" value="—" readonly tabindex="-1" aria-label="' + label + '" /></div>';
+    }
+    var audience = opts.audienceSelect
+      ? '<div class="portal-field"><label for="' + prefix + '-audience">Who Is This For</label>' +
+        '<select id="' + prefix + '-audience">' +
+        '<option value="guest" selected>Guest — $49.99 Tech Bench Fee</option>' +
+        '<option value="business">Business — $99.99 Tech Bench Fee</option>' +
+        '<option value="member">ATR One Member — No Tech Bench Fee</option>' +
+        '</select></div>'
+      : '';
+    return '<div class="portal-drawer-section" id="' + prefix + '-block"><h3>' + esc(title) + '</h3>' +
+      '<p class="portal-muted portal-small">' + esc(intro) + '</p>' +
+      '<div class="p2-form">' +
+      '<div class="portal-field"><label for="' + prefix + '-lookup">' + esc(opts.lookupLabel || 'Look Up In Price Book') + '</label>' +
+      '<input type="text" id="' + prefix + '-lookup" placeholder="e.g. iPhone 16 Pro Max screen" /></div>' +
+      '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="' + prefix + '-lookup-btn">' + esc(opts.lookupBtn || 'Look Up') + '</button>' +
+      '<span class="portal-muted portal-small" id="' + prefix + '-lookup-msg"></span></div>' +
+      '<div id="' + prefix + '-lookup-results"></div>' +
+      '<div class="portal-field"><label for="' + prefix + '-brand">Brand</label><input type="text" id="' + prefix + '-brand" value="" placeholder="e.g. Apple" /></div>' +
+      '<div class="portal-field"><label for="' + prefix + '-device">Device</label><input type="text" id="' + prefix + '-device" value="" placeholder="e.g. iPhone 16 Pro Max" /></div>' +
+      '<div class="portal-field"><label for="' + prefix + '-repair">Repair</label><input type="text" id="' + prefix + '-repair" value="" placeholder="e.g. Screen Replacement" /></div>' +
+      audience +
+      box('hours', 'Hours', '', '0.1', '1.5') +
+      box('base', 'Base Price ($)', '24.99', '0.01', '24.99') +
+      box('part', 'Part Price ($)', '', '0.01', '0.00') +
+      cell('labor', 'Labor ($)') +
+      cell('quote', 'Quote — Part + Labor ($)') +
+      cell('bench', 'Tech Bench Fee ($)') +
+      cell('tax', opts.taxLabel || 'Tax ($)') +
+      cell('total', opts.totalLabel || 'Total Before Tax ($)') +
+      '<div class="p2-actions">' +
+      (opts.applyLabel ? '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="' + prefix + '-apply-btn">' + esc(opts.applyLabel) + '</button>' : '') +
+      '<button class="portal-btn ' + (opts.applyLabel ? 'portal-btn-outline' : 'portal-btn-primary') + ' portal-btn-sm" type="button" id="' + prefix + '-book-btn">Save To Price Book</button>' +
+      '</div><p class="portal-muted portal-small" id="' + prefix + '-msg"></p>' +
+      '<p class="portal-muted portal-small">Saving records this quote for that exact device and repair, so the next guest gets the same price. A different price already in the book warns before anything is overwritten. Staff only — guests see the flat Labor line, never the hours or base.</p>' +
+      '</div></div>';
+  }
+  /* The one save path every surface records through. cb receives
+   * { status: 'warn'|'saved'|'same'|'error', message, armedKey }.
+   * A warn writes nothing; calling again with the returned armedKey
+   * is the second tap that overwrites. */
+  function v254CalcSaveToBook(args, cb) {
+    var p = args.parsed, brand = args.brand, device = args.device, repair = args.repair;
+    if (!brand || !device || !repair) {
+      cb({ status: 'error', armedKey: '', message: 'Brand, Device, and Repair all need words before this can save to the Price Book — no guessing.' });
+      return;
+    }
+    if (!isAdminOrAbove()) {
+      cb({ status: 'error', armedKey: '', message: 'Price Book saves sit with Admin and above.' + (args.applyAvailable ? ' Apply To Estimate still works.' : '') });
+      return;
+    }
+    var uid = (state.profile && state.profile.id) || (state.user && state.user.id) || null;
+    var staffName = (state.profile && state.profile.name) || null;
+    withClient(function (client) {
+      function fail(text) { cb({ status: 'error', armedKey: '', message: text }); }
+      if (!client) { fail('No connection — nothing was saved.'); return; }
+      /* Proof table first (incl. the v176.254 source column): if the
+       * database steps have not run, stop before touching the book,
+       * so a quote never saves without its internal record. */
+      client.from('price_book_calculations').select('id,source').limit(1).then(function (probe) {
+        if (probe.error) { fail('Saving needs the database steps first (price-book-calculations.sql, then price-book-calculations-source.sql). Nothing was saved; the calculator still works.'); return; }
+        var escLike = function (s) { return s.replace(/[%_\\]/g, '\\$&'); };
+        client.from('price_book').select('id,device_type,brand,device,repair,price,status')
+          .ilike('brand', escLike(brand)).ilike('device', escLike(device)).ilike('repair', escLike(repair))
+          .then(function (res) {
+            if (res.error) { fail('Could not check the Price Book — nothing was saved.'); return; }
+            var matches = v253CalcMatches(res.data || [], brand, device, repair);
+            if (matches.length > 1) { fail('The Price Book has ' + matches.length + ' rows for that exact device and repair. Nothing was saved — clean the duplicate up in the Price Book first, no guessing.'); return; }
+            var existing = matches[0] || null;
+            var state2 = existing ? v253CalcOverwriteState(existing.price, p.quote) : 'new';
+            var key = (existing ? existing.id : 'new') + '|' + p.quote.toFixed(2);
+            if (state2 === 'different' && args.armedKey !== key) {
+              cb({ status: 'warn', armedKey: key, message: 'Warning: ' + brand + ' ' + device + ' ' + repair + ' is already in the Price Book at ' + fmtMoney(existing.price) +
+                '. Saving changes it to ' + fmtMoney(p.quote) + ' for every next guest. Tap again only if that is the new charged price.' });
+              return;
+            }
+            var iso = new Date().toISOString();
+            function saveProof(bookId, how, status) {
+              var payload = v253CalcProofPayload(p, brand, device, repair, args.benchFee, bookId, args.estimateId, uid, staffName);
+              payload.source = args.source || 'estimate';
+              client.from('price_book_calculations').insert(payload)
+                .select('id,brand,device,repair,part_amount,labor_hours,base_price,quote_amount,source')
+                .then(function (pres) {
+                  if (pres.error || !pres.data || !pres.data.length) {
+                    cb({ status: 'error', armedKey: '', message: 'The Price Book price saved, but the calculator record did not — check before saving again so it does not double-record.' });
+                    return;
+                  }
+                  var row = pres.data[0];
+                  cb({ status: status, armedKey: '', message: how + ' ' + row.brand + ' ' + row.device + ' ' + row.repair + ' at ' + fmtMoney(row.quote_amount) +
+                    ' (part ' + fmtMoney(row.part_amount) + ', ' + row.labor_hours + ' hours × ' + fmtMoney(row.base_price) +
+                    ', from the ' + v254PbSourceLabel(row.source) + '). Next guest gets the same price.' });
+                }).catch(function () { fail('The Price Book price may have saved, but the calculator record did not answer — check before saving again.'); });
+            }
+            if (existing && state2 === 'same') { saveProof(existing.id, 'Already in the Price Book at that price — recorded:', 'same'); return; }
+            if (existing) {
+              client.from('price_book').update(v253CalcBookPayload(p.quote, uid, iso)).eq('id', existing.id)
+                .select('id,brand,device,repair,price').then(function (ures) {
+                  if (ures.error || !ures.data || !ures.data.length || v253CalcCents(ures.data[0].price) !== v253CalcCents(p.quote)) {
+                    fail('Could not update that Price Book row — nothing was recorded.'); return;
+                  }
+                  saveProof(existing.id, 'Updated in the Price Book:', 'saved');
+                }).catch(function () { fail('Could not update that Price Book row — nothing was recorded.'); });
+            } else {
+              var insert = v253CalcBookPayload(p.quote, uid, iso);
+              insert.device_type = v253CalcDeviceType(brand, device, args.deviceType);
+              insert.kind = 'repair'; insert.brand = brand; insert.device = device; insert.repair = repair;
+              client.from('price_book').insert(insert)
+                .select('id,brand,device,repair,price').then(function (ires) {
+                  if (ires.error || !ires.data || !ires.data.length || v253CalcCents(ires.data[0].price) !== v253CalcCents(p.quote)) {
+                    fail('Could not add that Price Book row — nothing was recorded.'); return;
+                  }
+                  saveProof(ires.data[0].id, 'Added to the Price Book:', 'saved');
+                }).catch(function () { fail('Could not add that Price Book row — nothing was recorded.'); });
+            }
+          }).catch(function () { fail('Could not check the Price Book — nothing was saved.'); });
+      }).catch(function () { fail('Saving needs the database steps first (price-book-calculations.sql, then price-book-calculations-source.sql). Nothing was saved.'); });
+    });
+  }
+  /* Shared wiring for every calculator surface, by id prefix. */
+  function v254CalcWire(cfg) {
+    var prefix = cfg.prefix;
+    var msg = $(prefix + '-msg');
+    if (!$(prefix + '-hours')) return;
+    var armedKey = '';
+    var saving = false;
+    function benchFee() { return Number(cfg.benchFeeFn ? cfg.benchFeeFn() : 0) || 0; }
+    function read() {
+      return v253CalcParse($(prefix + '-hours').value, $(prefix + '-base').value, $(prefix + '-part').value);
+    }
+    function paint() {
+      var p = read();
+      var fee = benchFee();
+      if ($(prefix + '-bench')) $(prefix + '-bench').value = fee.toFixed(2);
+      if (p.error) {
+        ['labor', 'quote', 'tax', 'total'].forEach(function (s) { if ($(prefix + '-' + s)) $(prefix + '-' + s).value = '—'; });
+        return null;
+      }
+      var tax = cfg.taxFn ? cfg.taxFn(p, fee) : null;
+      var t = v253CalcTotals(p, fee, tax || 0);
+      $(prefix + '-labor').value = p.labor.toFixed(2);
+      $(prefix + '-quote').value = p.quote.toFixed(2);
+      $(prefix + '-tax').value = tax == null ? '—' : t.tax.toFixed(2);
+      $(prefix + '-total').value = t.total.toFixed(2);
+      return p;
+    }
+    ['hours', 'base', 'part'].forEach(function (s) {
+      var el = $(prefix + '-' + s);
+      if (el) el.addEventListener('input', function () { armedKey = ''; paint(); });
+    });
+    ['brand', 'device', 'repair'].forEach(function (s) {
+      var el = $(prefix + '-' + s);
+      if (el) el.addEventListener('input', function () { armedKey = ''; });
+    });
+    var aud = $(prefix + '-audience');
+    if (aud) aud.addEventListener('change', function () { paint(); });
+    paint();
+    var bookBtn = $(prefix + '-book-btn');
+    function saveToBook(msgPrefix) {
+      if (saving) return;
+      var p = paint();
+      if (!p) { if (msg) msg.textContent = (msgPrefix || '') + read().error; return; }
+      saving = true;
+      if (bookBtn) bookBtn.disabled = true;
+      if (msg) msg.textContent = (msgPrefix || '') + 'Checking the Price Book…';
+      v254CalcSaveToBook({
+        parsed: p,
+        brand: trim($(prefix + '-brand').value),
+        device: trim($(prefix + '-device').value),
+        repair: trim($(prefix + '-repair').value),
+        benchFee: benchFee(),
+        estimateId: cfg.estimateId || null,
+        deviceType: cfg.deviceType || null,
+        source: cfg.source || 'estimate',
+        applyAvailable: !!cfg.applyFn,
+        armedKey: armedKey
+      }, function (result) {
+        saving = false;
+        armedKey = result.armedKey || '';
+        if (bookBtn) {
+          bookBtn.disabled = false;
+          bookBtn.textContent = result.status === 'warn' ? 'Tap Again To Overwrite Price Book' : 'Save To Price Book';
+        }
+        if (msg) msg.textContent = (msgPrefix || '') + result.message;
+      });
+    }
+    if (bookBtn) bookBtn.addEventListener('click', function () { saveToBook(''); });
+    var applyBtn = $(prefix + '-apply-btn');
+    if (applyBtn && cfg.applyFn) applyBtn.addEventListener('click', function () {
+      var p = paint();
+      if (!p) { if (msg) msg.textContent = read().error; return; }
+      cfg.applyFn(p);
+      var applied = 'Applied: Part ' + fmtMoney(p.part) + ' + Labor ' + fmtMoney(p.labor) + ' = ' + fmtMoney(p.quote) +
+        ' quote. Tech bench fee stays its own line. Tap Save Changes below to save the estimate. ';
+      /* Austin Dec 26, 2026: whatever goes into the estimate records
+       * into the Price Book too — same warn-before-overwrite path. */
+      if (cfg.autoRecordOnApply) saveToBook(applied);
+      else if (msg) msg.textContent = applied;
+    });
+    var lookupBtn = $(prefix + '-lookup-btn');
+    function doLookup() {
+      var term = trim($(prefix + '-lookup').value).replace(/[,()%]/g, ' ').replace(/\s+/g, ' ').trim();
+      var lmsg = $(prefix + '-lookup-msg'), box2 = $(prefix + '-lookup-results');
+      if (!term) { if (lmsg) lmsg.textContent = 'Type a device or repair to look up.'; return; }
+      if (lmsg) lmsg.textContent = 'Looking up…';
+      withClient(function (client) {
+        if (!client) { if (lmsg) lmsg.textContent = 'No connection — try again.'; return; }
+        var like = '%' + term.split(' ').join('%') + '%';
+        client.from('price_book').select('id,device_type,brand,device,repair,price,status')
+          .or('device.ilike.' + like + ',repair.ilike.' + like + ',brand.ilike.' + like)
+          .order('brand').order('device').order('repair').limit(12)
+          .then(function (res) {
+            if (res.error) { if (lmsg) lmsg.textContent = 'Lookup failed — try again.'; return; }
+            var rows = res.data || [];
+            if (!rows.length) { if (lmsg) lmsg.textContent = 'Nothing in the Price Book matches that yet. Generate it below and Save To Price Book records it for the next guest.'; if (box2) box2.innerHTML = ''; return; }
+            if (lmsg) lmsg.textContent = 'Tap a row to fill Brand, Device, and Repair. Book price is the recorded quote, not the part price.';
+            if (box2) box2.innerHTML = rows.map(function (r, i) {
+              return '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-v254-row="' + i + '">' +
+                esc(r.brand + ' ' + r.device + ' — ' + r.repair) + ' · ' +
+                (r.price == null ? 'Price on request' : fmtMoney(r.price)) + '</button></div>';
+            }).join('');
+            if (box2) box2.querySelectorAll('[data-v254-row]').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var r = rows[Number(btn.getAttribute('data-v254-row'))] || {};
+                $(prefix + '-brand').value = r.brand || '';
+                $(prefix + '-device').value = r.device || '';
+                $(prefix + '-repair').value = r.repair || '';
+                armedKey = '';
+                if (msg) msg.textContent = 'Price Book already has ' + r.brand + ' ' + r.device + ' ' + r.repair + ' at ' +
+                  (r.price == null ? 'price on request' : fmtMoney(r.price)) + '. Type the part price and hours — saving a different quote warns before it overwrites.';
+              });
+            });
+          }).catch(function () { if (lmsg) lmsg.textContent = 'Lookup failed — try again.'; });
+      });
+    }
+    if (lookupBtn) lookupBtn.addEventListener('click', doLookup);
+  }
+  function v254PbSetMode(mode) {
+    var m = v254PbModeValid(mode);
+    var vis = v254PbVisibleSections(m);
+    var sel = $('pb-mode-select');
+    if (sel && sel.value !== m) sel.value = m;
+    [['book', 'pb-mode-book'], ['generator', 'pb-mode-generator'], ['check', 'pb-mode-check']].forEach(function (pair) {
+      var el = $(pair[1]);
+      if (el) el.hidden = !vis[pair[0]];
+    });
+    return m;
+  }
+  function v254PbWire() {
+    var sel = $('pb-mode-select');
+    if (!sel) return;
+    var gen = $('pb-mode-generator');
+    if (gen && !gen.getAttribute('data-v254-rendered')) {
+      gen.setAttribute('data-v254-rendered', '1');
+      gen.innerHTML = v254CalcHtml('pbgen-calc', 'Price Generator',
+        'Staff only. Generate a price the same way every time: Hours × Base Price = Labor, Part Price + Labor = Quote, Tech Bench Fee separate. Save To Price Book records it for that exact device and repair, so the next guest gets the same price.',
+        { audienceSelect: true, lookupLabel: 'Look Up In Price Book First', lookupBtn: 'Look Up' });
+      v254CalcWire({
+        prefix: 'pbgen-calc', source: 'generator',
+        benchFeeFn: function () { var a = $('pbgen-calc-audience'); return v254PbBenchFee(a ? a.value : 'guest'); }
+      });
+    }
+    var chk = $('pb-mode-check');
+    if (chk && !chk.getAttribute('data-v254-rendered')) {
+      chk.setAttribute('data-v254-rendered', '1');
+      chk.innerHTML = v254CalcHtml('pbchk-calc', 'Price Check',
+        'Staff only. Check the recorded price first so every guest gets the same price. If it is missing or the price has changed, run the boxes and Save To Price Book — a different price already in the book warns before anything is overwritten.',
+        { audienceSelect: true, lookupLabel: 'Check The Price Book', lookupBtn: 'Check Price' });
+      v254CalcWire({
+        prefix: 'pbchk-calc', source: 'check',
+        benchFeeFn: function () { var a = $('pbchk-calc-audience'); return v254PbBenchFee(a ? a.value : 'guest'); }
+      });
+    }
+    if (!sel.getAttribute('data-v254-wired')) {
+      sel.setAttribute('data-v254-wired', '1');
+      sel.addEventListener('change', function () { v254PbSetMode(sel.value); });
+    }
+    v254PbSetMode(sel.value || 'book');
+  }
+
+  function v253CalcHtml(e, fee) {
+    var benchNote = e.atr_one === 'member' ? 'ATR One member — no tech bench fee.'
+      : (e.audience === 'business' ? 'Business tech bench fee, shown separate from the quote.'
+        : 'Tech bench fee shown separate from the quote.');
+    function box(id, label, value, step, ph) {
+      return '<div class="portal-field"><label for="' + id + '">' + label + '</label>' +
+        '<input type="number" id="' + id + '" min="0" step="' + step + '" inputmode="decimal" value="' + esc(value) + '" placeholder="' + esc(ph) + '" /></div>';
+    }
+    function cell(id, label) {
+      return '<div class="portal-field"><label>' + label + '</label>' +
+        '<input type="text" id="' + id + '" value="—" readonly tabindex="-1" aria-label="' + label + '" /></div>';
+    }
+    return '<div class="portal-drawer-section" id="est-calc-block"><h3>Price Calculator</h3>' +
+      '<p class="portal-muted portal-small">Staff only. Boxes calculate as you type: Hours &times; Base Price = Labor, Part Price + Labor = Quote. ' + esc(benchNote) + ' Guests see the flat Labor line, never the hours or base.</p>' +
+      '<div class="p2-form">' +
+      '<div class="portal-field"><label for="est-calc-lookup">Look Up In Price Book</label>' +
+      '<input type="text" id="est-calc-lookup" placeholder="e.g. iPhone 16 Pro Max screen" /></div>' +
+      '<div class="p2-actions"><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-calc-lookup-btn">Look Up</button>' +
+      '<span class="portal-muted portal-small" id="est-calc-lookup-msg"></span></div>' +
+      '<div id="est-calc-lookup-results"></div>' +
+      '<div class="portal-field"><label for="est-calc-brand">Brand</label><input type="text" id="est-calc-brand" value="' + esc(e.brand || '') + '" placeholder="e.g. Apple" /></div>' +
+      '<div class="portal-field"><label for="est-calc-device">Device</label><input type="text" id="est-calc-device" value="' + esc(e.model || '') + '" placeholder="e.g. iPhone 16 Pro Max" /></div>' +
+      '<div class="portal-field"><label for="est-calc-repair">Repair</label><input type="text" id="est-calc-repair" value="" placeholder="e.g. Screen Replacement" /></div>' +
+      box('est-calc-hours', 'Hours', '', '0.1', '1.5') +
+      box('est-calc-base', 'Base Price ($)', '24.99', '0.01', '24.99') +
+      box('est-calc-part', 'Part Price ($)', '', '0.01', '0.00') +
+      cell('est-calc-labor', 'Labor ($)') +
+      cell('est-calc-quote', 'Quote — Part + Labor ($)') +
+      cell('est-calc-bench', 'Tech Bench Fee ($)') +
+      cell('est-calc-tax', 'Estimated Tax ($)') +
+      cell('est-calc-total', 'Estimated Total ($)') +
+      '<div class="p2-actions">' +
+      '<button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-calc-apply-btn">Apply To Estimate</button>' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="est-calc-book-btn">Save To Price Book</button>' +
+      '</div><p class="portal-muted portal-small" id="est-calc-msg"></p>' +
+      '<p class="portal-muted portal-small">Save To Price Book records this quote for that exact device and repair, so the next guest gets the same price. A different price already in the book warns before anything is overwritten.</p>' +
+      '</div></div>';
+  }
+
+  function v253CalcWire(e, fee) {
+    /* V176_254: the estimate drawer rides the shared calculator wiring
+     * and save path (source 'estimate'); Apply also records to the
+     * Price Book, per Austin Dec 26, 2026. */
+    v254CalcWire({
+      prefix: 'est-calc', source: 'estimate', estimateId: e.id, deviceType: e.device_type,
+      benchFeeFn: function () { return fee; },
+      taxFn: function (p, bench) {
+        var tax = atrTaxEstimate(p.quote > 0 ? p.quote : 0.01, bench, e.service_address, p.part);
+        return tax ? tax.amount : 0;
+      },
+      autoRecordOnApply: true,
+      applyFn: function (p) {
+        var v = v253CalcApplyValues(p);
+        if ($('est-edit-part')) $('est-edit-part').value = v.part;
+        if ($('est-edit-labor')) $('est-edit-labor').value = v.labor;
+        if ($('est-edit-amount')) $('est-edit-amount').value = v.amount;
+        if ($('est-edit-diag')) $('est-edit-diag').value = '';
+        var db2 = $('est-diag-btn');
+        if (db2) { db2.setAttribute('aria-pressed', 'false'); db2.className = 'portal-btn portal-btn-outline portal-btn-sm'; }
+      }
+    });
+  }
+
   function openEstimate(id, focusConfirm) {
     drawerLoading('Estimate details');
     withClient(function (client) {
@@ -5238,7 +5721,7 @@ function showLogin(errorMsg) {
         var v176_93items = v176_93ParseItems(e.estimate_note); /* V176_92_ITEMIZED_ESTIMATE_2026_12_02: prefill the Part/Labor edit fields from the stored breakdown block. */
         var v176_93money = v176_93built
           ? v176_93LinesHtml(v176_93built, esc) + (v176_20fl.text ? '<p class="portal-muted">' + esc(v176_20fl.text) + '</p>' : '')
-          : '<dl class="portal-kv">' + '<dt>Estimate</dt><dd><strong>' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong></dd>' + '<dt>Visit Fee When Confirmed</dt><dd>' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' — ' + esc(v176_20fl.text) : (e.atr_one === 'member' ? ' (ATR One member — no visit fee)' : '')) + '</dd>' + '</dl>';
+          : '<dl class="portal-kv">' + '<dt>Estimate</dt><dd><strong>' + esc(estimateMoney(estFloorAmt(e.estimate_amount, e.issue)) /* V173_PRICING_FLOOR_2026_11_18 */) + '</strong></dd>' + '<dt>Tech Bench Fee When Confirmed</dt><dd>' + esc(estimateMoney(v176_20fl.fee)) + (v176_20fl.text ? ' — ' + esc(v176_20fl.text) : (e.atr_one === 'member' ? ' (ATR One member — no tech bench fee)' : '')) + '</dd>' + '</dl>';
         var v176_103link = v176_103LinkRow(e); /* V176_103_ESTIMATE_COPY_LINK_2026_12_05: guest link row — empty when the row has no token. */
         var body =
           '<div class="portal-drawer-section"><h3>Estimate</h3>' +
@@ -5277,13 +5760,14 @@ function showLogin(errorMsg) {
             '<div class="portal-field"><label for="est-edit-email">Email</label><input type="email" id="est-edit-email" value="' + esc(e.email || '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-address">Service Address</label><input type="text" id="est-edit-address" value="' + esc(e.service_address || '') + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-issue">Issue</label><textarea id="est-edit-issue" rows="2">' + esc(e.issue || '') + '</textarea></div>' +
+            v253CalcHtml(e, v176_20fl.fee) +
             '<div class="portal-field"><label for="est-edit-amount">Estimate Amount ($)</label><input type="number" id="est-edit-amount" min="0" step="0.01" value="' + esc(e.estimate_amount == null ? '' : String(e.estimate_amount)) + '" /></div>' +
             '<div class="portal-field"><label for="est-edit-part">Part Amount ($) — Optional</label><input type="number" id="est-edit-part" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.part != null ? v176_93items.part.toFixed(2) : '') + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-labor">Labor Amount ($) — Optional</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.labor != null ? v176_93items.labor.toFixed(2) : '') + '" /></div>' +
-            '<div class="portal-field"><label for="est-edit-diag">Diagnostics Amount ($) — Optional</label><input type="number" id="est-edit-diag" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.diag != null ? v176_93items.diag.toFixed(2) : '') + '" /></div>' +
-            '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic Needed</button>' + (e.atr_one === 'member' ? '<span class="portal-muted portal-small">Diagnostics are free for ATR One members \u2014 the diagnostics amount stays $0.</span>' : '<span class="portal-muted portal-small">Sets the diagnostics fee for this guest or business. The visit fee still applies in the total.</span>') + '</div>' +
-            '<div class="p2-actions"><button class="portal-btn ' + (v176_107wasDropped ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-dropoff-btn" aria-pressed="' + (v176_107wasDropped ? 'true' : 'false') + '">Drop Off</button><span class="portal-muted portal-small">Waives the visit fee for this estimate and fills the message below with the drop-off meet text. Nothing is sent from here.</span><span class="portal-muted portal-small" id="est-dropoff-status"></span></div>' +
-            '<p class="portal-muted portal-small">Part, labor, and diagnostics show as itemized lines on the estimate. Leave all three blank to show the single estimate amount. The part amount includes its tax and shipping.</p>' +
+            '<div class="portal-field"><label for="est-edit-labor">Labor Amount ($) — Internal Hours Pricing, Flat Guest Line</label><input type="number" id="est-edit-labor" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.labor != null ? v176_93items.labor.toFixed(2) : '') + '" /></div>' +
+            '<div class="portal-field"><label for="est-edit-diag">Legacy Diagnostics Amount ($) — Leave Blank, Checking Is In The Tech Bench Fee</label><input type="number" id="est-edit-diag" min="0" step="0.01" inputmode="decimal" value="' + (v176_93items && v176_93items.diag != null ? v176_93items.diag.toFixed(2) : '') + '" /></div>' +
+            '<div class="p2-actions"><button class="portal-btn ' + (v176_93items && v176_93items.diag != null ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-diag-btn" aria-pressed="' + (v176_93items && v176_93items.diag != null ? 'true' : 'false') + '">Diagnostic Needed</button>' + (e.atr_one === 'member' ? '<span class="portal-muted portal-small">ATR One members pay no tech bench fee on covered devices.</span>' : '<span class="portal-muted portal-small">One tech bench fee covers travel and checking: $49.99 guest, $99.99 business. Internal labor pricing is the Price Calculator above: hours × $24.99 base, never shown hourly to guests.</span>') + '</div>' +
+            '<div class="p2-actions"><button class="portal-btn ' + (v176_107wasDropped ? 'portal-btn-primary' : 'portal-btn-outline') + ' portal-btn-sm" type="button" id="est-dropoff-btn" aria-pressed="' + (v176_107wasDropped ? 'true' : 'false') + '">Drop Off</button><span class="portal-muted portal-small">Waives the tech bench fee for this estimate and fills the message below with the drop-off meet text. Nothing is sent from here.</span><span class="portal-muted portal-small" id="est-dropoff-status"></span></div>' +
+            '<p class="portal-muted portal-small">Part and labor show as itemized lines beside the one tech bench fee. Itemize the part before sending so the guest total reads part plus labor plus tech bench fee. The part amount includes its tax and shipping. Internal labor pricing is hours-based behind the scenes and never shown hourly to guests.</p>' +
             '<div class="portal-field"><label for="est-edit-miles">Road miles (optional \u2014 blank recalculates from the address)</label><input type="number" id="est-edit-miles" min="0" step="0.1" inputmode="decimal" value="' + esc(v176_20stored ? String(v176_20stored.miles) : '') + '" /></div>' +
             '<div class="p2-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="est-save-btn">Save Changes</button><span class="portal-muted portal-small" id="est-save-msg"></span></div>' +
             '</div></div>';
@@ -5326,8 +5810,8 @@ function showLogin(errorMsg) {
         if (v176_20mo && v176_20fp) {
           v176_20mo.addEventListener('input', function () {
             var mv = v176_20RoundMiles(v176_20mo.value);
-            if (!mv || (v176_20stored && mv === v176_20stored.miles)) { v176_20fp.textContent = 'Visit fee when confirmed: ' + estimateMoney(v176_20fl.fee) + (v176_20fl.text ? ' \u2014 ' + v176_20fl.text : ''); return; }
-            v176_20fp.textContent = 'Visit fee when confirmed: ' + estimateMoney(e.atr_one === 'member' ? 0 : v176_20DispatchFee(e.audience, mv)) + ' (' + mv + ' road miles, set by hand).';
+            if (!mv || (v176_20stored && mv === v176_20stored.miles)) { v176_20fp.textContent = 'Tech bench fee when confirmed: ' + estimateMoney(v176_20fl.fee) + (v176_20fl.text ? ' \u2014 ' + v176_20fl.text : ''); return; }
+            v176_20fp.textContent = 'Tech bench fee when confirmed: ' + estimateMoney(e.atr_one === 'member' ? 0 : v176_20DispatchFee(e.audience, mv)) + ' (' + mv + ' road miles, set by hand).';
           });
         }
         var v176_30segText = v176_30IntakeNote(v176_30ParseIntake(e)); /* V176_30_ONE_BUTTON_ESTIMATE_2026_11_23: Edit save rebuilds the mileage note — the intake segments ride along, or the window + triage answers are lost. */
@@ -5344,7 +5828,7 @@ function showLogin(errorMsg) {
           var v176_92labor = (v176_92laborRaw.trim() === '') ? null : Number(v176_92laborRaw);
           var v176_93diagRaw = $('est-edit-diag') ? $('est-edit-diag').value : '';
           var v176_93diag = (v176_93diagRaw.trim() === '') ? null : Number(v176_93diagRaw);
-          if ((v176_92part != null && (!isFinite(v176_92part) || v176_92part < 0)) || (v176_92labor != null && (!isFinite(v176_92labor) || v176_92labor < 0)) || (v176_93diag != null && (!isFinite(v176_93diag) || v176_93diag < 0))) { if (sm) sm.textContent = 'Enter valid part, labor, and diagnostics amounts.'; return; } /* V176_93_DIAGNOSTICS_WORDING_2026_12_03: blank part/labor/diagnostics means no breakdown block. */
+          if ((v176_92part != null && (!isFinite(v176_92part) || v176_92part < 0)) || (v176_92labor != null && (!isFinite(v176_92labor) || v176_92labor < 0)) || (v176_93diag != null && (!isFinite(v176_93diag) || v176_93diag < 0))) { if (sm) sm.textContent = 'Enter valid part and labor amounts.'; return; } /* V176_93_DIAGNOSTICS_WORDING_2026_12_03: blank part/labor/diagnostics means no breakdown block. */
           if (e.atr_one === 'member' && v176_93diag != null) v176_93diag = 0; /* V176_110_ATRONE_FEES_2026_12_07: members pay $0 diagnostics — a hand-typed diagnostics amount never survives the save on a member estimate; the stored block carries diag=0.00 so the drawer shows the $0 line and conversion writes no diagnostics row. Blank stays blank. */
           var upd = {
             name: trim($('est-edit-name').value), phone: trim($('est-edit-phone').value),
@@ -5392,9 +5876,9 @@ function showLogin(errorMsg) {
         }
         if (v176_93diagInput) v176_93diagInput.addEventListener('input', v176_93diagState);
         if (v176_93diagBtn) v176_93diagBtn.addEventListener('click', function () {
-          var fee = (e.atr_one === 'member') ? 0 : v176_93DiagFee(e.audience); /* V176_110_ATRONE_FEES_2026_12_07: members pay $0 diagnostics — the button fills $0.00 instead of the audience rate. */
-          if (v176_93diagInput) v176_93diagInput.value = fee.toFixed(2);
+          if (v176_93diagInput) v176_93diagInput.value = ''; /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26: checking is inside the Tech Bench Fee; clear any legacy diag figure so it can never charge twice. */
           v176_93diagState();
+        v253CalcWire(e, v176_20fl.fee); /* V176_253_PRICE_CALCULATOR_2026_12_26 */
         });
         v176_93diagState();
         /* V176_107_DROP_OFF_BUTTON_2026_12_05: Drop Off persists the
@@ -6527,7 +7011,7 @@ function loadTicketThread(client, ticketId) {
             ['Manufacturer warranty', valOrDash(t.warranty_status)],
             /* V176_191_TERMS_TRUTH_TRIAGE_QA_2026_12_21: never trust the stored flags alone - conversion used to set them true before signing. Painted from document_signatures / filed authorization in renderTicketSignatures. */
             ['Terms accepted', '<span id="p2-terms-state">Checking signatures&hellip;</span>'],
-            ['Visit fee acknowledged', t.dispatch_acknowledged ? 'Yes' : 'No'],
+            ['Tech bench fee acknowledged', t.dispatch_acknowledged ? 'Yes' : 'No'],
             ['Work authorized', '<span id="p2-workauth-state">Checking signatures&hellip;</span>'],
             ['Marketing opt-in', t.marketing_opt_in ? 'Yes' : 'No'],
             ['Source', valOrDash(t.source)],
@@ -6579,7 +7063,7 @@ function loadTicketThread(client, ticketId) {
           '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-prior">Repaired before?</label><select id="p2-edit-prior"><option value="">Unknown</option><option value="Yes"' + (t.prior_repair === 'Yes' ? ' selected' : '') + '>Yes</option><option value="No"' + (t.prior_repair === 'No' ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="portal-field"><label for="p2-edit-warranty">Under manufacturer warranty?</label><select id="p2-edit-warranty"><option value="">Unknown</option><option value="Yes &mdash; guest told our work may void it"' + (t.warranty_status && t.warranty_status.indexOf('Yes') === 0 ? ' selected' : '') + '>Yes &mdash; guest told our work may void it</option><option value="No"' + (t.warranty_status === 'No' ? ' selected' : '') + '>No</option></select></div>' +
           /* V176_191: Terms accepted / Work authorized are not staff toggles - they read from the actual signatures in the breakdown above. */
-          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-dispatch">Visit Fee Acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div>' +
+          '<div class="p2-form-row"><div class="portal-field"><label for="p2-edit-dispatch">Tech Bench Fee Acknowledged</label><select id="p2-edit-dispatch"><option value="true"' + (t.dispatch_acknowledged ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.dispatch_acknowledged ? ' selected' : '') + '>No</option></select></div>' +
           '<div class="portal-field"><label for="p2-edit-marketing">Marketing Opt-In</label><select id="p2-edit-marketing"><option value="true"' + (t.marketing_opt_in ? ' selected' : '') + '>Yes</option><option value="false"' + (!t.marketing_opt_in ? ' selected' : '') + '>No</option></select></div></div>' +
           '<div class="portal-field"><label for="p2-edit-source">Source / How They Found Us</label><input type="text" id="p2-edit-source" value="' + esc(t.source || '') + '" /></div></div>' +
                     '</div></div>' + /* PORTAL_TICKET_DETAILS_COLLAPSE_2026_11_03: close the Ticket details accordion body and section. */
@@ -6706,7 +7190,7 @@ function loadTicketThread(client, ticketId) {
            * kind === 'deposit_credit', so a tip counts into the
            * subtotal and balance due, lands in Financials as revenue,
            * and prints on the receipt from its description, "Tip". */
-          '<select id="p2-charge-kind" aria-label="Charge Type"><option value="part">Part</option><option value="labor">Labor</option><option value="one_off">Other Charge</option><option value="dispatch">Diagnostics</option><option value="visit">Visit fee &mdash; no diagnostics</option><option value="tip">Tip</option>' +
+          '<select id="p2-charge-kind" aria-label="Charge Type"><option value="part">Part</option><option value="labor">Labor</option><option value="one_off">Other Charge</option><option value="dispatch">Tech Bench Fee</option><option value="visit">Trip Fee &mdash; One-On-One / Cleaning Only</option><option value="tip">Tip</option>' +
           /* PORTAL_ROLE_LADDER_2026_11_04: "Deposit received"
            * records money IN — an Admin session never sees the
            * kind (her money line is transactional: canMoveMoney).
@@ -6725,7 +7209,7 @@ function loadTicketThread(client, ticketId) {
            * one-way miles and it works out the $1-a-mile extra over
            * the 25 miles the visit fee already covers. */
           '<p style="margin:0.9rem 0 0.4rem;"><strong>Mileage</strong></p>' +
-          '<div class="v154-mileage"><p style="margin:0 0 0.4rem;"><span class="portal-muted portal-small" id="p2-mileage-fee-note">The $14.99 visit fee covers the first 25 miles. Over 25 miles is $1 a mile.</span></p>' +
+          '<div class="v154-mileage"><p style="margin:0 0 0.4rem;"><span class="portal-muted portal-small" id="p2-mileage-fee-note">The $49.99 tech bench fee covers travel within the first 25 miles and checking the device. Over 25 miles is $1 a mile.</span></p>' +
           '<div class="p2-form-row"><label for="p2-mileage-miles" class="portal-muted portal-small">Miles From Home (One Way)</label>' +
           '<input id="p2-mileage-miles" type="number" step="0.1" min="0" inputmode="decimal" placeholder="e.g. 35" aria-label="Miles From Home" />' +
           '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="p2-mileage-add">Add Mileage To Charges</button></div>' +
@@ -7510,8 +7994,8 @@ function loadTicketThread(client, ticketId) {
     return trimmed ? trimmed + ' ' + block : block;
   }
   function v176_92FeeNote(e) {
-    if (e.atr_one === 'member') return 'No visit fee (ATR One member)';
-    if (v176_25IsDroppedOffNote(e.estimate_note)) return 'Dropped off - no visit fee';
+    if (e.atr_one === 'member') return 'No tech bench fee (ATR One member)';
+    if (v176_25IsDroppedOffNote(e.estimate_note)) return 'Dropped off - no tech bench fee';
     return '';
   }
   /* Returns { lines: [{label, amount, note, total}], mismatch } or
@@ -7531,7 +8015,7 @@ function loadTicketThread(client, ticketId) {
       lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
     }
     var feeNum = Number(fee || 0);
-    lines.push({ label: 'Dispatch (Visit Fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
+    lines.push({ label: 'Tech Bench Fee', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No tech bench fee')), total: false });
     if (tax) {
       lines.push({ label: 'Estimated Sales Tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
       lines.push({ label: 'Estimated Total', amount: tax.total, note: '', total: true });
@@ -7598,46 +8082,52 @@ function loadTicketThread(client, ticketId) {
   }
   /* Same audience source the visit-fee helper uses (the record's
    * e.audience via v165VisitFee): guest $34.99, business $64.99. */
-  function v176_93DiagFee(audience) { return audience === 'business' ? 64.99 : 34.99; }
+  function v176_93DiagFee(audience) { return 0; } /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26: checking/testing is inside the Tech Bench Fee; no separate diagnostics fee. */
   function v176_93EstimateLines(e, fee, feeNote) {
+    /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26 (Austin, Dec 26, 2026): one Tech Bench Fee covers
+     * travel and checking/testing; repair quoted up front part plus labor (internal hours pricing, never guest hourly).
+     * Guest $49.99, business $99.99, ATR One members $0 (fee arrives
+     * already waived). Labor prints as one flat guest line (internal hours pricing is
+     * never shown hourly); diag figures never print or charge again.
+     * Part itemized: total = part + labor + tech bench fee + tax on
+     * labor and fee (parts untaxed, as before). No part itemized: the
+     * stored amount stands as the repair estimate beside the fee;
+     * staff itemize the part before sending (see build report). */
     var amount = Number(e.estimate_amount);
-    if (!(amount > 0)) return null;
     var items = v176_93ParseItems(e.estimate_note);
-    var tax = atrTaxEstimate(amount, fee, e.service_address, items ? items.part : null);
-    var lines = [];
+    if (!(amount > 0) && !(items && items.diag != null && items.part == null)) return null;
     var partVal = items ? items.part : null;
+    var feeNum = Number(fee || 0);
+    var lines = [], tax;
+    var feeNoteTxt = feeNum > 0 ? 'Travel and check included; repair quoted part plus labor'  : (feeNote || 'No tech bench fee');
     var laborVal = items ? items.labor : null;
-    var diagVal = items ? items.diag : null;
-    if (diagVal != null && partVal == null && laborVal == null) {
+    if (partVal != null) {
+      lines.push({ label: 'Part', amount: partVal, note: 'Tax and shipping included', total: false });
+      if (laborVal != null && laborVal > 0) lines.push({ label: 'Labor', amount: laborVal, note: '', total: false });
+      lines.push({ label: 'Tech Bench Fee', amount: feeNum, note: feeNoteTxt, total: false });
+      tax = atrTaxEstimate(partVal + (laborVal || 0) > 0 ? partVal + (laborVal || 0) : 0.01, feeNum, e.service_address, partVal);
+      if (tax) {
+        lines.push({ label: 'Estimated Sales Tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+        lines.push({ label: 'Estimated Total', amount: Math.round((partVal + (laborVal || 0) + feeNum + tax.amount) * 100) / 100, note: '', total: true });
+      }
+    } else if (items && items.diag != null && items.labor == null) {
       lines.push({ label: 'Estimate', amount: 0, note: '', total: false, free: true });
-      lines.push({ label: 'Diagnostics (Tech Bench Fee)', amount: diagVal, note: '', total: false });
-    } else if (partVal != null || laborVal != null) {
-      if (diagVal != null) lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
-      if (partVal != null) lines.push({ label: 'Part', amount: partVal, note: 'Tax and shipping included', total: false });
-      if (laborVal != null) lines.push({ label: 'Labor', amount: laborVal, note: '', total: false });
-      if (diagVal != null) lines.push({ label: 'Diagnostics (Tech Bench Fee)', amount: diagVal, note: '', total: false });
+      lines.push({ label: 'Tech Bench Fee', amount: feeNum, note: feeNoteTxt, total: false });
+      tax = atrTaxEstimate(0.01, feeNum, e.service_address, 0.01);
+      if (tax && feeNum > 0) {
+        lines.push({ label: 'Estimated Sales Tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+        lines.push({ label: 'Estimated Total', amount: Math.round((feeNum + tax.amount) * 100) / 100, note: '', total: true });
+      }
     } else {
       lines.push({ label: 'Estimate', amount: amount, note: '', total: false });
-    }
-    var feeNum = Number(fee || 0);
-    lines.push({ label: 'Dispatch (Visit Fee)', amount: feeNum, note: (feeNum > 0 ? '' : (feeNote || 'No visit fee')), total: false });
-    if (tax) {
-      lines.push({ label: 'Estimated Sales Tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
-      lines.push({ label: 'Estimated Total', amount: tax.total, note: '', total: true });
-    }
-    var mismatch = null;
-    if (items) {
-      var sum = (partVal || 0) + (laborVal || 0) + (diagVal || 0);
-      if (Math.abs(Math.round(sum * 100) - Math.round(amount * 100)) >= 1) {
-        var names = [];
-        if (partVal != null) names.push('Part');
-        if (laborVal != null) names.push('labor');
-        if (diagVal != null) names.push('diagnostics');
-        var label = names.join(' + ');
-        mismatch = label.charAt(0).toUpperCase() + label.slice(1) + ' ($' + sum.toFixed(2) + ') differ from the estimate amount ($' + amount.toFixed(2) + ') - the total above follows the estimate amount.';
+      lines.push({ label: 'Tech Bench Fee', amount: feeNum, note: feeNoteTxt, total: false });
+      tax = atrTaxEstimate(amount, feeNum, e.service_address, null);
+      if (tax) {
+        lines.push({ label: 'Estimated Sales Tax (' + tax.county + ' County ' + tax.rate.toFixed(2) + '%)', amount: tax.amount, note: (tax.fallback ? 'County not determined from the service address - Greene County rate applied' : ''), total: false });
+        lines.push({ label: 'Estimated Total', amount: tax.total, note: '', total: true });
       }
     }
-    return { lines: lines, mismatch: mismatch };
+    return { lines: lines, mismatch: null };
   }
   function v176_93LinesHtml(built, esc) {
     if (!built) return '';
@@ -7834,7 +8324,7 @@ function loadTicketThread(client, ticketId) {
   /* V162_PRICE_WORDING_2026_11_17: discount helpers (pure — the harness proves
    * them without a database). A member discount is a percent off
    * REPAIR charges only (part + labor) — never the visit fee,
-   * diagnostics, mileage, or a tip; members pay no visit fee or
+   * diagnostics, mileage, or a tip; members pay no tech bench fee or
    * diagnostics on covered devices instead, by waiving those lines.
    * A discount row is kind 'discount' at a negative price, so every
    * reader that sums qty x unit_price and splits only on
@@ -8018,7 +8508,7 @@ function loadTicketThread(client, ticketId) {
    * ticket. Limits, stated plainly: a custom visit fee Austin types
    * by hand can misread (a guest charged $34.99 or more reads as
    * business), and a ticket with no dispatch row at all (ATR One
-   * members pay no visit fee) reads as guest — a business Free member
+   * members pay no tech bench fee) reads as guest — a business Free member
    * on such a ticket still earns 1 until a customers.account_type
    * column or a staff RPC carries the real audience. Paid tiers never
    * consult this — their rate comes from the membership tier alone.
@@ -8029,7 +8519,7 @@ function loadTicketThread(client, ticketId) {
       ch = rows[i];
       if (!ch || (ch.kind !== 'dispatch' && ch.kind !== 'visit')) continue;
       amt = Number(ch.qty || 0) * Number(ch.unit_price || 0);
-      if (amt >= 34.99) return true;
+      if (amt >= 99.99) return true; if (amt === 34.99 && /visit fee|trip fee/i.test(ch.description || '')) return true; /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26: guest bench $49.99 must not read business; legacy/business trip $34.99 still does. Guest bench past ~75 miles can still clear $99.99 — flagged. */
     }
     return false;
   }
@@ -8169,7 +8659,7 @@ function loadTicketThread(client, ticketId) {
     try {
       client.from('ticket_charges').delete().eq('id', chargeId).select('id').then(function (res) {
         if (!res || res.error || !res.data || !res.data.length) { fail(); return; }
-        var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', deposit_credit: 'Deposit', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[(line && line.kind) || ''] || ((line && line.kind) || 'charge');
+        var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Tech bench fee', visit: 'Trip fee', tip: 'Tip', deposit_credit: 'Deposit', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[(line && line.kind) || ''] || ((line && line.kind) || 'charge');
         var amt = line ? Math.abs(Number(line.qty || 0) * Number(line.unit_price || 0)) : 0;
         var note = 'Removed a charge line: ' + kindLabel + ' \u2014 ' + ((line && line.description) || '') + ' (' + fmtMoney(amt) + '). Deleted by ' + ((state.profile && state.profile.name) || 'staff') + ' from the ticket drawer.';
         if (line && (line.kind === 'deposit_credit' || line.kind === 'fee' || line.kind === 'refund')) note += ' Record only \u2014 money itself moves only in the Square app.';
@@ -8190,7 +8680,7 @@ function loadTicketThread(client, ticketId) {
      * above the lines in both the empty and the populated state. */
     var exemptBar = warrantyExemptBarHtml(t);
     if (!rows.length) {
-      box.innerHTML = exemptBar + '<p class="portal-muted">No charges yet. Add the repair price, parts, and the visit fee here — the receipt is built from these lines.</p>';
+      box.innerHTML = exemptBar + '<p class="portal-muted">No charges yet. Add the repair price, parts, and the tech bench fee here — the receipt is built from these lines.</p>';
     } else {
       var tot = chargeTotals(rows);
       /* V175_COUNTY_TAX_2026_11_19: the drawer totals are tax-inclusive - the synced tax row when one exists (it is already inside tot), else the same computed figure the guest page shows. */
@@ -8201,7 +8691,7 @@ function loadTicketThread(client, ticketId) {
       var html = rows.map(function (c) {
         var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
         /* PORTAL_TIP_2026_11_02: tip rows carry the TIP pill. */
-        var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', deposit_credit: 'Deposit', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[c.kind] || c.kind;
+        var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other', dispatch: 'Tech bench fee', visit: 'Trip fee', tip: 'Tip', deposit_credit: 'Deposit', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[c.kind] || c.kind;
         var sign = (c.kind === 'deposit_credit' || c.kind === 'discount' || c.kind === 'refund') ? '&minus;' : '';
         /* PORTAL_CHARGE_DEDUCTOR_2026_11_02: a waived line shows its
          * face amount struck through beside the $0 it counts. The
@@ -9031,7 +9521,7 @@ function loadTicketThread(client, ticketId) {
     }).catch(function () { if (done) done(false); });
   }
   /* PORTAL_DOCUMENTS_SET_2026_11_05: 'estimate' and 'invoice' join the labels — their ticket_documents CHECK widening is documents-set.sql in this build folder. */
-  var AUTH_TERMS_TEXT = "Repair Authorization & Service Agreement\nAustin's Tech Repair Group \u2014 State of Ohio, USA \u2014 Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By scheduling an appointment, submitting a repair request, or handing us your device, you (\"Guest,\" \"you\") authorize the services below and agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio.\n1. Authorization to Perform Services\nBy requesting service, you authorize Austin's Tech Repair Group to:\nReceive, handle, open, disassemble, diagnose, test, and repair your device;\nOrder and install the replacement parts you approve;\nRun software diagnostics and updates, and access device functions \u2014 using any passcode you provide \u2014 only as needed to complete and verify the repair;\nTake the device to our bench for advanced work (such as board-level repair) when on-site repair is not possible, and return it when finished.\nYou confirm that you own the device or have the owner's permission to authorize service on it. We service consumer and business electronics only; we do not service medical devices or equipment.\n2. Fees, Parts & Payment\nVisit fee: A visit fee applies to every mobile visit \u2014 $14.99 for guests, $34.99 for business \u2014 covering travel only. It covers the first 25 miles; over 25 miles is $1 per mile. It is non-refundable in all cases, is due at scheduling, is charged separately from the repair price, and is never credited toward a repair. ATR One members pay no visit fee for devices covered under their subscription.\nDiagnostics: Estimates are free. A full diagnosis \u2014 including disassembly or deep board-level diagnostics when required \u2014 is $34.99 for guests and $64.99 for business, and is charged only when the cause of the problem is unknown \u2014 never when you can say with certainty it is the screen or the battery. We tell you first before assessing diagnostics on arrival.\nEstimated repairs: Common repairs (screens, batteries, charging ports, back glass) are quoted as one estimated repair price \u2014 parts and labor included. No hourly billing.\nCustom repairs: Repairs outside the standard list are quoted individually as an estimated repair price and begin only with your approval.\nParts: Parts for your job are ordered by us through our suppliers and delivered to us. Because parts are ordered for your specific job, the parts cost is paid upfront before we order. If you cancel after parts are ordered, we keep the part and refund what you paid for the part.\nReplaced parts: Parts we remove during a repair are taken with us and disposed of properly to protect the environment. Some original manufacturer parts must be returned to the manufacturer.\nParts you supply: If you supply your own part, we will install it as-is; our 1-Year Limited Warranty does not cover guest-supplied parts.\nContact about your repair: You agree we may call and text you at the number you provide about your repair \u2014 scheduling, status updates, and completion.\nEstimate approval: We confirm your price before beginning work. If hidden damage, corrosion, or additional failures are found during disassembly, we notify you and obtain your approval before proceeding with any extra work.\nPayment due: The balance is due upon completion, before the device is released. We accept Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay, Samsung Pay, Cash App Pay, PayPal, Venmo, and cash.\nCard processing fee: If you pay by credit or debit card, a processing fee is added to your total. Card payments are processed through Square, and the fee is exactly what Square charges for the transaction \u2014 passed through at Square's actual rate, never more than Square charges.\n3. Repair Risks You Accept\nData: Diagnostics and repair can result in data loss or corruption. Back up your device before service. We are not responsible for lost data, files, photos, accounts, or settings.\nPre-existing damage: Devices with prior liquid exposure, corrosion, structural damage, or earlier repair attempts are fragile and can fail during normal handling. We are not responsible for a device that stops working because of a pre-existing condition.\nAlready-cracked parts: Removing a cracked screen or back glass can cause it to break further. If a damaged part cannot survive disassembly, replacing it becomes part of the repair and is quoted to you before we proceed.\nCosmetics: Minor marks from opening a device are a normal risk of repair work.\nManufacturer warranties & seals: Third-party repair can affect a manufacturer's warranty; unless the manufacturer explicitly states that opening the device does not void the warranty, our work may void it. A device's water-resistance rating cannot be guaranteed after any repair.\n4. Liability Waiver\nExcept in cases of gross negligence or willful misconduct, you release Austin's Tech Repair Group, its owner, and its representatives from liability for claims or damages arising from the repair services, and you agree that our total liability is limited to the amount you paid for the service. We are not liable for incidental, indirect, or consequential damages, including loss of data, loss of use, or loss of business.\n5. Warranty\nStandard repairs include a one (1) year limited warranty on the parts installed and labor performed, under our Warranty Policy.\nThe warranty is void for the affected repair if the device later suffers physical damage, liquid exposure, or is opened or repaired by another party.\nWarranty service requires your original repair invoice or receipt.\n6. Unclaimed Devices\nWe will notify you when your repair is complete. Equipment left unclaimed for more than sixty (60) days after that notice will be considered abandoned and may be disposed of, recycled, or sold to recover costs, as permitted by Ohio law.\n7. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for repair services. If any provision is found unenforceable, the rest remain in effect.\nAcknowledgment & Signature\nBy signing below, you acknowledge that you have read, understood, and agree to this Repair Authorization & Service Agreement, and that you own the device or have the owner's permission to authorize service on it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA \u2014 (937) 280-6243";
+  var AUTH_TERMS_TEXT = "Repair Authorization & Service Agreement\nAustin's Tech Repair Group \u2014 State of Ohio, USA \u2014 Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By scheduling an appointment, submitting a repair request, or handing us your device, you (\"Guest,\" \"you\") authorize the services below and agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio.\n1. Authorization to Perform Services\nBy requesting service, you authorize Austin's Tech Repair Group to:\nReceive, handle, open, disassemble, diagnose, test, and repair your device;\nOrder and install the replacement parts you approve;\nRun software diagnostics and updates, and access device functions \u2014 using any passcode you provide \u2014 only as needed to complete and verify the repair;\nTake the device to our bench for advanced work (such as board-level repair) when on-site repair is not possible, and return it when finished.\nYou confirm that you own the device or have the owner's permission to authorize service on it. We service consumer and business electronics only; we do not service medical devices or equipment.\n2. Fees, Parts & Payment\nTech bench fee: Estimates are free. One tech bench fee applies to every mobile repair visit \u2014 $49.99 for guests, $99.99 for business \u2014 covering travel to you within the first 25 miles (over 25 miles is $1 per mile) and checking and testing your device, including disassembly or deep board-level testing when required. For $49.99 we will come out and tell you what is wrong with it. Repair is quoted up front, part plus labor, before work starts. The tech bench fee is non-refundable in all cases and is due at scheduling. ATR One members pay no tech bench fee for devices covered under their subscription.\nEstimated repairs: Common repairs (screens, batteries, charging ports, back glass) are quoted as one estimated repair price \u2014 parts and labor included. No hourly billing.\nCustom repairs: Repairs outside the standard list are quoted individually as an estimated repair price and begin only with your approval.\nParts: Parts for your job are ordered by us through our suppliers and delivered to us. Because parts are ordered for your specific job, the parts cost is paid upfront before we order. If you cancel after parts are ordered, we keep the part and refund what you paid for the part.\nReplaced parts: Parts we remove during a repair are taken with us and disposed of properly to protect the environment. Some original manufacturer parts must be returned to the manufacturer.\nParts you supply: If you supply your own part, we will install it as-is; our 1-Year Limited Warranty does not cover guest-supplied parts.\nContact about your repair: You agree we may call and text you at the number you provide about your repair \u2014 scheduling, status updates, and completion.\nEstimate approval: We confirm your price before beginning work. If hidden damage, corrosion, or additional failures are found during disassembly, we notify you and obtain your approval before proceeding with any extra work.\nPayment due: The balance is due upon completion, before the device is released. We accept Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay, Samsung Pay, Cash App Pay, PayPal, Venmo, and cash.\nCard processing fee: If you pay by credit or debit card, a processing fee is added to your total. Card payments are processed through Square, and the fee is exactly what Square charges for the transaction \u2014 passed through at Square's actual rate, never more than Square charges.\n3. Repair Risks You Accept\nData: Diagnostics and repair can result in data loss or corruption. Back up your device before service. We are not responsible for lost data, files, photos, accounts, or settings.\nPre-existing damage: Devices with prior liquid exposure, corrosion, structural damage, or earlier repair attempts are fragile and can fail during normal handling. We are not responsible for a device that stops working because of a pre-existing condition.\nAlready-cracked parts: Removing a cracked screen or back glass can cause it to break further. If a damaged part cannot survive disassembly, replacing it becomes part of the repair and is quoted to you before we proceed.\nCosmetics: Minor marks from opening a device are a normal risk of repair work.\nManufacturer warranties & seals: Third-party repair can affect a manufacturer's warranty; unless the manufacturer explicitly states that opening the device does not void the warranty, our work may void it. A device's water-resistance rating cannot be guaranteed after any repair.\n4. Liability Waiver\nExcept in cases of gross negligence or willful misconduct, you release Austin's Tech Repair Group, its owner, and its representatives from liability for claims or damages arising from the repair services, and you agree that our total liability is limited to the amount you paid for the service. We are not liable for incidental, indirect, or consequential damages, including loss of data, loss of use, or loss of business.\n5. Warranty\nStandard repairs include a one (1) year limited warranty on the parts installed and labor performed, under our Warranty Policy.\nThe warranty is void for the affected repair if the device later suffers physical damage, liquid exposure, or is opened or repaired by another party.\nWarranty service requires your original repair invoice or receipt.\n6. Unclaimed Devices\nWe will notify you when your repair is complete. Equipment left unclaimed for more than sixty (60) days after that notice will be considered abandoned and may be disposed of, recycled, or sold to recover costs, as permitted by Ohio law.\n7. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for repair services. If any provision is found unenforceable, the rest remain in effect.\nAcknowledgment & Signature\nBy signing below, you acknowledge that you have read, understood, and agree to this Repair Authorization & Service Agreement, and that you own the device or have the owner's permission to authorize service on it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA \u2014 (937) 280-6243";
 
   function docStamp() { return new Date().toISOString().replace(/[:.]/g, '-'); }
   function safeFileName(name) {
@@ -10204,13 +10694,13 @@ function loadTicketThread(client, ticketId) {
    * filing a signed authorization sets that ticket's terms_accepted
    * and work_auth_accepted, same as the drawer flow, and the document
    * then also shows in that ticket's Documents section. */
-  var TERMS_CONDITIONS_TEXT = "Terms & Conditions of Service\nLast updated December 14, 2026\nThese Terms & Conditions govern repair services and website use for Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" or \"our\"), a sole proprietorship operating in the State of Ohio. By scheduling an appointment, submitting a repair request, or using this website, you (\"Guest,\" \"you\") agree to these terms.\n1. Who We Are & What We Do\nMobile service: We come to you. Most repairs are completed at your home or office in the Miami Valley (Xenia, Dayton, and surrounding areas). Some advanced repairs, such as board-level work, may require us to take the device with your permission and return it when the work is complete.\nWhat we repair: Phones, tablets, computers & laptops, game consoles, smartwatches, and websites.\nWhat we do not repair: Automotive electronics and instrument clusters, vintage radios and tube equipment, home stereo and sound systems, and major appliances.\n2. Estimates & Pricing\nEstimated pricing: Common repairs are quoted as one estimated repair price \u2014 parts and labor included. There is no hourly billing.\nDiagnostics: Estimates are free. A full diagnosis of the problem \u2014 including disassembly or deep board-level work when required \u2014 is $34.99 for guests and $64.99 for business, charged separately from the repair price, and only when the cause of the problem is unknown \u2014 never when you can say with certainty it is the screen or the battery. We tell you first before assessing diagnostics on arrival.\nOnline estimator: Prices shown by the online estimator are starting prices for the most common models. Your estimated repair price is confirmed for your exact model after diagnostics, and the price we confirm is the price you pay.\nCustom repairs: One-of-a-kind or unusual repairs are quoted individually as an estimated repair price \u2014 and are always approved by you before work begins.\nHidden damage: If disassembly reveals additional damage or failed components beyond the original estimate, we stop, notify you, and get your approval before doing any extra work.\n3. Visit Fee\nA visit fee applies to every mobile visit, and it is due at scheduling: $14.99 for guests, $34.99 for business. It covers travel to your location for the first 25 miles; over 25 miles is $1 per mile. Diagnostics is separate (see Section 2).\nATR One members: Members pay no visit fee for devices covered under their subscription.\nThe visit fee is non-refundable in all cases and is charged separately from the repair price. It is never credited toward a repair.\n4. Parts & Payment\nParts you supply: You\u2019re welcome to supply everyday parts you can buy at retail \u2014 hard drives, memory, accessories. Our 1-year warranty covers only parts we supply; guest-supplied parts are installed as-is, with no warranty on the part.\nParts are paid upfront: Because parts are ordered for your specific job, the parts cost is due before we order. We order parts through our suppliers and they are delivered to us; we bring them to your install visit. If you cancel after parts are ordered, we keep the part and refund what you paid for the part.\nReplaced parts: Parts we remove during a repair are taken with us and disposed of properly to protect the environment. Some original manufacturer parts must be returned to the manufacturer.\nParts you supply: If you supply your own part, we will install it as-is; our 1-Year Limited Warranty does not cover guest-supplied parts.\nContact about your repair: You agree we may call and text you at the number you provide about your repair \u2014 scheduling, status updates, and completion.\nBalance due: The remaining balance (labor) is due upon completion of the repair, before the device is released back to you.\nAccepted payments: Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay, Samsung Pay, Cash App Pay, PayPal, Venmo, and cash.\nCard processing fee: If you pay by credit or debit card, a processing fee is added to your total. Card payments are processed through Square, and the fee is exactly what Square charges for the transaction \u2014 passed through at Square's actual rate, never more than Square charges.\n5. Cancellations\nYou may cancel or reschedule before your appointment at no charge beyond the visit fee, which is non-refundable once the appointment is booked.\nIf we arrive and you decline the confirmed repair, only the visit fee is owed.\n6. Your Data\nData loss or corruption can occur during diagnostics or repair. You are responsible for backing up your device before service. We are not liable for lost data, files, photos, or settings. See the Repair Authorization for full details.\n7. Warranty\nStandard repairs are covered by our 1-Year Limited Warranty on the parts installed and the labor performed. Full terms and the claim process are in the Warranty Policy on this site.\n8. Limitation of Liability\nTo the fullest extent permitted by Ohio law, our total liability for any claim connected to a service is limited to the amount you paid for that service. We are not liable for incidental, indirect, or consequential damages, including loss of data, loss of use, or loss of business.\n9. Website Use\nYou must be 18 or using this site with a parent or guardian. Use the site only for lawful purposes; no scraping, data mining, malware, or attempts to gain unauthorized access.\nSite content (text, graphics, logos, and code) belongs to Austin's Tech Repair Group and may not be reproduced or commercially used without written permission.\nThe website is provided \"as is\" without warranties of any kind. We are not responsible for third-party websites linked from this site.\n10. Changes, Governing Law & Contact\nWe may update these terms; the version posted on this site when you book governs your service.\nThese terms are governed by the laws of the State of Ohio. Disputes will be addressed first through good-faith negotiation, then in a court of competent jurisdiction in Greene County, Ohio.\nQuestions: Austin's Tech Repair Group \u2014 Austin Tyler Caudill, Owner \u2014 Spring Valley, Ohio \u2014 (937) 280-6243 \u2014 austin.caudill@austinstechrepairgroup.com\nLegal";
-  var WARRANTY_TEXT = "1-Year Limited Warranty & Claims\nLast updated October 20, 2026\nAustin's Tech Repair Group stands behind its work. Every standard repair includes a 1-Year Limited Warranty on the parts we install and the labor we perform, under the terms below.\n1. What This Warranty Covers\nReplacement parts we installed (screens, batteries, charging ports, and other components) that fail due to a defect in the part itself.\nThe labor and workmanship of the specific repair on your invoice.\n2. Warranty Period\nCoverage runs for one year (365 days) from the date the repair was completed.\nThe warranty applies to the original guest and the device listed on the repair invoice. Please keep your invoice or receipt \u2014 it is your proof of coverage.\n3. What This Warranty Does Not Cover\nNew physical damage: Drops, impacts, cracks, pressure damage, or bent frames after the repair.\nParts supplied by the guest \u2014 this warranty covers only parts we supply.\nLiquid damage: Exposure to water, moisture, or steam after the repair.\nTampering: Devices opened, modified, or repaired by anyone other than Austin's Tech Repair Group after our service.\nSoftware problems: Viruses, malware, operating-system corruption, or issues caused by rooting, jailbreaking, or other modifications.\nUnrelated failures: Problems in parts or systems that were not part of the original repair, including pre-existing conditions.\nNormal wear: Gradual battery capacity fade over time and minor cosmetic wear that does not affect function.\n4. How to File a Warranty Claim\nStep 1 \u2014 Contact us: Call or text (937) 280-6243 or email austin.caudill@austinstechrepairgroup.com and describe the problem.\nStep 2 \u2014 Show your invoice: Present your original repair invoice or receipt so we can verify coverage.\nStep 3 \u2014 Inspection: We inspect and test the device to confirm the failure is a covered defect in the part or our workmanship.\nStep 4 \u2014 Remedy: If the claim is covered, we will repair or replace the defective part at no charge for parts or labor. If the part cannot be repaired or replaced, we will refund the price of that part.\nWarranty inspections are diagnostic visits; no visit fee applies to a covered warranty claim.\n5. Limits\nThis warranty is limited to the repair, replacement, or refund described above. We are not liable for incidental or consequential damages, including loss of data or loss of use of the device during evaluation or repair.\nSome states do not allow limits on implied warranties or consequential damages, so parts of this section may not apply to you. This warranty gives you specific legal rights, and you may have other rights that vary by state.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nSpring Valley, Ohio \u2014 (937) 280-6243";
+  var TERMS_CONDITIONS_TEXT = "Terms & Conditions of Service\nLast updated December 14, 2026\nThese Terms & Conditions govern repair services and website use for Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" or \"our\"), a sole proprietorship operating in the State of Ohio. By scheduling an appointment, submitting a repair request, or using this website, you (\"Guest,\" \"you\") agree to these terms.\n1. Who We Are & What We Do\nMobile service: We come to you. Most repairs are completed at your home or office in the Miami Valley (Xenia, Dayton, and surrounding areas). Some advanced repairs, such as board-level work, may require us to take the device with your permission and return it when the work is complete.\nWhat we repair: Phones, tablets, computers & laptops, game consoles, smartwatches, and websites.\nWhat we do not repair: Automotive electronics and instrument clusters, vintage radios and tube equipment, home stereo and sound systems, and major appliances.\n2. Estimates & Pricing\nEstimated pricing: Common repairs are quoted as one estimated repair price \u2014 parts and labor included. There is no hourly billing.\nEstimates: Estimates are free. Checking and testing your device is included in the one tech bench fee above; there is no separate diagnostics fee. Repair is quoted up front, part plus labor, before work starts.\nOnline estimator: Prices shown by the online estimator are starting prices for the most common models. Your estimated repair price is confirmed for your exact model after diagnostics, and the price we confirm is the price you pay.\nCustom repairs: One-of-a-kind or unusual repairs are quoted individually as an estimated repair price \u2014 and are always approved by you before work begins.\nHidden damage: If disassembly reveals additional damage or failed components beyond the original estimate, we stop, notify you, and get your approval before doing any extra work.\n3. Tech Bench Fee\nA tech bench fee applies to every mobile repair visit, and it is due at scheduling: $49.99 for guests, $99.99 for business. It covers travel to your location for the first 25 miles (over 25 miles is $1 per mile) and checking and testing your device. Repair is quoted up front, part plus labor, before work starts (see Section 2).\nATR One members: Members pay no tech bench fee for devices covered under their subscription.\nThe tech bench fee is non-refundable in all cases. Paid ATR One members pay no tech bench fee for covered devices.\n4. Parts & Payment\nParts you supply: You\u2019re welcome to supply everyday parts you can buy at retail \u2014 hard drives, memory, accessories. Our 1-year warranty covers only parts we supply; guest-supplied parts are installed as-is, with no warranty on the part.\nParts are paid upfront: Because parts are ordered for your specific job, the parts cost is due before we order. We order parts through our suppliers and they are delivered to us; we bring them to your install visit. If you cancel after parts are ordered, we keep the part and refund what you paid for the part.\nReplaced parts: Parts we remove during a repair are taken with us and disposed of properly to protect the environment. Some original manufacturer parts must be returned to the manufacturer.\nParts you supply: If you supply your own part, we will install it as-is; our 1-Year Limited Warranty does not cover guest-supplied parts.\nContact about your repair: You agree we may call and text you at the number you provide about your repair \u2014 scheduling, status updates, and completion.\nBalance due: The remaining balance (labor) is due upon completion of the repair, before the device is released back to you.\nAccepted payments: Visa, Mastercard, American Express, Discover, Apple Pay, Google Pay, Samsung Pay, Cash App Pay, PayPal, Venmo, and cash.\nCard processing fee: If you pay by credit or debit card, a processing fee is added to your total. Card payments are processed through Square, and the fee is exactly what Square charges for the transaction \u2014 passed through at Square's actual rate, never more than Square charges.\n5. Cancellations\nYou may cancel or reschedule before your appointment at no charge beyond the tech bench fee, which is non-refundable once the appointment is booked.\nIf we arrive and you decline the confirmed repair, only the tech bench fee is owed.\n6. Your Data\nData loss or corruption can occur during diagnostics or repair. You are responsible for backing up your device before service. We are not liable for lost data, files, photos, or settings. See the Repair Authorization for full details.\n7. Warranty\nStandard repairs are covered by our 1-Year Limited Warranty on the parts installed and the labor performed. Full terms and the claim process are in the Warranty Policy on this site.\n8. Limitation of Liability\nTo the fullest extent permitted by Ohio law, our total liability for any claim connected to a service is limited to the amount you paid for that service. We are not liable for incidental, indirect, or consequential damages, including loss of data, loss of use, or loss of business.\n9. Website Use\nYou must be 18 or using this site with a parent or guardian. Use the site only for lawful purposes; no scraping, data mining, malware, or attempts to gain unauthorized access.\nSite content (text, graphics, logos, and code) belongs to Austin's Tech Repair Group and may not be reproduced or commercially used without written permission.\nThe website is provided \"as is\" without warranties of any kind. We are not responsible for third-party websites linked from this site.\n10. Changes, Governing Law & Contact\nWe may update these terms; the version posted on this site when you book governs your service.\nThese terms are governed by the laws of the State of Ohio. Disputes will be addressed first through good-faith negotiation, then in a court of competent jurisdiction in Greene County, Ohio.\nQuestions: Austin's Tech Repair Group \u2014 Austin Tyler Caudill, Owner \u2014 Spring Valley, Ohio \u2014 (937) 280-6243 \u2014 austin.caudill@austinstechrepairgroup.com\nLegal";
+  var WARRANTY_TEXT = "1-Year Limited Warranty & Claims\nLast updated October 20, 2026\nAustin's Tech Repair Group stands behind its work. Every standard repair includes a 1-Year Limited Warranty on the parts we install and the labor we perform, under the terms below.\n1. What This Warranty Covers\nReplacement parts we installed (screens, batteries, charging ports, and other components) that fail due to a defect in the part itself.\nThe labor and workmanship of the specific repair on your invoice.\n2. Warranty Period\nCoverage runs for one year (365 days) from the date the repair was completed.\nThe warranty applies to the original guest and the device listed on the repair invoice. Please keep your invoice or receipt \u2014 it is your proof of coverage.\n3. What This Warranty Does Not Cover\nNew physical damage: Drops, impacts, cracks, pressure damage, or bent frames after the repair.\nParts supplied by the guest \u2014 this warranty covers only parts we supply.\nLiquid damage: Exposure to water, moisture, or steam after the repair.\nTampering: Devices opened, modified, or repaired by anyone other than Austin's Tech Repair Group after our service.\nSoftware problems: Viruses, malware, operating-system corruption, or issues caused by rooting, jailbreaking, or other modifications.\nUnrelated failures: Problems in parts or systems that were not part of the original repair, including pre-existing conditions.\nNormal wear: Gradual battery capacity fade over time and minor cosmetic wear that does not affect function.\n4. How to File a Warranty Claim\nStep 1 \u2014 Contact us: Call or text (937) 280-6243 or email austin.caudill@austinstechrepairgroup.com and describe the problem.\nStep 2 \u2014 Show your invoice: Present your original repair invoice or receipt so we can verify coverage.\nStep 3 \u2014 Inspection: We inspect and test the device to confirm the failure is a covered defect in the part or our workmanship.\nStep 4 \u2014 Remedy: If the claim is covered, we will repair or replace the defective part at no charge for parts or labor. If the part cannot be repaired or replaced, we will refund the price of that part.\nWarranty inspections are diagnostic visits; no tech bench fee applies to a covered warranty claim.\n5. Limits\nThis warranty is limited to the repair, replacement, or refund described above. We are not liable for incidental or consequential damages, including loss of data or loss of use of the device during evaluation or repair.\nSome states do not allow limits on implied warranties or consequential damages, so parts of this section may not apply to you. This warranty gives you specific legal rights, and you may have other rights that vary by state.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nSpring Valley, Ohio \u2014 (937) 280-6243";
   /* PORTAL_ATRONE_PER_TIER_2026_11_02 (Austin, Nov 2, 2026): ONE
    * agreement per tier — the combined all-tiers text read as chop
    * suey, so each plan now has its own agreement covering only its
    * own tier: its price, its discounts, its coverage, plus the
-   * shared settled terms (points, wholesale parts, no visit fee
+   * shared settled terms (points, wholesale parts, no tech bench fee
    * and free diagnostics on covered devices, priority parts
    * shipping, priority queue, free remote service, the 90-day
    * accessory exchange/return, the screen-protector term, the
@@ -10228,10 +10718,10 @@ function loadTicketThread(client, ticketId) {
    * family) — prices, coverage counts, Square links, and the
    * database tier values do not change. Source of truth: the four
    * atr-one-*-membership-agreement.txt files beside this build. */
-  var ATRONE_INDIVIDUAL_TEXT = "ATR One Individual Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Individual membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 1 point for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Individual — $9.99 per month. Covers 1 device.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nIndividual: 20% off repairs and 25% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nVisit fee: Paid members pay no visit fee for covered devices.\nDiagnostics: Diagnostics on covered devices are free.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
-  var ATRONE_FAMILY_TEXT = "ATR One Family Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Family membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 1 point for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Family — $19.99 per month. Covers up to 5 devices.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nFamily: 25% off repairs and 30% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nVisit fee: Paid members pay no visit fee for covered devices.\nDiagnostics: Diagnostics on covered devices are free.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
-  var ATRONE_BUSINESS_TEXT = "ATR One Business Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Business membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 5 points for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Business — $49.99 per month. Covers business computers, printers, and cash drawers.\nBusiness membership requires the business's EIN at signup.\nBusiness setup: On a business plan, we can come out and set up your point of sale for you — we set up Square, cash drawers, and your systems. Austin's Tech Repair Group is not a payment processing company: we help you set it up, and we do not process payments.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nBusiness: 35% off repairs and 40% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nVisit fee: Paid members pay no visit fee for covered devices.\nDiagnostics: Diagnostics on covered devices are free.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
-  var ATRONE_BUSINESS_PRO_TEXT = "ATR One Business Pro Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Business Pro membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 5 points for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Business Pro — $99.99 per month. Full IT management, including server setup.\nBusiness Pro membership requires the business's EIN at signup.\nBusiness setup: On a business plan, we can come out and set up your point of sale for you — we set up Square, cash drawers, and your systems. Austin's Tech Repair Group is not a payment processing company: we help you set it up, and we do not process payments.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nBusiness Pro: 45% off repairs and 55% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nVisit fee: Paid members pay no visit fee for covered devices.\nDiagnostics: Diagnostics on covered devices are free.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
+  var ATRONE_INDIVIDUAL_TEXT = "ATR One Individual Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Individual membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 1 point for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Individual — $9.99 per month. Covers 1 device.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nIndividual: 20% off repairs and 25% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nTech bench fee: Paid members pay no tech bench fee for covered devices; checking and testing are included.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
+  var ATRONE_FAMILY_TEXT = "ATR One Family Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Family membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 1 point for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Family — $19.99 per month. Covers up to 5 devices.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nFamily: 25% off repairs and 30% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nTech bench fee: Paid members pay no tech bench fee for covered devices; checking and testing are included.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
+  var ATRONE_BUSINESS_TEXT = "ATR One Business Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Business membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 5 points for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Business — $49.99 per month. Covers business computers, printers, and cash drawers.\nBusiness membership requires the business's EIN at signup.\nBusiness setup: On a business plan, we can come out and set up your point of sale for you — we set up Square, cash drawers, and your systems. Austin's Tech Repair Group is not a payment processing company: we help you set it up, and we do not process payments.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nBusiness: 35% off repairs and 40% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nTech bench fee: Paid members pay no tech bench fee for covered devices; checking and testing are included.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
+  var ATRONE_BUSINESS_PRO_TEXT = "ATR One Business Pro Membership Agreement\nAustin's Tech Repair Group — State of Ohio, USA — Last updated December 14, 2026\nPLEASE READ THIS DOCUMENT CAREFULLY. By joining ATR One, you (\"Member,\" \"you\") agree to these terms with Austin's Tech Repair Group (\"Company,\" \"we,\" \"us,\" \"our\"), a sole proprietorship operating in the State of Ohio. This agreement covers your ATR One Business Pro membership. Repair work itself is authorized and warranted under our Repair Authorization & Service Agreement and our 1-Year Limited Warranty, which are separate documents.\n1. Membership Plans\nFree membership: Anyone may join ATR One free. Free members earn rewards points — 5 points for every $1 spent with us — and 100 points take $5 off a future purchase or repair. Free membership does not include the paid plan benefits in Section 2.\nYour plan: ATR One Business Pro — $99.99 per month. Full IT management, including server setup.\nBusiness Pro membership requires the business's EIN at signup.\nBusiness setup: On a business plan, we can come out and set up your point of sale for you — we set up Square, cash drawers, and your systems. Austin's Tech Repair Group is not a payment processing company: we help you set it up, and we do not process payments.\nCovered devices: Plan benefits apply only to the devices covered under your plan. Your membership, your plan, and your covered devices are recorded on your guest account with us.\n2. Member Benefits — Paid Plans\nWhile your paid membership is active, you receive the following on your covered devices:\nBusiness Pro: 45% off repairs and 55% off accessories.\nWholesale parts pricing: Paid members pay our wholesale cost for parts on covered repairs — the cost we pay, with no markup added.\nTech bench fee: Paid members pay no tech bench fee for covered devices; checking and testing are included.\nParts shipping: Free priority shipping on parts ordered for covered devices.\nPriority queue: Member work is scheduled ahead of non-member work.\nRemote support: Free remote guest service.\nAccessory returns: Accessories you purchase from us can be exchanged or returned within 14 days of purchase.\nWallet card: After signup, you receive your ATR One member card to add to Apple Wallet or Google Wallet.\nScreen protector: When we repair a covered device, a screen protector for that device is included free and installed at that repair. The free screen protector is part of a repair we perform on a device we repaired — it is not available on its own.\n3. Billing & Renewal\nPaid plans are billed monthly through Square. Your plan renews each month and continues until you cancel it.\n[AUSTIN TO DECIDE: price changes — whether plan prices may change, and how far ahead members are told.]\n[AUSTIN TO DECIDE: past-due payments — what happens when a monthly payment fails, including any grace period and when benefits pause.]\n4. Cancellation\nYou may cancel at any time. To stop the next monthly charge, cancel at least 3 days before your next billing date. If a monthly payment has already gone through and you cancel within 4 days of that payment, that payment is refunded in full. Your benefits continue to the end of the current billing period. Cancel right in your Hub account page with the Cancel Subscription button: your cancel request comes to our email, we stop the billing, and you have nothing else to do. If a charge goes through after you cancel, we send it back in full to your original payment method.\n5. Warranty\nThis membership does not change our repair warranty. Every repair we perform carries our 1-Year Limited Warranty on the parts we install and the labor we perform, under that warranty's own terms. Membership neither extends nor limits the warranty, and the warranty neither extends nor limits this membership.\n6. Governing Law & Entire Agreement\nThis Agreement is governed by the laws of the State of Ohio. Disputes will first be addressed through good-faith negotiation; if unresolved, they will be submitted to a court of competent jurisdiction in Greene County, Ohio. This document is the entire agreement between you and Austin's Tech Repair Group for the ATR One membership. If any provision is found unenforceable, the rest remain in effect.\n7. Your Signature\nBy signing this agreement, you agree to be billed monthly through Square for the plan you select, and you confirm that you understand ATR One is a monthly subscription that renews each month until you cancel it.\nAustin's Tech Repair Group\nAustin Tyler Caudill, Owner\nState of Ohio, USA — (937) 280-6243";
   /* The four agreements, keyed by database tier value: title,
    * display short name, text, and file spec. DOC_SIGNERS, the
    * Documents library (BLANK_DOCS), and the check-in auto-attach
@@ -11107,7 +11597,7 @@ function loadTicketThread(client, ticketId) {
    * viewer page fetches and renders the document properly. */
   var RECEIPT_TERMS_SUMMARY = [
     'Repairs include a 1-year limited warranty on parts installed and labor performed.',
-    'The visit fee is non-refundable.',
+    'The tech bench fee is non-refundable.',
     'Balance is due on completion, before the device is released.',
     'Back up your device before service — we are not responsible for lost data.',
     'Devices left unclaimed more than 60 days after completion notice may be treated as abandoned under Ohio law.',
@@ -11137,7 +11627,7 @@ function loadTicketThread(client, ticketId) {
    *    never prints a code that cannot resolve. */
   var RECEIPT_SIGNED_SUMMARY = [
     'You authorized us to receive, open, disassemble, diagnose, test, and repair your device, and to order and install the replacement parts you approved.',
-    'The visit fee — $14.99 for guests, $34.99 for business — covers travel only; it is non-refundable, due at scheduling, charged separately from the repair price, and never credited toward a repair. Paid ATR One members pay no visit fee for covered devices.',
+    'The tech bench fee — $49.99 for guests, $99.99 for business — covers travel and checking your device; repair is quoted up front, part plus labor, before work starts. It is non-refundable and due at scheduling. Paid ATR One members pay no tech bench fee for covered devices.',
     'We confirm your price before work begins, and if hidden damage or extra failures are found, we get your approval before any extra work. Parts are ordered for your job and paid upfront; if you cancel after parts are ordered, we keep the part and refund what you paid for it.',
     'The balance is due on completion, before your device is released. Card payments carry a processing fee at Square&rsquo;s actual rate.',
     'Back up your device before service — diagnostics and repair can cause data loss, and we are not responsible for lost data, files, photos, accounts, or settings.',
@@ -11254,7 +11744,7 @@ function loadTicketThread(client, ticketId) {
     var tot = chargeTotals(rows);
     var lines = rows.map(function (c) {
       var amt = Number(c.qty || 0) * Number(c.unit_price || 0);
-      var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Visit fee', visit: 'Visit fee', tip: 'Tip', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[c.kind] || '';
+      var kindLabel = { part: 'Part', labor: 'Labor', one_off: 'Other charge', dispatch: 'Tech bench fee', visit: 'Trip fee', tip: 'Tip', discount: 'Discount', tax: 'Sales tax', fee: 'Card processing fee', refund: 'Refund' }[c.kind] || '';
       /* V176_29_PART_PAID_2026_11_23: a paid part line prints its clean name with a "— paid" marker; the flag marker itself never prints. The credit line below it prints as its own deposit row. V176_115_PAID_VIA_SUPPLIER_2026_12_09: when the part was paid via a supplier, the receipt names the supplier — the guest sees where the part came from. */
       var v176Sup = (c.kind === 'part') ? v176_115SupplierOf(c) : null;
       var v176PaidMark = (c.kind === 'part' && partPaidFlag(c)) ? (v176Sup ? ' — paid via ' + v176Sup : ' — paid') : '';
@@ -11320,7 +11810,7 @@ function loadTicketThread(client, ticketId) {
       (v176Cancelled ? v176CancelledNote : (tot.balance <= 0 && tot.subtotal > 0 ? '<p class="rc-paid">PAID IN FULL — thank you!</p>' : '')) +
       sigHtml +
       termsHtml +
-      '<p class="rc-foot">Repairs are backed by our 1-Year Limited Warranty (parts &amp; labor). The visit fee is non-refundable. Thank you for your business!</p>' +
+      '<p class="rc-foot">Repairs are backed by our 1-Year Limited Warranty (parts &amp; labor). The tech bench fee is non-refundable. Thank you for your business!</p>' +
       '</div>';
     return html;
   }
@@ -12247,7 +12737,7 @@ function loadTicketThread(client, ticketId) {
       noteHtml = '<div class="rc-terms"><p class="rc-terms-head">About This Estimate</p><ul>' +
         '<li>This estimate is free. The price above is the price we confirm with you before any work begins.</li>' +
         '<li>If we find hidden damage or extra failures during the repair, we stop and get your approval before doing anything more.</li>' +
-        '<li>Parts are paid upfront before we order them. The visit fee ($14.99 for guests, $34.99 for business) is charged separately at scheduling and is non-refundable; diagnostics is $34.99 for guests, $64.99 for business, only when the cause is unknown; Paid ATR One members pay no visit fee on covered devices.</li>' +
+        '<li>Parts are paid upfront before we order them. The tech bench fee ($49.99 for guests, $99.99 for business) covers travel and checking your device, is due at scheduling, and is non-refundable; repair is quoted up front, part plus labor, before work starts; Paid ATR One members pay no tech bench fee on covered devices.</li>' +
         '</ul></div>' +
         '<p class="rc-auth">To approve this estimate, or if you have any questions, call or text <strong>(937) 280-6243</strong>.</p>';
     } else {
@@ -13122,11 +13612,11 @@ function loadTicketThread(client, ticketId) {
        * 'deposit_credit', so the kind flows through totals,
        * Financials, and receipts as an ordinary charge line. */
       if (kindSel.value === 'dispatch') {
-        if (!$('p2-charge-desc').value) $('p2-charge-desc').value = 'Diagnostics — only when the cause is unknown (non-refundable)';
-        if (!$('p2-charge-price').value) $('p2-charge-price').value = '34.99';
+        if (!$('p2-charge-desc').value) $('p2-charge-desc').value = 'Tech bench fee — travel and check (repair quoted part plus labor; non-refundable)';
+        if (!$('p2-charge-price').value) $('p2-charge-price').value = '49.99'; /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26: guest default; business is $99.99, edit before saving. */
       }
       if (kindSel.value === 'visit') {
-        if (!$('p2-charge-desc').value) $('p2-charge-desc').value = 'Visit fee — no diagnostics (non-refundable)';
+        if (!$('p2-charge-desc').value) $('p2-charge-desc').value = 'Trip fee — one-on-one / cleaning visit (non-refundable)';
         if (!$('p2-charge-price').value) $('p2-charge-price').value = '14.99';
       }
       if (kindSel.value === 'deposit_credit' && !$('p2-charge-desc').value) {
@@ -13193,13 +13683,13 @@ function loadTicketThread(client, ticketId) {
      * there, never doubling it), then the charges reload. */
     var mlMilesEl = $('p2-mileage-miles'), mlBreakEl = $('p2-mileage-breakdown'),
         mlAddBtn = $('p2-mileage-add'), mlMsgEl = $('p2-mileage-msg'), mlWaiveEl = $('p2-mileage-waive'), mlWaiveWrap = $('p2-mileage-waive-wrap');
-    var mlVisitFee = 14.99; /* V162_PRICE_WORDING_2026_11_17: the visit fee covering the first 25 miles — $14.99 guests, $34.99 business; the audience lookup below may raise it. */
+    var mlVisitFee = 49.99; /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26 */ /* V162_PRICE_WORDING_2026_11_17: the visit fee covering the first 25 miles — $14.99 guests, $34.99 business; the audience lookup below may raise it. */
     function v154PaintMileage() {
       if (!mlMilesEl || !mlBreakEl) return null;
       var m = v154Mileage(mlMilesEl.value);
       if (!m) { mlBreakEl.textContent = 'Type the miles to see the extra.'; return null; }
       if (mlWaiveWrap) mlWaiveWrap.hidden = !(m.miles > V154_MILEAGE_INCLUDED && m.miles <= 30);
-      mlBreakEl.textContent = m.miles + ' miles \u2014 ' + V154_MILEAGE_INCLUDED + ' included, ' + m.over + ' over \u00d7 $1.00 = ' + fmtMoney(m.extra) + ' extra' + (m.extra > 0 ? ' on top of the $' + mlVisitFee.toFixed(2) + ' visit fee.' : ' \u2014 inside the 25 miles, no extra.');
+      mlBreakEl.textContent = m.miles + ' miles \u2014 ' + V154_MILEAGE_INCLUDED + ' included, ' + m.over + ' over \u00d7 $1.00 = ' + fmtMoney(m.extra) + ' extra' + (m.extra > 0 ? ' on top of the $' + mlVisitFee.toFixed(2) + ' tech bench fee.' : ' \u2014 inside the 25 miles, no extra.');
       return m;
     }
     if (mlMilesEl) mlMilesEl.addEventListener('input', v154PaintMileage);
@@ -13222,14 +13712,14 @@ function loadTicketThread(client, ticketId) {
     function v154SetMileageFee(fee) {
       mlVisitFee = fee;
       var note = $('p2-mileage-fee-note');
-      if (note) note.textContent = 'The $' + fee.toFixed(2) + ' visit fee covers the first 25 miles. Over 25 miles is $1 a mile.';
+      if (note) note.textContent = 'The $' + fee.toFixed(2) + ' tech bench fee covers travel within the first 25 miles and checking the device. Over 25 miles is $1 a mile.';
       v154PaintMileage();
     }
     if (t && t.customer_id) client.from('customer_memberships').select('tier').eq('customer_id', t.customer_id).eq('status', 'active').order('started_on', { ascending: false }).limit(1).maybeSingle().then(function (res) {
-      if (res && res.data && (res.data.tier === 'business_plus' || res.data.tier === 'business_pro')) v154SetMileageFee(34.99);
+      if (res && res.data && (res.data.tier === 'business_plus' || res.data.tier === 'business_pro')) v154SetMileageFee(99.99);
     }).catch(function () {});
-    client.from('ticket_charges').select('unit_price').eq('ticket_id', t.id).in('kind', ['visit', 'dispatch']).ilike('description', 'Visit fee%').limit(1).maybeSingle().then(function (res) {
-      if (res && res.data && Number(res.data.unit_price) === 34.99) v154SetMileageFee(34.99);
+    client.from('ticket_charges').select('unit_price').eq('ticket_id', t.id).in('kind', ['visit', 'dispatch']).or('description.ilike.Tech bench fee%,description.ilike.Visit fee%').limit(1).maybeSingle().then(function (res) {
+      if (res && res.data && (Number(res.data.unit_price) === 99.99 || Number(res.data.unit_price) === 34.99)) v154SetMileageFee(99.99);
     }).catch(function () {});
     if (mlAddBtn) mlAddBtn.addEventListener('click', function () {
       var m = v154PaintMileage();
@@ -14268,21 +14758,179 @@ function loadTicketThread(client, ticketId) {
    * only. Financials totals are untouched; this is display only,
    * and a missing cash table hides the card instead of breaking
    * Financials. */
+  /* V176_252_VIRTUAL_CASH_DRAWER_2026_12_26 (Austin, Dec 26, 2026):
+   * virtual cash register inside Financials (same passcode + money
+   * gate; nothing guest-facing). Count how many of each coin/bill,
+   * total adds itself. Starts BLANK every open - no seeded amount.
+   * Save Count writes one history row to public.cash_counts
+   * (cash-counts.sql, admin-or-above RLS, no anon grant); until that
+   * SQL runs, the calculator still totals and save/history say the
+   * database step is needed, plainly. History rows can be loaded
+   * back into the boxes. Existing drawer-session summary stays. */
+  /* V252_CASH_HELPERS_START */
+  var V252_CASH_DENOMS = [
+    { key: 'pennies', label: 'Pennies', face: '$0.01', cents: 1 },
+    { key: 'nickels', label: 'Nickels', face: '$0.05', cents: 5 },
+    { key: 'dimes', label: 'Dimes', face: '$0.10', cents: 10 },
+    { key: 'quarters', label: 'Quarters', face: '$0.25', cents: 25 },
+    { key: 'ones', label: '$1 Bills', face: '$1', cents: 100 },
+    { key: 'twos', label: '$2 Bills', face: '$2', cents: 200 },
+    { key: 'fives', label: '$5 Bills', face: '$5', cents: 500 },
+    { key: 'tens', label: '$10 Bills', face: '$10', cents: 1000 },
+    { key: 'twenties', label: '$20 Bills', face: '$20', cents: 2000 },
+    { key: 'fifties', label: '$50 Bills', face: '$50', cents: 5000 },
+    { key: 'hundreds', label: '$100 Bills', face: '$100', cents: 10000 }
+  ];
+  function v252CashParseCounts(values) {
+    var counts = {}, i, raw;
+    for (i = 0; i < V252_CASH_DENOMS.length; i++) {
+      raw = String((values && values[V252_CASH_DENOMS[i].key]) == null ? '' : values[V252_CASH_DENOMS[i].key]).trim();
+      if (raw === '') { counts[V252_CASH_DENOMS[i].key] = 0; continue; }
+      if (!/^\d+$/.test(raw)) return { error: 'Enter whole numbers only — check ' + V252_CASH_DENOMS[i].label + '.' };
+      counts[V252_CASH_DENOMS[i].key] = parseInt(raw, 10);
+    }
+    return { counts: counts };
+  }
+  function v252CashTotalCents(counts) {
+    var total = 0, pieces = 0, i, n;
+    for (i = 0; i < V252_CASH_DENOMS.length; i++) {
+      n = Number((counts && counts[V252_CASH_DENOMS[i].key]) || 0);
+      if (!isFinite(n) || n < 0) n = 0;
+      total += n * V252_CASH_DENOMS[i].cents; pieces += n;
+    }
+    return { totalCents: total, pieces: pieces };
+  }
+  function v252CashPayload(counts, note, byId, byName) {
+    var t = v252CashTotalCents(counts);
+    return { counts: counts, total_cents: t.totalCents, total: t.totalCents / 100,
+      note: String(note || '').trim() || null, counted_by: byId || null, counted_by_name: byName || null };
+  }
+  /* V252_CASH_HELPERS_END */
+  function v252CashReadBoxes(slot) {
+    var values = {};
+    slot.querySelectorAll('[data-v252-denom]').forEach(function (el) { values[el.getAttribute('data-v252-denom')] = el.value; });
+    return v252CashParseCounts(values);
+  }
+  function v252CashPaint(slot) {
+    var parsed = v252CashReadBoxes(slot), msg = slot.querySelector('#v252-cash-msg');
+    var totalEl = slot.querySelector('#v252-cash-total'), piecesEl = slot.querySelector('#v252-cash-pieces');
+    if (parsed.error) { if (msg) msg.textContent = parsed.error; if (totalEl) totalEl.textContent = '—'; return null; }
+    if (msg && /whole numbers/.test(msg.textContent)) msg.textContent = '';
+    V252_CASH_DENOMS.forEach(function (d) {
+      var sub = slot.querySelector('[data-v252-sub="' + d.key + '"]');
+      if (sub) sub.textContent = fmtMoney(parsed.counts[d.key] * d.cents / 100);
+    });
+    var t = v252CashTotalCents(parsed.counts);
+    if (totalEl) totalEl.textContent = fmtMoney(t.totalCents / 100);
+    if (piecesEl) piecesEl.textContent = t.pieces + (t.pieces === 1 ? ' piece' : ' pieces');
+    return { counts: parsed.counts, totalCents: t.totalCents };
+  }
+  function v252CashHistory(slot) {
+    var box = slot.querySelector('#v252-cash-history'); if (!box) return;
+    withClient(function (client) {
+      if (!client) { box.innerHTML = '<p class="portal-muted portal-small">Count history needs a connection.</p>'; return; }
+      client.from('cash_counts').select('*').order('created_at', { ascending: false }).limit(10).then(function (res) {
+        if (res.error) { box.innerHTML = '<p class="portal-muted portal-small">Saved counts need the database step (cash-counts.sql) before history can load. The calculator above still works.</p>'; return; }
+        if (!res.data || !res.data.length) { box.innerHTML = '<p class="portal-muted portal-small">No saved counts yet. Count the bag, then Save Count.</p>'; return; }
+        box.innerHTML = '<div class="portal-table-wrap"><table class="portal-table"><thead><tr><th>Counted</th><th>By</th><th>Total</th><th>Note</th><th></th></tr></thead><tbody>' +
+          res.data.map(function (r, i) {
+            return '<tr><td>' + esc(fmtDateTime(r.created_at)) + '</td><td>' + esc(r.counted_by_name || 'staff') + '</td><td><strong>' + esc(fmtMoney(r.total)) + '</strong></td><td>' + esc(r.note || '') + '</td>' +
+              '<td><button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-v252-load="' + i + '">Load</button></td></tr>';
+          }).join('') + '</tbody></table></div>';
+        box.querySelectorAll('[data-v252-load]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var r = res.data[Number(btn.getAttribute('data-v252-load'))] || {}, counts = r.counts || {};
+            slot.querySelectorAll('[data-v252-denom]').forEach(function (el) {
+              var n = Number(counts[el.getAttribute('data-v252-denom')] || 0);
+              el.value = n > 0 ? String(n) : '';
+            });
+            var note = slot.querySelector('#v252-cash-note'); if (note) note.value = r.note || '';
+            v252CashPaint(slot);
+            var msg = slot.querySelector('#v252-cash-msg');
+            if (msg) msg.textContent = 'Loaded the count from ' + fmtDateTime(r.created_at) + '. Change any box, then Save Count for a new count.';
+          });
+        });
+      }).catch(function () { box.innerHTML = '<p class="portal-muted portal-small">Couldn’t load count history — try again.</p>'; });
+    });
+  }
+  function v252CashSave(slot) {
+    var msg = slot.querySelector('#v252-cash-msg'), btn = slot.querySelector('#v252-cash-save');
+    var painted = v252CashPaint(slot);
+    if (!painted) return;
+    if (painted.totalCents <= 0) { if (msg) msg.textContent = 'Enter at least one coin or bill before saving.'; return; }
+    var note = slot.querySelector('#v252-cash-note');
+    var payload = v252CashPayload(painted.counts, note ? note.value : '',
+      (state.profile && state.profile.id) || null, (state.profile && state.profile.name) || null);
+    if (btn) btn.disabled = true;
+    if (msg) msg.textContent = 'Saving count…';
+    withClient(function (client) {
+      var fail = function (text) { if (btn) btn.disabled = false; if (msg) msg.textContent = text; };
+      if (!client) { fail('Couldn’t save — no connection. Your count is still in the boxes.'); return; }
+      client.from('cash_counts').insert(payload).select('id,total,created_at').then(function (res) {
+        if (res.error || !res.data || !res.data.length) {
+          fail('Couldn’t save the count — the database step (cash-counts.sql) may still be needed. Your count is still in the boxes.');
+          return;
+        }
+        if (btn) btn.disabled = false;
+        if (msg) msg.textContent = 'Saved ' + fmtMoney(res.data[0].total) + ' at ' + fmtDateTime(res.data[0].created_at) + '.';
+        v252CashHistory(slot);
+      }).catch(function () { fail('Couldn’t save the count — try again. Your count is still in the boxes.'); });
+    });
+  }
+  function v252CashRender(slot, sessionHtml) {
+    slot.innerHTML =
+      '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Virtual Cash Drawer</h3></div>' +
+      (sessionHtml || '') +
+      '<p class="portal-muted portal-small">Count the cash bag like a register: enter how many of each coin and bill you have. The total adds itself. Boxes start blank — nothing is pre-counted.</p>' +
+      '<div class="fin-cards">' + V252_CASH_DENOMS.map(function (d) {
+        return '<div class="fin-card"><div class="portal-field"><label for="v252-cash-' + d.key + '">' + d.label + ' (' + d.face + ')</label>' +
+          '<input type="number" id="v252-cash-' + d.key + '" data-v252-denom="' + d.key + '" min="0" step="1" inputmode="numeric" placeholder="0" aria-label="How Many ' + d.label + '" /></div>' +
+          '<p class="fin-card-label">Subtotal</p><p class="fin-card-value" data-v252-sub="' + d.key + '">$0.00</p></div>';
+      }).join('') + '</div>' +
+      '<div class="fin-cards"><div class="fin-card fin-net-card"><p class="fin-card-label">Cash Total</p>' +
+      '<p class="fin-card-value fin-net-value" id="v252-cash-total">$0.00</p>' +
+      '<p class="portal-muted portal-small" id="v252-cash-pieces">0 pieces</p></div></div>' +
+      '<div class="portal-field"><label for="v252-cash-note">Note (Optional)</label>' +
+      '<input type="text" id="v252-cash-note" placeholder="e.g. Cash bag count" aria-label="Cash Count Note" /></div>' +
+      '<p><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" id="v252-cash-save">Save Count</button> ' +
+      '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" id="v252-cash-clear">Clear Boxes</button> ' +
+      '<span class="portal-muted portal-small" id="v252-cash-msg"></span></p>' +
+      '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Saved Cash Counts</h3></div>' +
+      '<div id="v252-cash-history"><p class="portal-muted portal-small">Loading saved counts…</p></div>';
+    slot.querySelectorAll('[data-v252-denom]').forEach(function (el) {
+      el.addEventListener('input', function () { v252CashPaint(slot); });
+    });
+    var saveBtn = slot.querySelector('#v252-cash-save');
+    if (saveBtn) saveBtn.addEventListener('click', function () { v252CashSave(slot); });
+    var clearBtn = slot.querySelector('#v252-cash-clear');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      slot.querySelectorAll('[data-v252-denom]').forEach(function (el) { el.value = ''; });
+      var note = slot.querySelector('#v252-cash-note'); if (note) note.value = '';
+      var msg = slot.querySelector('#v252-cash-msg'); if (msg) msg.textContent = '';
+      v252CashPaint(slot);
+    });
+    v252CashPaint(slot);
+    v252CashHistory(slot);
+  }
   function v17684RenderFinCash(body) {
     var slot = body ? body.querySelector('#fin-cash-drawer') : null;
     if (!slot) return;
+    v252CashRender(slot, '');
     withClient(function (client) {
       if (!client) return;
       client.from('cash_drawer_sessions').select('*').order('opened_at', { ascending: false }).limit(1).then(function (res) {
         if (res.error || !res.data || !res.data.length) return;
-        var s = res.data[0];
-        var html = '<div class="portal-panel-head portal-subhead"><h3 class="portal-h3">Cash Drawer</h3></div>';
+        var s = res.data[0], html;
         if (s.status === 'open') {
-          html += '<p class="portal-muted portal-small">Drawer open — opened by ' + esc(s.opened_by_name || 'staff') + ' at ' + esc(fmtDateTime(s.opened_at)) + ', starting cash ' + fmtMoney(s.starting_cash) + '. Close it in Payment.</p>';
+          html = '<p class="portal-muted portal-small">Drawer session open — opened by ' + esc(s.opened_by_name || 'staff') + ' at ' + esc(fmtDateTime(s.opened_at)) + ', starting cash ' + fmtMoney(s.starting_cash) + '. Close it in Payment.</p>';
         } else {
-          html += '<p class="portal-muted portal-small">Last close ' + esc(fmtDateTime(s.closed_at)) + ' — expected ' + fmtMoney(s.expected_cash) + ', counted ' + fmtMoney(s.counted_cash) + ' (' + esc(v17684CashVarianceWords(Number(s.variance_cash || 0))) + '), safe balance ' + fmtMoney(s.safe_balance) + '.</p>';
+          html = '<p class="portal-muted portal-small">Last drawer close ' + esc(fmtDateTime(s.closed_at)) + ' — expected ' + fmtMoney(s.expected_cash) + ', counted ' + fmtMoney(s.counted_cash) + ' (' + esc(v17684CashVarianceWords(Number(s.variance_cash || 0))) + '), safe balance ' + fmtMoney(s.safe_balance) + '.</p>';
         }
-        slot.innerHTML = html;
+        var head = slot.querySelector('.portal-subhead');
+        if (head && !slot.querySelector('[data-v252-session]')) {
+          var p = document.createElement('div'); p.setAttribute('data-v252-session', '1'); p.innerHTML = html;
+          head.parentNode.insertBefore(p, head.nextSibling);
+        }
       }).catch(function () {});
     });
   }
@@ -17843,7 +18491,7 @@ function loadTicketThread(client, ticketId) {
    * Cancelling sets status 'cancelled' with cancelled_on set — the
    * row and the signup charge stay on file, nothing is deleted.
    * Member benefit is DISPLAY ONLY in v1: the block states the
-   * standing rule (no visit fee on covered devices); no
+   * standing rule (no tech bench fee on covered devices); no
    * charge math changes automatically. */
   /* PORTAL_ATRONE_TIERS_2026_11_02 + PORTAL_TIER_SET_FINISH_2026_11_02:
    * final display names and prices (Austin, Nov 2, 2026) — single
@@ -17863,7 +18511,7 @@ function loadTicketThread(client, ticketId) {
     business_plus: { name: 'Business', price: 49.99, rate: 10, repairPct: 35, accessoryPct: 40 },
     business_pro: { name: 'Business Pro', price: 99.99, rate: 10, repairPct: 45, accessoryPct: 55 }
   };
-  var ATRONE_BENEFIT_LINE = 'Member benefit: Paid ATR One members pay no visit fee for devices covered under their plan. Do not add the visit fee for a covered device.';
+  var ATRONE_BENEFIT_LINE = 'Member benefit: Paid ATR One members pay no tech bench fee for devices covered under their plan. Do not add the tech bench fee for a covered device.';
 
   function atroneTierName(key) {
     var tr = ATRONE_TIERS[key];
@@ -28485,8 +29133,8 @@ function loadTicketThread(client, ticketId) {
    * wrong on the phone. ciConsentScript() picks the version matching
    * the Guest or Business selector; the filed verbal record quotes the
    * same string the staff read. */
-  var CI_CONSENT_SCRIPT_GUEST = "Before we book your repair, I just need to go over our terms with you. It only takes a moment. If you agree to these terms, you accept our Repair Authorization and Service Agreement and our 1-Year Limited Warranty. There is a $14.99 visit fee due when we schedule your visit. It covers the trip out to you, and it is non-refundable. If your device needs a full diagnosis, diagnostics is $34.99, and we will tell you first before we assess it. You are giving us permission to diagnose your device, including taking it apart when that is needed to find the problem. Please make sure your device is backed up before we work on it. You are responsible for your data, and we are not liable if data is lost during a repair. The parts we supply and our labor are covered by a 1-year warranty. We take the parts we remove with us after your repair and dispose of them properly to protect the environment, and some original manufacturer parts have to be returned to the manufacturer. If your device is left unclaimed for more than 60 days after we tell you it is ready, it may be disposed of. And if you pay by credit or debit card, the total includes a processing fee equal to what Square charges us. Do you agree to these terms?";
-  var CI_CONSENT_SCRIPT_BUSINESS = "Before we book your repair, I just need to go over our terms with you. It only takes a moment. If you agree to these terms, you accept our Repair Authorization and Service Agreement and our 1-Year Limited Warranty. There is a $34.99 visit fee due when we schedule your visit. It covers the trip out to you, and it is non-refundable. If your device needs a full diagnosis, diagnostics is $64.99, and we will tell you first before we assess it. You are giving us permission to diagnose your device, including taking it apart when that is needed to find the problem. Please make sure your device is backed up before we work on it. You are responsible for your data, and we are not liable if data is lost during a repair. The parts we supply and our labor are covered by a 1-year warranty. We take the parts we remove with us after your repair and dispose of them properly to protect the environment, and some original manufacturer parts have to be returned to the manufacturer. If your device is left unclaimed for more than 60 days after we tell you it is ready, it may be disposed of. And if you pay by credit or debit card, the total includes a processing fee equal to what Square charges us. Do you agree to these terms?";
+  var CI_CONSENT_SCRIPT_GUEST = "Before we book your repair, I just need to go over our terms with you. It only takes a moment. If you agree to these terms, you accept our Repair Authorization and Service Agreement and our 1-Year Limited Warranty. There is a $49.99 tech bench fee due when we schedule your visit. For $49.99 we will come out and tell you what is wrong with it; it covers travel and checking your device, and it is non-refundable. Repair is quoted up front, part plus labor, before any work starts. ATR One members pay no tech bench fee on covered devices. You are giving us permission to diagnose your device, including taking it apart when that is needed to find the problem. Please make sure your device is backed up before we work on it. You are responsible for your data, and we are not liable if data is lost during a repair. The parts we supply and our labor are covered by a 1-year warranty. We take the parts we remove with us after your repair and dispose of them properly to protect the environment, and some original manufacturer parts have to be returned to the manufacturer. If your device is left unclaimed for more than 60 days after we tell you it is ready, it may be disposed of. And if you pay by credit or debit card, the total includes a processing fee equal to what Square charges us. Do you agree to these terms?";
+  var CI_CONSENT_SCRIPT_BUSINESS = "Before we book your repair, I just need to go over our terms with you. It only takes a moment. If you agree to these terms, you accept our Repair Authorization and Service Agreement and our 1-Year Limited Warranty. There is a $99.99 tech bench fee due when we schedule your visit. For $99.99 we will come out and tell you what is wrong with it; it covers travel and checking your device, and it is non-refundable. Repair is quoted up front, part plus labor, before any work starts. ATR One members pay no tech bench fee on covered devices. You are giving us permission to diagnose your device, including taking it apart when that is needed to find the problem. Please make sure your device is backed up before we work on it. You are responsible for your data, and we are not liable if data is lost during a repair. The parts we supply and our labor are covered by a 1-year warranty. We take the parts we remove with us after your repair and dispose of them properly to protect the environment, and some original manufacturer parts have to be returned to the manufacturer. If your device is left unclaimed for more than 60 days after we tell you it is ready, it may be disposed of. And if you pay by credit or debit card, the total includes a processing fee equal to what Square charges us. Do you agree to these terms?";
   /* V164_GUEST_BUSINESS_2026_11_17: the check-in type selector.
    * customers / tickets have NO business-name or customer-type column
    * (verified: only name/email/phone/address/account_number on customers;
@@ -29008,7 +29656,7 @@ function loadTicketThread(client, ticketId) {
               ['Device', estimateDeviceLabel(row)],
               ["What's wrong", issueText],
               ['Estimate', estimateMoney(estFloorAmt(amount, issueText)) /* V173_PRICING_FLOOR_2026_11_18 */],
-              ['Visit fee when confirmed', feeText],
+              ['Tech bench fee when confirmed', feeText],
               ['Your estimate page', estimatePageLink(row)],
               ['What happens next', 'Tap the link above to view your estimate. You can confirm or decline it there — nothing is booked until you confirm.']
             ], 'estimate-link', row.public_token);

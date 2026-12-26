@@ -172,7 +172,7 @@
   var V176_20_INCLUDED_MILES = 25; /* V176_103_MILEAGE_GRACE_2026_12_05: same 25-mile grace as index.html. */
   var V176_20_SHOP_ORIGIN = { lat: 39.6171906, lng: -84.0088582 };
   function v176_20RoundMiles(m) { var v = Number(m); if (!(v > 0) || !isFinite(v)) return null; return Math.round(v * 10) / 10; }
-  function v176_20BaseFee(audience) { return audience === 'business' ? 34.99 : 14.99; }
+  function v176_20BaseFee(audience) { return audience === 'business' ? 99.99 : 49.99; } /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26 */
   function v176_20DispatchFee(audience, miles) {
     var base = v176_20BaseFee(audience);
     var m = v176_20RoundMiles(miles);
@@ -185,13 +185,13 @@
     var m = v176_20RoundMiles(miles);
     if (member) {
       if (!m) return null;
-      return 'Mileage ' + m + ' road miles from Spring Valley; no dispatch fee (ATR One member covers the trip).';
+      return 'Mileage ' + m + ' road miles from Spring Valley; no tech bench fee (ATR One member).';
     }
-    if (!m) return 'Mileage could not be calculated for this address; dispatch fee is the flat $' + v176_20BaseFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 25 miles.';
+    if (!m) return 'Mileage could not be calculated for this address; tech bench fee is the flat $' + v176_20BaseFee(audience).toFixed(2) + '. Set the miles by hand if the trip runs over 25 miles.';
     var fee = v176_20DispatchFee(audience, m);
     var over = Math.max(0, m - V176_20_INCLUDED_MILES);
     var tail = over > 0 ? '25 miles included, ' + (Math.round(over * 10) / 10) + ' over at $1 a mile' : 'within the 25 included miles';
-    return 'Mileage ' + m + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ' (' + tail + '); dispatch fee $' + fee.toFixed(2) + '.';
+    return 'Mileage ' + m + ' road miles from Spring Valley' + (approx ? ', approximate' : '') + ' (' + tail + '); tech bench fee $' + fee.toFixed(2) + ' (travel and check; repair quoted part plus labor).';
   }
   /* V176_112_VERIFIED_MEMBER_FEE_2026_12_08: the success-screen fee text keys off the
      VERIFIED paid-tier membership in customer_memberships — the same query shape as
@@ -661,7 +661,7 @@
         ["What's wrong", summary.issue]
       ];
       if (summary.guidedRange) rows.push(['Estimate range you were shown', summary.guidedRange]);
-      rows.push(['Visit fee when confirmed', summary.feeText]);
+      rows.push(['Tech bench fee when confirmed', summary.feeText]);
       rows.push(['Your account', window.location.origin + '/#account']);
       rows.push(['What happens next', 'We received your request and we are reviewing it. Once we confirm we can take it on, we will email your itemized estimate with a link to accept it. Accepting puts your repair in our Service Queue automatically — nothing is booked until you accept.']);
       var send = function () { return sendAlert("We received your estimate request — Austin's Tech Repair Group", rows, 'estimate-received', summary.token); };
@@ -711,7 +711,7 @@
       rows.push(['Device', summary.device]);
       rows.push(["What's wrong", summary.issue]);
       if (summary.guidedRange) rows.push(['Estimate range you were shown', summary.guidedRange]);
-      rows.push(['Visit fee when confirmed', summary.feeText]);
+      rows.push(['Tech bench fee when confirmed', summary.feeText]);
       if (summary.visitText) rows.push(['Requested visit', summary.visitText]);
       if (summary.address) rows.push(['Service address', summary.address]);
       body.innerHTML = rows.map(function (r) {
@@ -759,7 +759,7 @@
       line('Device', summary.device) +
       line("What's wrong", summary.issue) +
       line('Estimate range you were shown', summary.guidedRange) +
-      line('Visit fee when confirmed', summary.feeText) +
+      line('Tech bench fee when confirmed', summary.feeText) +
       line('Requested visit', summary.visitText) +
       line('Service address', summary.address) +
       '<p>Your written estimate with the exact price will be emailed to ' + escHtml(summary.email) + '.</p>' +
@@ -869,7 +869,7 @@
     if (isOneOnOne) {
       panel.innerHTML =
         '<h4>One Last Step To Fully Book Your Visit</h4>' +
-        '<p>Your visit is fully booked once your $' + ooPayFee.toFixed(2) + ' visit fee is paid. It covers the trip to you, is due at scheduling, and is non-refundable. ' +
+        '<p>Your visit is fully booked once your $' + ooPayFee.toFixed(2) + ' trip fee is paid. It covers the trip to you, is due at scheduling, and is non-refundable. ' +
         'We will confirm your booking and text you the payment link for that amount &mdash; your one-on-one time ($' + ooPayRate.toFixed(2) + ' an hour) is settled at the visit.</p>' +
         '<p class="atr-paystep-note">If you close this page first, your booking is still saved and we will text you the payment link.</p>';
       panel.hidden = false;
@@ -877,9 +877,9 @@
     }
     panel.innerHTML =
       '<h4>One Last Step To Fully Book Your Appointment</h4>' +
-      '<p>Your appointment is fully booked once your visit fee is paid. ' +
-      'The visit fee is $14.99 for guests, $34.99 for business &mdash; it covers the trip to you, is due at scheduling, and is non-refundable. ' +
-      'If your device needs a full diagnosis, diagnostics is $34.99 for guests, $64.99 for business &mdash; and only when the cause is unknown; we will tell you first before we assess it. ' +
+      '<p>Your appointment is fully booked once your tech bench fee is paid. ' +
+        'The tech bench fee is $49.99 for guests, $99.99 for business &mdash; one fee covers travel to you and checking your device, is due at scheduling, and is non-refundable. ATR One members pay no tech bench fee on covered devices. ' +
+        'Repair is quoted up front, part plus labor, before any work starts. '
       'We will confirm your booking and text you the payment link for the amount that applies.</p>' +
       '<p class="atr-paystep-note">If you close this page before paying, your request is still saved ' +
       'and we will text you this payment link &mdash; your appointment is fully booked once the fee is paid.</p>';
@@ -1208,7 +1208,7 @@
           ['Service kind', guidedEarly.serviceKind],
           ['What they want to get done', v.problem],
           ['One-on-one time', ooHours + (ooHours === 1 ? ' hour' : ' hours') + ' \u2014 $' + ooTime.toFixed(2)],
-          ['Visit fee', 'None \u2014 virtual session'],
+          ['Trip fee', 'None \u2014 virtual session'],
           ['Heard about us', row.source],
           ['Marketing emails opt-in', row.marketing_opt_in ? 'Yes' : 'No']
         ], 'service-request');
@@ -1247,7 +1247,7 @@
           ['Service kind', guidedEarly.serviceKind],
           ['What they want to get done', v.problem],
           ['One-on-one time', ooHours + (ooHours === 1 ? ' hour' : ' hours') + ' \u2014 $' + ooTime.toFixed(2)],
-          ['Visit fee', '$' + ooFee.toFixed(2)],
+          ['Trip fee', '$' + ooFee.toFixed(2)],
           ['Heard about us', row.source],
           ['Marketing emails opt-in', row.marketing_opt_in ? 'Yes' : 'No']
         ], 'service-request');
