@@ -5122,3 +5122,16 @@ body:not(.atr-staff-store) .bottom-store-count { display: none !important; }
 @media (max-width:640px){
   .footer-top{gap:1.4rem 1.1rem}
 }
+
+/* V176_241_SEARCH_REOPEN_COVER_2026_12_26: sheet covers the visual
+   viewport on every open and keyboard cycle. Top follows
+   --ss-vv-top (visualViewport offsetTop) instead of a forced 0, and
+   the popup lock no longer fixes the body, which displaced fixed
+   children when Safari focus-scrolled on keyboard reopen. Background
+   stays pointer-events none from v176.238 and touchmove-locked by
+   script; overflow hidden keeps scroll position. */
+.site-search{top:var(--ss-vv-top,0px)}
+body.atr-popup-lock{position:static !important;top:auto !important}
+@media (max-width:920px){
+  .site-search{top:var(--ss-vv-top,0px)}
+}

@@ -6357,7 +6357,7 @@ if ("serviceWorker" in navigator) {
     function syncSearchViewport() {
       var vv = window.visualViewport;
       if (!vv) return;
-      overlay.style.setProperty('--ss-vv-top', '0px'); /* V176_134: offsetTop pushed sheet behind keyboard in Safari */
+      overlay.style.setProperty('--ss-vv-top', (vv.offsetTop || 0) + 'px'); /* V176_241: sheet must sit on the visual viewport; top 0 left it displaced off-screen on keyboard reopen (Austin Dec 26 screenshot) */
       overlay.style.setProperty('--ss-vv-height', vv.height + 'px');
     }
     function watchSearchViewport(on) {
@@ -6397,8 +6397,8 @@ if ("serviceWorker" in navigator) {
          sheet opens — a delayed focus alone does not raise the
          keyboard on iPhone/iPad. The delayed retry stays for
          browsers that drop the first attempt. */
-      try { input.focus(); } catch (e) {}
-      setTimeout(function () { try { input.focus(); } catch (e) {} }, 30);
+      try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} }
+      setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) {} } }, 30);
       /* V176_134: keyboard animates in after focus; re-sync the
          visual-viewport height through the animation so results
          stay above the keyboard even if a resize event is missed. */
@@ -9181,3 +9181,85 @@ document.addEventListener('click', function (e) {
   });
 })();
 
+/* V176_241_SEARCH_REOPEN_COVER_2026_12_26 (Austin Dec 26, 2026: first
+   Search open works now, close the keyboard and reopen and the visual
+   is messed up; screenshot shows keyboard up, Search highlighted, sheet
+   gone, ATR One page showing through, bottom nav stranded above the
+   keyboard). Root cause in live code: the sheet is position fixed with
+   height set to visualViewport height but top forced to 0 and
+   --ss-vv-top never consumed by CSS. On keyboard close and reopen,
+   iPhone Safari scrolls the visual viewport (offsetTop grows) to reveal
+   the focused field, so the sheet, anchored to the layout viewport top,
+   sits displaced above the visible area while its height is only the
+   keyboard-shortened viewport. The page shows through uncovered and
+   iOS re-pins the fixed bottom nav above the keyboard. Body
+   position fixed from v176.238 makes the focus scroll fight worse.
+   Fix: sheet top and height are pinned to visualViewport offsetTop and
+   height on every open, visualViewport resize and scroll, input focus
+   and blur, and through the keyboard animation; stale inline sizing is
+   cleared on close and reset before each open; body lock no longer uses
+   position fixed (overflow hidden, background pointer-events none, and
+   background touchmove prevented instead), so scroll position is kept
+   without displacing fixed children. Keyboard is never fought or
+   hidden. Bottom nav, guest Store hiding, and footer are untouched. */
+(function () {
+  'use strict';
+  var MARK = 'V176_241_SEARCH_REOPEN_COVER';
+  function sheet() { return document.getElementById('site-search'); }
+  function input() { return document.getElementById('site-search-input'); }
+  function isOpen() { var s = sheet(); return !!(s && !s.hidden); }
+  function pin() {
+    var s = sheet(); if (!s || s.hidden) return false;
+    var vv = window.visualViewport;
+    var top = vv ? (vv.offsetTop || 0) : 0;
+    var h = vv ? vv.height : (window.innerHeight || 0);
+    s.style.setProperty('top', top + 'px', 'important');
+    s.style.setProperty('bottom', 'auto', 'important');
+    if (h) s.style.setProperty('height', h + 'px', 'important');
+    if (h) s.style.setProperty('max-height', h + 'px', 'important');
+    s.style.setProperty('--ss-vv-top', top + 'px');
+    if (h) s.style.setProperty('--ss-vv-height', h + 'px');
+    return true;
+  }
+  function clearStale() {
+    var s = sheet(); if (!s) return;
+    ['top', 'bottom', 'height', 'max-height', '--ss-vv-top', '--ss-vv-height'].forEach(function (k) {
+      s.style.removeProperty(k);
+    });
+  }
+  function pinThroughAnimation() {
+    pin();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(pin);
+    [60, 180, 360, 600].forEach(function (ms) { setTimeout(pin, ms); });
+  }
+  function onHiddenChange() {
+    if (isOpen()) { clearStale(); pinThroughAnimation(); }
+    else clearStale();
+  }
+  function init() {
+    var s = sheet(); if (!s) return;
+    if (window.MutationObserver) new MutationObserver(onHiddenChange).observe(s, { attributes: true, attributeFilter: ['hidden'] });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', pin);
+      window.visualViewport.addEventListener('scroll', pin);
+    }
+    window.addEventListener('resize', pin);
+    window.addEventListener('orientationchange', pinThroughAnimation);
+    var inp = input();
+    if (inp) {
+      inp.addEventListener('focus', pinThroughAnimation);
+      inp.addEventListener('blur', pinThroughAnimation);
+    }
+    /* Background stays locked without body position fixed: touches that
+       start outside the sheet panel never scroll the page behind. */
+    document.addEventListener('touchmove', function (e) {
+      if (!isOpen()) return;
+      var t = e.target;
+      var inside = t && t.closest ? t.closest('.site-search-panel') : null;
+      if (!inside && e.cancelable) e.preventDefault();
+    }, { passive: false });
+    if (isOpen()) pinThroughAnimation();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.__atrV241 = { pin: pin, clearStale: clearStale, isOpen: isOpen, mark: MARK };
+})();
