@@ -1,3 +1,4 @@
+/* V176_248_SIGNING_TIMEOUT_2026_12_26 */
 /* V176_247_SAD_KID_HERO_2026_12_26: sad kid with cracked iPad under the tree on the broke-gift hero, still festive; hero copy says we got you once. */
 window.ATR_V176_247_SAD_KID_HERO_2026_12_26 = true;
 /* V176_246_BROKE_GIFT_HERO_2026_12_26: hero markets broke-your-gift after the holiday, give us a call; no 2027 push. */
@@ -8460,6 +8461,8 @@ document.addEventListener('click', function (e) {
     function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
     overlay.querySelector('#atr-signdoc-cancel').addEventListener('click', close);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    function v176_248SignTimeout(promise, ms) { /* V176_248_SIGNING_TIMEOUT_2026_12_26: no forever Signing - slow hotspot or dropped connection must end in a plain retry message, never a stuck button or raw Safari Load failed */ return Promise.race([promise, new Promise(function (_, reject) { setTimeout(function () { reject(new Error('__atr_sign_timeout__')); }, ms || 20000); })]); }
+    function v176_248SignError(err) { var m = (err && err.message) || ''; if (m === '__atr_sign_timeout__' || /load failed|failed to fetch|network|abort/i.test(m)) return 'That did not save - the connection dropped. Check your signal, then tap Sign again. If it already went through, your papers will show Signed.'; if (/sign in/i.test(m)) return m; return 'That did not save. Please tap Sign again, or call or text us at (937) 280-6243.'; }
     goBtn.addEventListener('click', function () {
       /* V176_117_SCROLL_TO_ACCEPT_2026_12_10: second lock — a sign attempt while locked writes nothing. */
       if (!window.__atrDocsRead || !window.__atrDocsRead.has || !window.__atrDocsRead.has(type, ticketId)) {
@@ -8483,7 +8486,7 @@ document.addEventListener('click', function (e) {
         goBtn.disabled = false;
         return;
       }
-      sb.auth.getSession().then(function (sres) {
+      v176_248SignTimeout(sb.auth.getSession().then(function (sres) {
         var user = sres && sres.data && sres.data.session ? sres.data.session.user : null;
         if (!user || !user.email) throw new Error('Please sign in again, then try signing.');
         /* The signer email is always the signed-in user's own email —
@@ -8506,7 +8509,7 @@ document.addEventListener('click', function (e) {
           var types154 = std154.filter(function (t) { return t === type || !have[t]; });
           return sb.from('document_signatures').insert(types154.map(function (t) { return { ticket_id: ticketId, customer_id: owner154, document_type: t, document_path: null, signer_name: name, signer_email: user.email, signature_image: img154 }; }));
         });
-      }).then(function (res) {
+      })).then(function (res) {
         if (res && res.error) throw res.error;
         close();
         loadSignDocs();
@@ -8514,7 +8517,8 @@ document.addEventListener('click', function (e) {
          * re-reads, so the signed row shows "Signed" without a reload. */
         if (window.atrLoadTicketDocuments && window.__atrOpenTicket) window.atrLoadTicketDocuments(window.__atrOpenTicket);
       }).catch(function (err) {
-        errEl.textContent = (err && err.message) || 'That did not save. Please try again.';
+        errEl.textContent = v176_248SignError(err);
+        loadSignDocs(); /* reconcile late-landing save */
         errEl.hidden = false;
         goBtn.disabled = false;
       });
