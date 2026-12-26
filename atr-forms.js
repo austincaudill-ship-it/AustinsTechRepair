@@ -1432,6 +1432,20 @@
    * Staff alert either way on the existing service-request kind.
    * No account, no address, no documents, no payment here. */
   function handleCheckin(form) {
+    /* V176_233_FAMILY_INTAKE_2026_12_26: show the optional
+     * their-name field only when arranging for someone else. */
+    try {
+      var forWrap = form.querySelector('#ci-for-name-wrap');
+      var forRadios = form.elements['for_who'];
+      var syncForWho = function () {
+        if (!forWrap) return;
+        forWrap.hidden = field(form, 'for_who') !== 'For a family member or someone I help';
+      };
+      if (forRadios && forRadios.length) {
+        for (var fi = 0; fi < forRadios.length; fi++) forRadios[fi].addEventListener('change', syncForWho);
+      }
+      syncForWho();
+    } catch (eFor) {}
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (form._v230Flight) return;
@@ -1443,7 +1457,9 @@
         email: field(form, 'email'),
         device: field(form, 'device'),
         problem: field(form, 'problem'),
-        contact_method: field(form, 'contact_method') || 'Text message'
+        contact_method: field(form, 'contact_method') || 'Text message',
+        for_who: field(form, 'for_who') || 'For me',
+        for_name: field(form, 'for_name')
       };
       if (isSpam(form)) { showSuccess(form, 'checkin', v); return; }
       var errors = {};
@@ -1455,7 +1471,11 @@
       if (v.contact_method === 'Email' && !v.email) errors.email = 'You picked Email Me, so we need your email. Or pick Text Me or Call Me.';
       if (applyErrors(form, errors)) return;
 
-      var issue = v.device + ' — ' + v.problem;
+      var forFamily = v.for_who === 'For a family member or someone I help';
+      var familyLine = forFamily
+        ? 'Arranged by ' + v.name + ' for ' + (v.for_name || 'a family member or someone they help') + '. Reach out to ' + v.name + ' first and keep them in the loop.'
+        : '';
+      var issue = (familyLine ? familyLine + ' ' : '') + v.device + ' — ' + v.problem;
       setBusy(form, true);
       form._v230Flight = true;
       sendAlert('New visit request (simple intake): ' + v.device, [
@@ -1465,6 +1485,7 @@
         ['Preferred contact method', v.contact_method],
         ['Device', v.device],
         ['What is wrong', v.problem],
+        ['Who this is for', forFamily ? (v.for_name ? v.for_who + ' — ' + v.for_name : v.for_who) : 'For me'],
         ['Status', 'Simple intake — no appointment booked, no fee charged yet. We come to the guest.']
       ], 'service-request');
 
@@ -1489,7 +1510,7 @@
             phone: v.phone, email: v.email, service_address: null,
             device_type: v.device, brand: null, model: null,
             issue: issue, estimate_amount: null,
-            estimate_note: 'Simple intake (Request a Visit). Preferred contact: ' + v.contact_method + '. No instant price shown — staff review and send the estimate. [[ATRG-REVIEW pending]]',
+            estimate_note: 'Simple intake (Request a Visit). Preferred contact: ' + v.contact_method + '.' + (familyLine ? ' ' + familyLine : '') + ' No instant price shown — staff review and send the estimate. [[ATRG-REVIEW pending]]',
             atr_one: '',
             status: 'Awaiting Estimate', source: 'website',
             terms_accepted: false, work_auth_accepted: false,
@@ -1514,7 +1535,7 @@
             phone: v.phone,
             need: 'Visit request — ' + issue + ' (Preferred contact: ' + v.contact_method + ')',
             source: 'Website',
-            notes: 'Simple intake (Request a Visit), no email given. Preferred contact: ' + v.contact_method + '.',
+            notes: 'Simple intake (Request a Visit), no email given. Preferred contact: ' + v.contact_method + '.' + (familyLine ? ' ' + familyLine : ''),
             status: 'New'
           };
           client.from('leads').insert(leadRow).then(function (res) {
