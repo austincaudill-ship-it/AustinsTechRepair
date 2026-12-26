@@ -1,3 +1,4 @@
+/* V176_256_POINTS_OFF_SHOP_DOORS_2026_12_26: staff points/balances/orders preserved; guest talk removed in index/script. */
 /* V176_255_BOTH_MODES_COLOR_SCHEME_2026_12_26: theme logic unchanged — saved atr-theme wins, else device setting, live-follows until manual pick; v176.255 adds the color-scheme declarations so Safari stops guessing. */
 /* =====================================================================
  * ATRG Associate Hub — staff-only interface over the Supabase database

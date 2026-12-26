@@ -1,3 +1,5 @@
+/* V176_256_SERVICES_FLOW_2026_12_26: category pick skips quick intake, builder opens with device carried; instant page switch, no bounce. */
+/* V176_256_POINTS_OFF_SHOP_DOORS_2026_12_26: guest shop doors hidden in styles.css for non-staff; guest #shop redirect to Services (v176.239) kept; cart points code preserved staff-side. */
 /* V176_255_BOTH_MODES_COLOR_SCHEME_2026_12_26: theme logic unchanged — saved atr-theme wins, else device setting, live-follows until manual pick; v176.255 adds the color-scheme declarations so Safari stops guessing. */
 /* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 */ /* V176_253_PRICE_CALCULATOR_2026_12_26 */ /* V176_252_VIRTUAL_CASH_DRAWER_2026_12_26 */ /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26 */ /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */ /* V176_249_DELETE_SERVICE_MESSAGES_VISIBLE_2026_12_26 */ /* V176_248_SIGNING_TIMEOUT_2026_12_26 */
 /* V176_247_SAD_KID_HERO_2026_12_26: sad kid with cracked iPad under the tree on the broke-gift hero, still festive; hero copy says we got you once. */
@@ -82,7 +84,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       navLinks.forEach(function (link) {
         link.classList.toggle('active', link.getAttribute('data-page') === cleanId);
       });
-      window.scrollTo({ top: 0, behavior: cleanId === 'account' ? 'instant' : 'smooth' }); /* V176_134: account lands top instantly, no smooth race from footer */
+      window.scrollTo({ top: 0, behavior: 'instant' }); /* V176_256_SERVICES_FLOW_2026_12_26: every page lands at its top instantly (was smooth except account; smooth from a deep Services scroll bounced through the old page and looked like home). */
       atrApplyAudience();
       svcRefreshServicesAudience(); /* V173_SIGNED_IN_AUDIENCE_2026_11_18: a Services page landing never shows the chooser — it routes to the signed-in / remembered audience, on any visit. */
     }
@@ -469,7 +471,10 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
 
     if (window.location.hash) { switchPage(window.location.hash); }
     window.addEventListener('hashchange', function () {
-      if (window.location.hash) { switchPage(window.location.hash); }
+      if (!window.location.hash) return;
+      var cur256 = document.querySelector('.page.active');
+      if (cur256 && cur256.id === window.location.hash.replace('#', '')) return; /* V176_256_SERVICES_FLOW_2026_12_26: click already switched here; do not switch (and re-scroll) twice. */
+      switchPage(window.location.hash);
     });
 
     /* ---------------- Mobile menu ---------------- */
@@ -2021,6 +2026,7 @@ function v176_95ResetEstimateRequest() {
     }
     currentRepairStep = 1;
     furthestRepairStep = 1;
+    v256RestoreQuickIntake();
     goToRepairStep(1);
     rfRenderSummary();
     rfGate();
@@ -2335,6 +2341,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
         if (!t) return;
         try { sessionStorage.setItem('atr-oneonone', '1'); } catch (err) {}
         pendingOneOnOne = true;
+        if (t.getAttribute('data-page') === 'repair') v256OpenBuilder();
       });
       try {
         if (sessionStorage.getItem('atr-oneonone') === '1') {
@@ -2356,9 +2363,42 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
          having to tap it again felt broken. Going back to step 1
          and changing the pick works exactly as before. No forked
          state, no second flow. */
+      /* V176_256_SERVICES_FLOW_2026_12_26 (Austin, Dec 26, 2026):
+         a guest who already picked a device type under Services
+         skips the quick intake entirely and lands in the estimate
+         builder with that device carried in — no repeating the
+         device. Before this, the preset clicked the tile inside
+         the hidden builder and the guest saw the generic Start
+         Service quick form. A generic Request An Estimate entry
+         (no device named) restores the quick intake as before. */
+      function v256OpenBuilder() {
+        var d = document.getElementById('v230-detailed');
+        var c = document.querySelector('[data-form-wrap="checkin"]');
+        var b = document.getElementById('v230-detailed-toggle');
+        if (d) d.hidden = false;
+        if (c) c.hidden = true;
+        if (b) { b.hidden = true; b.setAttribute('aria-expanded', 'true'); }
+      }
+      function v256RestoreQuickIntake() {
+        var d = document.getElementById('v230-detailed');
+        var c = document.querySelector('[data-form-wrap="checkin"]');
+        var b = document.getElementById('v230-detailed-toggle');
+        if (d) d.hidden = true;
+        if (c) c.hidden = false;
+        if (b) { b.hidden = false; b.setAttribute('aria-expanded', 'false'); b.textContent = 'Want An Instant Price First? Pick Your Exact Device'; }
+      }
+      window.atrOpenEstimateBuilder = v256OpenBuilder;
+      window.atrRestoreQuickIntake = v256RestoreQuickIntake;
+      document.addEventListener('click', function (e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-page="repair"]') : null;
+        if (!t) return;
+        if (t.hasAttribute('data-wizard-device') || t.hasAttribute('data-open-oneonone')) return;
+        v256RestoreQuickIntake();
+      });
       function rfPresetDevice(device) {
         var btn = document.querySelector('#step-device [data-device="' + device + '"]');
         if (!btn) return;
+        v256OpenBuilder();
         btn.click();
       }
       window.atrPresetDevice = rfPresetDevice;
@@ -2387,6 +2427,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
         var device = sel.type === 'Smartwatch' ? 'Smart Watch' : sel.type;
         var devBtn = document.querySelector('#step-device [data-device="' + device + '"]');
         if (!devBtn) return;
+        v256OpenBuilder();
         devBtn.click();
         var brandSel = document.getElementById('bk-brand-select');
         if (brandSel && sel.brand) {
@@ -3543,7 +3584,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
            header bag icon had nowhere to go — "Go to the store" rides
            to the Shop and closes this drawer on the way (the router
            does not close drawers by itself). */
-        cartItems.innerHTML = '<p class="cart-empty">Your bag is empty.<br>Add some accessories to get started.<br><a href="#shop" data-page="shop" id="cart-empty-shop">Go to the store</a></p>';
+        cartItems.innerHTML = '<p class="cart-empty">Your bag is empty.<br><a href="#accessories" data-page="accessories" id="cart-empty-shop">See accessories we can bring</a></p>';
         var emptyShopLink = document.getElementById('cart-empty-shop');
         if (emptyShopLink) emptyShopLink.addEventListener('click', function () { closeCart(); });
         /* ACCOUNT_FIX_PASS_3_3_2026_11_06: the glance-style panels
@@ -6063,7 +6104,7 @@ if ("serviceWorker" in navigator) {
     var DESTS = [
       { title: 'About', page: 'about', keys: 'about us company austin owner story meet' },
       { title: 'Accessories', page: 'accessories', keys: 'accessories case screen protector cable charger adapter bring with visit cannot find hard to find' }, /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */
-      { title: 'ATR One', page: 'atr-one', keys: 'atr one membership plus points rewards plans join subscription' },
+      { title: 'ATR One', page: 'atr-one', keys: 'atr one membership plans join subscription' },
       { title: 'Business Services', page: 'b2b', keys: 'business enterprise pos small business schools agencies' },
       { title: 'One-on-One', oo: true, keys: 'one-on-one one on one lessons classes tutoring learn training' },
       { title: 'Help Guides', page: 'help-guides', keys: 'help guides how to instructions do it yourself diy' },
@@ -6290,7 +6331,7 @@ if ("serviceWorker" in navigator) {
       if (!q.trim()) {
         var hint = document.createElement('p');
         hint.className = 'site-search-hint';
-        hint.textContent = 'Start typing \u2014 search looks across every page, the repair price book, and the store.';
+        hint.textContent = 'Start typing \u2014 search looks across every page, the repair price book, and accessories.';
         resultsBox.appendChild(hint);
         /* SEARCH_RELEASE_2026_11_09: the Quick Links section — the
            five destinations as arrow rows, Apple's treatment. A tap

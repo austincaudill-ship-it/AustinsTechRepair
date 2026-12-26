@@ -5144,3 +5144,26 @@ body.atr-popup-lock{position:static !important;top:auto !important}
 @media (max-width:920px){
   .site-search{top:var(--ss-vv-top,0px)}
 }
+
+/* V176_256_POINTS_OFF_SHOP_DOORS_2026_12_26: points discontinued for
+   now and shop leak doors closed for guests. Staff-proven sessions
+   (body.atr-staff-store, v176.239) keep internal shop/bag access.
+   Points blocks marked data-v256-off stay hidden for everyone on the
+   guest site; balances, vouchers, orders and backend are preserved. */
+[data-v256-off]{display:none!important}
+body:not(.atr-staff-store) #acct-points-link,
+body:not(.atr-staff-store) #acct-voucher-strip,
+body:not(.atr-staff-store) #cart-bag-btn,
+body:not(.atr-staff-store) #cart-drawer,
+body:not(.atr-staff-store) [data-acct-menu="cart"],
+body:not(.atr-staff-store) #acct-view-cart,
+body:not(.atr-staff-store) #acct-glance-points,
+body:not(.atr-staff-store) #thumb-glance-points,
+body:not(.atr-staff-store) .plan-points{display:none!important}
+
+/* V176_256_SERVICES_FLOW_2026_12_26: the category page Request An
+   Estimate button follows the scroll on phones, sitting above the
+   thumb nav, so it is always one tap away while reading the page. */
+@media (max-width: 920px){
+  .cat-page a.btn-primary{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+}
