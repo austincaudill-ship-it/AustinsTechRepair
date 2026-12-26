@@ -611,7 +611,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
        computations at 25 dollars an hour (summary + ooTime); this pass fixes
        those and every other one-on-one computation in the form. */
     function ooHourRate() { return repairState.business ? 49.99 : 24.99; }
-    function ooVisitFee() { return repairState.business ? 34.99 : 14.99; }
+    function ooVisitFee() { return repairState.business ? 34.99 : 15; } /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26: guest trip $15 so first hour totals $39.99 ($24.99 + $15); business unchanged. */
     function rfRenderSummary() {
       rfSet('rf-sum-device', repairState.skipPicking ? 'Not sure \u2014 guest skipped picking' : (repairState.device || 'Not picked yet'));
       rfSet('rf-sum-brand', repairState.skipPicking ? 'Not sure' : (repairState.brand || '\u2014'));
@@ -2067,7 +2067,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       if (note && repairState.mode === 'oneonone') {
         note.textContent = repairState.ooPlace === 'virtual'
           ? 'One-on-one help is $' + rate + ' an hour. Virtual sessions have no trip fee \u2014 the first hour is paid when you book, and ATR One members pay nothing with their member key.'
-          : 'One-on-one help is $' + rate + ' an hour, plus the $' + fee + ' trip fee. Paid ATR One members pay no trip fee on covered devices.';
+          : 'In-person one-on-one: first hour $' + (rate + fee).toFixed(2) + ' all in ($' + rate + ' teaching + $' + fee + ' trip fee), extra hours $' + rate + '. Virtual is $' + rate + ' an hour, no trip fee. Paid ATR One members pay no trip fee on covered devices.';
       }
       var lines = document.getElementById('oo-lines');
       if (lines) {
@@ -2087,7 +2087,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
             (repairState.serviceKind ? (escapeHtml(repairState.serviceKind) + ' for your ' + escapeHtml([repairState.brand, repairState.model].filter(Boolean).join(' ') || repairState.device || 'device') + '<br>') : '') +
             'One-on-one time $' + rate + ' per hour' + (h ? (' \u2014 ' + h + (h === 1 ? ' hour' : ' hours') + ' $' + time) : '') + '<br>' +
             'Trip fee $' + fee + '<br>' +
-            (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' trip fee</strong><br>') : '') +
+            (h ? ('<strong>Total $' + (fee + time).toFixed(2) + ' all in \u2014 the $' + time.toFixed(2) + ' teaching time plus the $' + fee.toFixed(2) + ' trip fee</strong><br>') : '') +
             'If your session runs longer, the extra time is settled at the visit at $' + rate + ' an hour.<br>' +
             'Paid ATR One members pay no trip fee on covered devices.';
         }
@@ -2157,7 +2157,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
        wall: pay to connect), and it is non-refundable, because it
        pays for our time and effort even if the issue is not solved. */
     var srDispatchOrigHtml = null;
-    var SR_DISPATCH_OO_HTML = 'I understand the <strong>Trip Fee Is $14.99</strong> and my <strong>One-On-One Is $24.99</strong>, collected upon arrival. *';
+    var SR_DISPATCH_OO_HTML = 'I understand my in-person <strong>One-On-One First Hour Is $39.99 All In</strong> &mdash; a <strong>$15 Trip Fee</strong> plus <strong>$24.99 Teaching</strong> &mdash; and extra hours are $24.99. *';
     var SR_DISPATCH_VIRTUAL_HTML = 'I understand the <strong>Virtual One-On-One Is $24.99</strong>, due at the time of the connect. It is <strong>Non-Refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
     /* ATRONE_NO_FEE_2026_11_11 (Austin, Nov 11, 2026, found live on
        his phone): the if-then is his — if the guest answers Yes, this
@@ -2171,7 +2171,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
     /* V145_ONEONONE_2499_2026_11_13: the business faces of the same
        three one-on-one acknowledgments - guest $24.99 + $14.99,
        business $49.99 + $34.99. Repair-mode wording is untouched. */
-    var SR_DISPATCH_OO_BIZ_HTML = 'I understand the <strong>Trip Fee Is $34.99</strong> and my <strong>One-On-One Is $49.99</strong>, collected upon arrival. *';
+    var SR_DISPATCH_OO_BIZ_HTML = 'I understand my in-person business <strong>One-On-One First Hour Is $84.98 All In</strong> &mdash; a <strong>$34.99 Trip Fee</strong> plus <strong>$49.99 Teaching</strong> &mdash; and extra hours are $49.99. *';
     var SR_DISPATCH_VIRTUAL_BIZ_HTML = 'I understand the <strong>Virtual One-On-One Is $49.99</strong>, due at the time of the connect. It is <strong>Non-Refundable</strong> — it pays for our time and effort, even if the issue is not solved. *';
     var SR_DISPATCH_OO_MEMBER_BIZ_HTML = 'I understand my <strong>One-On-One Is $49.99</strong>, collected upon arrival. My device is covered by ATR One, so there is <strong>No Trip Fee</strong>. *';
     var SR_DISPATCH_REPAIR_MEMBER_HTML = 'I understand my device is <strong>Covered By ATR One</strong>, so there is <strong>No Tech Bench Fee</strong> for this visit. *';
@@ -2206,7 +2206,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       if (note && repairState.mode === 'oneonone') {
         note.textContent = repairState.atrOne === 'Yes'
           ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no trip fee.'
-          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' trip fee. Paid ATR One members pay no trip fee on covered devices.';
+          : 'In-person one-on-one: first hour $' + (ooHourRate() + ooVisitFee()).toFixed(2) + ' all in ($' + ooHourRate() + ' teaching + $' + ooVisitFee() + ' trip fee), extra hours $' + ooHourRate() + '. Virtual is $' + ooHourRate() + ' an hour, no trip fee. Paid ATR One members pay no trip fee on covered devices.';
       }
     }
     window.atrRefreshDispatchAck = refreshDispatchAck;
@@ -2239,7 +2239,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       if (note) note.textContent = on
         ? (repairState.atrOne === 'Yes'
           ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no trip fee.'
-          : 'One-on-one help is $' + ooHourRate() + ' an hour, plus the $' + ooVisitFee() + ' trip fee. Paid ATR One members pay no trip fee on covered devices.')
+          : 'In-person one-on-one: first hour $' + (ooHourRate() + ooVisitFee()).toFixed(2) + ' all in ($' + ooHourRate() + ' teaching + $' + ooVisitFee() + ' trip fee), extra hours $' + ooHourRate() + '. Virtual is $' + ooHourRate() + ' an hour, no trip fee. Paid ATR One members pay no trip fee on covered devices.')
         : 'Estimates are always free. Your exact price is confirmed once we have checked your device.';
       /* A lesson or setup visit has no repair work to authorize: the
          authorization row and the signature block step aside in this
@@ -3031,6 +3031,10 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
      * every read, exactly like the cart itself. */
     var PTS_KEY = 'atr-cart-points';
     function getPtsMap() {
+      /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26: points discontinued — stale pay-with-points intent is
+         ignored and cleared; every cart line checks out in money. */
+      try { localStorage.removeItem(PTS_KEY); } catch (e) {}
+      return {};
       var map;
       try { map = JSON.parse(localStorage.getItem(PTS_KEY) || '{}'); } catch (e) { return {}; }
       /* CART_STORAGE_GUARD_2026_11_06: same non-object guard as getCart. */
@@ -5429,6 +5433,7 @@ if ("serviceWorker" in navigator) {
   }
 
   function claimSpend(customerId, amount) {
+    return Promise.resolve({ ok: false, reason: 'discontinued' }); /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26 */
     var c = client();
     if (!c) return Promise.resolve({ ok: false, reason: 'unavailable' });
     return fetchBalance(customerId).then(function (bal) {
@@ -5474,6 +5479,7 @@ if ("serviceWorker" in navigator) {
    * insert the voucher, write the audit row. Any failure after the
    * claim rolls the points back before the customer hears about it. */
   function createVoucher(blocks) {
+    return Promise.resolve({ ok: false, message: 'Points are discontinued — nothing was exchanged.' }); /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26 */
     var s = getSession();
     if (!s || !s.id) return Promise.resolve({ ok: false, message: 'Please sign in first.' });
     blocks = Math.max(0, Math.floor(Number(blocks) || 0));
@@ -5541,6 +5547,7 @@ if ("serviceWorker" in navigator) {
    * without a schema change — the voided voucher row plus the
    * restored balance is the record. */
   function returnVoucher(voucherId) {
+    return Promise.resolve({ ok: false, message: 'Points are discontinued — nothing was returned.' }); /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26 */
     var s = getSession();
     if (!s || !s.id) return Promise.resolve({ ok: false, message: 'Please sign in first.' });
     var c = client();
@@ -5576,6 +5583,7 @@ if ("serviceWorker" in navigator) {
 
   /* Shop checkout commit for points-paid lines (called by the cart). */
   function spendOnShop(total, items) {
+    return Promise.resolve({ ok: false, message: 'Points are discontinued — nothing was charged.' }); /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26 */
     var s = getSession();
     if (!s || !s.id) return Promise.resolve({ ok: false, message: 'Please sign in to pay with points.' });
     total = Math.floor(Number(total) || 0);
@@ -6106,7 +6114,7 @@ if ("serviceWorker" in navigator) {
       { title: 'Accessories', page: 'accessories', keys: 'accessories case screen protector cable charger adapter bring with visit cannot find hard to find' }, /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */
       { title: 'ATR One', page: 'atr-one', keys: 'atr one membership plans join subscription' },
       { title: 'Business Services', page: 'b2b', keys: 'business enterprise pos small business schools agencies' },
-      { title: 'One-on-One', oo: true, keys: 'one-on-one one on one lessons classes tutoring learn training' },
+      { title: 'One-on-One', oo: true, keys: 'one-on-one one on one lessons classes tutoring learn training 39.99 first hour virtual setup teaching' },
       { title: 'Help Guides', page: 'help-guides', keys: 'help guides how to instructions do it yourself diy' },
       { title: 'Reviews', page: 'home', guide: 'home-reviews', keys: 'reviews ratings testimonials what local guests are saying stars feedback' }
     ];
@@ -7454,7 +7462,7 @@ if ("serviceWorker" in navigator) {
           paintSvcCleanTile();
         });
       }
-      var oo = doorTile('fas fa-graduation-cap', 'One-on-One', 'Lessons & help on this device \u2014 $' + (document.body.classList.contains('aud-business') ? 49.99 : 24.99) + ' an hour');
+      var oo = doorTile('fas fa-graduation-cap', 'One-on-One', 'Lessons & help on this device \u2014 $' + (document.body.classList.contains('aud-business') ? '84.98 first hour in person, all in' : '39.99 first hour in person, all in'));
       oo.setAttribute('data-svc-oo-door', '1');
       oo.addEventListener('click', function () { switchPath('oneonone'); });
       grid.appendChild(oo);
@@ -7568,7 +7576,7 @@ if ("serviceWorker" in navigator) {
          fixed anyway so it cannot go live wrong. */
       var biz = document.body.classList.contains('aud-business');
       var rate = biz ? 49.99 : 24.99;
-      var fee = biz ? 34.99 : 14.99;
+      var fee = biz ? 34.99 : 15; /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26 */
       var time = h * rate;
       var priceEl = $('svc-oo-price');
       if (priceEl) priceEl.textContent = h ? ('$' + time) : 'Pick a time';
@@ -7586,7 +7594,7 @@ if ("serviceWorker" in navigator) {
               'ATR One members: your member key makes virtual sessions free.'
             : 'One-on-one time $' + rate + ' per hour' + (h ? (' \u2014 ' + h + (h === 1 ? ' hour' : ' hours') + ' $' + time) : '') + '<br>' +
               'Trip fee $' + fee + '<br>' +
-              (h ? ('<strong>Total $' + (fee + time) + ' \u2014 the $' + time + ' time plus the $' + fee + ' trip fee</strong><br>') : '') +
+              (h ? ('<strong>Total $' + (fee + time).toFixed(2) + ' all in \u2014 the $' + time.toFixed(2) + ' teaching time plus the $' + fee.toFixed(2) + ' trip fee</strong><br>') : '') +
               'If your session runs longer, the extra time is settled at the visit at $' + rate + ' an hour.<br>' +
               'Paid ATR One members pay no trip fee on covered devices.');
       }

@@ -800,7 +800,7 @@
        V146_AUDIT_2026_11_13: the first hour is the audience rate —
        $24.99 guest, $49.99 business — never a flat $25. */
     var ooPayRate = (opts && opts.business) ? 49.99 : 24.99;
-    var ooPayFee = (opts && opts.business) ? 34.99 : 14.99;
+    var ooPayFee = (opts && opts.business) ? 34.99 : 15; /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26 */
     if (opts && opts.virtual) {
       panel.innerHTML =
         '<h4>Your Virtual Session Is Booked</h4>' +
@@ -870,7 +870,7 @@
       panel.innerHTML =
         '<h4>One Last Step To Fully Book Your Visit</h4>' +
         '<p>Your visit is fully booked once your $' + ooPayFee.toFixed(2) + ' trip fee is paid. It covers the trip to you, is due at scheduling, and is non-refundable. ' +
-        'We will confirm your booking and text you the payment link for that amount &mdash; your one-on-one time ($' + ooPayRate.toFixed(2) + ' an hour) is settled at the visit.</p>' +
+        'We will confirm your booking and text you the payment link for that amount &mdash; your one-on-one teaching time ($' + ooPayRate.toFixed(2) + ' an hour) is settled at the visit, so the first hour is $' + (ooPayRate + ooPayFee).toFixed(2) + ' all in and extra hours are $' + ooPayRate.toFixed(2) + '.</p>' +
         '<p class="atr-paystep-note">If you close this page first, your booking is still saved and we will text you the payment link.</p>';
       panel.hidden = false;
       return;
@@ -1120,7 +1120,7 @@
            carry the same rates the guest was shown. Amounts print with
            two decimals so 3 hours reads $74.97, never $74.7. */
         var ooRate = guidedEarly.business ? 49.99 : 24.99;
-        var ooFee = guidedEarly.business ? 34.99 : 14.99;
+        var ooFee = guidedEarly.business ? 34.99 : 15; /* V176_257_ONEONONE_3999_POINTS_DONE_2026_12_26 */
         var ooTime = ooHours * ooRate;
         if (isVirtual) {
           /* VIRTUAL_ONE_ON_ONE_2026_11_10: VIRTUAL leads the service
@@ -1133,7 +1133,7 @@
             ' \u00b7 VIRTUAL session \u00b7 ' + ooHours + (ooHours === 1 ? ' hour' : ' hours') + ' one-on-one ($' + ooTime.toFixed(2) + ')';
         } else {
           issue = '[SERVICE] ' + guidedEarly.serviceKind + ' \u2014 ' + (brandModel || guidedEarly.device || v.device_type) +
-            ' \u00b7 ' + ooHours + (ooHours === 1 ? ' hour' : ' hours') + ' one-on-one ($' + ooTime.toFixed(2) + ') | Visit fee: $' + ooFee.toFixed(2);
+            ' \u00b7 ' + ooHours + (ooHours === 1 ? ' hour' : ' hours') + ' one-on-one ($' + ooTime.toFixed(2) + ' teaching) | Trip fee: $' + ooFee.toFixed(2) + ' | Total all in: $' + (ooTime + ooFee).toFixed(2);
         }
         if (v.problem) issue += ' \u00b7 ' + v.problem;
       } else if (isSkip) {
@@ -1248,6 +1248,7 @@
           ['What they want to get done', v.problem],
           ['One-on-one time', ooHours + (ooHours === 1 ? ' hour' : ' hours') + ' \u2014 $' + ooTime.toFixed(2)],
           ['Trip fee', '$' + ooFee.toFixed(2)],
+          ['Total all in', '$' + (ooTime + ooFee).toFixed(2) + ' (first hour $' + (ooRate + ooFee).toFixed(2) + ', extra hours $' + ooRate.toFixed(2) + ')'],
           ['Heard about us', row.source],
           ['Marketing emails opt-in', row.marketing_opt_in ? 'Yes' : 'No']
         ], 'service-request');
