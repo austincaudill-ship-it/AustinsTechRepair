@@ -5074,3 +5074,7 @@ button:hover, button:focus-visible, button:active {
   outline-offset: 2px;
   cursor: pointer;
 }
+
+/* V176_236_NAV_SLIDER_ACCOUNT_SEARCH_2026_12_26: touches that start on
+   the bottom nav belong to the nav slider, never to page scroll. */
+.mobile-bottom-nav{touch-action:none}

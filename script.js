@@ -8677,12 +8677,22 @@ document.addEventListener('click', function (e) {
     }
 
     function pillTarget() {
-      /* While the search sheet is open, the Search slot is the live item
-         (the site lights it orange while the sheet is open); otherwise
-         the pill follows the router-active page. */
+      /* V176_236_NAV_SLIDER_ACCOUNT_SEARCH_2026_12_26 (Austin, Dec 26,
+         2026: slider does not highlight Account or Search). Account and
+         Search are buttons with no data-page, so the router never marks
+         them active, and the Account tap-focus guard prevents the focus
+         event this module used to follow. Priority: search sheet open
+         means Search, account glance open or account page live means
+         Account, otherwise the router-active page. */
       var sheet = document.getElementById('site-search');
       var searchBtn = document.getElementById('bottom-search-toggle');
       if (sheet && !sheet.hidden && searchBtn) return searchBtn;
+      var acctBtn = document.getElementById('bottom-account-btn');
+      var glance = document.getElementById('thumb-glance');
+      var acctPage = document.getElementById('account');
+      if (acctBtn && ((glance && !glance.hidden) ||
+          (acctPage && acctPage.classList.contains('active')) ||
+          window.location.hash === '#account')) return acctBtn;
       return activeItem();
     }
 
@@ -8719,8 +8729,19 @@ document.addEventListener('click', function (e) {
        the pill there, and closing the sheet re-syncs to the live page. */
     var overlay = document.getElementById('site-search');
     if (overlay) {
-      new MutationObserver(function () { if (overlay.hidden) sync(true); }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
+      new MutationObserver(function () { sync(true); }).observe(overlay, { attributes: true, attributeFilter: ['hidden'] });
     }
+    /* V176_236: glance open/close and account page arrival/departure
+       move the pill even though no bottom item class changes. */
+    var glanceEl = document.getElementById('thumb-glance');
+    if (glanceEl) {
+      new MutationObserver(function () { if (!dragging) sync(true); }).observe(glanceEl, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    var acctPageEl = document.getElementById('account');
+    if (acctPageEl) {
+      new MutationObserver(function () { if (!dragging) sync(true); }).observe(acctPageEl, { attributes: true, attributeFilter: ['class'] });
+    }
+    window.addEventListener('hashchange', function () { if (!dragging) sync(true); });
 
     /* Chooser-close resync (V176_78): the Services chooser opens over the
        page without navigation when the guest has no remembered pick. If
@@ -8848,8 +8869,24 @@ document.addEventListener('click', function (e) {
        release on it slides the pill there; closing the sheet re-syncs. */
     nav.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('.bottom-nav-item') : null;
-      if (btn && btn.id === 'bottom-search-toggle') place(btn, true);
+      if (btn && (btn.id === 'bottom-search-toggle' || btn.id === 'bottom-account-btn')) place(btn, true);
     });
+    /* V176_236: tapping the item for the page already showing must not
+       re-run the router smooth scroll to top. Capture phase, before
+       the router body handler; only when that page is already live
+       and no sheet or glance is open. */
+    nav.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.bottom-nav-item') : null;
+      if (!btn || !btn.getAttribute('data-page')) return;
+      var sheet = document.getElementById('site-search');
+      var glance = document.getElementById('thumb-glance');
+      if ((sheet && !sheet.hidden) || (glance && !glance.hidden)) return;
+      var page = document.getElementById(btn.getAttribute('data-page'));
+      if (page && page.classList.contains('active')) {
+        e.preventDefault(); e.stopPropagation();
+        place(btn, true);
+      }
+    }, true);
 
     /* Keyboard: the pill follows focus so keyboard guests can always
        tell which item they are on; focus never changes navigation. */
