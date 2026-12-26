@@ -52,9 +52,9 @@
   <!-- V176_215_ASSOC_TILE_IMMEDIATE_2026_12_22 (Austin, Dec 22, 2026: Associate Hub tile must show immediately after sign-in, no reload; sign-in completion re-runs the hub-row gate with the fresh session, staff proof in either writer paints both staff tiles at once) --><!-- V176_214_ASSOC_TILE_2026_12_22 (Austin, Dec 22, 2026: signed in with Business Hub (Preview) tile showing but no Associate Hub tile; Associate tile now stays with the staff-proven Business Preview tile, proven-staff cache survives race answers, remember-me-off sessionStorage tokens count) --><!-- V176_213_ALERTS_STAY_CLEARED_2026_12_22 (Austin, Dec 22, 2026: cleared alerts kept coming back; stable alert ids, old cleared ids normalized, Clear All clears every derived alert) --><!-- V176_212_STATUS_FLOW_2026_12_22 (Austin, Dec 22, 2026: make the order make sense the flow, add or remove redundant) --><!-- V176_211_IN_DIAGNOSTICS_ABOVE_READY_2026_12_22 (Austin, Dec 22, 2026: In Diagnostics above Ready For Repair in the status order) --><!-- V176_210_OWNER_SECONDARY_CONTACT_2026_12_22 (Austin, Dec 22, 2026): Owner and Secondary Contact in one list, same form, verified saves. --><!-- V176_209_INVESTOR_STORE_WALKTHROUGH_2026_12_22 (Austin, Dec 22, 2026): Investor Page shows the Blender 3D store walkthrough and layout render - this is what we want to become, the money is for this, build money $20,000. --><!-- V176_208_CALL_GUEST_NO_NUMBER_2026_12_22 (Austin, Dec 22, 2026): Call Guest button carries no number; every Call/Text link is plain tel:+1/sms:+1 for the phone/call app on Mac, Windows Phone Link, and phones. --><!-- V176_207_13_INCH_LAPTOP_TOUCH_2026_12_22 (Austin, Dec 22, 2026): fits a 13-inch laptop, rendered for touch on touchscreen laptops - width-keyed fit 1024-1440, pointer-keyed 44-48px finger targets. --><!-- V176_206_TICKET_ROW_SLIDER_2026_12_22 (Austin, Dec 22, 2026): My Open Tickets vertical cards in one continuous left-to-right row, Slide Through Tickets slider underneath, no scrolling down the page. --><!-- V176_205_SORT_BY_FILTER_BY_2026_12_22 (Austin, Dec 22, 2026: "sort by filter by"): My Open Tickets device chips read Filter By Device, and a Sort By dropdown orders the cards - Queue Order, Newest First, Oldest First, Appointment Soonest, Guest Name A To Z, Ticket Status. --><!-- V176_204_MY_OPEN_TICKETS_DEVICE_SORT_2026_12_22 (Austin, Dec 22, 2026): My Open Tickets sorts by device - Gaming Consoles, Phones, Tablets, Computers, Smartwatches, Services, Other Devices - and ticket cards are vertical in a grid so more fit on the page. --><!-- V176_203_NOTIFICATIONS_TOGGLE_2026_12_21 (Austin, Dec 21, 2026): alerts button matches the machine - on shows Turn Off Alerts And Notifications, press unsubscribes this device and removes its saved subscription; off shows Turn On, press asks permission again. --><!-- V176_202_TITLE_CASE_TITLES_2026_12_21 (Austin, Dec 21, 2026): every title both words capitalized - Quick Actions, Ticket Details, headings, buttons, section titles Title Case; sentences stay sentences. --><!-- V176_201_PREFERRED_WINDOW_PLAIN_2026_12_21 (Austin, Dec 21, 2026): the estimate form asks plainly what day and two-hour window works; it is a preference, staff still confirm before anything is booked. --><!-- V176_200_EDIT_DETAILS_SCROLL_2026_12_21 (Austin, Dec 21, 2026): Edit details scrolls down to the form with a heading flash, so the tap never looks like nothing happened. --><!-- V176_199_BUSINESS_PREVIEW_BACK_TO_SITE_2026_12_21 (Austin, Dec 21, 2026): Back to site works in Guest, Business, and Associate Hub; Business Preview carries to the site. --><!-- V176_198_ATR_ONE_RENAME_2026_12_21 (Austin, Dec 21, 2026): just ATR One, no Plus. Tiers Individual, Family, ATR One Business, ATR One Business Pro. --><!-- V176_195_ACCOUNT_BLEED_FIX_2026_12_21: styles.css cache-bust bumped so the My Account bleed fix reaches every visitor; login page no longer renders under other pages. --><!-- V176_121_TROPICAL_RESTYLE_2026_12_13 --><link rel="stylesheet" href="styles.css?v=176-231" />
   <link rel="stylesheet" href="atr-forms.css?v=176-231" />
   <!-- V176_196_PERFORMANCE_2026_12_21: Leaflet CSS/JS lazy-load on first service-map use (contact/address checker), not on every page load. -->
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=176232" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=176232" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=176232" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#FFFFFF" /> <!-- V176_11_EDGE_TO_EDGE_2026_11_20 (Austin, Nov 20, 2026): was navy #0a1628 — it painted the Android status bar / nav bar and the installed-app splash blue. Now the light app surface; the theme sync in script.js + syncGhubThemeIcon flips it to #0B2F3D in dark mode. -->
   <script>(function(){try{var s=localStorage.getItem('atr-theme');var t=(s==='dark'||s==='light')?s:((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
@@ -112,7 +112,7 @@
          full-frame from the approved badge artwork, so the blue
          badge sits directly on the black bar. -->
     <a href="#home" class="brand" data-page="home" aria-label="Go To Home Page">
-      <div class="brand-mark"><img decoding="async" id="brand-logo-img" src="logo-duo.png" alt="ATR logo" style="width:80px;height:80px;border-radius:14px;object-fit:cover;"></div>
+      <div class="brand-mark"><img decoding="async" id="brand-logo-img" src="logo-duo.png?v=176232" alt="ATR logo" style="width:80px;height:80px;border-radius:14px;object-fit:cover;"></div>
     </a>
         <!-- NAV_SEARCH_CLEANUP_2026_11_06 (addenda 5, 7, 8, 9, 10, 11):
          FINAL desktop nav = What We Service, Store, Prices, About,
@@ -2542,7 +2542,7 @@
     <div class="acct-qr-overlay" id="acct-qr-overlay" hidden></div>
     <div class="acct-qr-modal" id="acct-qr-modal" role="dialog" aria-modal="true" aria-label="Show This Code To Your Technician" hidden>
       <button class="acct-qr-close" id="acct-qr-close" type="button" aria-label="Close QR Code"><i class="fas fa-times"></i></button>
-      <div class="acct-qr-brand"><img loading="lazy" decoding="async" src="logo-duo.png" alt="Austin's Tech Repair Group" class="acct-qr-logo"><div class="acct-qr-brandname">Austin's Tech Repair Group</div></div>
+      <div class="acct-qr-brand"><img loading="lazy" decoding="async" src="logo-duo.png?v=176232" alt="Austin's Tech Repair Group" class="acct-qr-logo"><div class="acct-qr-brandname">Austin's Tech Repair Group</div></div>
       <div class="acct-qr-big" id="acct-qr-big"></div>
       <div class="acct-qr-mname" id="acct-qr-mname"></div>
       <div class="acct-qr-mtier" id="acct-qr-mtier"></div>
@@ -4669,7 +4669,7 @@
     <!-- V176_77_NAV_SLIDER_PILL_2026_11_30 (Austin, Nov 30, 2026): decorative sliding pill behind the active thumb-nav item. Positioned and moved by script.js; aria-hidden, never focusable, changes no link or button. -->
     <span class="bottom-nav-pill" aria-hidden="true"></span>
     <!-- SERVICES_SINGLE_DOOR_2026_11_09 (owner, Nov 9, 2026): slot 1 is the logo itself — the badge is the home button. -->
-    <a href="#home" class="bottom-nav-item bottom-nav-logo active" data-page="home" aria-label="Home"><img decoding="async" class="bottom-nav-logo-img" src="logo-duo.png" alt=""><span class="sr-only">Home</span></a>
+    <a href="#home" class="bottom-nav-item bottom-nav-logo active" data-page="home" aria-label="Home"><img decoding="async" class="bottom-nav-logo-img" src="logo-duo.png?v=176232" alt=""><span class="sr-only">Home</span></a>
     <a href="#whatwedo" class="bottom-nav-item" data-page="whatwedo" data-services-route><i class="fa-solid fa-screwdriver-wrench"></i><span>Services</span></a>
     <a href="#shop" class="bottom-nav-item" data-page="shop"><i class="fa-solid fa-store"></i><span>Store</span><span class="cart-count bottom-store-count" id="bottom-store-count" hidden>0</span></a><!-- V176_128_THUMB_NAV_2026_12_13: bag merged into Store, count rides the Store item -->
     <button class="bottom-nav-item" id="bottom-account-btn" type="button" aria-label="Your Account"><i class="fa-solid fa-circle-user"></i><span>Account</span></button><!-- V176_128_THUMB_NAV_2026_12_13 (Austin, Dec 13, 2026): Account takes the Support slot; Support lives in the Search panel -->
@@ -4695,7 +4695,7 @@
   <!-- ADD TO HOME SCREEN PROMPT -->
   <div class="install-prompt" id="install-prompt" hidden>
     <button class="install-close" id="install-close" type="button" aria-label="Not Now">&times;</button>
-    <img decoding="async" class="install-icon" src="images/atr-logo.png" alt="" width="44" height="44" />
+    <img decoding="async" class="install-icon" src="images/atr-logo.png?v=176232" alt="" width="44" height="44" />
     <div class="install-main">
       <strong>Add ATRG to your Home Screen</strong>
       <span>One tap to book repairs, check prices, and reach us fast &mdash; like an app, no download.</span>
