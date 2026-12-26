@@ -565,7 +565,7 @@
         /* V165_ESTIMATE_2026_11_17: the repair branch of the service-request form is an estimate now — nothing is booked until the guest confirms it. */
         'service-estimate': 'Thanks ' + first + '! Your estimate request is in. We&rsquo;ll email your estimate shortly &mdash; nothing is booked until you confirm it.',
         'checkin': 'Thanks ' + first + '! We have your info. We will reach out next, send your free estimate, and come to you. Nothing is booked and nothing is charged until you accept the estimate.',
-        'contact': 'Thanks ' + first + '! Your message is in &mdash; we typically reply within the hour during business hours.',
+        'contact': 'Thanks ' + first + '! Your message is in &mdash; we are on call, and Austin will follow up with you personally.',
         'job-application': 'Thank you for submitting your application. Austin will follow up with you personally.',
         'investors': 'Thanks ' + first + '! Your inquiry is in &mdash; Austin will follow up with you personally.',
         'feedback': 'Thanks for telling us how we did &mdash; feedback like yours helps local folks find us.',
