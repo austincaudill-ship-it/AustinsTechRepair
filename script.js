@@ -9263,3 +9263,4 @@ document.addEventListener('click', function (e) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   window.__atrV241 = { pin: pin, clearStale: clearStale, isOpen: isOpen, mark: MARK };
 })();
+/* V176_242_INVESTOR_NO_FIGURE_2026_12_26 */
