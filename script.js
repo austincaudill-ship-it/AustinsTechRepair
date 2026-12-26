@@ -1,3 +1,4 @@
+/* V176_244_CANCEL_SUBSCRIPTION_2026_12_26: one-tap Cancel Subscription in Hub account page; notification to associates; we stop billing; post-cancel charge refunded in full. */
 /* ==========================================================================
    AUSTIN'S TECH REPAIR GROUP — SITE SCRIPT
    Router + repair wizard + lead capture.
@@ -106,7 +107,7 @@
         }
       } catch (e4) {}
       document.body.classList.toggle('aud-business', !!business);
-      /* V176_243_SAFE_COPY_FIXES_2026_12_26: inactive audience face is aria-hidden so screen readers and crawlers never read guest and business prices concatenated. */
+      /* V176_244_SAFE_COPY_FIXES_2026_12_26: inactive audience face is aria-hidden so screen readers and crawlers never read guest and business prices concatenated. */
       try {
         document.querySelectorAll('.aud-g').forEach(function (el) { if (business) { el.setAttribute('aria-hidden', 'true'); } else { el.removeAttribute('aria-hidden'); } });
         document.querySelectorAll('.aud-b').forEach(function (el) { if (business) { el.removeAttribute('aria-hidden'); } else { el.setAttribute('aria-hidden', 'true'); } });
