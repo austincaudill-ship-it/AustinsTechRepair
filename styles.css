@@ -5094,3 +5094,31 @@ body:not(.atr-staff-store) [data-page="shop"],
 body:not(.atr-staff-store) #cart-bag-btn,
 body:not(.atr-staff-store) #acct-cart-empty,
 body:not(.atr-staff-store) .bottom-store-count { display: none !important; }
+
+/* V176_240_FOOTER_LINKS_LINE_UP_2026_12_26 (Austin, Dec 26, 2026): footer
+   links all line up, not uneven. Every link column is an even flex column:
+   titles share one height and baseline, every link row is the same 44px
+   tap row with the same spacing, icons sit in a fixed-width slot, and long
+   link names wrap inside their own even row instead of pushing neighbors
+   around. Desktop second row now fills all six tracks (Find Us Online
+   spans three) instead of leaving an empty slot. Find Us Online links sit
+   in an even grid: four across on wider screens, two by two on iPhone.
+   No link removed, no color or copy change. */
+.footer-top{align-items:stretch}
+.footer-top>div{display:flex;flex-direction:column;align-items:stretch;min-width:0;text-align:left}
+.footer-top>.footer-contact{align-items:center;text-align:center}
+.footer-top>div:not(.footer-contact) .footer-col-title{display:flex;align-items:flex-end;min-height:2rem;margin:0 0 .35rem}
+.footer-top>div:not(.footer-contact) .footer-link{display:flex;align-items:center;gap:.45rem;min-height:44px;margin:0;padding:.3rem 0;line-height:1.35;text-align:left}
+.footer-top .footer-link i{flex:0 0 1.1em;text-align:center}
+.footer-top button.footer-link.a11y-footer-link{width:100%}
+.footer-top>div:last-child{display:grid;grid-template-columns:repeat(2,1fr);column-gap:1.2rem;align-content:start}
+.footer-top>div:last-child .footer-col-title{grid-column:1/-1}
+@media (min-width:641px){
+  .footer-top>div:last-child{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:1025px){
+  .footer-top>div:last-child{grid-column:span 3}
+}
+@media (max-width:640px){
+  .footer-top{gap:1.4rem 1.1rem}
+}
