@@ -2908,3 +2908,29 @@ html[data-theme="dark"] .portal-ticket-sort select{background:#0E3547;color:#EAF
 @media (min-width:921px) and (hover:none){
   .portal-device-chip:hover,.portal-ticket-sort select:hover{outline:none}
 }
+
+/* V176_234_INFO_CARDS_NOT_BUTTONS_2026_12_26: Guest Hub information
+   cards are panels, not buttons. No hover border change, no pointer,
+   no lift. Real buttons and links inside keep their treatment. */
+.portal-card, .portal-panel, .fin-card, .guestchat-card {
+  cursor: default;
+  box-shadow: none;
+  transition: none;
+}
+.portal-card:hover, .portal-card:active,
+.portal-panel:hover, .portal-panel:active,
+.fin-card:hover, .fin-card:active,
+.guestchat-card:hover, .guestchat-card:active {
+  outline: none;
+  transform: none;
+  box-shadow: none;
+  cursor: default;
+}
+.guestchat-card:hover { border-color: inherit; }
+.portal-card .portal-btn:hover, .portal-card .portal-btn:focus-visible,
+.portal-card button:hover, .portal-card button:focus-visible,
+.portal-card a:hover, .portal-card a:focus-visible {
+  outline: 3px solid var(--brand, #E05A38);
+  outline-offset: 2px;
+  cursor: pointer;
+}

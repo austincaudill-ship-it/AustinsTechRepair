@@ -5011,3 +5011,66 @@ body::before{contain:strict}
 .investor-store-video figcaption,.investor-store-render figcaption{margin-top:.6rem;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:center}
 .investor-store-render a{display:block;touch-action:manipulation}
 @media (max-width:640px){.investor-store-copy{font-size:1rem}}
+
+/* V176_234_INFO_CARDS_NOT_BUTTONS_2026_12_26 (Austin, Dec 26, 2026):
+   "These should not act as buttons if they aren't." Information cards
+   are panels, not controls: no orange ring on hover/focus/tap, no
+   pointer cursor, no lift, no button shadow, softer outline. Real
+   buttons and real links keep the orange ring so guests can tell the
+   difference at a glance. Cards holding a real button stay panels;
+   only the button inside acts. */
+.perk-card, .perk-featured, .testimonial-card, .work-card, .step-card,
+.class-box, .pricing-card, .repair-card, .product-card, .pkg-card,
+.milo-card, .pts-voucher-card, article.service-card,
+.calendly-card {
+  border: 1px solid var(--blue-line, rgba(70,130,190,.45));
+  box-shadow: none;
+  cursor: default;
+  transition: none;
+}
+.perk-card:hover, .perk-card:focus-visible, .perk-card:active,
+.perk-featured:hover, .perk-featured:focus-visible, .perk-featured:active,
+.testimonial-card:hover, .testimonial-card:focus-visible, .testimonial-card:active,
+.work-card:hover, .work-card:focus-visible, .work-card:active,
+.step-card:hover, .step-card:focus-visible, .step-card:active,
+.class-box:hover, .class-box:focus-visible, .class-box:active,
+.pricing-card:hover, .pricing-card:focus-visible, .pricing-card:active,
+.repair-card:hover, .repair-card:focus-visible, .repair-card:active,
+.product-card:hover, .product-card:focus-visible, .product-card:active,
+.pkg-card:hover, .pkg-card:focus-visible, .pkg-card:active,
+.milo-card:hover, .milo-card:focus-visible, .milo-card:active,
+.pts-voucher-card:hover, .pts-voucher-card:focus-visible, .pts-voucher-card:active,
+article.service-card:hover, article.service-card:focus-visible, article.service-card:active,
+.calendly-card:hover, .calendly-card:focus-visible, .calendly-card:active {
+  outline: none;
+  transform: none;
+  box-shadow: none;
+  cursor: default;
+}
+/* Eyebrow pills are section labels, not buttons: flat label, no pill
+   button shape, no pointer. */
+.eyebrow {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  cursor: default;
+}
+.hero-slide .eyebrow, .hero-content > .eyebrow {
+  background: transparent;
+  border: none;
+  backdrop-filter: none;
+}
+/* Real controls keep the clear tappable treatment. */
+a.service-card:hover, a.service-card:focus-visible, a.service-card:active,
+.door-card:hover, .door-card:focus-visible, .door-card:active,
+.shop-category-tile:hover, .shop-category-tile:focus-visible, .shop-category-tile:active,
+.acct-ticket-card:hover, .acct-ticket-card:focus-visible, .acct-ticket-card:active,
+.acct-convo-card:hover, .acct-convo-card:focus-visible, .acct-convo-card:active,
+.btn:hover, .btn:focus-visible, .btn:active,
+button:hover, button:focus-visible, button:active {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+  cursor: pointer;
+}
