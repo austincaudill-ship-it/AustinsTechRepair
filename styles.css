@@ -5078,3 +5078,12 @@ button:hover, button:focus-visible, button:active {
 /* V176_236_NAV_SLIDER_ACCOUNT_SEARCH_2026_12_26: touches that start on
    the bottom nav belong to the nav slider, never to page scroll. */
 .mobile-bottom-nav{touch-action:none}
+
+/* V176_238_SEARCH_LOCK_STORE_BOXES_2026_12_26 */
+html.atr-popup-lock, body.atr-popup-lock { overflow:hidden !important; }
+body.atr-popup-lock { position:fixed !important; left:0; right:0; width:100%; }
+body.atr-popup-lock header, body.atr-popup-lock main, body.atr-popup-lock footer, body.atr-popup-lock .mobile-bottom-nav, body.atr-popup-lock .bottom-nav { pointer-events:none !important; }
+.site-search { z-index:2300 !important; height:var(--ss-vv-height,100dvh); max-height:var(--ss-vv-height,100dvh); overscroll-behavior:contain; }
+.site-search-panel { max-height:calc(var(--ss-vv-height,100dvh) - 3rem); overflow-y:auto; overscroll-behavior:contain; }
+.shop-empty { grid-column:1/-1; padding:1rem; }
+#shop-listing-head, #shop-categories { scroll-margin-top:90px; }

@@ -9072,3 +9072,55 @@ document.addEventListener('click', function (e) {
   try{var pref=localStorage.getItem('atr-remember-me');if(pref!==null)box.checked=pref==='1';}catch(e){}
   box.addEventListener('change',function(){try{localStorage.setItem('atr-remember-me',box.checked?'1':'0');}catch(e){}});
 });})();
+
+/* V176_238_SEARCH_LOCK_STORE_BOXES_2026_12_26 (Austin Dec 26: search popup page behind clickable/moving; Store boxes break website) */
+(function(){
+  'use strict';
+  var savedY=null;
+  function lock(){
+    if(savedY!==null) return;
+    savedY=window.scrollY||0;
+    document.documentElement.classList.add('atr-popup-lock');
+    document.body.classList.add('atr-popup-lock');
+    document.body.style.top=(-savedY)+'px';
+  }
+  function unlock(){
+    if(savedY===null) return;
+    var y=savedY; savedY=null;
+    document.documentElement.classList.remove('atr-popup-lock');
+    document.body.classList.remove('atr-popup-lock');
+    document.body.style.top='';
+    window.scrollTo(0,y);
+  }
+  function sync(){
+    var s=document.getElementById('site-search');
+    if(s && !s.hidden) lock(); else unlock();
+    if(s && !s.hidden && window.visualViewport){
+      s.style.setProperty('--ss-vv-height', window.visualViewport.height+'px');
+      s.style.setProperty('--ss-vv-top','0px');
+    }
+  }
+  function init(){
+    var s=document.getElementById('site-search');
+    if(s && window.MutationObserver) new MutationObserver(sync).observe(s,{attributes:true,attributeFilter:['hidden']});
+    if(window.visualViewport){ window.visualViewport.addEventListener('resize',sync); window.visualViewport.addEventListener('scroll',sync); }
+    sync();
+    document.addEventListener('click',function(e){
+      var tile=e.target&&e.target.closest?e.target.closest('[data-shop-block]'):null;
+      var back=e.target&&e.target.closest?e.target.closest('#shop-back'):null;
+      if(!tile&&!back) return;
+      setTimeout(function(){
+        var head=document.getElementById('shop-listing-head');
+        var grid=document.getElementById('product-grid');
+        var special=document.getElementById('shop-special');
+        if(tile && grid && !grid.hidden && !grid.children.length && !(special&&!special.hidden)){
+          grid.innerHTML='<p class="shop-empty">Nothing in this category right now. Tap Back To Shop Categories and pick another box, or text us at (937) 280-6243.</p>';
+        }
+        var target=back?document.getElementById('shop-categories'):head;
+        if(target && !target.hidden) target.scrollIntoView({behavior:'auto',block:'start'});
+      },60);
+    },false);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+  window.__atrV238={lock:lock,unlock:unlock,sync:sync};
+})();
