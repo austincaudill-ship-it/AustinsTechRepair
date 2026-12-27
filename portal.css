@@ -2935,7 +2935,7 @@ html[data-theme="dark"] .portal-ticket-sort select{background:#0E3547;color:#EAF
   cursor: pointer;
 }
 
-/* V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26 (Austin, Dec 26, 2026): Price Book dropdown is Book /
+/* V176_259_DELETE_ASSOCIATES_2026_12_26 (Austin, Dec 26, 2026): Price Book dropdown is Book /
    Generator only, heading follows it, only the selected section
    shows — explicit [hidden] so no display rule can resurrect the
    unselected section. Jobs sideways scroll back on iPhone and
@@ -2953,7 +2953,7 @@ html[data-theme="dark"] .portal-ticket-sort select{background:#0E3547;color:#EAF
   #portal-ticket-list{max-width:100%;overflow-x:clip}
   #portal-ticket-list .portal-ticket-row{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
 }
-/* V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26 sizing (Austin, Dec 26, 2026): desktop Jobs row fits eight
+/* V176_259_DELETE_ASSOCIATES_2026_12_26 sizing (Austin, Dec 26, 2026): desktop Jobs row fits eight
    cards visible with the action-button side panel closed
    (.portal-nav-hidden), four visible with it open. Basis is the row
    width minus the 12px gaps between visible cards, so the count

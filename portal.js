@@ -2716,7 +2716,11 @@ function showLogin(errorMsg) {
     });
   }
   function v258JobsPick(type) {
-    workTypeFilter = v258JobsTypeValid(type);
+    /* V176_259_JOBS_DROPDOWN_NO_TYPE_2026_12_26: the dropdown is the only
+     * type selector (no Type filter/chips in the Filter sheet), so picking
+     * the already-lit item again returns to all Jobs together. */
+    var picked = v258JobsTypeValid(type);
+    workTypeFilter = (picked !== 'all' && picked === workTypeFilter) ? 'all' : picked;
     v258JobsSync(workTypeFilter);
     activateTab('work');
     renderWork();
@@ -3786,7 +3790,7 @@ function showLogin(errorMsg) {
    * Filter/sort/search/status/home-box changes set queueRowResetNext
    * so the row returns to the start; a poll re-render keeps the place
    * Austin slid to (clamped to the new end if the list shrank).
-   * V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26: sideways scroll restored on iPhone and computer — Austin
+   * V176_259_DELETE_ASSOCIATES_2026_12_26: sideways scroll restored on iPhone and computer — Austin
    * does not scroll all the way down. Touch swipe is native (CSS
    * touch-action fix in portal.css); desktop wheel over the row moves
    * it sideways and falls through to the page at either edge, and a
@@ -4542,12 +4546,6 @@ function showLogin(errorMsg) {
     return view;
   }
 
-  function v176228WorkCounts(items) {
-    var c = { all: (items || []).length, lead: 0, estimate: 0, service: 0 };
-    (items || []).forEach(function (it) { if (c[it.type] !== undefined) c[it.type]++; });
-    return c;
-  }
-
   function v176228WorkCard(it) {
     var attr = it.type === 'service' ? ' data-view-ticket="' + esc(it.id) + '"'
       : it.type === 'estimate' ? ' data-view-estimate="' + esc(it.id) + '"'
@@ -4568,17 +4566,7 @@ function showLogin(errorMsg) {
   }
 
   function v176228PaintWorkChrome() {
-    v258JobsSync(workTypeFilter); /* V176_258: heading + Jobs dropdown follow the filter, however it was set */
-    var counts = v176228WorkCounts(workAllItems);
-    ['all', 'lead', 'estimate', 'service'].forEach(function (k) {
-      var el = document.querySelector('[data-work-count="' + k + '"]');
-      if (el) el.textContent = counts[k] ? String(counts[k]) : '';
-    });
-    document.querySelectorAll('[data-work-type]').forEach(function (b) {
-      var on = b.getAttribute('data-work-type') === workTypeFilter;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
+    v258JobsSync(workTypeFilter); /* V176_259: heading + Jobs dropdown follow the type; the dropdown is the only type selector */
     var sel = $('portal-work-status');
     if (sel) {
       var seen = {}, statuses = [];
@@ -4595,8 +4583,7 @@ function showLogin(errorMsg) {
     }
     var sort = $('portal-work-sort');
     if (sort && sort.value !== workSortBy) sort.value = workSortBy;
-    var chips = [];
-    if (workTypeFilter !== 'all') chips.push({ k: 'type', label: 'Type: ' + V176_228_TYPE_LABEL[workTypeFilter] + 's' });
+    var chips = []; /* V176_259: no Type chip — the heading + lit dropdown item already say Leads / Estimates / Services */
     if (workStatusFilter !== 'all') chips.push({ k: 'status', label: 'Category: ' + workStatusFilter });
     if (String(workSearchTerm).trim()) chips.push({ k: 'search', label: 'Search: ' + String(workSearchTerm).trim() });
     if (workSortBy !== 'newest') {
@@ -4604,7 +4591,7 @@ function showLogin(errorMsg) {
       chips.push({ k: 'sort', label: 'Sort: ' + (s2 && s2.selectedOptions && s2.selectedOptions[0] ? s2.selectedOptions[0].textContent : workSortBy) });
     }
     var badgeEl = $('portal-work-filter-badge');
-    var n = chips.filter(function (c) { return c.k === 'type' || c.k === 'status'; }).length;
+    var n = chips.filter(function (c) { return c.k === 'status'; }).length; /* V176_259: badge counts Filter-sheet filters only */
     if (badgeEl) { badgeEl.hidden = !n; badgeEl.textContent = n ? String(n) : ''; }
     var box = $('portal-work-active-chips');
     if (box) {
@@ -4633,7 +4620,9 @@ function showLogin(errorMsg) {
   }
 
   function v176228ClearWorkFilter(k) {
-    if (k === 'all' || k === 'type') workTypeFilter = 'all';
+    /* V176_259: Clear All clears status/search/sort only — type belongs to
+     * the Jobs dropdown (re-pick the lit item for all Jobs). */
+
     if (k === 'all' || k === 'status') workStatusFilter = 'all';
     if (k === 'all' || k === 'search') {
       workSearchTerm = '';
@@ -4683,12 +4672,7 @@ function showLogin(errorMsg) {
       sheet.hidden = !sheet.hidden;
       btn.setAttribute('aria-expanded', sheet.hidden ? 'false' : 'true');
     });
-    document.querySelectorAll('[data-work-type]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        workTypeFilter = b.getAttribute('data-work-type') || 'all';
-        renderWork();
-      });
-    });
+    /* V176_259: no Type chips to wire — Leads / Estimates / Services are picked under the Jobs dropdown button. */
     var sel = $('portal-work-status');
     if (sel) sel.addEventListener('change', function () { workStatusFilter = sel.value; renderWork(); });
     var chips = $('portal-work-active-chips');
@@ -5439,7 +5423,7 @@ function showLogin(errorMsg) {
   }
   /* V253_CALC_HELPERS_END */
 
-  /* V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26 (Austin, Dec 26, 2026): dropdown holds Price Book /
+  /* V176_259_DELETE_ASSOCIATES_2026_12_26 (Austin, Dec 26, 2026): dropdown holds Price Book /
    * Price Generator only. Generator and the old Price Check were the
    * same calculator twice, so Generator does both jobs: look up the
    * recorded price first, then generate and save. Whatever staff put
@@ -20874,6 +20858,31 @@ function loadTicketThread(client, ticketId) {
     return false;
   }
 
+  /* V176_259_DELETE_ASSOCIATES_2026_12_26 (Austin, Dec 26, 2026:
+   * "you'll be able to delete associates"): Admin-or-above only,
+   * never yourself, never the Super Admin, and only inside the
+   * same tier ceilings as account controls. The delete itself
+   * runs in the staff-admin Edge Function (auth login + profile
+   * together, server re-checks every rule); the client never
+   * deletes a profile row alone, which would orphan the login. */
+  function canDeleteAssociate(targetId, targetRole) {
+    if (!isAdminOrAbove()) return false;
+    if (!targetId) return false;
+    if (state.user && targetId === state.user.id) return false;
+    if (normRole(targetRole) === 'super_admin') return false;
+    return canControlAccount(targetRole);
+  }
+  function v259DeleteErrorText(out) {
+    var raw = (out && out.error) ? String(out.error) : '';
+    if (/unknown action|not.*(supported|implemented)|invalid action/i.test(raw)) {
+      return 'Delete is not switched on on the server yet. Use Deactivate for now \u2014 that turns their login off right away.';
+    }
+    if ((out && out.blocked) || /foreign key|still referenced|records|constraint/i.test(raw)) {
+      return 'This associate cannot be deleted because records on file still point to them (time cards, team chat, paperwork). Nothing was deleted. Use Deactivate instead \u2014 that turns their login off and keeps the records straight.';
+    }
+    return raw || 'That did not go through \u2014 check the connection and try again.';
+  }
+
   /* May the signed-in user change the ROLE of an account holding
    * targetRole? Stricter than canControlAccount for the Co-Super
    * seat: never the Super Admin's or a Co-Super Admin's role
@@ -21454,6 +21463,9 @@ function loadTicketThread(client, ticketId) {
           (isSelf
             ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" disabled title="You cannot deactivate your own account">Deactivate</button>'
             : '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-ban="' + esc(s.id) + '"><i class="fas fa-' + (s.banned ? 'circle-check' : 'ban') + '"></i> ' + (s.banned ? 'Activate' : 'Deactivate') + '</button>') +
+          (canDeleteAssociate(s.id, (p.profile && p.profile.role) || s.role || '')
+            ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-acct-delete="' + esc(s.id) + '"><i class="fas fa-trash"></i> Delete Associate</button>'
+            : '') +
           '</div>' + form
         : '<p class="portal-muted portal-small">Login changes for this account sit with the top tier.</p>');
     /* AUTHENTICATOR_ADMIN_2026_11_05 (Austin, Nov 5, 2026): the
@@ -21570,6 +21582,38 @@ function loadTicketThread(client, ticketId) {
       target
         ? (row.name || 'That account') + ' is deactivated — they cannot sign in now.'
         : (row.name || 'That account') + ' is active again — they can sign in.');
+  }
+
+  /* V176_259_DELETE_ASSOCIATES_2026_12_26: two-tap confirm, then
+   * the staff-admin function deletes login + profile together
+   * and proves the profile row is gone (deleted:true). Blocked
+   * by records = plain error, nothing deleted, Deactivate is
+   * the fallback sitting right beside it. */
+  function acctDeleteAssociate(btn, id) {
+    var row = null;
+    acctStaffCache.forEach(function (s) { if (s.id === id) row = s; });
+    var prof = null;
+    associatesCache.forEach(function (a) { if (a.id === id) prof = a; });
+    var role = (prof && prof.role) || (row && row.role) || '';
+    if (!canDeleteAssociate(id, role)) { acctError('Deletes sit with Admin and above, and nobody can delete themselves or the Super Admin.'); return; }
+    var name = (prof && prof.name) || (row && row.name) || 'this associate';
+    if (!acctArm(btn, 'Tap again to delete ' + name + ' for good')) return;
+    btn.disabled = true;
+    acctError('');
+    callStaffAdmin({ action: 'delete_associate', user_id: id }, function (out) {
+      btn.disabled = false;
+      if (!out) { btn.removeAttribute('data-confirm'); acctError('That did not go through \u2014 check the connection and try again.'); return; }
+      if (!out.ok || out.deleted !== true) {
+        btn.removeAttribute('data-confirm');
+        acctError(v259DeleteErrorText(out));
+        return;
+      }
+      acctExpand = null;
+      assocExpandedId = null;
+      acctNote(name + ' is deleted \u2014 login and profile are gone.');
+      state.loaded.associateaccounts = false;
+      loadAssociateAccounts(true);
+    });
   }
 
   /* AUTHENTICATOR_ADMIN_2026_11_05: the reset deletes the
@@ -25555,6 +25599,8 @@ function loadTicketThread(client, ticketId) {
           if (acps) { acctSavePassword(t, acps); return; }
           var acb = t.getAttribute('data-acct-ban');
           if (acb) { acctToggleBan(t, acb); return; }
+          var acdel = t.getAttribute('data-acct-delete');
+          if (acdel) { acctDeleteAssociate(t, acdel); return; } /* V176_259_DELETE_ASSOCIATES_2026_12_26 */
           var acmr = t.getAttribute('data-acct-mfa-reset');
           if (acmr) { acctResetMfa(t, acmr); return; } /* AUTHENTICATOR_ADMIN_2026_11_05 */
           var acms = t.getAttribute('data-acct-mfa-setup');
