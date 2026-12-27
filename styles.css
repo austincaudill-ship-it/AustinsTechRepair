@@ -5263,3 +5263,16 @@ body:not(.atr-staff-store) .plan-points{display:none!important}
    signed-in covered device. Explicit [hidden] display:none wins; the
    plain covered line is the only thing shown signed in. */
 #bk-atrone-q[hidden],#bk-atrone-wrap .rf-radio-row[hidden],#bk-atrone-help[hidden],#bk-atrone-account-line[hidden]{display:none!important}
+
+/* V176_267_SUMMARY_SCROLL_BOX_2026_12_26 (Austin, Dec 26, 2026):
+   desktop Account estimate — Your Summary is its own scroll box, no
+   taller than the boxes beside it, never overlapping device tiles.
+   Root cause of overlap: 4 fixed tile columns with min-content width
+   overflowed the narrowed Account column under the summary. */
+.rf-summary{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;max-height:min(30rem,calc(100vh - 12rem))}
+#acct-estimate-home .rf-summary,#ghub-estimate-home .rf-summary{min-width:0}
+#acct-estimate-home .repair-step .option-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#acct-estimate-home .option-btn{min-width:0;overflow-wrap:anywhere}
+@media (max-width:1023px){
+  .rf-summary{max-height:min(20rem,55vh)}
+}
