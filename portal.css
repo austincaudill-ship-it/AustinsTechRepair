@@ -2934,3 +2934,53 @@ html[data-theme="dark"] .portal-ticket-sort select{background:#0E3547;color:#EAF
   outline-offset: 2px;
   cursor: pointer;
 }
+
+/* V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26 (Austin, Dec 26, 2026): Price Book dropdown is Book /
+   Generator only, heading follows it, only the selected section
+   shows — explicit [hidden] so no display rule can resurrect the
+   unselected section. Jobs sideways scroll back on iPhone and
+   computer: the v145 shell touch-action pan-y intersected with
+   ancestors and killed the ticket row's horizontal swipe, so the
+   shell layers allow pan-x too while overflow-x clip +
+   overscroll-behavior-x none keep the PAGE from drifting sideways.
+   Only the Jobs row itself scrolls sideways. */
+#pb-mode-book[hidden],#pb-mode-generator[hidden]{display:none!important}
+#portal-ticket-list .portal-ticket-row{touch-action:pan-x pan-y;overscroll-behavior-x:contain;cursor:grab}
+#portal-ticket-list .portal-ticket-row:active{cursor:grabbing}
+@media (max-width:920px){
+  body{touch-action:pan-x pan-y pinch-zoom}
+  .portal-topbar,.portal-main,#portal-dash-view,#portal-dash-view .portal-panel{overflow-x:clip;touch-action:pan-x pan-y pinch-zoom}
+  #portal-ticket-list{max-width:100%;overflow-x:clip}
+  #portal-ticket-list .portal-ticket-row{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+}
+/* V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26 sizing (Austin, Dec 26, 2026): desktop Jobs row fits eight
+   cards visible with the action-button side panel closed
+   (.portal-nav-hidden), four visible with it open. Basis is the row
+   width minus the 12px gaps between visible cards, so the count
+   holds at any desktop width and the rest scroll sideways. iPhone
+   keeps the readable one-card-plus-peek basis below. */
+@media (min-width:921px){
+  #portal-dash-view #portal-ticket-list .portal-ticket-card-v{flex:0 0 calc((100% - 36px)/4)}
+  #portal-dash-view.portal-nav-hidden #portal-ticket-list .portal-ticket-card-v{flex:0 0 calc((100% - 84px)/8)}
+}
+@media (max-width:920px){
+  #portal-ticket-list .portal-ticket-card-v{flex:0 0 min(300px,82%)}
+}
+
+/* V176_258 Jobs dropdown (Austin, Dec 26, 2026): Jobs is a dropdown
+   like Guest — click Jobs, Leads / Estimates / Services drop down,
+   picking one filters Jobs and the heading follows. Filtered Jobs
+   cards ride the same sideways row as Services: eight visible with
+   the action panel closed, four with it open, iPhone one card plus
+   peek, page itself never drifts. */
+#portal-work-list{max-width:100%;overflow-x:clip}
+#portal-work-list .portal-work-row{display:flex;gap:12px;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab;padding:2px 2px 10px;scrollbar-width:thin}
+#portal-work-list .portal-work-row:active{cursor:grabbing}
+#portal-work-list .portal-work-row .portal-card{scroll-snap-align:start}
+@media (min-width:921px){
+  #portal-dash-view #portal-work-list .portal-work-row .portal-card{flex:0 0 calc((100% - 36px)/4)}
+  #portal-dash-view.portal-nav-hidden #portal-work-list .portal-work-row .portal-card{flex:0 0 calc((100% - 84px)/8)}
+}
+@media (max-width:920px){
+  #portal-work-list .portal-work-row .portal-card{flex:0 0 min(300px,82%)}
+}

@@ -2686,6 +2686,79 @@ function showLogin(errorMsg) {
       if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
+  /* V258_JOBS_DROPDOWN_START */
+  var V258_JOBS_TYPES = [
+    { key: 'lead', label: 'Leads', icon: 'fas fa-user-plus' },
+    { key: 'estimate', label: 'Estimates', icon: 'fas fa-file-lines' },
+    { key: 'service', label: 'Services', icon: 'fas fa-screwdriver-wrench' }
+  ];
+  function v258JobsTypeValid(type) {
+    return V258_JOBS_TYPES.some(function (t) { return t.key === type; }) ? type : 'all';
+  }
+  function v258JobsHeading(type) {
+    var hit = V258_JOBS_TYPES.filter(function (t) { return t.key === type; })[0];
+    return hit ? hit.label : 'Jobs';
+  }
+  function v258JobsSetOpen(open) {
+    var row = $('portal-subnav-jobs');
+    var btn = $('portal-tab-work');
+    if (row) row.hidden = !open;
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    return !!open;
+  }
+  function v258JobsSync(type) {
+    var title = $('portal-work-title');
+    if (title) title.textContent = v258JobsHeading(type);
+    document.querySelectorAll('[data-jobs-type]').forEach(function (b) {
+      var on = b.getAttribute('data-jobs-type') === type;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function v258JobsPick(type) {
+    workTypeFilter = v258JobsTypeValid(type);
+    v258JobsSync(workTypeFilter);
+    activateTab('work');
+    renderWork();
+  }
+  function v258JobsParentClick() {
+    var row = $('portal-subnav-jobs');
+    var wasOpen = !!(row && !row.hidden);
+    v258JobsSetOpen(!wasOpen); /* menu only: picking Leads / Estimates / Services filters Jobs */
+  }
+  function v258JobsBuildDropdown() {
+    var nav = $('portal-nav');
+    var btn = $('portal-tab-work');
+    if (!nav || !btn || $('portal-subnav-jobs')) return;
+    btn.classList.add('portal-parent-tab');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'portal-subnav-jobs');
+    btn.setAttribute('aria-haspopup', 'true');
+    if (!btn.querySelector('.portal-parent-chev')) {
+      var chev = document.createElement('i');
+      chev.className = 'fas fa-chevron-down portal-parent-chev';
+      chev.setAttribute('aria-hidden', 'true');
+      btn.appendChild(chev);
+    }
+    var row = document.createElement('div');
+    row.className = 'portal-subnav';
+    row.id = 'portal-subnav-jobs';
+    row.hidden = true;
+    V258_JOBS_TYPES.forEach(function (t) {
+      var item = document.createElement('button');
+      item.className = 'portal-tab portal-subtab';
+      item.type = 'button';
+      item.setAttribute('data-jobs-type', t.key);
+      item.setAttribute('aria-pressed', 'false');
+      item.innerHTML = '<i class="' + t.icon + '"></i> ' + t.label;
+      item.addEventListener('click', function () { v258JobsPick(t.key); });
+      row.appendChild(item);
+    });
+    if (btn.parentNode === nav) nav.insertBefore(row, btn.nextSibling);
+    else nav.appendChild(row);
+    btn.addEventListener('click', v258JobsParentClick);
+  }
+  /* V258_JOBS_DROPDOWN_END */
   function v176_193SyncActive(name) {
     var key = v176_193ParentOf(name);
     V176_193_PARENTS.forEach(function (p) {
@@ -2697,6 +2770,7 @@ function showLogin(errorMsg) {
   }
   function v176_193ConsolidateNav() {
     var nav = $('portal-nav'); if (!nav || $('portal-parent-guest')) return;
+    v258JobsBuildDropdown(); /* V176_258: Jobs dropdown like Guest — Leads / Estimates / Services */
     /* group labels retire: the 10 buttons are the groups now */
     nav.querySelectorAll('.portal-nav-group').forEach(function (g) { g.hidden = true; });
     var anchor = $('portal-tab-guestchat');
@@ -2773,6 +2847,7 @@ function showLogin(errorMsg) {
     var pipeBtn = $('portal-guests-pipeline-btn');
     if (pipeBtn) pipeBtn.addEventListener('click', function () { activateTab('crm'); });
     document.querySelectorAll('.portal-tab').forEach(function (t) {
+      if (t.classList.contains('portal-parent-tab')) return; /* V176_258: dropdown parents own their click (Guest, Jobs, ...) */
       t.addEventListener('click', function () { activateTab(t.getAttribute('data-tab')); });
     });
     /* PORTAL_TAB_MEMORY_2026_10_30: also record tabs whose own scripts
@@ -2784,14 +2859,14 @@ function showLogin(errorMsg) {
         /* ATRONE_QR_2026_11_05 (pass 4): Scan In clicks are not
          * remembered either (see activateTab) — the camera must never
          * auto-start from the tab restore. */
-        if (el.classList && el.classList.contains('portal-tab')) { var dt = el.getAttribute('data-tab'); if (dt !== 'scanin') saveActiveTab(dt); return; }
+        if (el.classList && el.classList.contains('portal-tab')) { var dt = el.getAttribute('data-tab'); if (dt && dt !== 'scanin') saveActiveTab(dt); return; }
         el = el.parentNode;
       }
     }, true);
     document.addEventListener('click', function (e) {
       var el = e.target;
       while (el && el !== document) {
-        if (el.classList && el.classList.contains('portal-tab')) { var nv = $('portal-nav'); if (nv) nv.classList.remove('open'); return; }
+        if (el.classList && el.classList.contains('portal-tab')) { if (el.classList.contains('portal-parent-tab')) return; var nv = $('portal-nav'); if (nv) nv.classList.remove('open'); return; }
         el = el.parentNode;
       }
     });
@@ -3710,8 +3785,13 @@ function showLogin(errorMsg) {
    * moves the row and the row moves the slider, both ways, no loop.
    * Filter/sort/search/status/home-box changes set queueRowResetNext
    * so the row returns to the start; a poll re-render keeps the place
-   * Austin slid to (clamped to the new end if the list shrank). No
-   * wheel mapping: the page still scrolls past the row. */
+   * Austin slid to (clamped to the new end if the list shrank).
+   * V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26: sideways scroll restored on iPhone and computer — Austin
+   * does not scroll all the way down. Touch swipe is native (CSS
+   * touch-action fix in portal.css); desktop wheel over the row moves
+   * it sideways and falls through to the page at either edge, and a
+   * mouse drag scrolls it (click suppressed only past a threshold, so
+   * card taps still open tickets). */
   var queueRowScrollLeft = 0;
   var queueRowResetNext = false;
   var queueRowSyncing = false;
@@ -3751,12 +3831,54 @@ function showLogin(errorMsg) {
       slider.setAttribute('aria-valuetext', Math.round(Number(slider.value) / 10) + '% through the tickets');
     });
   }
+  /* V258_JOBS_SCROLL_START */
+  function v258RowWheelDelta(row, deltaX, deltaY) {
+    var max = v176_206MaxScroll(row);
+    if (!row || max <= 0) return 0;
+    var d = Math.abs(deltaX || 0) > Math.abs(deltaY || 0) ? 0 : (deltaY || 0);
+    if (!d) return 0;
+    var next = Math.max(0, Math.min(max, (row.scrollLeft || 0) + d));
+    return next - (row.scrollLeft || 0);
+  }
+  function v258WireRowScroll(row) {
+    if (!row || row.getAttribute('data-v258-scroll-wired')) return;
+    row.setAttribute('data-v258-scroll-wired', '1');
+    row.addEventListener('wheel', function (ev) {
+      var move = v258RowWheelDelta(row, ev.deltaX, ev.deltaY);
+      if (!move) return; /* at an edge or trackpad sideways: page/native keeps it */
+      ev.preventDefault();
+      row.scrollLeft = (row.scrollLeft || 0) + move;
+    }, { passive: false });
+    var drag = null;
+    row.addEventListener('pointerdown', function (ev) {
+      if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
+      drag = { x: ev.clientX, left: row.scrollLeft || 0, moved: false };
+    });
+    row.addEventListener('pointermove', function (ev) {
+      if (!drag) return;
+      var dx = ev.clientX - drag.x;
+      if (Math.abs(dx) > 6) drag.moved = true;
+      if (drag.moved) row.scrollLeft = drag.left - dx;
+    });
+    function endDrag() {
+      if (drag && drag.moved) {
+        var suppress = function (ev) { ev.preventDefault(); ev.stopPropagation(); row.removeEventListener('click', suppress, true); };
+        row.addEventListener('click', suppress, true);
+        setTimeout(function () { row.removeEventListener('click', suppress, true); }, 0);
+      }
+      drag = null;
+    }
+    row.addEventListener('pointerup', endDrag);
+    row.addEventListener('pointercancel', function () { drag = null; });
+  }
+  /* V258_JOBS_SCROLL_END */
   function v176_206AfterRender(viewCount) {
     v176_206WireSlider();
     var count = $('portal-ticket-slider-count');
     if (count) count.textContent = viewCount + (viewCount === 1 ? ' Ticket' : ' Tickets');
     var row = v176_206RowEl();
     if (row) {
+      v258WireRowScroll(row);
       var max = v176_206MaxScroll(row);
       row.scrollLeft = Math.min(queueRowScrollLeft, max);
       row.addEventListener('scroll', function () {
@@ -4446,6 +4568,7 @@ function showLogin(errorMsg) {
   }
 
   function v176228PaintWorkChrome() {
+    v258JobsSync(workTypeFilter); /* V176_258: heading + Jobs dropdown follow the filter, however it was set */
     var counts = v176228WorkCounts(workAllItems);
     ['all', 'lead', 'estimate', 'service'].forEach(function (k) {
       var el = document.querySelector('[data-work-count="' + k + '"]');
@@ -4504,7 +4627,9 @@ function showLogin(errorMsg) {
       return;
     }
     list.innerHTML = (workLoadNote ? '<p class="portal-muted portal-small">' + esc(workLoadNote) + '</p>' : '') +
-      view.map(v176228WorkCard).join('');
+      '<div class="portal-work-row">' + view.map(v176228WorkCard).join('') + '</div>';
+    var workRow = list.querySelector ? list.querySelector('.portal-work-row') : null;
+    if (workRow) v258WireRowScroll(workRow); /* V176_258: Jobs cards sideways like Services row */
   }
 
   function v176228ClearWorkFilter(k) {
@@ -5314,31 +5439,39 @@ function showLogin(errorMsg) {
   }
   /* V253_CALC_HELPERS_END */
 
-  /* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 (Austin, Dec 26, 2026):
-   * under Price Book a dropdown holds Price Book / Price Generator /
-   * Price Check, Associate Hub internal only. Whatever staff put into
-   * the estimate calculator, the Price Generator, or the Price Check
-   * records into public.price_book through ONE shared save path, so
-   * the same brand + device + repair charges the next guest the same
-   * price; an existing different price warns and needs a second tap
-   * to overwrite, duplicates stop the save (no guessing). The boxes
-   * are the v176.253 calculator reused by prefix (est-calc in the
-   * estimate drawer, pbgen-calc, pbchk-calc); guests see flat Labor
-   * only, never hours or base, and nothing here renders on the guest
-   * site. Internal math + which surface it came from (source) saves
-   * to staff-only public.price_book_calculations. */
+  /* V176_258_PRICE_GENERATOR_MERGE_JOBS_SCROLL_2026_12_26 (Austin, Dec 26, 2026): dropdown holds Price Book /
+   * Price Generator only. Generator and the old Price Check were the
+   * same calculator twice, so Generator does both jobs: look up the
+   * recorded price first, then generate and save. Whatever staff put
+   * into the estimate calculator or the Price Generator records into
+   * public.price_book through ONE shared save path, so the same
+   * brand + device + repair charges the next guest the same price;
+   * an existing different price warns and needs a second tap to
+   * overwrite, duplicates stop the save (no guessing). The boxes are
+   * the v176.253 calculator reused by prefix (est-calc in the
+   * estimate drawer, pbgen-calc); guests see flat Labor only, never
+   * hours or base, nothing here renders on the guest site. Internal
+   * math + source saves to staff-only public.price_book_calculations.
+   * Historical source='check' rows still read back (labelled Price
+   * Generator, the merged surface) and a legacy 'check' mode value
+   * lands on Generator, so nothing saved before breaks. */
   /* V254_HELPERS_START */
   var V254_PB_MODES = [
     { key: 'book', label: 'Price Book' },
-    { key: 'generator', label: 'Price Generator' },
-    { key: 'check', label: 'Price Check' }
+    { key: 'generator', label: 'Price Generator' }
   ];
   function v254PbModeValid(mode) {
+    if (mode === 'check') return 'generator'; /* v176.258: legacy Price Check merged into Generator */
     return V254_PB_MODES.some(function (m) { return m.key === mode; }) ? mode : 'book';
   }
   function v254PbVisibleSections(mode) {
     var m = v254PbModeValid(mode);
-    return { book: m === 'book', generator: m === 'generator', check: m === 'check' };
+    return { book: m === 'book', generator: m === 'generator' };
+  }
+  function v254PbModeLabel(mode) {
+    var m = v254PbModeValid(mode);
+    var hit = V254_PB_MODES.filter(function (x) { return x.key === m; })[0];
+    return hit ? hit.label : 'Price Book';
   }
   function v254PbBenchFee(audience) {
     if (audience === 'member') return 0;
@@ -5346,8 +5479,7 @@ function showLogin(errorMsg) {
     return 49.99;
   }
   function v254PbSourceLabel(source) {
-    if (source === 'generator') return 'Price Generator';
-    if (source === 'check') return 'Price Check';
+    if (source === 'generator' || source === 'check') return 'Price Generator'; /* v176.258: historical 'check' rows keep reading back under the merged surface */
     return 'Estimate';
   }
   /* V254_HELPERS_END */
@@ -5602,10 +5734,12 @@ function showLogin(errorMsg) {
     var vis = v254PbVisibleSections(m);
     var sel = $('pb-mode-select');
     if (sel && sel.value !== m) sel.value = m;
-    [['book', 'pb-mode-book'], ['generator', 'pb-mode-generator'], ['check', 'pb-mode-check']].forEach(function (pair) {
+    [['book', 'pb-mode-book'], ['generator', 'pb-mode-generator']].forEach(function (pair) {
       var el = $(pair[1]);
       if (el) el.hidden = !vis[pair[0]];
     });
+    var title = $('pb-panel-title');
+    if (title) title.textContent = v254PbModeLabel(m);
     return m;
   }
   function v254PbWire() {
@@ -5615,22 +5749,11 @@ function showLogin(errorMsg) {
     if (gen && !gen.getAttribute('data-v254-rendered')) {
       gen.setAttribute('data-v254-rendered', '1');
       gen.innerHTML = v254CalcHtml('pbgen-calc', 'Price Generator',
-        'Staff only. Generate a price the same way every time: Hours × Base Price = Labor, Part Price + Labor = Quote, Tech Bench Fee separate. Save To Price Book records it for that exact device and repair, so the next guest gets the same price.',
-        { audienceSelect: true, lookupLabel: 'Look Up In Price Book First', lookupBtn: 'Look Up' });
+        'Staff only. Check the recorded price first so every guest gets the same price, then generate the same way every time: Hours × Base Price = Labor, Part Price + Labor = Quote, Tech Bench Fee separate. Save To Price Book records it for that exact device and repair — a different price already in the book warns before anything is overwritten.',
+        { audienceSelect: true, lookupLabel: 'Check The Recorded Price First', lookupBtn: 'Check Price' });
       v254CalcWire({
         prefix: 'pbgen-calc', source: 'generator',
         benchFeeFn: function () { var a = $('pbgen-calc-audience'); return v254PbBenchFee(a ? a.value : 'guest'); }
-      });
-    }
-    var chk = $('pb-mode-check');
-    if (chk && !chk.getAttribute('data-v254-rendered')) {
-      chk.setAttribute('data-v254-rendered', '1');
-      chk.innerHTML = v254CalcHtml('pbchk-calc', 'Price Check',
-        'Staff only. Check the recorded price first so every guest gets the same price. If it is missing or the price has changed, run the boxes and Save To Price Book — a different price already in the book warns before anything is overwritten.',
-        { audienceSelect: true, lookupLabel: 'Check The Price Book', lookupBtn: 'Check Price' });
-      v254CalcWire({
-        prefix: 'pbchk-calc', source: 'check',
-        benchFeeFn: function () { var a = $('pbchk-calc-audience'); return v254PbBenchFee(a ? a.value : 'guest'); }
       });
     }
     if (!sel.getAttribute('data-v254-wired')) {
@@ -30823,6 +30946,16 @@ function loadTicketThread(client, ticketId) {
       if (key === 'pay') return; /* a real link out to Square — the browser takes it from here */
       if (key === 'search') { /* SEARCH_SWAP v65: an action item — open the Hub Search sheet */
         if (typeof window.portalOpenHubSearch === 'function') window.portalOpenHubSearch();
+        return;
+      }
+      if (key === 'work') { /* V176_258: thumb Jobs opens the Jobs dropdown menu */
+        if (typeof menuToggleNav === 'function') {
+          var jnav = $('portal-nav');
+          if (jnav && !jnav.classList.contains('open')) menuToggleNav();
+        }
+        v258JobsSetOpen(true);
+        var jbtn = $('portal-tab-work');
+        if (jbtn && jbtn.scrollIntoView) jbtn.scrollIntoView({ block: 'nearest' });
         return;
       }
       var side = sideEl(key);
