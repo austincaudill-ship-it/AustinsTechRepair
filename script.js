@@ -2431,18 +2431,23 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
         devBtn.click();
         var brandSel = document.getElementById('bk-brand-select');
         if (brandSel && sel.brand) {
-          var hasBrand = false;
-          for (var i = 0; i < brandSel.options.length; i++) { if (brandSel.options[i].value === sel.brand) { hasBrand = true; break; } }
-          if (!hasBrand) return;
-          brandSel.value = sel.brand;
+          /* V176_261_MY_DEVICES_SERVICE_2026_12_26: saved-device make
+             text is free-typed, so match options ignoring case and
+             punctuation (apple -> Apple) instead of exact only. */
+          var norm261 = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+          var brandHit = '';
+          for (var i = 0; i < brandSel.options.length; i++) { if (norm261(brandSel.options[i].value) === norm261(sel.brand)) { brandHit = brandSel.options[i].value; break; } }
+          if (!brandHit) return;
+          brandSel.value = brandHit;
           brandSel.dispatchEvent(new Event('change', { bubbles: true }));
         } else { return; }
         var modelSel = document.getElementById('bk-model-select');
         if (modelSel && sel.model) {
-          var hasModel = false;
-          for (var j = 0; j < modelSel.options.length; j++) { if (modelSel.options[j].value === sel.model) { hasModel = true; break; } }
-          if (!hasModel) return;
-          modelSel.value = sel.model;
+          var norm261m = function (x) { return String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); };
+          var modelHit = '';
+          for (var j = 0; j < modelSel.options.length; j++) { if (norm261m(modelSel.options[j].value) === norm261m(sel.model)) { modelHit = modelSel.options[j].value; break; } }
+          if (!modelHit) return;
+          modelSel.value = modelHit;
           modelSel.dispatchEvent(new Event('change', { bubbles: true }));
         } else { return; }
         var yearWrap = document.getElementById('bk-year-wrap');
@@ -6996,7 +7001,7 @@ if ("serviceWorker" in navigator) {
     }
   }
 
-  function refreshGiftCards() {
+  function refreshGiftCards() { return Promise.resolve(); /* V176_261_GIFT_CARDS_REMOVED_2026_12_26: hard stop, records preserved hidden */
     if (!getSession()) { giftCards = []; paintGiftCards(); return Promise.resolve(); }
     return fetchGiftCards().then(function (list) {
       if (list === null) { giftKnown = false; giftCards = []; }
@@ -7019,7 +7024,7 @@ if ("serviceWorker" in navigator) {
   /* One-shot wiring, guarded like every sibling on this page: a
      doubled handler here would make one tap fire the claim twice. */
   var giftWired = false;
-  function wireGiftCards() {
+  function wireGiftCards() { return; /* V176_261_GIFT_CARDS_REMOVED_2026_12_26 */
     if (giftWired) return;
     var listEl = $('gc-list');
     if (!listEl) return;
