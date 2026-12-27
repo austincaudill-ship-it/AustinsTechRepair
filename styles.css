@@ -5217,3 +5217,25 @@ body:not(.atr-staff-store) .plan-points{display:none!important}
   #acct-estimate-home .repair-step{grid-column:1;grid-row:2;min-width:0}
   #acct-dash-view:not([hidden]) > .acct-error{grid-column:1 / -1}
 }
+
+/* V176_265_REVIEWS_JESSICA_CENTERED_2026_12_26 (Austin, Dec 26, 2026):
+   What Locals Are Saying — Jessica's review centered by herself under
+   the heading, then the other six three and three on desktop so the
+   seventh review is not orphaned at the bottom. All seven reviews and
+   their wording/order otherwise preserved (DOM order unchanged; the
+   featured card is lifted visually with order). Tablet: Jessica
+   centered on top, then pairs. Phone: Jessica first, then the rest
+   stacked full width. */
+.testimonials-grid .testimonial-featured{order:-1}
+@media (min-width:1024px){
+  .testimonials-grid .testimonial-featured{
+    grid-column:1 / -1;justify-self:center;
+    width:calc((100% - 2.8rem) / 3);
+  }
+}
+@media (min-width:641px) and (max-width:1023px){
+  .testimonials-grid .testimonial-featured{
+    grid-column:1 / -1;justify-self:center;
+    width:calc((100% - 1.4rem) / 2);
+  }
+}
