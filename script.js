@@ -1,3 +1,4 @@
+/* V176_263_ATR_ONE_AUTOFILL_2026_12_26: signed-in ATR One answer comes from account membership + saved device coverage; question hidden, plain line shown. Signed-out may answer, but member pricing needs account proof. */
 /* V176_256_SERVICES_FLOW_2026_12_26: category pick skips quick intake, builder opens with device carried; instant page switch, no bounce. */
 /* V176_256_POINTS_OFF_SHOP_DOORS_2026_12_26: guest shop doors hidden in styles.css for non-staff; guest #shop redirect to Services (v176.239) kept; cart points code preserved staff-side. */
 /* V176_255_BOTH_MODES_COLOR_SCHEME_2026_12_26: theme logic unchanged — saved atr-theme wins, else device setting, live-follows until manual pick; v176.255 adds the color-scheme declarations so Safari stops guessing. */
@@ -551,7 +552,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
     }
 
     /* ---------------- Repair wizard ---------------- */
-    var repairState = { device: '', brand: '', model: '', issue: '', issues: [], atrOne: '', describe: '', /* V176_32_CUSTOM_BUILD_BOX_2026_11_23 (owner, Nov 23, 2026): custom-build spec fields — free text, optional, never gating. */ buildGpu: '', buildPsu: '', buildBoard: '', buildCpu: '', buildCooling: '', buildOther: '', modelState: 'pending', priceRange: '$60 \u2013 $150', priceExact: null, /* V173_PRICING_FLOOR_2026_11_18 */
+    var repairState = { device: '', brand: '', model: '', issue: '', issues: [], atrOne: '', atrOneSource: '', savedCovered: null, savedDeviceName: '', describe: '', /* V176_32_CUSTOM_BUILD_BOX_2026_11_23 (owner, Nov 23, 2026): custom-build spec fields — free text, optional, never gating. */ buildGpu: '', buildPsu: '', buildBoard: '', buildCpu: '', buildCooling: '', buildOther: '', modelState: 'pending', priceRange: '$60 \u2013 $150', priceExact: null, /* V173_PRICING_FLOOR_2026_11_18 */
       /* SUPPORT_BOOKING_2026_11_06 (design pivot): One-on-One mode of this
          same wizard — serviceKind is one of the eight service bubbles,
          ooHours is 1 or 2 (pure $24.99/hr). */
@@ -708,9 +709,142 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       });
       rfBuildBoxSync();
     }
+    /* V176_263_ATR_ONE_AUTOFILL_2026_12_26 (Austin, Dec 26, 2026):
+       the account already knows. Signed in, the ATR One answer is
+       read from the membership on file (window.mmPlan, mirrored by
+       the account script once my_membership lands) plus, on the My
+       Devices Service path, that saved device's coverage mark.
+       The Yes/No/Not Sure question hides and one plain line stands
+       in its place. Signed out, the question stays, but a Yes there
+       is only a claim: member pricing (no tech bench fee / no trip
+       fee wording) applies only when the answer came from the
+       account. Returns null signed out, undefined while the
+       membership answer is still loading, else {member, covered}. */
+    var V263_PAID_TIERS = { single: true, family: true, business: true, business_plus: true, business_pro: true };
+    function v263AccountAtrOne() {
+      var signedIn = false;
+      try { signedIn = (typeof svcIsSignedIn === 'function' && svcIsSignedIn()) || !!(window.atrPoints && window.atrPoints.getSession && window.atrPoints.getSession()); } catch (e) {}
+      if (!signedIn) return null;
+      if (window.atrMmPlanKnown !== true) return undefined;
+      var m = window.mmPlan;
+      var member = !!(m && m.tier && V263_PAID_TIERS[m.tier]);
+      if (!member) return { member: false, covered: false };
+      return { member: true, covered: repairState.savedCovered === true };
+    }
+
+    var v263RecheckAt = 0, v263Rechecking = false;
+    function v263StoredToken() {
+      try {
+        var keys = ['sb-lyujxpuicarblpkdzuuc-auth-token', 'sb-atrg-portal-auth-token'];
+        for (var i = 0; i < keys.length; i++) {
+          var raw = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]);
+          if (raw) { var parsed = JSON.parse(raw); if (parsed && (parsed.refresh_token || parsed.access_token)) return parsed; }
+        }
+      } catch (e) {}
+      return null;
+    }
+    function v263ShowSignInPrompt() {
+      var q = document.getElementById('bk-atrone-q');
+      var wrap = document.getElementById('bk-atrone-wrap');
+      var row = wrap ? wrap.querySelector('.rf-radio-row') : null;
+      var help = document.getElementById('bk-atrone-help');
+      var line = document.getElementById('bk-atrone-account-line');
+      repairState.atrOne = ''; repairState.atrOneSource = '';
+      if (q) q.hidden = true;
+      if (row) row.hidden = true;
+      if (help) help.hidden = true;
+      if (line) { line.hidden = false; line.innerHTML = 'Your account sign-in timed out, so we cannot check your ATR One coverage yet. <a href="#account" data-page="account">Sign in again</a> and we will fill this in from your account.'; }
+      rfRenderSummary(); rfGate();
+    }
+    function v263RecheckSession() {
+      var now = Date.now();
+      if (v263Rechecking || now - v263RecheckAt < 30000) return;
+      if (!v263StoredToken()) return;
+      v263Rechecking = true; v263RecheckAt = now;
+      var client = window.atrSharedSupabaseClient;
+      function fail() { v263Rechecking = false; v263ShowSignInPrompt(); }
+      if (!client || !client.auth) { fail(); return; }
+      function membership() {
+        client.rpc('my_membership').then(function (res) {
+          v263Rechecking = false;
+          if (res && !res.error) {
+            var row = (res.data && res.data.length) ? res.data[0] : (res.data && !Array.isArray(res.data) ? res.data : null);
+            if (row && row.status === 'active' && V263_PAID_TIERS[row.tier]) {
+              var names = { single: 'Individual', family: 'Family', business: 'Business', business_plus: 'Business', business_pro: 'Business Pro' };
+              window.mmPlan = { tier: row.tier, name: names[row.tier] || 'ATR One' };
+            } else { window.mmPlan = null; }
+            window.atrMmPlanKnown = true;
+            v263ApplyAccountAtrOne();
+          } else { fail(); }
+        }).catch(fail);
+      }
+      client.auth.getSession().then(function (res) {
+        var session = res && res.data && res.data.session;
+        var fresh = session && session.expires_at && (session.expires_at * 1000 > Date.now() + 60000);
+        if (fresh) { membership(); return; }
+        if (client.auth.refreshSession) {
+          client.auth.refreshSession().then(function (r2) {
+            if (r2 && !r2.error && r2.data && r2.data.session) membership();
+            else fail();
+          }).catch(fail);
+        } else if (session) { membership(); } else { fail(); }
+      }).catch(fail);
+    }
+    function v263ApplyAccountAtrOne() {
+      var wrap = document.getElementById('bk-atrone-wrap');
+      var line = document.getElementById('bk-atrone-account-line');
+      var q = document.getElementById('bk-atrone-q');
+      var help = document.getElementById('bk-atrone-help');
+      var row = wrap ? wrap.querySelector('.rf-radio-row') : null;
+      var acct = v263AccountAtrOne();
+      if (acct === undefined) {
+        /* Membership still loading: hold the question, gate stays
+           shut on atrOne until the account answer lands. */
+        if (q) q.hidden = true;
+        if (row) row.hidden = true;
+        if (help) help.hidden = true;
+        if (line) { line.hidden = false; line.textContent = 'Checking your ATR One membership on your account\u2026'; }
+        v263RecheckSession();
+        return;
+      }
+      if (acct === null) {
+        if (v263StoredToken()) { v263ShowSignInPrompt(); v263RecheckSession(); return; }
+        if (repairState.atrOneSource === 'account') { repairState.atrOne = ''; repairState.atrOneSource = ''; }
+        if (q) q.hidden = false;
+        if (row) row.hidden = false;
+        if (help) help.hidden = false;
+        if (line) line.hidden = true;
+        var selOut = document.getElementById('sr-atr-one');
+        if (selOut) { var selWrapOut = selOut.closest ? selOut.closest('.atr-field') : null; if (selWrapOut) selWrapOut.hidden = false; }
+        document.querySelectorAll('input[name="bk-atrone"]').forEach(function (r) { r.checked = (r.value === repairState.atrOne); });
+        rfRenderSummary(); rfGate();
+        return;
+      }
+      repairState.atrOne = acct.covered ? 'Yes' : 'No';
+      repairState.atrOneSource = 'account';
+      if (q) q.hidden = true;
+      if (row) row.hidden = true;
+      if (help) help.hidden = true;
+      if (line) {
+        line.hidden = false;
+        var devName = repairState.savedDeviceName || 'This device';
+        line.textContent = acct.covered
+          ? devName + ' is covered by your ATR One plan, so there is no tech bench fee for this visit.'
+          : (acct.member
+            ? 'You are an ATR One member, but this device is not marked covered on your account, so the tech bench fee applies. You can mark it covered under My Devices in your account.'
+            : 'Your account does not have a paid ATR One plan, so this device is not covered and the tech bench fee applies.');
+      }
+      document.querySelectorAll('input[name="bk-atrone"]').forEach(function (r) { r.checked = (r.value === repairState.atrOne); });
+      var sel = document.getElementById('sr-atr-one');
+      if (sel) { sel.value = repairState.atrOne; var selWrap = sel.closest ? sel.closest('.atr-field') : null; if (selWrap) selWrap.hidden = true; }
+      rfRenderSummary(); rfGate();
+      if (typeof refreshDispatchAck === 'function') refreshDispatchAck();
+    }
+    window.atrV263ApplyAccountAtrOne = v263ApplyAccountAtrOne;
     function rfShowFlowExtras() {
       var d = document.getElementById('bk-describe-wrap'); if (d) d.hidden = false;
       var a = document.getElementById('bk-atrone-wrap'); if (a) a.hidden = false;
+      v263ApplyAccountAtrOne();
     }
     /* V144_EIN_REMOVAL_2026_11_13 (owner, Nov 13, 2026): flip a
        booking into business mode — or back to guest. The audience
@@ -850,11 +984,12 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
           bkResetConn();
           repairState.issue = '';
           repairState.issues = [];
-          repairState.atrOne = '';
+          repairState.atrOne = ''; repairState.atrOneSource = ''; repairState.savedCovered = null; repairState.savedDeviceName = '';
           repairState.modelState = 'pending';
           repairState.priceExact = null;
           rfBuildClear();
           document.querySelectorAll('input[name="bk-atrone"]').forEach(function (r) { r.checked = false; });
+          v263ApplyAccountAtrOne();
           rfRenderSummary(); rfGate();
           document.querySelectorAll('[data-device]').forEach(function (b) { b.classList.remove('selected'); });
           btn.classList.add('selected');
@@ -935,13 +1070,13 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       });
       document.querySelectorAll('input[name="bk-atrone"]').forEach(function (r) {
         r.addEventListener('change', function () {
-          if (r.checked) { repairState.atrOne = r.value; rfRenderSummary(); rfGate(); refreshDispatchAck(); }
+          if (r.checked) { repairState.atrOne = r.value; repairState.atrOneSource = 'guest'; rfRenderSummary(); rfGate(); refreshDispatchAck(); }
         });
       });
       var srAtrOneSel = document.getElementById('sr-atr-one');
       if (srAtrOneSel) {
         srAtrOneSel.addEventListener('change', function () {
-          repairState.atrOne = srAtrOneSel.value || repairState.atrOne;
+          if (repairState.atrOneSource !== 'account') { repairState.atrOne = srAtrOneSel.value || repairState.atrOne; repairState.atrOneSource = repairState.atrOne ? 'guest' : ''; } else { srAtrOneSel.value = repairState.atrOne; }
           rfRenderSummary();
           refreshDispatchAck();
         });
@@ -1763,7 +1898,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
         conn: repairState.conn || '',
         issue: repairState.issue || '',
         issues: repairState.issues.map(function (i) { return i.name; }),
-        atrOne: repairState.atrOne || '',
+        atrOne: repairState.atrOne || '', atrOneSource: repairState.atrOneSource || '',
         describe: repairState.describe || '',
         buildGpu: repairState.buildGpu || '',
         buildPsu: repairState.buildPsu || '',
@@ -1979,7 +2114,7 @@ function v176_95ResetEstimateRequest() {
     repairState.model = '';
     repairState.issue = '';
     repairState.issues = [];
-    repairState.atrOne = '';
+    repairState.atrOne = ''; repairState.atrOneSource = ''; repairState.savedCovered = null; repairState.savedDeviceName = '';
     repairState.describe = '';
     repairState.modelState = 'pending';
     repairState.priceExact = null;
@@ -2184,7 +2319,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
     var SR_DISPATCH_REPAIR_FALLBACK_HTML = 'I understand the <strong>Tech Bench Fee Is $49.99</strong> &mdash; it covers travel to me and checking my device, repair is quoted up front part plus labor before work starts, it is due at scheduling, and it is <strong>Non-Refundable</strong>. ATR One members pay no tech bench fee on covered devices. *';
     var SR_DISPATCH_REPAIR_BIZ_HTML = 'I understand the <strong>Tech Bench Fee Is $99.99</strong> &mdash; it covers travel to me and checking my device, repair is quoted up front part plus labor before work starts, it is due at scheduling, and it is <strong>Non-Refundable</strong>. ATR One members pay no tech bench fee on covered devices. *';
     function srDispatchAckHtml(virtual, mode) {
-      var member = repairState.atrOne === 'Yes';
+      var member = repairState.atrOne === 'Yes' && repairState.atrOneSource === 'account'; /* V176_263: a signed-out Yes is a claim, not proof */
       var biz = repairState.business;
       if (virtual) return biz ? SR_DISPATCH_VIRTUAL_BIZ_HTML : SR_DISPATCH_VIRTUAL_HTML;
       if (mode === 'oneonone') return member ? (biz ? SR_DISPATCH_OO_MEMBER_BIZ_HTML : SR_DISPATCH_OO_MEMBER_HTML) : (biz ? SR_DISPATCH_OO_BIZ_HTML : SR_DISPATCH_OO_HTML);
@@ -2204,7 +2339,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       }
       var note = document.getElementById('rf-summary-note');
       if (note && repairState.mode === 'oneonone') {
-        note.textContent = repairState.atrOne === 'Yes'
+        note.textContent = (repairState.atrOne === 'Yes' && repairState.atrOneSource === 'account')
           ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no trip fee.'
           : 'In-person one-on-one: first hour $' + (ooHourRate() + ooVisitFee()).toFixed(2) + ' all in ($' + ooHourRate() + ' teaching + $' + ooVisitFee() + ' trip fee), extra hours $' + ooHourRate() + '. Virtual is $' + ooHourRate() + ' an hour, no trip fee. Paid ATR One members pay no trip fee on covered devices.';
       }
@@ -2237,7 +2372,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       if (pl) pl.textContent = on ? 'Summary' : 'Estimate';
       var note = document.getElementById('rf-summary-note');
       if (note) note.textContent = on
-        ? (repairState.atrOne === 'Yes'
+        ? ((repairState.atrOne === 'Yes' && repairState.atrOneSource === 'account')
           ? 'One-on-one help is $' + ooHourRate() + ' an hour. Your device is covered by ATR One, so there is no trip fee.'
           : 'In-person one-on-one: first hour $' + (ooHourRate() + ooVisitFee()).toFixed(2) + ' all in ($' + ooHourRate() + ' teaching + $' + ooVisitFee() + ' trip fee), extra hours $' + ooHourRate() + '. Virtual is $' + ooHourRate() + ' an hour, no trip fee. Paid ATR One members pay no trip fee on covered devices.')
         : 'Estimates are always free. Your exact price is confirmed once we have checked your device.';
@@ -2429,6 +2564,14 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
         if (!devBtn) return;
         v256OpenBuilder();
         devBtn.click();
+        /* V176_263: My Devices Service carries that device's coverage
+           mark; set it after the tile click reset, then let the
+           account answer paint. Search/generic entries carry none. */
+        if (sel.savedDevice) {
+          repairState.savedCovered = (sel.savedCovered === true) ? true : (sel.savedCovered === false ? false : null);
+          repairState.savedDeviceName = sel.savedDeviceName || '';
+          v263ApplyAccountAtrOne();
+        }
         var brandSel = document.getElementById('bk-brand-select');
         if (brandSel && sel.brand) {
           /* V176_261_MY_DEVICES_SERVICE_2026_12_26: saved-device make
