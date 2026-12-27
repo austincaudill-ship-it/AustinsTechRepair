@@ -4547,8 +4547,8 @@ body::before{inset:-10% 0;will-change:transform;
 .thumb-glance[hidden]{display:none!important}
 .thumb-glance-name{font-weight:900;font-size:1.05rem;margin:0 0 .25rem}
 .thumb-glance-plan{margin:0;color:rgba(11,59,71,.82);font-size:.92rem}
-.thumb-glance-points{margin:.35rem 0 0;font-weight:800;color:#0e7490}
-.thumb-glance-points:empty{display:none}
+.thumb-glance-since{margin:.35rem 0 0;font-weight:800;color:#0e7490}
+.thumb-glance-since:empty{display:none}
 .thumb-glance-open{margin-top:.8rem;min-height:48px;width:100%;border:0;border-radius:999px;background:linear-gradient(135deg,#0e7490,#14b8a6);color:#fff;font:inherit;font-weight:900;cursor:pointer}
 @media (min-width:921px){.thumb-glance{display:none!important}}
 
@@ -5157,8 +5157,6 @@ body:not(.atr-staff-store) #cart-bag-btn,
 body:not(.atr-staff-store) #cart-drawer,
 body:not(.atr-staff-store) [data-acct-menu="cart"],
 body:not(.atr-staff-store) #acct-view-cart,
-body:not(.atr-staff-store) #acct-glance-points,
-body:not(.atr-staff-store) #thumb-glance-points,
 body:not(.atr-staff-store) .plan-points{display:none!important}
 
 /* V176_256_SERVICES_FLOW_2026_12_26: the category page Request An
@@ -5239,3 +5237,29 @@ body:not(.atr-staff-store) .plan-points{display:none!important}
     width:calc((100% - 1.4rem) / 2);
   }
 }
+
+/* V176_266_ACCOUNT_QUICK_GLANCE_QR_OWNER_2026_12_26 (Austin, Dec 26, 2026):
+   phone thumb glance carries member since under the member type, above
+   the QR — the points line is gone, the code stays. */
+/* V176_266: Get An Estimate in Account is the desktop right space only.
+   Below the desktop breakpoint the slot never shows and the builder is
+   never relocated out of its repair page home. */
+@media (max-width:1023px){
+  #acct-estimate-slot{display:none!important}
+  #ghub-estimate-slot{margin-top:1rem;text-align:left}
+  #ghub-estimate-home .repair-card{max-width:none}
+}
+@media (min-width:1024px){
+  #ghub-estimate-slot{display:none!important}
+  #acct-dash-view:not([hidden]) > #acct-active-service{grid-column:2;min-width:0}
+}
+.v266-active-service{margin:0 0 1rem;text-align:left}
+.v266-active-service[hidden]{display:none!important}
+.v266-active-card{border:2px solid var(--brand,#e8720c)}
+.v266-active-btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+/* V176_266 coverage question (live v264 defect): .field-label{display:block}
+   and .rf-radio-row{display:flex} override the UA [hidden] rule, so
+   hidden=true alone left Yes/No/Not Sure on screen, pre-selected, for a
+   signed-in covered device. Explicit [hidden] display:none wins; the
+   plain covered line is the only thing shown signed in. */
+#bk-atrone-q[hidden],#bk-atrone-wrap .rf-radio-row[hidden],#bk-atrone-help[hidden],#bk-atrone-account-line[hidden]{display:none!important}

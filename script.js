@@ -1,5 +1,6 @@
 /* V176_263_ATR_ONE_AUTOFILL_2026_12_26: signed-in ATR One answer comes from account membership + saved device coverage; question hidden, plain line shown. Signed-out may answer, but member pricing needs account proof. */
 /* V176_256_SERVICES_FLOW_2026_12_26: category pick skips quick intake, builder opens with device carried; instant page switch, no bounce. */
+/* V176_266_ACCOUNT_QUICK_GLANCE_QR_OWNER_2026_12_26 (Austin, Dec 26, 2026): thumb glance mirrors member type/status/since + QR, no points; tapping the thumb QR opens the member code popup. */
 /* V176_256_POINTS_OFF_SHOP_DOORS_2026_12_26: guest shop doors hidden in styles.css for non-staff; guest #shop redirect to Services (v176.239) kept; cart points code preserved staff-side. */
 /* V176_255_BOTH_MODES_COLOR_SCHEME_2026_12_26: theme logic unchanged — saved atr-theme wins, else device setting, live-follows until manual pick; v176.255 adds the color-scheme declarations so Safari stops guessing. */
 /* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 */ /* V176_253_PRICE_CALCULATOR_2026_12_26 */ /* V176_252_VIRTUAL_CASH_DRAWER_2026_12_26 */ /* V176_251_TECH_BENCH_FEE_MERGE_2026_12_26 */ /* V176_250_ACCESSORIES_SCOPE_2026_12_26 */ /* V176_249_DELETE_SERVICE_MESSAGES_VISIBLE_2026_12_26 */ /* V176_248_SIGNING_TIMEOUT_2026_12_26 */
@@ -221,6 +222,19 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
         return !!(c && c.userId === s.user.id && c.expiresAt === (Number(s.expires_at) || 0));
       } catch (e) { return false; }
     }
+    function svcHasStoredSession() {
+      try {
+        var keys = ['sb-atrg-portal-auth-token', 'sb-lyujxpuicarblpkdzuuc-auth-token'];
+        for (var i = 0; i < keys.length; i++) {
+          var raw = null;
+          try { raw = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]); } catch (e) {}
+          if (!raw) continue;
+          var s = JSON.parse(raw);
+          if (s && s.user && s.user.id) return true;
+        }
+      } catch (e) {}
+      return false;
+    }
     function svcIsSignedIn() {
       try {
         if (window.atrPoints && window.atrPoints.getSession && window.atrPoints.getSession()) return true;
@@ -301,7 +315,8 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       try {
         if (svcIsAssociateAccount()) return svcStaffView() || 'guest'; try { sessionStorage.removeItem('atr-svc-staff-view'); } catch (e148) {} /* V176_148 stale staff preview never follows a guest */ /* V176_128: staff default guest, switch to business on purpose */
         if (svcVerifiedBusiness()) return 'business'; /* V176_128: verified EIN business only */
-        return 'guest'; /* V176_128: public/guest/business-without-EIN never see business pricing */
+        if (svcIsSignedIn() || svcHasStoredSession()) return 'guest'; /* signed-in account decides; unverified business stays guest face (V176_148) */
+        return svcRememberedAudience(); /* V176_266 (Austin, Dec 26, 2026): first-visit pick decides the face and persists; no pick = null = ask, never default the wrong hub */
       } catch (e) { return null; }
     }
     function svcSyncCurrentServicesPage() {
@@ -312,7 +327,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       var cur = document.querySelector('.page.active');
       if (!cur || (cur.id !== 'whatwedo' && cur.id !== 'b2b' && cur.id !== 'atr-one-business')) return;
       var aud = svcEffectiveAudience();
-      if (!aud) return;
+      if (!aud) { svcShowChooser(); return; } /* V176_266: no pick yet — ask on the Services landing */
       if (cur.id === 'atr-one-business') { /* V176_128: business membership pricing gated the same way */
         if (aud === 'business') return;
         if (window.location.hash !== '#atr-one') { window.location.hash = '#atr-one'; }
@@ -372,12 +387,31 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       svcShowChooser();
     }
     window.atrServicesRoute = svcRouteServices;
-    if (svcChooserGuestEl) svcChooserGuestEl.addEventListener('click', function () { svcRememberAudience('guest'); svcHideChooser(); svcGoServices('whatwedo'); }); /* V173_SIGNED_IN_AUDIENCE_2026_11_18: the pick is remembered, so the chooser asks once. */
-    if (svcChooserBusinessEl) svcChooserBusinessEl.addEventListener('click', function () { svcRememberAudience('business'); svcHideChooser(); svcGoServices('b2b'); }); /* V173_SIGNED_IN_AUDIENCE_2026_11_18 */
+    var svcPendingSelection = null; /* V176_266: what the visitor was headed to when asked */
+    function svcPickAudience(aud) {
+      svcRememberAudience(aud); svcHideChooser();
+      var next = svcPendingSelection; svcPendingSelection = null;
+      if (next) { try { next(aud); } catch (e) {} return; }
+      svcGoServices(aud === 'business' ? 'b2b' : 'whatwedo');
+    }
+    function svcDismissChooser() {
+      /* V176_266 (Austin, Dec 26, 2026): dismissing stores NO pick and
+         defaults NO hub — the next job/hub/estimate attempt asks again. */
+      svcPendingSelection = null; svcHideChooser();
+    }
+    window.atrRequireAudienceSelection = function (next) {
+      if (svcEffectiveAudience()) return true;
+      svcPendingSelection = (typeof next === 'function') ? next : null;
+      svcShowChooser();
+      return false;
+    };
+    window.atrAudienceSelectionKnown = function () { return !!svcEffectiveAudience(); };
+    if (svcChooserGuestEl) svcChooserGuestEl.addEventListener('click', function () { svcPickAudience('guest'); });
+    if (svcChooserBusinessEl) svcChooserBusinessEl.addEventListener('click', function () { svcPickAudience('business'); });
     /* V176_60_ORGANIZATION_CHOOSER_2026_11_27 (Austin, Nov 27, 2026, voice call): one popup, three buttons. Organization routes to the same Business Services / estimate destination as Business and is remembered as 'business'. No 'organization' audience value exists in the existing mechanism (svcRememberedAudience accepts only 'guest'/'business'; the session flag and all fee/price logic are binary), so no organization marker is stored and no organization pricing, fees, or fields are invented. Treating an organization as its own audience downstream is an owed decision for Austin. */
-    if (svcChooserOrganizationEl) svcChooserOrganizationEl.addEventListener('click', function () { svcRememberAudience('business'); svcHideChooser(); svcGoServices('b2b'); });
-    if (svcChooserCloseEl) svcChooserCloseEl.addEventListener('click', svcHideChooser);
-    if (svcChooserEl) svcChooserEl.addEventListener('click', function (e) { if (e.target === svcChooserEl) svcHideChooser(); });
+    if (svcChooserOrganizationEl) svcChooserOrganizationEl.addEventListener('click', function () { svcPickAudience('business'); });
+    if (svcChooserCloseEl) svcChooserCloseEl.addEventListener('click', svcDismissChooser);
+    if (svcChooserEl) svcChooserEl.addEventListener('click', function (e) { if (e.target === svcChooserEl) svcDismissChooser(); });
     document.addEventListener('click', function (e) {
       /* V173_SIGNED_IN_AUDIENCE_2026_11_18: the "Switch to ..." link on a Services page flips the remembered
          pick and routes to the other side. Signed-in taps are ignored — the link is
@@ -403,8 +437,19 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       svcGoServices(aud === 'business' ? 'b2b' : 'whatwedo');
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && svcChooserEl && svcChooserEl.style.display === 'flex') svcHideChooser();
+      if (e.key === 'Escape' && svcChooserEl && svcChooserEl.style.display === 'flex') svcDismissChooser();
     });
+    document.addEventListener('submit', function (e) {
+      /* V176_266: a dismissed selection is asked again before a job or
+         estimate submit sends — form contents stay put, nothing defaults. */
+      var f = e.target;
+      if (!f || !f.closest) return;
+      if (!f.closest('#v230-detailed, [data-form-wrap="checkin"], [data-form-wrap="service-request"]')) return;
+      if (svcEffectiveAudience()) return;
+      e.preventDefault(); e.stopPropagation();
+      svcPendingSelection = null;
+      svcShowChooser();
+    }, true);
 
     /* ---------------- Call / Text chooser ---------------- */
     /* V176_98_CALL_CHOOSER_CENTER_DARKDOCS_2026_12_04 (Austin, Dec 3, 2026, voice call): every tel: / sms: link did literally nothing on desktop - no handler, no prompt. Tapping a Call/Text entry point ([data-atr-call]) now opens this one shared chooser: Call (tel:), Text (sms:), Copy number. No WhatsApp, no Google Chat - WhatsApp is personal-only and whether the business number is on it is unverified. Device-neutral on purpose: the Call/Text options are plain scheme anchors, so on a phone they open the dialer / messaging app exactly as a direct link would, and Copy always works. Body-copy phone links (legal pages, FAQs) are NOT wired - only the entry points carry [data-atr-call]. */
@@ -2543,24 +2588,44 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
          the signed-in account page is showing and back to its repair
          page home on leaving — no duplicate ids, every listener and
          the account/ATR One autofill ride along. */
-      var v264BuilderHome = null, v264BuilderNext = null;
+      var v264BuilderHome = null, v264BuilderNext = null, v266BuilderWasHidden = true;
+      function v266EstimateDesktop() {
+        return !window.matchMedia || window.matchMedia('(min-width:1024px)').matches;
+      }
       function v264SyncEstimate(pageId) {
+        /* V176_266 (Austin, Dec 26, 2026): desktop Account right space,
+           phones in the Guest/Business Hub My Services pane, repair
+           page home everywhere else. One builder node, handed back
+           exactly as it left. */
         var builder = document.getElementById('v230-detailed');
-        var home = document.getElementById('acct-estimate-home');
+        var acctHome = document.getElementById('acct-estimate-home');
+        var hubHome = document.getElementById('ghub-estimate-home');
         var dash = document.getElementById('acct-dash-view');
         var acct = document.getElementById('account');
-        if (!builder || !home) return;
-        var wantEmbed = (pageId ? pageId === 'account' : !!(acct && acct.classList.contains('active'))) && dash && !dash.hidden;
-        if (wantEmbed) {
-          if (builder.parentNode !== home) {
-            v264BuilderHome = builder.parentNode; v264BuilderNext = builder.nextSibling;
-            home.appendChild(builder);
+        var hub = document.getElementById('guest-hub');
+        if (!builder) return;
+        var desktop = v266EstimateDesktop();
+        var target = null;
+        if (desktop && acctHome && (pageId ? pageId === 'account' : !!(acct && acct.classList.contains('active'))) && dash && !dash.hidden) target = acctHome;
+        else if (!desktop && hubHome && hub && !hub.hidden) target = hubHome;
+        if (target) {
+          if (builder.parentNode !== target) {
+            if (builder.parentNode !== acctHome && builder.parentNode !== hubHome) {
+              v264BuilderHome = builder.parentNode; v264BuilderNext = builder.nextSibling;
+              v266BuilderWasHidden = builder.hidden;
+            }
+            target.appendChild(builder);
           }
           builder.hidden = false;
+          /* V176_266: estimate pricing follows the correct hub face —
+             Guest Hub guest fees, Business Hub business fees, staff
+             preview whichever face they opened. */
+          try { if (typeof rfSetBusiness === 'function' && window.atrHubIsBusiness) rfSetBusiness(!!window.atrHubIsBusiness()); } catch (e266b) {}
           v263ApplyAccountAtrOne();
-        } else if (builder.parentNode === home && v264BuilderHome) {
+        } else if ((builder.parentNode === acctHome || builder.parentNode === hubHome) && v264BuilderHome) {
           if (v264BuilderNext && v264BuilderNext.parentNode === v264BuilderHome) v264BuilderHome.insertBefore(builder, v264BuilderNext);
           else v264BuilderHome.appendChild(builder);
+          builder.hidden = v266BuilderWasHidden;
         }
       }
       window.atrAcctEstimateSync = v264SyncEstimate;
@@ -2574,6 +2639,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
         if (devBtn) { if (devBtn.getAttribute('aria-expanded') !== 'true') devBtn.click(); devBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       });
       v264SyncEstimate();
+      window.addEventListener('resize', function () { v264SyncEstimate(); }); /* V176_266: crossing 1024px embeds or hands the builder home */
       document.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('[data-page="repair"]') : null;
         if (!t) return;
@@ -2592,6 +2658,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
         if (!t) return;
         var device = t.getAttribute('data-wizard-device') || '';
         try { sessionStorage.setItem('atr-wizard-device', device); } catch (err) {}
+        if (window.atrRequireAudienceSelection && !window.atrRequireAudienceSelection(function () { rfPresetDevice(device); })) return; /* V176_266 */
         rfPresetDevice(device);
       });
       /* SERVICES_TWO_PAGES_2026_11_12 (owner, Nov 12, 2026): the
@@ -9242,13 +9309,13 @@ document.addEventListener('click', function (e) {
         if (window.atrGhubGate) { try { window.atrGhubGate(); } catch (err2) {} }
         var n = document.getElementById('acct-glance-name');
         var pl = document.getElementById('acct-glance-plan');
-        var pts = document.getElementById('acct-glance-points');
+        var snc = document.getElementById('acct-glance-since');
         var tn = document.getElementById('thumb-glance-name');
         var tp = document.getElementById('thumb-glance-plan');
-        var tpts = document.getElementById('thumb-glance-points');
+        var tsnc = document.getElementById('thumb-glance-since');
         if (tn && n) tn.textContent = n.textContent;
         if (tp && pl) tp.textContent = pl.textContent;
-        if (tpts && pts) tpts.textContent = pts.textContent;
+        if (tsnc && snc) tsnc.textContent = snc.textContent;
         /* V176_129_GLANCE_QR_2026_12_13: mirror the ATR One QR code
            (Business Pro card) into the thumb glance pop-up */
         var qrSrc = document.getElementById('acct-glance-qr');
@@ -9259,6 +9326,12 @@ document.addEventListener('click', function (e) {
         return;
       }
       openFullAccount();
+    });
+    var thumbQr = document.getElementById('thumb-glance-qr');
+    if (thumbQr) thumbQr.addEventListener('click', function () {
+      if (glance) glance.hidden = true;
+      var src = document.getElementById('acct-glance-qr');
+      if (src) src.click(); /* same member code popup as the card/glance QR */
     });
     var glanceOpen = document.getElementById('thumb-glance-open');
     guardTapFocus(glanceOpen); /* V176_134: same Safari focus-scroll guard on Open my account */
