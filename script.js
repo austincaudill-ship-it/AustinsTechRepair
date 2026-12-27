@@ -1,3 +1,4 @@
+/* V176_270_QUICK_GLANCE_OPEN_ACCOUNT_2026_12_26 (Austin, Dec 26, 2026): Quick Glance Open My Account and the name in the glance open Account for real. Root causes: the glance name was a plain <p> with no handler; desktop Open only set location.hash, a no-op when already #account (no hashchange, page never re-shown/scrolled); thumb Open clicked the header account button, whose toggle-leave sent an already-on-Account tap back Home. Fix: window.atrOpenAccountNow always opens (re-runs router when hash already #account), name rows are buttons wired to it, header account button no longer toggle-leaves. */
 /* V176_263_ATR_ONE_AUTOFILL_2026_12_26: signed-in ATR One answer comes from account membership + saved device coverage; question hidden, plain line shown. Signed-out may answer, but member pricing needs account proof. */
 /* V176_256_SERVICES_FLOW_2026_12_26: category pick skips quick intake, builder opens with device carried; instant page switch, no bounce. */
 /* V176_266_ACCOUNT_QUICK_GLANCE_QR_OWNER_2026_12_26 (Austin, Dec 26, 2026): thumb glance mirrors member type/status/since + QR, no points; tapping the thumb QR opens the member code popup. */
@@ -103,6 +104,22 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
        pages adapt by a body class (body.aud-business); both faces
        sit in the HTML and CSS shows one. Runs on every page
        switch and on load, and right after any audience tap. */
+    /* V176_270: one always-open Account path for the header button,
+       both Quick Glance Open rows, and both glance name rows. Never
+       toggle-leaves. When the hash is already #account, setting it
+       again fires no hashchange, so re-run the router directly —
+       that re-shows the page and lands at its top. */
+    window.atrOpenAccountNow = function () {
+      window.__atrAcctEnterAt = Date.now();
+      var g1 = document.getElementById('acct-glance'); if (g1) g1.hidden = true;
+      var g2 = document.getElementById('thumb-glance'); if (g2) g2.hidden = true;
+      var tgl = document.getElementById('acct-glance-toggle');
+      if (tgl) tgl.setAttribute('aria-expanded', 'false');
+      if (window.atrStaffRecheck) { try { window.atrStaffRecheck(); } catch (e) {} }
+      if (window.atrGhubGate) { try { window.atrGhubGate(); } catch (e2) {} }
+      if (window.location.hash !== '#account') { window.location.hash = '#account'; }
+      else { switchPage('account'); }
+    };
     function atrApplyAudience() {
       var business = false;
       try { business = sessionStorage.getItem('atr-business') === '1'; } catch (e) {}
@@ -4643,12 +4660,14 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       return true;
     };
     function goAccount() {
-      if (window.atrAccountToggleLeave()) return; // already on the account page: this tap leaves it
+      /* V176_270 (Austin, Dec 26, 2026): pushing his name / the
+         account button opens Account, every time — no toggle-leave. */
       window.__atrAcctEnterAt = Date.now();
       var s = getSession();
       if (s) { showDashboard(s); }
       else { showAuth(); }
-      if (window.location.hash !== '#account') { window.location.hash = '#account'; }
+      if (window.atrOpenAccountNow) { window.atrOpenAccountNow(); }
+      else if (window.location.hash !== '#account') { window.location.hash = '#account'; }
     }
     function closeModal() {
       showError(loginError, '');
@@ -9289,10 +9308,12 @@ document.addEventListener('click', function (e) {
     }
     guardTapFocus(acct);
     function openFullAccount() {
+      /* V176_270: open directly — clicking the header button ran its
+         toggle-leave and could bounce an on-Account tap back Home. */
       if (glance) glance.hidden = true;
-      var btn = document.getElementById('account-open-btn');
-      if (btn) btn.click();
+      if (window.atrOpenAccountNow) window.atrOpenAccountNow();
       else if (window.location.hash !== '#account') window.location.hash = '#account';
+      else window.dispatchEvent(new Event('hashchange'));
       /* V176_134: account view opens at its top — instant, and once
          more after the hashchange/router settle, so no smooth-scroll
          race can strand the guest at the footer. */
@@ -9336,6 +9357,10 @@ document.addEventListener('click', function (e) {
     var glanceOpen = document.getElementById('thumb-glance-open');
     guardTapFocus(glanceOpen); /* V176_134: same Safari focus-scroll guard on Open my account */
     if (glanceOpen) glanceOpen.addEventListener('click', openFullAccount);
+    /* V176_270: the name in the thumb glance opens Account too. */
+    var thumbName = document.getElementById('thumb-glance-name');
+    guardTapFocus(thumbName);
+    if (thumbName) thumbName.addEventListener('click', openFullAccount);
     document.addEventListener('click', function (e) {
       if (glance && !glance.hidden && !glance.contains(e.target) && e.target !== acct && !(acct && acct.contains(e.target))) glance.hidden = true;
     });
