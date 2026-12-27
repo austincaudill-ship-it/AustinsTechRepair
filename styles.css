@@ -5168,26 +5168,52 @@ body:not(.atr-staff-store) .plan-points{display:none!important}
   .cat-page a.btn-primary{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 }
 
-/* V176_262_CENTER_ACCOUNT_BUTTONS_2026_12_26 (Austin, Dec 26, 2026):
-   Center Account buttons. After points/bag/orders/gift cards removal
-   staff have four tiles and guests may have one, so the old fixed
-   3/5-column desktop grid left an empty slot and pushed tiles left.
-   Tiles now form an even centered row at any visible count; mobile
-   rows center icon, label, and chevron as one group. */
-.acct-quickview-label{text-align:center}
-.acct-menu{align-items:center}
+/* V176_264_ACCOUNT_ESTIMATE_EMBED_2026_12_26 (Austin, Dec 26, 2026):
+   final Account layout. Left stacked area kept: ACCOUNT label on top,
+   ATR One card above Guest Hub Preview, Guest/Business/Associate/My
+   Devices, Sign Out under My Devices, text centered in buttons.
+   Right big space is the whole Get Estimate flow embedded. Phones:
+   label, card, menu, Sign Out, then estimate full width. No graphic. */
 .acct-menu .acct-menu-item{justify-content:center;text-align:center}
 .acct-menu .acct-menu-item .acct-menu-chev{margin-left:0}
 .acct-menu > [id^="acct-view-"]{align-self:stretch;width:100%}
+#acct-estimate-slot{margin-top:1.25rem;text-align:left}
+.acct-estimate-head h3{margin:0 0 .3rem}
+.acct-estimate-head p{margin:0 0 .6rem;color:var(--muted)}
+#acct-estimate-home .repair-card{max-width:none}
+#acct-estimate-home .rf-summary-list li{flex-wrap:wrap}
+#acct-estimate-home .rf-summary-list li span{flex-basis:86px}
 @media (min-width:1024px){
-  .acct-menu,.acct-menu:has(#emp-dash-link:not([hidden])){
-    display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
+  #acct-dash-view:not([hidden]){
+    display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);
+    gap:0.75rem 1.5rem;align-items:start;
   }
-  .acct-menu > .acct-menu-item{
-    flex:1 1 0;max-width:calc((100% - 2.25rem)/4);min-width:180px;
+  #acct-dash-view:not([hidden]) > h3{grid-column:1 / -1;flex:none}
+  #acct-dash-view:not([hidden]) > #authx-passkey-ask{grid-column:1 / -1}
+  #acct-dash-view:not([hidden]) > .acct-left-col{
+    grid-column:1;display:flex;flex-direction:column;gap:0.75rem;min-width:0;
   }
-  .acct-menu > [id^="acct-view-"]{flex:1 1 100%;max-width:none}
-  .acct-menu #authx-logout{
-    flex:1 1 100%;max-width:none;justify-content:center;text-align:center;
+  .acct-left-col > .acct-quickview-label{margin:0}
+  .acct-left-col > .acct-cardbox{margin:0}
+  .acct-left-col > .acct-menu{display:flex;flex-direction:column;gap:0.75rem;margin:0}
+  .acct-left-col .acct-menu > .acct-menu-item{width:auto;max-width:none;min-width:0;min-height:76px}
+  .acct-left-col .acct-menu #authx-logout{
+    width:auto;min-height:56px;flex-direction:row;justify-content:center;
+    align-items:center;text-align:center;padding:0.75rem 1rem;gap:0.55rem;
+    border:1px solid var(--line);border-radius:var(--radius-md);
+    background:var(--bg);margin-top:0;
   }
+  .acct-left-col .acct-menu #authx-logout i{width:1.2rem;font-size:1.05rem}
+  .acct-left-col .acct-menu > [id^="acct-view-"]{width:auto}
+  #acct-dash-view:not([hidden]) > #acct-estimate-slot{
+    grid-column:2;margin-top:0;min-width:0;
+  }
+  #acct-estimate-home .repair-card{
+    display:grid;grid-template-columns:minmax(0,1fr) 260px;
+    column-gap:1.25rem;align-items:start;
+  }
+  #acct-estimate-home .repair-progress{grid-column:1 / -1;grid-row:1}
+  #acct-estimate-home .rf-summary{grid-column:2;grid-row:2;position:sticky;top:1rem;margin-bottom:0}
+  #acct-estimate-home .repair-step{grid-column:1;grid-row:2;min-width:0}
+  #acct-dash-view:not([hidden]) > .acct-error{grid-column:1 / -1}
 }

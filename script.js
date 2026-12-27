@@ -87,6 +87,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
       });
       window.scrollTo({ top: 0, behavior: 'instant' }); /* V176_256_SERVICES_FLOW_2026_12_26: every page lands at its top instantly (was smooth except account; smooth from a deep Services scroll bounced through the old page and looked like home). */
       atrApplyAudience();
+      if (window.atrAcctEstimateSync) { try { window.atrAcctEstimateSync(cleanId); } catch (e264) {} } /* V176_264: estimate builder embeds on account, restores elsewhere */
       svcRefreshServicesAudience(); /* V173_SIGNED_IN_AUDIENCE_2026_11_18: a Services page landing never shows the chooser — it routes to the signed-in / remembered audience, on any visit. */
     }
 
@@ -552,7 +553,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
     }
 
     /* ---------------- Repair wizard ---------------- */
-    var repairState = { device: '', brand: '', model: '', issue: '', issues: [], atrOne: '', atrOneSource: '', savedCovered: null, savedDeviceName: '', describe: '', /* V176_32_CUSTOM_BUILD_BOX_2026_11_23 (owner, Nov 23, 2026): custom-build spec fields — free text, optional, never gating. */ buildGpu: '', buildPsu: '', buildBoard: '', buildCpu: '', buildCooling: '', buildOther: '', modelState: 'pending', priceRange: '$60 \u2013 $150', priceExact: null, /* V173_PRICING_FLOOR_2026_11_18 */
+    var repairState = { device: '', brand: '', model: '', issue: '', issues: [], atrOne: '', atrOneSource: '', savedCovered: null, savedDeviceName: '', savedDeviceAccount: false, describe: '', /* V176_32_CUSTOM_BUILD_BOX_2026_11_23 (owner, Nov 23, 2026): custom-build spec fields — free text, optional, never gating. */ buildGpu: '', buildPsu: '', buildBoard: '', buildCpu: '', buildCooling: '', buildOther: '', modelState: 'pending', priceRange: '$60 \u2013 $150', priceExact: null, /* V173_PRICING_FLOOR_2026_11_18 */
       /* SUPPORT_BOOKING_2026_11_06 (design pivot): One-on-One mode of this
          same wizard — serviceKind is one of the eight service bubbles,
          ooHours is 1 or 2 (pure $24.99/hr). */
@@ -723,7 +724,10 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
     var V263_PAID_TIERS = { single: true, family: true, business: true, business_plus: true, business_pro: true };
     function v263AccountAtrOne() {
       var signedIn = false;
-      try { signedIn = (typeof svcIsSignedIn === 'function' && svcIsSignedIn()) || !!(window.atrPoints && window.atrPoints.getSession && window.atrPoints.getSession()); } catch (e) {}
+      /* V176_264: svcIsSignedIn only knew Hello greetings — Austin's
+         owner/associate greeting read signed out, and the saved-device
+         path (only reachable signed in) was not counted as proof. */
+      try { signedIn = repairState.savedDeviceAccount === true || !!v263StoredToken() || (typeof svcIsSignedIn === 'function' && svcIsSignedIn()) || !!(window.atrPoints && window.atrPoints.getSession && window.atrPoints.getSession()); } catch (e) {}
       if (!signedIn) return null;
       if (window.atrMmPlanKnown !== true) return undefined;
       var m = window.mmPlan;
@@ -734,14 +738,24 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
 
     var v263RecheckAt = 0, v263Rechecking = false;
     function v263StoredToken() {
+      /* V176_264: scan every sb-*-auth-token in both stores and accept
+         the nested currentSession shape older supabase-js wrote. */
       try {
-        var keys = ['sb-lyujxpuicarblpkdzuuc-auth-token', 'sb-atrg-portal-auth-token'];
-        for (var i = 0; i < keys.length; i++) {
-          var raw = localStorage.getItem(keys[i]) || sessionStorage.getItem(keys[i]);
-          if (raw) { var parsed = JSON.parse(raw); if (parsed && (parsed.refresh_token || parsed.access_token)) return parsed; }
+        var stores = [localStorage, sessionStorage];
+        for (var s = 0; s < stores.length; s++) {
+          for (var i = 0; i < stores[s].length; i++) {
+            var k = stores[s].key(i);
+            if (!k || k.indexOf('sb-') !== 0 || k.indexOf('-auth-token') < 0) continue;
+            var parsed = JSON.parse(stores[s].getItem(k) || 'null');
+            var sess = parsed && (parsed.currentSession || parsed);
+            if (sess && (sess.refresh_token || sess.access_token)) return sess;
+          }
         }
       } catch (e) {}
       return null;
+    }
+    function v263WithTimeout(promise, ms) {
+      return Promise.race([promise, new Promise(function (_, reject) { setTimeout(function () { reject(new Error('v263 timeout')); }, ms || 8000); })]);
     }
     function v263ShowSignInPrompt() {
       var q = document.getElementById('bk-atrone-q');
@@ -759,13 +773,12 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
     function v263RecheckSession() {
       var now = Date.now();
       if (v263Rechecking || now - v263RecheckAt < 30000) return;
-      if (!v263StoredToken()) return;
       v263Rechecking = true; v263RecheckAt = now;
       var client = window.atrSharedSupabaseClient;
-      function fail() { v263Rechecking = false; v263ShowSignInPrompt(); }
+      function fail() { v263Rechecking = false; v263RecheckAt = 0; v263ShowSignInPrompt(); } /* V176_264: failed recheck may retry on next paint, question stays hidden */
       if (!client || !client.auth) { fail(); return; }
       function membership() {
-        client.rpc('my_membership').then(function (res) {
+        v263WithTimeout(client.rpc('my_membership'), 8000).then(function (res) {
           v263Rechecking = false;
           if (res && !res.error) {
             var row = (res.data && res.data.length) ? res.data[0] : (res.data && !Array.isArray(res.data) ? res.data : null);
@@ -778,12 +791,12 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
           } else { fail(); }
         }).catch(fail);
       }
-      client.auth.getSession().then(function (res) {
+      v263WithTimeout(client.auth.getSession(), 8000).then(function (res) {
         var session = res && res.data && res.data.session;
         var fresh = session && session.expires_at && (session.expires_at * 1000 > Date.now() + 60000);
         if (fresh) { membership(); return; }
         if (client.auth.refreshSession) {
-          client.auth.refreshSession().then(function (r2) {
+          v263WithTimeout(client.auth.refreshSession(), 8000).then(function (r2) {
             if (r2 && !r2.error && r2.data && r2.data.session) membership();
             else fail();
           }).catch(fail);
@@ -984,7 +997,7 @@ window.ATR_V176_246_BROKE_GIFT_HERO_2026_12_26 = true;
           bkResetConn();
           repairState.issue = '';
           repairState.issues = [];
-          repairState.atrOne = ''; repairState.atrOneSource = ''; repairState.savedCovered = null; repairState.savedDeviceName = '';
+          repairState.atrOne = ''; repairState.atrOneSource = ''; repairState.savedCovered = null; repairState.savedDeviceName = ''; repairState.savedDeviceAccount = false;
           repairState.modelState = 'pending';
           repairState.priceExact = null;
           rfBuildClear();
@@ -2114,7 +2127,7 @@ function v176_95ResetEstimateRequest() {
     repairState.model = '';
     repairState.issue = '';
     repairState.issues = [];
-    repairState.atrOne = ''; repairState.atrOneSource = ''; repairState.savedCovered = null; repairState.savedDeviceName = '';
+    repairState.atrOne = ''; repairState.atrOneSource = ''; repairState.savedCovered = null; repairState.savedDeviceName = ''; repairState.savedDeviceAccount = false;
     repairState.describe = '';
     repairState.modelState = 'pending';
     repairState.priceExact = null;
@@ -2524,6 +2537,43 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
       }
       window.atrOpenEstimateBuilder = v256OpenBuilder;
       window.atrRestoreQuickIntake = v256RestoreQuickIntake;
+      /* V176_264_ACCOUNT_ESTIMATE_EMBED_2026_12_26 (Austin, Dec 26,
+         2026): whole Get Estimate flow in the account right space.
+         The one real builder node moves into the account slot while
+         the signed-in account page is showing and back to its repair
+         page home on leaving — no duplicate ids, every listener and
+         the account/ATR One autofill ride along. */
+      var v264BuilderHome = null, v264BuilderNext = null;
+      function v264SyncEstimate(pageId) {
+        var builder = document.getElementById('v230-detailed');
+        var home = document.getElementById('acct-estimate-home');
+        var dash = document.getElementById('acct-dash-view');
+        var acct = document.getElementById('account');
+        if (!builder || !home) return;
+        var wantEmbed = (pageId ? pageId === 'account' : !!(acct && acct.classList.contains('active'))) && dash && !dash.hidden;
+        if (wantEmbed) {
+          if (builder.parentNode !== home) {
+            v264BuilderHome = builder.parentNode; v264BuilderNext = builder.nextSibling;
+            home.appendChild(builder);
+          }
+          builder.hidden = false;
+          v263ApplyAccountAtrOne();
+        } else if (builder.parentNode === home && v264BuilderHome) {
+          if (v264BuilderNext && v264BuilderNext.parentNode === v264BuilderHome) v264BuilderHome.insertBefore(builder, v264BuilderNext);
+          else v264BuilderHome.appendChild(builder);
+        }
+      }
+      window.atrAcctEstimateSync = v264SyncEstimate;
+      try {
+        var v264Dash = document.getElementById('acct-dash-view');
+        if (v264Dash && window.MutationObserver) new MutationObserver(function () { v264SyncEstimate(); }).observe(v264Dash, { attributes: true, attributeFilter: ['hidden'] });
+      } catch (e264o) {}
+      var v264SavedBtn = document.getElementById('acct-estimate-saved');
+      if (v264SavedBtn) v264SavedBtn.addEventListener('click', function () {
+        var devBtn = document.querySelector('[data-acct-menu="devices"]');
+        if (devBtn) { if (devBtn.getAttribute('aria-expanded') !== 'true') devBtn.click(); devBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      });
+      v264SyncEstimate();
       document.addEventListener('click', function (e) {
         var t = e.target && e.target.closest ? e.target.closest('[data-page="repair"]') : null;
         if (!t) return;
@@ -2570,6 +2620,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
         if (sel.savedDevice) {
           repairState.savedCovered = (sel.savedCovered === true) ? true : (sel.savedCovered === false ? false : null);
           repairState.savedDeviceName = sel.savedDeviceName || '';
+          repairState.savedDeviceAccount = true; /* V176_264 */
           v263ApplyAccountAtrOne();
         }
         var brandSel = document.getElementById('bk-brand-select');
@@ -2601,6 +2652,7 @@ window.atrResetEstimateRequest = v176_95ResetEstimateRequest;
             ySel.dispatchEvent(new Event('change', { bubbles: true }));
           }
         }
+        if (sel.savedDevice) v263ApplyAccountAtrOne(); /* V176_264: re-apply after model chain paints extras */
         if (!sel.repair) return;
         var friendly = BK_FRIENDLY[sel.repair] || sel.repair;
         var tiles = document.querySelectorAll('#bk-repair-grid .option-btn');
