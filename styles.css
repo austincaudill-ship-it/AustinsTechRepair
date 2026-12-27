@@ -5167,3 +5167,27 @@ body:not(.atr-staff-store) .plan-points{display:none!important}
 @media (max-width: 920px){
   .cat-page a.btn-primary{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 }
+
+/* V176_262_CENTER_ACCOUNT_BUTTONS_2026_12_26 (Austin, Dec 26, 2026):
+   Center Account buttons. After points/bag/orders/gift cards removal
+   staff have four tiles and guests may have one, so the old fixed
+   3/5-column desktop grid left an empty slot and pushed tiles left.
+   Tiles now form an even centered row at any visible count; mobile
+   rows center icon, label, and chevron as one group. */
+.acct-quickview-label{text-align:center}
+.acct-menu{align-items:center}
+.acct-menu .acct-menu-item{justify-content:center;text-align:center}
+.acct-menu .acct-menu-item .acct-menu-chev{margin-left:0}
+.acct-menu > [id^="acct-view-"]{align-self:stretch;width:100%}
+@media (min-width:1024px){
+  .acct-menu,.acct-menu:has(#emp-dash-link:not([hidden])){
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
+  }
+  .acct-menu > .acct-menu-item{
+    flex:1 1 0;max-width:calc((100% - 2.25rem)/4);min-width:180px;
+  }
+  .acct-menu > [id^="acct-view-"]{flex:1 1 100%;max-width:none}
+  .acct-menu #authx-logout{
+    flex:1 1 100%;max-width:none;justify-content:center;text-align:center;
+  }
+}
