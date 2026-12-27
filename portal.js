@@ -2813,16 +2813,13 @@ function showLogin(errorMsg) {
         row.appendChild(el);
       });
       btn.addEventListener('click', function () {
+        /* V176_260_DROPDOWN_PAINT_FIX_2026_12_26: parent is menu-only like
+         * Jobs. Auto-activating the first child called activateTab, which
+         * removes nav.open and closed the whole mobile action panel before
+         * the dropdown children could be seen or tapped. Picking a child
+         * is what opens its panel. */
         var wasOpen = !$('portal-subnav-' + p.key).hidden;
         v176_193SetOpen(wasOpen ? null : p.key);
-        if (!wasOpen) {
-          for (var i = 0; i < p.children.length; i++) {
-            var el = v176_193ChildEl(p.children[i]);
-            if (el && el.style.display !== 'none' && el.classList.contains('portal-tab')) {
-              activateTab(p.children[i]); break;
-            }
-          }
-        }
       });
     });
     v176_193SumBadges();

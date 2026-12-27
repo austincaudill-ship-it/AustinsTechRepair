@@ -2984,3 +2984,24 @@ html[data-theme="dark"] .portal-ticket-sort select{background:#0E3547;color:#EAF
 @media (max-width:920px){
   #portal-work-list .portal-work-row .portal-card{flex:0 0 min(300px,82%)}
 }
+
+/* V176_260_DROPDOWN_PAINT_FIX_2026_12_26 (Austin, Dec 26, 2026):
+   dropdown children gone on mobile. Two paint causes: (1) at phone
+   widths .portal-nav-col is display:contents, so its dark gradient
+   never paints, while .portal-tab text is sand (#F2DDB4) meant for
+   that dark column — sand on the pale light-mode page read as blank
+   buttons. The open phone menu now carries the same dark gradient
+   itself. (2) The nav sheen ::after sits over the column; tabs had
+   z-index but the subnav rows and label did not. Everything in the
+   column now paints above the sheen, and the header/panel entrance
+   can never strand at opacity 0. */
+.portal-nav-col .portal-nav-label,.portal-nav-col .portal-tabs,.portal-subnav{position:relative;z-index:1}
+.portal-subnav .portal-subtab{position:relative;z-index:1}
+#portal-dash-view .portal-panel:not([hidden]){animation-fill-mode:both}
+.portal-topbar,#portal-dash-view .portal-dash-head{opacity:1;visibility:visible}
+@media (max-width:640px){
+  #portal-nav.open{background:linear-gradient(165deg,#07222E,#0B3A4A 48%,#0E5A5E);border:1px solid rgba(20,184,178,.35);border-radius:16px;padding:10px}
+  #portal-nav.open .portal-tab{color:#F2DDB4!important;background:rgba(20,184,178,.14)!important}
+  #portal-nav.open .portal-tab.active{background:linear-gradient(90deg,#0E9594,#14B8B2)!important;color:#07222E!important}
+  .portal-subtab{min-height:44px}
+}
