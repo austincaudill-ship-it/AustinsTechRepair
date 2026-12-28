@@ -2560,6 +2560,7 @@ function showLogin(errorMsg) {
   }
 
   function activateTab(name, opts) {
+    if (!name) return; /* V176_277_JOBS_DROPDOWN_DOUBLE_BIND_2026_12_28: a tab with no data-tab must never hide every panel */
     portalNavNote(); if (name === 'prices') setTimeout(v254PbWire, 0); /* V176_254_PRICE_BOOK_DROPDOWN_2026_12_26 */ if (name === 'zohomail') setTimeout(v176218WireBroadcast,0); if (name === 'setup') setTimeout(v176224WireDevTools,0); v176224ApplyFlags();
     /* PORTAL_ROLE_LADDER_2026_11_04: a gated tab (the Admin
      * group, the money surfaces) never opens for a tier that may
@@ -2848,7 +2849,7 @@ function showLogin(errorMsg) {
     var pipeBtn = $('portal-guests-pipeline-btn');
     if (pipeBtn) pipeBtn.addEventListener('click', function () { activateTab('crm'); });
     document.querySelectorAll('.portal-tab').forEach(function (t) {
-      if (t.classList.contains('portal-parent-tab')) return; /* V176_258: dropdown parents own their click (Guest, Jobs, ...) */
+      if (t.classList.contains('portal-parent-tab') || !t.getAttribute('data-tab')) return; /* V176_277_JOBS_DROPDOWN_DOUBLE_BIND_2026_12_28: dropdown parents and no-data-tab items (Jobs Leads/Estimates/Services) own their click; generic bind called activateTab(null) and hid all panels. V176_258 */
       t.addEventListener('click', function () { activateTab(t.getAttribute('data-tab')); });
     });
     /* PORTAL_TAB_MEMORY_2026_10_30: also record tabs whose own scripts
