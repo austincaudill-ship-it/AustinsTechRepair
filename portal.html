@@ -2376,7 +2376,7 @@ html[data-theme="dark"] .work-type-service{background:#0E3D38;color:#A8E6DC}
 
         <!-- V176_26_SQUARE_FREE_FEES_2026_11_22: Square processing fees on the Square Free plan — the plan ATRG uses. Rates are Square's public schedule; the ATR One member exemption lines below are unchanged. -->
         <div class="portal-panel-head"><h2 class="portal-h2">Square</h2></div>
-        <p class="portal-muted portal-small">Processing fees on the Square Free plan. Card payments pass the fee through at exactly Square&rsquo;s rate, never more. ATR One members pay no processing fee.</p>
+        <p class="portal-muted portal-small"><!-- V176_278_DEBIT_NO_SURCHARGE_2026_12_28 -->Processing fees on the Square Free plan. The fee is passed through on CREDIT cards only, at exactly Square&rsquo;s rate, never more and never above card network limits (3% cap). Debit and prepaid cards are never charged this fee. Cash pays no fee, and ATR One members pay no processing fee. Any fee added to a debit or prepaid payment in error must be refunded.</p>
         <div class="portal-table-wrap"><table class="portal-table">
           <thead><tr><th>How The Guest Pays</th><th>Square Free Rate</th></tr></thead>
           <tbody>
@@ -2390,7 +2390,7 @@ html[data-theme="dark"] .work-type-service{background:#0E3D38;color:#A8E6DC}
             <tr><td>Cash Or Check</td><td>Free</td></tr>
           </tbody>
         </table></div>
-        <p class="portal-muted portal-small">ATR One members pay no card processing fee &mdash; another membership benefit.</p>
+        <p class="portal-muted portal-small">ATR One members pay no card processing fee &mdash; another membership benefit. Debit and prepaid cards also pay no card fee.</p>
         <div class="link-grid">
           <a class="link-card" href="https://app.squareup.com/dashboard/balance" target="_blank" rel="noopener"><i class="fas fa-credit-card"></i><strong>Square Dashboard</strong><span>Balance, payouts, and payments</span></a>
           <a class="link-card" href="https://squareup.com/us/en/payments/our-fees" target="_blank" rel="noopener"><i class="fas fa-percent"></i><strong>Square Fees Page</strong><span>Full current rate schedule</span></a>
@@ -2854,7 +2854,7 @@ html[data-theme="dark"] .work-type-service{background:#0E3D38;color:#A8E6DC}
   <!-- PORTAL_RECEIPT_SEND_2026_11_02: vendored html2pdf (html2canvas + jsPDF in one self-contained bundle, loaded locally, no CDN) — Download receipt and Email receipt render the PDF from the exact receipt markup. -->
 <!-- V176_90_PORTAL_CACHE_BUST_2026_12_02 (Austin, Dec 2, 2026): cache-bust bumped to v=176-90 so the v176.89 exemption code reaches browsers holding the cached portal.js?v=176-271 copy; no code change. -->
 <!-- V176_221_PORTAL_LOGIN_FIX_2026_12_24 (Austin, Dec 24, 2026): restore portal.js script tag lost/corrupted in v176.220, which left the login form submitting as a bare GET to portal.html? with empty fields. -->
-  <script src="portal.js?v=176-277"></script>
+  <script src="portal.js?v=176-278"></script>
   <!-- V176_167_TICKET_DRAWER_CLEANUP_2026_12_21: call-when-parts-in drop-down under Parts, co-owners under Ticket details. V176_152_COOWNER_PHONE_ONLY_2026_12_18: backup phone or email, phone-only backup contact no sign-in. V176_149: staff bell, call-when-parts-in toggle, co-owners. -->
   <script src="portal-notifications.js?v=176-231"></script>
   <script>
