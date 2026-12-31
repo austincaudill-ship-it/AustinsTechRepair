@@ -5277,3 +5277,11 @@ body:not(.atr-staff-store) .plan-points{display:none!important}
 @media (max-width:1023px){
   .rf-summary{max-height:min(20rem,55vh)}
 }
+
+/* V176_282_FOOTER_SEO_LINKS_2026_12_30: footer Products And Services row (SEO links inside footer, styled like footer columns) */
+.footer-seo{margin:0 0 1.1rem;padding-top:.9rem;border-top:1px solid rgba(127,160,170,.35)}
+.footer-seo .footer-col-title{display:block}
+.footer-seo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.15rem 1.4rem}
+.footer-seo-grid .footer-link{display:flex;align-items:center;min-height:44px;margin:0;padding:.3rem 0;line-height:1.35;text-decoration:none}
+@media(max-width:900px){.footer-seo-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.footer-seo-grid{grid-template-columns:1fr 1fr;gap:.1rem .9rem}.footer-seo-grid .footer-link{font-size:.86rem}}
