@@ -4711,7 +4711,7 @@ function showLogin(errorMsg) {
         Promise.resolve(tickP).catch(function () { return { error: true, data: [] }; })
       ]).then(function (rs) {
         var leads = (!rs[0].error && rs[0].data) || [];
-        var ests = (!rs[1].error && rs[1].data) || [];
+        var ests = v176286PruneEstimates((!rs[1].error && rs[1].data) || [], client);
         var ticks = (!rs[2].error && rs[2].data) || [];
         var failed = [];
         if (rs[0].error) failed.push('leads');
@@ -4735,6 +4735,21 @@ function showLogin(errorMsg) {
   }
   /* V176_228_WORK_END */
 
+  /* V176_286_GUEST_BOOK_EMAIL_ESTIMATE_EXPIRY_2026_12_31 (Austin Dec 31 2026): estimates good for 14 days, then unaccepted removed. */
+  function v176286EstimateExpired(e, now) {
+    if (!e || e.status !== 'Awaiting Estimate' || e.ticket_id) return false;
+    var t = new Date(e.created_at || 0).getTime();
+    return !!t && !isNaN(t) && ((now || Date.now()) - t > 14 * 86400000);
+  }
+  function v176286PruneEstimates(rows, client) {
+    var now = Date.now(); var keep = [];
+    (rows || []).forEach(function (e) {
+      if (v176286EstimateExpired(e, now)) {
+        if (client) { try { client.from('estimates').delete().eq('id', e.id).eq('status', 'Awaiting Estimate').then(function(){}, function(){}); } catch (err) {} }
+      } else keep.push(e);
+    });
+    return keep;
+  }
   /* ---------- Estimates list ---------- */
   var estimatesAllRows = [];
   var estimatesSearchTerm = '';
@@ -4778,7 +4793,7 @@ function showLogin(errorMsg) {
       (e.email ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(e.email) + '</p>' : '') +
       amt +
       '<p class="portal-card-issue">' + esc(e.issue || '') + '</p>' +
-      '<p class="portal-card-meta">Received ' + esc(fmtDateTime(e.created_at)) + '</p>' +
+      '<p class="portal-card-meta">Received ' + esc(fmtDateTime(e.created_at)) + ' &middot; Estimates are good for 14 days.</p>' +
       actions + '</article>';
   }
   function leadCombinedMatches(r, term) {
@@ -4840,7 +4855,7 @@ function showLogin(errorMsg) {
       q.then(function (res) {
         if (res.error) { listError(list, 'estimates'); return; }
         state.loaded.estimates = true;
-        var estRows = res.data || [];
+        var estRows = v176286PruneEstimates(res.data || [], client);
         var open = estRows.filter(v176_170NeedsStaffReview).length; /* V176_170: badge counts only estimates needing staff action */
         setCount('portal-count-estimates', $('portal-estimates-filter') && $('portal-estimates-filter').value === 'all' ? open : 0);
         if (filter === 'all') {
@@ -16362,7 +16377,7 @@ function loadTicketThread(client, ticketId) {
       }
       function grab(table, key, order, limit) {
         client.from(table).select('*').order(order, { ascending: false }).limit(limit).then(function (res) {
-          crmData[key] = (!res.error && res.data) ? res.data : [];
+          crmData[key] = (!res.error && res.data) ? (key === 'ests' ? v176286PruneEstimates(res.data, client) : res.data) : [];
           if (key === 'acts') crmActsReady = !res.error;
           done();
         }).catch(function () { crmData[key] = []; if (key === 'acts') crmActsReady = false; done(); });
@@ -16394,6 +16409,7 @@ function loadTicketThread(client, ticketId) {
       else if (act === 'stage') { crmStageFilter = el.getAttribute('data-crm-stage'); renderCrm(); }
       else if (act === 'open-lead') { crmDetail = { type: 'lead', id: id }; renderCrm(); crmScrollDetail(); }
       else if (act === 'open-guest') { crmDetail = { type: 'guest', id: id }; renderCrm(); crmScrollDetail(); }
+      else if (act === 'gb-email') { var sel=$('gb-audience'); if(sel) sel.value='guest:'+(el.getAttribute('data-gb-email')||''); var card=$('gb-email-card'); if(card&&card.scrollIntoView)card.scrollIntoView({block:'start'}); var subj=$('gb-subject'); if(subj&&subj.focus)subj.focus(); }
       else if (act === 'close-detail') { crmDetail = null; renderCrm(); }
       else if (act === 'convert') crmConvert(id);
       else if (act === 'save-lead') crmSaveLead(id);
@@ -16526,6 +16542,9 @@ function loadTicketThread(client, ticketId) {
     var wrap = $('portal-crm-guests');
     if (!wrap) return;
     var q = $('portal-crm-guest-search') ? $('portal-crm-guest-search').value : '';
+    var gbSel = $('gb-audience');
+    if (gbSel) { var cur = gbSel.value; gbSel.innerHTML = '<option value="all-guests">Whole Guest List</option>' + crmData.guests.filter(function(g){return trim(g.email);}).map(function(g){return '<option value="guest:'+esc(g.email)+'">'+esc(g.name||'Guest')+' — '+esc(g.email)+'</option>';}).join(''); if (cur) gbSel.value = cur; }
+    if (typeof v176286WireGuestBookEmail === 'function') v176286WireGuestBookEmail();
     var rows = crmData.guests.filter(function (g) { return crmMatches(q, [g.name, g.email, g.phone]); }).slice(0, 100);
     if (!rows.length) { wrap.innerHTML = '<p class="portal-muted">No guests match.</p>'; return; }
     wrap.innerHTML = rows.map(function (g) {
@@ -16534,7 +16553,9 @@ function loadTicketThread(client, ticketId) {
         '<span class="portal-badge">' + tix + ' ticket' + (tix === 1 ? '' : 's') + '</span></div>' +
         (trim(g.phone) ? '<p class="portal-card-meta"><i class="fas fa-phone"></i> ' + esc(g.phone) + '</p>' : '') +
         (trim(g.email) ? '<p class="portal-card-meta"><i class="fas fa-envelope"></i> ' + esc(g.email) + '</p>' : '') +
-        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open Timeline</button></div></article>';
+        '<div class="crm-card-actions"><button class="portal-btn portal-btn-primary portal-btn-sm" type="button" data-crm-act="open-guest" data-crm-id="' + esc(g.id) + '">Open Timeline</button>' +
+        (trim(g.email) ? '<button class="portal-btn portal-btn-outline portal-btn-sm" type="button" data-crm-act="gb-email" data-crm-id="' + esc(g.id) + '" data-gb-email="' + esc(g.email) + '"><i class="fas fa-envelope"></i> Send Email</button>' : '') +
+        '</div></article>';
     }).join('');
   }
 
@@ -18217,12 +18238,14 @@ function loadTicketThread(client, ticketId) {
 
 
   /* V176_218_BROADCAST_EMAIL_2026_12_23: staff Send Email panel, no-reply automated sender */
-  function v176218BroadcastPayload(dry){return{kind:'broadcast-email',subject:($('bc-subject')||{}).value||'',body:($('bc-body')||{}).value||'',image_url:($('bc-image')||{}).value||'',audience:($('bc-audience')||{}).value||'all-guests',dry_run:!!dry};}
+  function v176218BroadcastPayload(dry){return v176286EmailPayload(dry,'bc');}
+  function v176286EmailPayload(dry,prefix){var aud=($(prefix+'-audience')||{}).value||'all-guests';var p={kind:'broadcast-email',subject:($(prefix+'-subject')||{}).value||'',body:($(prefix+'-body')||{}).value||'',image_url:($(prefix+'-image')||{}).value||'',audience:aud,dry_run:!!dry};if(aud.indexOf('guest:')===0){p.audience='one-guest';p.recipient_email=aud.slice(6);}return p;}
   function v176220StoredToken(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf('sb-')!==0||k.indexOf('-auth-token')<0)continue;var v=JSON.parse(localStorage.getItem(k)||'null');var t=v&&(v.access_token||(v.currentSession&&v.currentSession.access_token));if(t)return t;}}catch(e){}return '';}
   function v176220Token(){var stored='';try{stored=v176220StoredToken();}catch(e){stored='';}var live=new Promise(function(resolve){var done=false;function finish(t){if(done)return;done=true;resolve(t||stored);}try{var getter=(typeof window!=='undefined'&&typeof window.portalWithClient==='function')?window.portalWithClient:(typeof withClient==='function'?withClient:null);if(!getter){finish(stored);return;}getter(function(c){try{if(!c||!c.auth||typeof c.auth.getSession!=='function'){finish(stored);return;}var gp=c.auth.getSession();if(!gp||typeof gp.then!=='function'){finish(stored);return;}gp.then(function(r){finish(r&&r.data&&r.data.session?r.data.session.access_token:stored);}).catch(function(){finish(stored);});}catch(e){finish(stored);}});}catch(e){finish(stored);}setTimeout(function(){finish(stored);},2500);});return live.then(function(t){return t||stored;}).catch(function(){return stored;});}
-  function v176218BroadcastPost(dry){return v176220Token().then(function(t){if(!t)throw new Error('Sign in first.');var ctl=(typeof AbortController!=='undefined')?new AbortController():null;var timer=ctl?setTimeout(function(){ctl.abort();},25000):null;return fetch(FORM_ALERT_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify(v176218BroadcastPayload(dry)),signal:ctl?ctl.signal:undefined}).then(function(r){if(timer)clearTimeout(timer);return r.json().then(function(j){if(!r.ok||j.ok===false)throw new Error(j.error||'Send failed.');return j;});}).catch(function(e){if(timer)clearTimeout(timer);if(e&&e.name==='AbortError')throw new Error(dry?'The email system did not answer in time. Nothing was sent. Try again.':'The email system did not answer in time. The send may have gone through - check before trying again so guests do not get it twice.');throw e;});});}
+  function v176218BroadcastPost(dry,prefix){return v176220Token().then(function(t){if(!t)throw new Error('Sign in first.');var ctl=(typeof AbortController!=='undefined')?new AbortController():null;var timer=ctl?setTimeout(function(){ctl.abort();},25000):null;return fetch(FORM_ALERT_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t,'apikey':SUPABASE_ANON_KEY},body:JSON.stringify(prefix?v176286EmailPayload(dry,prefix):v176218BroadcastPayload(dry)),signal:ctl?ctl.signal:undefined}).then(function(r){if(timer)clearTimeout(timer);return r.json().then(function(j){if(!r.ok||j.ok===false)throw new Error(j.error||'Send failed.');return j;});}).catch(function(e){if(timer)clearTimeout(timer);if(e&&e.name==='AbortError')throw new Error(dry?'The email system did not answer in time. Nothing was sent. Try again.':'The email system did not answer in time. The send may have gone through - check before trying again so guests do not get it twice.');throw e;});});}
   function v176218WireBroadcast(){var b=$('bc-send');if(!b||b._bc)return;b._bc=1;var render=function(){var p=$('bc-preview');if(p)p.innerHTML='<p class="portal-card-title">'+esc(($('bc-subject')||{}).value||'')+'</p><p>'+esc(($('bc-body')||{}).value||'')+'</p>'+((($('bc-image')||{}).value)?'<img src="'+esc($('bc-image').value)+'" style="max-width:100%" alt="Email image" />':'');};['bc-subject','bc-body','bc-image'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',render);});render();b.addEventListener('click',function(){var m=$('bc-msg');if(b.disabled)return;b.disabled=true;if(m)m.textContent='Checking guest count...';Promise.resolve().then(function(){return v176218BroadcastPost(true);}).then(function(j){var count=j.count;if(!m){b.disabled=false;return;}m.innerHTML='';var span=document.createElement('span');span.textContent='Send to '+count+' guests from no-reply? ';m.appendChild(span);var yes=document.createElement('button');yes.type='button';yes.className='portal-btn portal-btn-primary';yes.id='bc-confirm-send';yes.textContent='Send to '+count;m.appendChild(yes);var no=document.createElement('button');no.type='button';no.className='portal-btn';no.id='bc-confirm-cancel';no.textContent='Cancel';m.appendChild(no);no.addEventListener('click',function(){m.textContent='Not sent.';b.disabled=false;});yes.addEventListener('click',function(){yes.disabled=true;no.disabled=true;b.disabled=true;m.textContent='Sending...';Promise.resolve().then(function(){return v176218BroadcastPost(false);}).then(function(j2){m.textContent='Sent to '+j2.sent+' guests.';}).catch(function(e){m.textContent=(e&&e.message)||'Send failed. Nothing was sent.';}).then(function(){b.disabled=false;});});}).catch(function(e){if(m)m.textContent=(e&&e.message)||'Send failed. Nothing was sent.';b.disabled=false;});});}
 
+  function v176286WireGuestBookEmail(){var b=$('gb-send');if(!b||b._gb)return;b._gb=1;var render=function(){var p=$('gb-preview');if(p)p.innerHTML='<p class="portal-card-title">'+esc(($('gb-subject')||{}).value||'')+'</p><p>'+esc(($('gb-body')||{}).value||'')+'</p>';};['gb-subject','gb-body'].forEach(function(id){var e=$(id);if(e)e.addEventListener('input',render);});render();b.addEventListener('click',function(){var m=$('gb-msg');if(b.disabled)return;b.disabled=true;if(m)m.textContent='Checking guest count...';v176218BroadcastPost(true,'gb').then(function(j){var count=j.count;m.innerHTML='';var span=document.createElement('span');span.textContent='Send to '+count+' guest'+(count===1?'':'s')+' from no-reply? ';m.appendChild(span);var yes=document.createElement('button');yes.type='button';yes.className='portal-btn portal-btn-primary';yes.id='gb-confirm-send';yes.textContent='Send to '+count;m.appendChild(yes);var no=document.createElement('button');no.type='button';no.className='portal-btn';no.id='gb-confirm-cancel';no.textContent='Cancel';m.appendChild(no);no.addEventListener('click',function(){m.textContent='Not sent.';b.disabled=false;});yes.addEventListener('click',function(){yes.disabled=true;no.disabled=true;m.textContent='Sending...';v176218BroadcastPost(false,'gb').then(function(j2){m.textContent='Sent to '+j2.sent+' guest'+(j2.sent===1?'':'s')+'.';}).catch(function(e){m.textContent=(e&&e.message)||'Send failed. Nothing was sent.';}).then(function(){b.disabled=false;});});}).catch(function(e){if(m)m.textContent=(e&&e.message)||'Send failed. Nothing was sent.';b.disabled=false;});});}
   /* V176_224_DEVELOPER_TOOLS_2026_12_24: staff-only, Setup Admin gate. */
   var V176224_FLAGS_KEY='atrg-dev-flags-v1';
   function v176224Flags(){try{return JSON.parse(localStorage.getItem(V176224_FLAGS_KEY)||'{}')||{};}catch(e){return {};}}
@@ -30026,7 +30049,7 @@ function loadTicketThread(client, ticketId) {
           if (!client) { estimateFetching = false; estimateRows = estimateRows || []; return; }
           client.from('estimates').select('*').order('created_at', { ascending: false }).limit(200)
             .then(function (res) {
-              estimateRows = res.error ? [] : (res.data || []); estimateFetchedAt = Date.now(); estimateFetching = false;
+              estimateRows = res.error ? [] : v176286PruneEstimates(res.data || [], client); estimateFetchedAt = Date.now(); estimateFetching = false;
               if (!panel.hidden) renderResults();
             }).catch(function () { estimateFetching = false; });
         });
