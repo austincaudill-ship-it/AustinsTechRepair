@@ -100,6 +100,11 @@
 .hero-slide.hero-no-photo::before{background:linear-gradient(90deg,rgba(7,34,46,.55) 0%,rgba(7,34,46,.28) 55%,rgba(7,34,46,0) 100%)}
 .hero-slide.hero-no-photo .hero-photo{display:none}
 .hero-slide.hero-no-photo .eyebrow,.hero-slide.hero-no-photo .btn-outline{backdrop-filter:none}
+/* V176_285_NEW_YEAR_SLIDESHOW_2026_12_31 (Austin, Dec 31, 2026): New Year banner is a featured slideshow slide, wide fireworks banner shown whole (contain, top), copy below it. */
+.hero-slide.hero-new-year{background:#07182e}
+.hero-slide.hero-new-year .hero-photo img{object-fit:contain;object-position:center top;background:#07182e}
+.hero-slide.hero-new-year::before{background:linear-gradient(180deg,rgba(7,24,46,0) 0%,rgba(7,24,46,.12) 42%,rgba(7,24,46,.88) 68%,rgba(7,24,46,.96) 100%)}
+@media(max-width:640px){.hero-slide.hero-new-year .hero-photo img{object-position:center 12%}}
 @media(min-width:921px){
   .hero-slide.hero-no-photo .hero-headline{max-width:18ch}
   .hero-slide.hero-no-photo .hero-sub{max-width:min(62%,62ch)}
@@ -368,7 +373,7 @@
                  holiday EXCEPT Black Friday: Austin ordered 30% off
                  repair labor for everybody, Nov 27, 2026 (owner,
                  Nov 12, 2026), parts stay at cost. -->
-            <div class="hero-slide is-active hero-no-photo" id="holiday-slide">
+            <div class="hero-slide is-active hero-new-year" id="holiday-slide">
               <p class="eyebrow" id="holiday-eyebrow">Happy New Year</p>
               <h1 class="hero-headline" id="holiday-headline">Broke your phone after the New Year celebration?</h1>
               <p class="hero-sub" id="holiday-sub">Give us a call. Call or text (937) 280-6243, we come to you. Closed December 31 and January 1, back on call January 2.</p>
@@ -377,7 +382,7 @@
                 <a class="btn btn-outline btn-lg" href="tel:+19372806243" data-atr-call><i class="fas fa-phone"></i> 937-280-6243</a>
               </div>
               <div class="hero-photo holiday-photo">
-                <img decoding="async" id="holiday-img" alt="" hidden />
+                <img decoding="async" id="holiday-img" src="images/new-year-2027-banner.webp" alt="Happy New Year fireworks celebration with a phone, tablet, laptop, computer, and gaming console. New Phones. New Year. New Repairs." />
                 <p class="holiday-photo-text" id="holiday-photo-text" hidden></p>
               </div>
             </div>
@@ -500,11 +505,11 @@
               { when: function () { return between(now, day(y, 11, 26), day(y, 11, 31)) || (now.getMonth() === 0 && now.getDate() === 1); },
                 eyebrow: 'Happy New Year', headline: 'Broke your phone after the New Year celebration?',
                 sub: 'Give us a call. Call or text (937) 280-6243, we come to you. Closed December 31 and January 1, back on call January 2.',
-                img: null, alt: '', ctas: STD },
+                img: 'images/new-year-2027-banner.webp', alt: 'Happy New Year fireworks celebration with a phone, tablet, laptop, computer, and gaming console. New Phones. New Year. New Repairs.', fit: 'contain', ctas: STD },
               { when: function () { return now.getMonth() === 0 && now.getDate() >= 2 && now.getDate() <= 15; },
                 eyebrow: 'Happy New Year', headline: 'Broke your phone after the New Year celebration?',
                 sub: 'Give us a call. Call or text (937) 280-6243, we come to you. Back on call January 2.',
-                img: null, alt: '', ctas: STD },
+                img: 'images/new-year-2027-banner.webp', alt: 'Happy New Year fireworks celebration with a phone, tablet, laptop, computer, and gaming console. New Phones. New Year. New Repairs.', fit: 'contain', ctas: STD },
               { when: function () { return between(now, minus(mem, 6), mem); },
                 eyebrow: 'Memorial Day', headline: 'We remember those who gave it all.',
                 sub: 'We are closed on Memorial Day. Book online any time &mdash; we will be back the next day.',
@@ -529,14 +534,17 @@
               var img = document.getElementById('holiday-img');
               if (h.img) {
                 slide.classList.remove('hero-no-photo');
+                slide.classList.toggle('hero-new-year', h.fit === 'contain');
                 img.hidden = false;
                 img.setAttribute('src', h.img);
                 img.setAttribute('alt', h.alt.replace(/&mdash;/g, '\u2014').replace(/&rsquo;/g, '\u2019'));
-                img.style.objectPosition = h.pos || 'center';
+                img.style.objectPosition = h.pos || (h.fit === 'contain' ? 'center top' : 'center');
+                img.style.objectFit = h.fit || 'cover';
               } else {
                 /* V176_269: no-photo slide (broke gift) — clean ATRG
                    background, copy only. */
                 slide.classList.add('hero-no-photo');
+                slide.classList.remove('hero-new-year');
                 img.hidden = true;
                 img.removeAttribute('src');
                 img.setAttribute('alt', '');
@@ -572,11 +580,6 @@
         </div>
       </div>
 
-      <!-- V176_284_NEW_YEAR_FLYER_2026_12_31: Austin New Year flyer on main page, broke-gift hero retired. -->
-      <section aria-label="Happy New Year" style="max-width:560px;margin:28px auto;padding:0 16px;text-align:center;">
-        <img src="images/new-year-2027-flyer.webp" alt="Happy New Year. New Phones. New Year. New Repairs." loading="eager" style="width:100%;height:auto;display:block;border-radius:18px;border:3px solid #f97316;" />
-        <p style="margin:14px 0 0;font-weight:700;">Broke your phone after the New Year celebration? Give us a call. <a href="tel:+19372806243" data-atr-call>Call or text (937) 280-6243</a></p>
-      </section>
 
       <!-- HEADER_REFINE_2026_11_09 (amendment A1 — owner, Nov 9,
            2026): the business name signs off UNDER the hero
